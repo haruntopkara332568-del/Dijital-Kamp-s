@@ -16,6 +16,7 @@ import {
 import { useOptionalCampus } from '@/src/app/CampusProviders';
 import { FullscreenButton } from '@/src/components/FullscreenButton';
 import { CAMPUS_BUILDING_NAMES } from '@/src/data/brandConfig';
+import type { TravelClubLiftState } from '@/src/data/travelClub';
 import {
   PRODUCTION_CENTER_TITLE,
   PRODUCTION_ROOMS,
@@ -48,7 +49,19 @@ interface WalkableControlsOverlayProps {
     | 'sultanhani_inner'
     | ProductionCenterScene;
   isEncounterLocked?: boolean;
+  travelLift?: {
+    phase: TravelClubLiftState['phase'];
+    operate: (action: 'raise' | 'lower' | 'interact') => void;
+  };
 }
+
+const TRAVEL_LIFT_HINTS: Record<TravelClubLiftState['phase'], string> = {
+  standing: '',
+  seated: '↑ veya W ile yüksel · E ile kalk',
+  raising: 'Koltuk yükseliyor…',
+  raised: '↓ veya S ile in · Rota Aksaray için E',
+  lowering: 'Koltuk iniyor…',
+};
 
 export function WalkableControlsOverlay({
   activeZone,
@@ -58,6 +71,7 @@ export function WalkableControlsOverlay({
   unreachableMessage,
   currentScene,
   isEncounterLocked = false,
+  travelLift,
 }: WalkableControlsOverlayProps) {
   const campus = useOptionalCampus();
   const selectedGrade = campus?.state.selectedGrade ?? null;
@@ -68,6 +82,8 @@ export function WalkableControlsOverlay({
 
   const [guideMapOpen, setGuideMapOpen] = useState(false);
   const isProductionScene = isProductionCenterScene(currentScene);
+  const liftAtBottom = travelLift?.phase === 'seated';
+  const liftAtTop = travelLift?.phase === 'raised';
 
   const handlePointerDownDir = (e: React.PointerEvent<HTMLButtonElement>, vx: number, vy: number) => {
     e.preventDefault();
@@ -94,7 +110,8 @@ export function WalkableControlsOverlay({
   return (
     <div className="absolute inset-0 pointer-events-none flex flex-col justify-between p-3 sm:p-5 select-none z-20">
       {/* Üst Çubuk: Konum Rozeti, Ses Ayarı ve Rehber Harita (Sınıf seçimi avluda yer almaz) */}
-      <header className="flex flex-wrap items-center justify-between gap-2 md:flex-nowrap">
+      <header className={'flex flex-wrap items-center justify-between gap-2 md:flex-nowrap' +
+        (travelLift ? ' landscape:mr-[var(--travel-lift-panel-width)]' : '')}>
         <div className={'pointer-events-auto flex items-center gap-2 bg-[var(--campus-surface)]/95 backdrop-blur-xs px-3.5 py-1.5 rounded-xl border border-[var(--campus-border)] shadow-xs' +
           (isProductionScene ? ' [@media(orientation:landscape)_and_(max-height:360px)]:sr-only' : '')}>
           <Sparkles className="w-4 h-4 text-[var(--seljuk-teal)] shrink-0" aria-hidden="true" />
@@ -122,7 +139,9 @@ export function WalkableControlsOverlay({
         </div>
 
         <div className={'pointer-events-auto ml-auto flex max-w-full flex-wrap items-center justify-end gap-2' +
-          (isProductionScene ? ' [@media(orientation:landscape)_and_(max-height:360px)]:absolute [@media(orientation:landscape)_and_(max-height:360px)]:bottom-3 [@media(orientation:landscape)_and_(max-height:360px)]:right-3' : '')}>
+          (travelLift
+            ? ' [@media(orientation:landscape)_and_(max-height:480px)]:absolute [@media(orientation:landscape)_and_(max-height:480px)]:bottom-3 [@media(orientation:landscape)_and_(max-height:480px)]:right-[calc(var(--travel-lift-panel-width)_+_.75rem)]'
+            : isProductionScene ? ' [@media(orientation:landscape)_and_(max-height:360px)]:absolute [@media(orientation:landscape)_and_(max-height:360px)]:bottom-3 [@media(orientation:landscape)_and_(max-height:360px)]:right-3' : '')}>
           {/* Aktif Öğrenci Profili ve Değiştirme Düğmesi */}
           {activeProfile ? (
             <button
@@ -337,22 +356,54 @@ export function WalkableControlsOverlay({
             <p className="text-xs sm:text-sm font-bold text-[var(--seljuk-navy)]">
               {activeZone.prompt}
             </p>
-            <button
-              type="button"
-              onClick={onTriggerInteraction}
-              className="min-h-[48px] px-6 py-2 rounded-xl bg-[var(--seljuk-teal)] hover:bg-[var(--seljuk-teal-hover)] text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition-transform active:scale-95 cursor-pointer shadow-md"
-            >
-              <Sparkles className="w-4 h-4" />
-              <span>
-                {currentScene === 'observatory_classroom' &&
-                activeZone.id !== 'observatory-exit-door'
-                  ? 'Keşfet [E]'
-                  : 'Etkileşimi Başlat [E]'}
-              </span>
-            </button>
+            {activeZone.id !== 'production-travel-map' && (
+              <button
+                type="button"
+                onClick={onTriggerInteraction}
+                className="min-h-[48px] px-6 py-2 rounded-xl bg-[var(--seljuk-teal)] hover:bg-[var(--seljuk-teal-hover)] text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition-transform active:scale-95 cursor-pointer shadow-md"
+              >
+                <Sparkles className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>
+                  {activeZone.id === 'production-travel-lift' ? 'Koltuğa otur [E]'
+                    : currentScene === 'observatory_classroom' && activeZone.id !== 'observatory-exit-door'
+                      ? 'Keşfet [E]'
+                      : 'Etkileşimi Başlat [E]'}
+                </span>
+              </button>
+            )}
           </div>
         )}
       </div>
+
+      {travelLift && (
+        <div
+          role="group"
+          aria-label="Asansörlü koltuk kontrolleri"
+          className="pointer-events-auto absolute inset-x-0 bottom-0 flex h-[var(--travel-lift-panel-height)] flex-col justify-center gap-1.5 border-t border-[var(--campus-border)] bg-[var(--campus-surface)] px-3 pt-2 pb-[calc(.5rem_+_env(safe-area-inset-bottom,0px))] landscape:inset-y-0 landscape:left-auto landscape:h-full landscape:w-[var(--travel-lift-panel-width)] landscape:border-t-0 landscape:border-l"
+        >
+          <p aria-live="polite" className="text-center text-xs font-bold leading-tight text-[var(--seljuk-navy)]">
+            {TRAVEL_LIFT_HINTS[travelLift.phase]}
+            {liftAtTop && <span className="block font-semibold">Önce koltuğu indir</span>}
+          </p>
+          <div className="grid grid-cols-3 gap-2 landscape:grid-cols-1">
+            {([
+              { action: 'raise', label: 'Yukarı', enabled: liftAtBottom },
+              { action: 'lower', label: 'Aşağı', enabled: liftAtTop },
+              { action: 'interact', label: liftAtTop ? 'Rota Aksaray' : 'Kalk', enabled: liftAtBottom || liftAtTop },
+            ] as const).map(({ action, label, enabled }) => (
+              <button
+                key={action}
+                type="button"
+                disabled={!enabled}
+                onClick={() => travelLift.operate(action)}
+                className="min-h-[44px] min-w-[44px] rounded-lg border border-[var(--campus-border)] bg-[var(--seljuk-teal)] px-2 py-1 text-xs font-bold text-white enabled:cursor-pointer enabled:hover:bg-[var(--seljuk-teal-hover)] disabled:bg-[var(--stone-cream)] disabled:text-[var(--campus-ink-muted)]"
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Alt Çubuk: Klavye Yardım İpucu ve Mobil Dokunmatik D-Pad */}
       {!isEncounterLocked && (

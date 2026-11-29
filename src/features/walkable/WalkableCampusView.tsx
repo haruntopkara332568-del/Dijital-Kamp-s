@@ -9,7 +9,9 @@ import {
   renderTravelClubBackground,
   renderTravelClubEntities,
 } from './engine/travelClubSceneRenderer';
-import { TRAVEL_CLUB, TRAVEL_CLUB_FLOOR, TRAVEL_CLUB_OBSTACLES } from '@/src/data/travelClub';
+import {
+  TRAVEL_CLUB, TRAVEL_CLUB_FLOOR, TRAVEL_CLUB_OBSTACLES, type TravelClubLiftState,
+} from '@/src/data/travelClub';
 import {
   PRODUCTION_CENTER,
   PRODUCTION_CENTER_OBSTACLES,
@@ -258,6 +260,9 @@ export function WalkableCampusView({
   const discoveryDoorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [currentScene, setCurrentScene] = useState<NonNullable<WalkableCampusViewProps['initialScene']>>(initialScene);
+  const travelLiftRef = useRef<TravelClubLiftState>({ phase: 'standing' });
+  const [travelLift, setTravelLift] = useState<TravelClubLiftState>({ phase: 'standing' });
+  const travelLiftTimer = useRef<number | null>(null);
   const [activeZone, setActiveZone] = useState<InteractiveZone | null>(null);
   const [unreachableMessage, setUnreachableMessage] = useState<string | null>(null);
   const [activeObservatoryStation, setActiveObservatoryStation] =
@@ -956,6 +961,81 @@ export function WalkableCampusView({
     }, 360);
   }, []);
 
+  const updateTravelLift = useCallback((state: TravelClubLiftState) => {
+    travelLiftRef.current = state;
+    setTravelLift(state);
+  }, []);
+
+  useEffect(() => () => {
+    if (travelLiftTimer.current !== null) {
+      window.clearTimeout(travelLiftTimer.current);
+      travelLiftTimer.current = null;
+    }
+  }, []);
+
+  const seatInTravelLift = useCallback(() => {
+    const engine = engineRef.current;
+    if (!engine || travelLiftRef.current.phase !== 'standing' || campusRef.current?.isProfileModalOpen) return;
+    engine.setInputDisabled(true);
+    setUnreachableMessage(null);
+    updateTravelLift({ phase: 'seated' });
+  }, [updateTravelLift]);
+
+  const operateTravelLift = useCallback((action: 'raise' | 'lower' | 'interact') => {
+    const engine = engineRef.current;
+    if (!engine || sceneTransitionTimer.current !== null || campusRef.current?.isProfileModalOpen) return;
+
+    const { phase } = travelLiftRef.current;
+    if (action === 'interact') {
+      if (phase === 'seated') {
+        engine.player.direction = 'left';
+        engine.setPosition(TRAVEL_CLUB.lift.dismount);
+        engine.setInputDisabled(false);
+        updateTravelLift({ phase: 'standing' });
+      } else if (phase === 'raised') {
+        transitionProductionCenter('Aksaray rotası açılıyor…', () => {
+          navigate(PRODUCTION_TRAVEL_ROUTE, { state: PRODUCTION_TRAVEL_STATE });
+        });
+      }
+      return;
+    }
+
+    const rising = action === 'raise';
+    if (phase !== (rising ? 'seated' : 'raised')) return;
+
+    const nextPhase = rising ? 'raised' : 'seated';
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      updateTravelLift({ phase: nextPhase });
+      return;
+    }
+
+    updateTravelLift({ phase: rising ? 'raising' : 'lowering', startedAt: performance.now() });
+    travelLiftTimer.current = window.setTimeout(() => {
+      travelLiftTimer.current = null;
+      updateTravelLift({ phase: nextPhase });
+    }, TRAVEL_CLUB.lift.durationMs);
+  }, [navigate, transitionProductionCenter, updateTravelLift]);
+
+  useEffect(() => {
+    if (currentScene !== 'production_travel') return;
+    // Otururken E ve yön tuşları yürüyüş motoruna ulaşmadan koltuğu yönetir.
+    const onLiftKeyDown = (event: KeyboardEvent) => {
+      if (travelLiftRef.current.phase === 'standing' || campusRef.current?.isProfileModalOpen ||
+        event.ctrlKey || event.altKey || event.metaKey) return;
+
+      const key = event.key.toLowerCase();
+      const action = key === 'arrowup' || key === 'w' ? 'raise'
+        : key === 'arrowdown' || key === 's' ? 'lower'
+          : key === 'e' ? 'interact' : null;
+      if (!action) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (!event.repeat) operateTravelLift(action);
+    };
+    window.addEventListener('keydown', onLiftKeyDown, true);
+    return () => window.removeEventListener('keydown', onLiftKeyDown, true);
+  }, [currentScene, operateTravelLift]);
+
   const enterProductionCenterScene = useCallback((
     scene: ProductionCenterScene,
     position: Position,
@@ -964,10 +1044,11 @@ export function WalkableCampusView({
   ) => {
     if (scene === 'production_travel') preloadTravelClub();
     transitionProductionCenter(message, () => {
+      if (scene === 'production_travel') updateTravelLift({ phase: 'standing' });
       productionArrivalRef.current = { position, direction };
       setCurrentScene(scene);
     });
-  }, [transitionProductionCenter]);
+  }, [transitionProductionCenter, updateTravelLift]);
 
   const handleSelectCareerSlot = useCallback((slot: number) => {
     if (!CAREER_LIST[slot] || activeCareerSlotRef.current === slot) return;
@@ -1334,9 +1415,10 @@ export function WalkableCampusView({
   const getSceneConfig = useCallback(
     (scene: NonNullable<WalkableCampusViewProps['initialScene']>): WalkableSceneConfig => {
       if (scene === 'production_travel') {
-        const returnToHall = () => enterProductionCenterScene(
-          'production_center', productionDoorReturn(scene), 'right', 'Salona dönülüyor…',
-        );
+        const returnToHall = () => {
+          if (travelLiftRef.current.phase !== 'standing') return;
+          enterProductionCenterScene('production_center', productionDoorReturn(scene), 'right', 'Salona dönülüyor…');
+        };
         return {
           width: TRAVEL_CLUB.width,
           height: TRAVEL_CLUB.height,
@@ -1352,13 +1434,18 @@ export function WalkableCampusView({
               action: returnToHall,
             })),
             {
+              id: 'production-travel-lift',
+              name: 'Asansörlü koltuk',
+              prompt: 'Koltuğa oturmak için E',
+              ...TRAVEL_CLUB.lift.approach,
+              action: seatInTravelLift,
+            },
+            {
               id: 'production-travel-map',
               name: 'Rota Aksaray',
-              prompt: 'Rota Aksaray',
+              prompt: 'Masaya çıkmak için koltuğu kullan',
               ...TRAVEL_CLUB.tableZone,
-              action: () => transitionProductionCenter('Aksaray rotası açılıyor…', () => {
-                navigate(PRODUCTION_TRAVEL_ROUTE, { state: PRODUCTION_TRAVEL_STATE });
-              }),
+              action: () => {},
             },
           ],
         };
@@ -2070,6 +2157,7 @@ export function WalkableCampusView({
       enterProductionCenterScene,
       navigate,
       resetEncounterState,
+      seatInTravelLift,
       transitionProductionCenter,
     ],
   );
@@ -2096,15 +2184,16 @@ export function WalkableCampusView({
     if (!canvas || !container) return;
 
     const config = getSceneConfig(currentScene);
+    const cameraViewport = currentScene === 'production_travel' ? canvas : container;
     const lavender = currentScene === 'courtyard' ? createCourtyardLavenderLayer() : undefined;
     let careerOverlayScaleX = 1;
     let careerOverlayScaleY = 1;
 
     // Canvas boyutunu container ve ekran alanına göre tam uyarla
     const updateCanvasSize = () => {
-      const rect = container.getBoundingClientRect();
-      const rawW = rect.width || container.clientWidth || (typeof window !== 'undefined' ? window.innerWidth : 800);
-      const rawH = rect.height || container.clientHeight || (typeof window !== 'undefined' ? window.innerHeight : 600);
+      const rect = cameraViewport.getBoundingClientRect();
+      const rawW = rect.width || cameraViewport.clientWidth || (typeof window !== 'undefined' ? window.innerWidth : 800);
+      const rawH = rect.height || cameraViewport.clientHeight || (typeof window !== 'undefined' ? window.innerHeight : 600);
       const newW = Math.max(320, Math.round(rawW));
       const newH = Math.max(240, Math.round(rawH));
       careerOverlayScaleX = rawW / newW;
@@ -2277,7 +2366,7 @@ export function WalkableCampusView({
         },
         onRenderEntities: (ctx, player, _camera, npc) => {
           if (currentScene === 'production_travel') {
-            renderTravelClubEntities(ctx, player);
+            renderTravelClubEntities(ctx, player, travelLiftRef.current);
           } else if (isProductionCenterScene(currentScene)) {
             drawCharacter(ctx, player, 'idle');
           } else if (currentScene === 'sultanhani_inner') {
@@ -2475,6 +2564,9 @@ export function WalkableCampusView({
     if (isProductionCenterScene(currentScene)) {
       engine.player.direction = productionArrivalRef.current.direction;
     }
+    if (currentScene === 'production_travel' && travelLiftRef.current.phase !== 'standing') {
+      engine.setInputDisabled(true);
+    }
     engine.start();
     if (
       (currentScene === 'courtyard' && spawnPos === COURTYARD_GATE_ARRIVAL) ||
@@ -2557,7 +2649,7 @@ export function WalkableCampusView({
           }
         }
       });
-      ro.observe(container);
+      ro.observe(cameraViewport);
     }
 
     window.addEventListener('resize', updateCanvasSize);
@@ -2684,7 +2776,9 @@ export function WalkableCampusView({
     }
   };
 
+  const isTravelLiftOccupied = currentScene === 'production_travel' && travelLift.phase !== 'standing';
   const isEncounterLocked =
+    isTravelLiftOccupied ||
     (currentScene === 'sultanhani_square' &&
       encounterPhase !== 'ARRIVAL' &&
       encounterPhase !== 'APPROACH' &&
@@ -2705,12 +2799,18 @@ export function WalkableCampusView({
       data-encounter-phase={encounterPhase}
       data-inner-phase={innerFlowState.stepPhase}
       data-vr-state={vrState}
-      className="relative w-full h-dvh bg-[var(--campus-canvas)] overflow-hidden select-none"
+      className={'relative w-full h-dvh bg-[var(--campus-canvas)] overflow-hidden select-none' +
+        (isTravelLiftOccupied
+          ? ' [--travel-lift-panel-height:calc(6.5rem_+_env(safe-area-inset-bottom,0px))] [--travel-lift-panel-width:clamp(8rem,22vw,11rem)]'
+          : '')}
     >
       <canvas
         ref={canvasRef}
         data-testid="walkable-canvas"
-        className="w-full h-full block cursor-crosshair touch-none"
+        className={'block cursor-crosshair touch-none ' + (isTravelLiftOccupied
+          ? 'w-full h-[calc(100%_-_var(--travel-lift-panel-height))] landscape:h-full landscape:w-[calc(100%_-_var(--travel-lift-panel-width))]' +
+            ' [@media(orientation:portrait)_and_(max-height:620px)]:mt-24 [@media(orientation:portrait)_and_(max-height:620px)]:h-[calc(100%_-_var(--travel-lift-panel-height)_-_6rem)]'
+          : 'w-full h-full')}
       />
 
       {currentScene === 'discovery_classroom' && (
@@ -2756,6 +2856,7 @@ export function WalkableCampusView({
         unreachableMessage={unreachableMessage}
         currentScene={currentScene}
         isEncounterLocked={isEncounterLocked}
+        travelLift={isTravelLiftOccupied ? { phase: travelLift.phase, operate: operateTravelLift } : undefined}
       />
 
       {currentScene === 'discovery_architect' && (

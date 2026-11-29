@@ -1,6 +1,10 @@
 
 import type { BoundingBox, Position, SceneObstacle } from '@/src/features/walkable/types';
 
+export type TravelClubLiftState =
+  | { phase: 'standing' | 'seated' | 'raised' }
+  | { phase: 'raising' | 'lowering'; startedAt: number };
+
 const PHOTO_SCALE = 0.4;
 
 function fromPhoto(x: number, y: number): Position {
@@ -41,6 +45,15 @@ export const TRAVEL_CLUB = {
   cameraFrame: frame,
   spawn: fromPhoto(650, 1683),
   tableZone: { ...fromPhoto(745, 1718), radius: 28 },
+  lift: {
+    base: fromPhoto(805, 1760),
+    baseRadiusX: 18,
+    baseRadiusY: 6,
+    approach: { ...fromPhoto(825, 1702), radius: 34 },
+    dismount: fromPhoto(704, 1682),
+    travel: 102,
+    durationMs: 1500,
+  },
   exits: [
     { id: 'production-room-exit', ...fromPhoto(525, 1736), radius: 36 },
     { id: 'production-room-exit-right', ...fromPhoto(1850, 1736), radius: 36 },
@@ -57,6 +70,7 @@ export const TRAVEL_CLUB_FLOOR = outline([
 ]);
 
 const { center, radiusX, radiusY } = TRAVEL_CLUB.tableGround;
+const { lift } = TRAVEL_CLUB;
 
 export const TRAVEL_CLUB_OBSTACLES: SceneObstacle[] = [
   box('travel-back-wall-left', 'Arka duvar', 0, 0, 965, 1021),
@@ -72,4 +86,5 @@ export const TRAVEL_CLUB_OBSTACLES: SceneObstacle[] = [
   ])),
   obstacle('travel-table-clearance', 'Rota masasının çevresi', ellipse(center, radiusX, radiusY)),
   obstacle('travel-table-base', 'Rota masası kaidesi', ellipse(fromPhoto(1184, 1777), 271 * PHOTO_SCALE, 150 * PHOTO_SCALE)),
+  obstacle('travel-lift-footprint', 'Asansörlü koltuk', ellipse(lift.base, lift.baseRadiusX, lift.baseRadiusY)),
 ];

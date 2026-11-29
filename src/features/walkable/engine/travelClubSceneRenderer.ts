@@ -1,5 +1,5 @@
 
-import { TRAVEL_CLUB } from '@/src/data/travelClub';
+import { TRAVEL_CLUB, type TravelClubLiftState } from '@/src/data/travelClub';
 import { getLoadedAsset } from './assetLoader';
 import { drawCharacter } from './characterRenderer';
 import type { PlayerCharacter } from '../types';
@@ -75,11 +75,7 @@ export function renderTravelClubBackground(ctx: CanvasRenderingContext2D) {
   }
 }
 
-export function renderTravelClubEntities(ctx: CanvasRenderingContext2D, player: PlayerCharacter) {
-  const image = getLoadedAsset(TRAVEL_CLUB.image);
-  if (!image) return;
-
-  const feetY = player.y + TRAVEL_CLUB.feetOffset;
+function drawStandingStudent(ctx: CanvasRenderingContext2D, player: PlayerCharacter, feetY: number) {
   const depth = Math.max(0, Math.min(1,
     (feetY - TRAVEL_CLUB.farFloorY) / (TRAVEL_CLUB.nearFloorY - TRAVEL_CLUB.farFloorY),
   ));
@@ -90,14 +86,136 @@ export function renderTravelClubEntities(ctx: CanvasRenderingContext2D, player: 
   ctx.scale(scale, scale);
   drawCharacter(ctx, { ...player, x: 0, y: -TRAVEL_CLUB.feetOffset }, 'idle');
   ctx.restore();
+}
+
+function liftHeight(state: TravelClubLiftState): number {
+  const { travel, durationMs } = TRAVEL_CLUB.lift;
+  if (state.phase === 'raising' || state.phase === 'lowering') {
+    const t = Math.min(1, Math.max(0, (performance.now() - state.startedAt) / durationMs));
+    const eased = t * t * (3 - 2 * t);
+    return travel * (state.phase === 'raising' ? eased : 1 - eased);
+  }
+  return state.phase === 'raised' ? travel : 0;
+}
+
+function drawSteelColumn(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  top: number,
+  bottom: number,
+) {
+  const x = -width / 2;
+  const steel = ctx.createLinearGradient(x, 0, -x, 0);
+  steel.addColorStop(0, '#424c52');
+  steel.addColorStop(0.39, '#8f999c');
+  steel.addColorStop(0.69, '#d9dcda');
+  steel.addColorStop(1, '#737975');
+  ctx.fillStyle = steel;
+  ctx.beginPath();
+  ctx.roundRect(x, top, width, bottom - top, 2);
+  ctx.fill();
+}
+
+let riderCanvas: HTMLCanvasElement | undefined;
+
+function drawRider(ctx: CanvasRenderingContext2D, player: PlayerCharacter, seatY: number) {
+  if (!riderCanvas) {
+    riderCanvas = document.createElement('canvas');
+    riderCanvas.width = 72;
+    riderCanvas.height = 46;
+  }
+  const riderCtx = riderCanvas.getContext('2d');
+  if (!riderCtx) return;
+  riderCtx.clearRect(0, 0, riderCanvas.width, riderCanvas.height);
+  // Mevcut arka görünümün gövdesi. Bacakları oturak ve yan destekler örter.
+  drawCharacter(riderCtx, { ...player, x: 36, y: 46, direction: 'up', state: 'idle' }, 'idle');
+  ctx.drawImage(riderCanvas, -34, seatY - 41, 68, 43);
+}
+
+function drawLift(
+  ctx: CanvasRenderingContext2D,
+  player: PlayerCharacter,
+  state: TravelClubLiftState,
+) {
+  const { base, baseRadiusX, baseRadiusY } = TRAVEL_CLUB.lift;
+  const height = liftHeight(state);
+  const seatY = -27 - height;
+
+  ctx.save();
+  ctx.translate(base.x, base.y);
+
+  ctx.beginPath();
+  ctx.ellipse(-3, 2, baseRadiusX + 5, baseRadiusY + 4, 0, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(18, 23, 27, 0.28)';
+  ctx.fill();
+
+  ctx.beginPath();
+  ctx.ellipse(0, 1, baseRadiusX, baseRadiusY, 0, 0, Math.PI * 2);
+  ctx.fillStyle = '#41494e';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(0, -2, baseRadiusX, baseRadiusY - 1, 0, 0, Math.PI * 2);
+  ctx.fillStyle = '#869093';
+  ctx.fill();
+  ctx.strokeStyle = '#7ad4ce';
+  ctx.lineWidth = 1.3;
+  ctx.stroke();
+
+  drawSteelColumn(ctx, 8, seatY + 4, -9 - height * 0.48);
+  drawSteelColumn(ctx, 12, -18 - height * 0.48, -7);
+  drawSteelColumn(ctx, 17, -15, -3);
+
+  // Oturak, çelik taşıyıcı ve yumuşak yan destekler.
+  ctx.beginPath();
+  ctx.ellipse(0, seatY + 2, 23, 8.5, 0, 0, Math.PI * 2);
+  ctx.fillStyle = '#3e5055';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(0, seatY - 2, 21, 8, 0, 0, Math.PI * 2);
+  ctx.fillStyle = '#688786';
+  ctx.fill();
+
+  if (state.phase !== 'standing') drawRider(ctx, player, seatY);
+
+  const cushion = ctx.createLinearGradient(-21, seatY, 21, seatY + 8);
+  cushion.addColorStop(0, '#3a5559');
+  cushion.addColorStop(0.62, '#617d7c');
+  cushion.addColorStop(1, '#91a8a2');
+  ctx.fillStyle = cushion;
+  ctx.beginPath();
+  ctx.roundRect(-21, seatY - 1, 42, 10, 4);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.roundRect(-25, seatY - 12, 8, 17, 3);
+  ctx.roundRect(17, seatY - 12, 8, 17, 3);
+  ctx.fill();
+  ctx.restore();
+}
+
+export function renderTravelClubEntities(
+  ctx: CanvasRenderingContext2D,
+  player: PlayerCharacter,
+  lift: TravelClubLiftState,
+) {
+  const image = getLoadedAsset(TRAVEL_CLUB.image);
+  if (!image) return;
+
+  const feetY = player.y + TRAVEL_CLUB.feetOffset;
+  const standing = lift.phase === 'standing';
+  const inFrontOfLift = feetY > TRAVEL_CLUB.lift.base.y + TRAVEL_CLUB.lift.baseRadiusY;
+  if (standing && !inFrontOfLift) drawStandingStudent(ctx, player, feetY);
 
   const { center, radiusX, radiusY } = TRAVEL_CLUB.tableGround;
   const xDistance = (player.x - center.x) / radiusX;
   const frontAtPlayer = center.y + radiusY * Math.sqrt(Math.max(0, 1 - xDistance * xDistance));
-  if (feetY > frontAtPlayer) return;
+  if (standing && feetY <= frontAtPlayer) {
+    const foreground = getForeground(image);
+    if (foreground) {
+      const ratio = TRAVEL_CLUB.width / TRAVEL_CLUB.photoWidth;
+      ctx.drawImage(foreground, TABLE_CROP.x * ratio, TABLE_CROP.y * ratio, TABLE_CROP.width * ratio, TABLE_CROP.height * ratio);
+    }
+  }
 
-  const foreground = getForeground(image);
-  if (!foreground) return;
-  const ratio = TRAVEL_CLUB.width / TRAVEL_CLUB.photoWidth;
-  ctx.drawImage(foreground, TABLE_CROP.x * ratio, TABLE_CROP.y * ratio, TABLE_CROP.width * ratio, TABLE_CROP.height * ratio);
+  drawLift(ctx, player, lift);
+  if (standing && inFrontOfLift) drawStandingStudent(ctx, player, feetY);
 }
