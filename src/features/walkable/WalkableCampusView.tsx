@@ -82,6 +82,13 @@ import {
 } from './engine/pilotApronSceneRenderer';
 import { ArchitectExperienceView } from './components/ArchitectExperienceView';
 import { preloadArchitectAssets } from './engine/architectPavilionRenderer';
+import { FIREFIGHTER_STATION } from '@/src/data/firefighterStationContent';
+import {
+  FIREFIGHTER_STATION_OBSTACLES,
+  preloadFirefighterStation,
+  renderFirefighterStationActors,
+  renderFirefighterStationBackground,
+} from './engine/firefighterStationSceneRenderer';
 import { VeterinaryClinicOverlay } from './components/VeterinaryClinicOverlay';
 import {
   VETERINARY_ADULTS_ATLAS,
@@ -164,6 +171,7 @@ export interface WalkableCampusViewProps {
     | 'discovery_vet'
     | 'discovery_pilot'
     | 'discovery_architect'
+    | 'discovery_firefighter'
     | 'observatory_classroom'
     | 'sultanhani_square'
     | 'sultanhani_inner'
@@ -963,7 +971,7 @@ export function WalkableCampusView({
     setVrState('CLASS_IDLE');
   }, []);
 
-  const transitionClinicVisit = useCallback((target: 'discovery_doctor' | 'discovery_vet' | 'discovery_pilot' | 'discovery_architect' | 'discovery_classroom') => {
+  const transitionClinicVisit = useCallback((target: 'discovery_doctor' | 'discovery_vet' | 'discovery_pilot' | 'discovery_architect' | 'discovery_firefighter' | 'discovery_classroom') => {
     if (vrTransitionLockRef.current) return;
     vrTransitionLockRef.current = true;
     const entering = target !== 'discovery_classroom';
@@ -977,6 +985,7 @@ export function WalkableCampusView({
     }
     if (target === 'discovery_pilot') preloadPilotExperience();
     if (target === 'discovery_architect') preloadArchitectAssets();
+    if (target === 'discovery_firefighter') preloadFirefighterStation();
     if (!entering) {
       cancelDoctorSpeech();
       cancelVetVoice();
@@ -1000,12 +1009,15 @@ export function WalkableCampusView({
             ? 'Kaptanla havaalanında buluşuyorsun…'
             : target === 'discovery_architect'
               ? 'Köşk tasarım alanına gidiyorsun…'
-              : 'Gözlüğünü çıkarıp sınıfa dönüyorsun…',
+              : target === 'discovery_firefighter'
+                ? FIREFIGHTER_STATION.transitionMessage
+                : 'Gözlüğünü çıkarıp sınıfa dönüyorsun…',
     );
     setVrState(target === 'discovery_doctor' ? 'DOCTOR_VISIT'
       : target === 'discovery_vet' ? 'VETERINARY_VISIT'
         : target === 'discovery_pilot' ? 'PILOT_VISIT'
-          : target === 'discovery_architect' ? 'ARCHITECT_VISIT' : 'CLASS_RETURN');
+          : target === 'discovery_architect' ? 'ARCHITECT_VISIT'
+            : target === 'discovery_firefighter' ? 'FIREFIGHTER_VISIT' : 'CLASS_RETURN');
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (target === 'discovery_vet') vetReducedMotionRef.current = Boolean(reducedMotion);
     if (target === 'discovery_pilot') pilotReducedMotion.current = Boolean(reducedMotion);
@@ -1086,7 +1098,8 @@ export function WalkableCampusView({
       career?.sceneId === 'discovery_doctor' ||
       career?.sceneId === 'discovery_vet' ||
       career?.sceneId === 'discovery_pilot' ||
-      career?.sceneId === 'discovery_architect'
+      career?.sceneId === 'discovery_architect' ||
+      career?.sceneId === 'discovery_firefighter'
     ) {
       transitionClinicVisit(career.sceneId);
       return;
@@ -1295,7 +1308,8 @@ export function WalkableCampusView({
       currentScene !== 'discovery_doctor' &&
       currentScene !== 'discovery_vet' &&
       currentScene !== 'discovery_pilot' &&
-      currentScene !== 'discovery_architect'
+      currentScene !== 'discovery_architect' &&
+      currentScene !== 'discovery_firefighter'
     ) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -1363,6 +1377,15 @@ export function WalkableCampusView({
         };
       }
 
+      if (scene === 'discovery_firefighter') {
+        return {
+          width: FIREFIGHTER_STATION.width,
+          height: FIREFIGHTER_STATION.height,
+          playerSpawn: FIREFIGHTER_STATION.spawn,
+          obstacles: FIREFIGHTER_STATION_OBSTACLES,
+          interactiveZones: [],
+        };
+      }
       if (scene === 'discovery_architect') {
         return {
           width: 960,
@@ -2083,7 +2106,9 @@ export function WalkableCampusView({
                       ? PILOT_APRON.spawn
                       : currentScene === 'discovery_architect'
                         ? { x: 480, y: 520 }
-                        : currentScene === 'classroom'
+                        : currentScene === 'discovery_firefighter'
+                          ? FIREFIGHTER_STATION.spawn
+                          : currentScene === 'classroom'
                         ? lastClassroomPosRef.current
                         : lastCourtyardPosRef.current;
 
@@ -2192,6 +2217,8 @@ export function WalkableCampusView({
           } else if (currentScene === 'discovery_architect') {
             ctx.fillStyle = '#a9d7f0';
             ctx.fillRect(0, 0, config.width, config.height);
+          } else if (currentScene === 'discovery_firefighter') {
+            renderFirefighterStationBackground(ctx);
           } else if (currentScene === 'discovery_vet') {
             renderVeterinaryClinicBackground(ctx);
           } else if (currentScene === 'discovery_doctor') {
@@ -2227,6 +2254,8 @@ export function WalkableCampusView({
             renderPilotApronActors(ctx, player, npc, pilotReducedMotion.current);
           } else if (currentScene === 'discovery_architect') {
             // Parça 1 kendi tek requestAnimationFrame döngüsüyle ArchitectExperienceView içinde çizilir
+          } else if (currentScene === 'discovery_firefighter') {
+            renderFirefighterStationActors(ctx, player, prefersReducedMotionRef.current);
           } else if (currentScene === 'discovery_vet') {
             renderVeterinaryClinicEntities(
               ctx, player, npc, readVetScene(), vetBubbleRef.current, vetCareLayerRef.current,
@@ -2320,7 +2349,7 @@ export function WalkableCampusView({
           }
         },
         onNpcProximityChange: ({ inRange, screenPos, studentScreenPos }) => {
-          if (currentScene === 'discovery_vet' || currentScene === 'discovery_pilot' || currentScene === 'discovery_architect') return;
+          if (currentScene === 'discovery_vet' || currentScene === 'discovery_pilot' || currentScene === 'discovery_architect' || currentScene === 'discovery_firefighter') return;
           setNpcAnchorPos(screenPos);
           if (studentScreenPos) {
             setStudentAnchorPos(studentScreenPos);
@@ -2371,6 +2400,8 @@ export function WalkableCampusView({
           } else if (currentScene === 'discovery_architect') {
             ctx.fillStyle = '#a9d7f0';
             ctx.fillRect(0, 0, config.width, config.height);
+          } else if (currentScene === 'discovery_firefighter') {
+            renderFirefighterStationBackground(ctx);
           } else if (currentScene === 'discovery_vet') {
             renderVeterinaryClinicBackground(ctx);
           } else if (currentScene === 'discovery_doctor') {
@@ -2412,6 +2443,7 @@ export function WalkableCampusView({
       currentScene === 'discovery_vet' ||
       currentScene === 'discovery_pilot' ||
       currentScene === 'discovery_architect' ||
+      currentScene === 'discovery_firefighter' ||
       currentScene === 'observatory_classroom' ||
       (currentScene === 'sultanhani_square' && sultanhaniSquareEntryRef.current !== 'courtyard-exit') ||
       currentScene === 'sultanhani_inner'
@@ -2663,7 +2695,8 @@ export function WalkableCampusView({
           currentScene === 'discovery_doctor' ||
           currentScene === 'discovery_vet' ||
           currentScene === 'discovery_pilot' ||
-          currentScene === 'discovery_architect'
+          currentScene === 'discovery_architect' ||
+          currentScene === 'discovery_firefighter'
             ? handleExitClinic
             : currentScene === 'discovery_moon'
               ? handleRemoveGlasses

@@ -42,6 +42,7 @@ interface WalkableControlsOverlayProps {
     | 'discovery_vet'
     | 'discovery_pilot'
     | 'discovery_architect'
+    | 'discovery_firefighter'
     | 'observatory_classroom'
     | 'sultanhani_square'
     | 'sultanhani_inner'
@@ -100,7 +101,7 @@ export function WalkableControlsOverlay({
           <span className="text-xs sm:text-sm font-bold text-[var(--seljuk-navy)]">
             {isProductionScene
               ? currentScene === 'production_center' ? PRODUCTION_CENTER_TITLE : PRODUCTION_ROOMS[currentScene].name
-              : currentScene === 'discovery_pilot' ? 'Pilot · Gökyüzünde İlk Görevim' : currentScene === 'discovery_architect' ? 'Mimar · Köşkü Tamamla' : currentScene === 'courtyard'
+              : currentScene === 'discovery_pilot' ? 'Pilot · Gökyüzünde İlk Görevim' : currentScene === 'discovery_architect' ? 'Mimar · Köşkü Tamamla' : currentScene === 'discovery_firefighter' ? 'İtfaiyeci · İtfaiye İstasyonu' : currentScene === 'courtyard'
               ? 'Yürünebilir Kampüs Avlusu'
               : currentScene === 'classroom'
                 ? 'İngilizce Sınıfı'
@@ -179,7 +180,7 @@ export function WalkableControlsOverlay({
           )}
 
           {/* Ay Görevi Sahnesindeyken Gözlüğü Çıkar Düğmesi */}
-          {(currentScene === 'discovery_moon' || currentScene === 'discovery_doctor' || currentScene === 'discovery_vet' || currentScene === 'discovery_pilot') && onExitClassroom && (
+          {(currentScene === 'discovery_moon' || currentScene === 'discovery_doctor' || currentScene === 'discovery_vet' || currentScene === 'discovery_pilot' || currentScene === 'discovery_firefighter') && onExitClassroom && (
             <button
               type="button"
               onClick={onExitClassroom}
@@ -316,7 +317,7 @@ export function WalkableControlsOverlay({
       )}
 
       {/* Ulaşılamayan nokta veya etkileşim bildirimi */}
-      <div className={currentScene === 'discovery_classroom' || currentScene === 'discovery_doctor' || currentScene === 'discovery_vet' || currentScene === 'discovery_pilot' || currentScene === 'discovery_architect'
+      <div className={currentScene === 'discovery_classroom' || currentScene === 'discovery_doctor' || currentScene === 'discovery_vet' || currentScene === 'discovery_pilot' || currentScene === 'discovery_architect' || currentScene === 'discovery_firefighter'
         ? 'absolute inset-x-3 bottom-[24dvh] flex flex-col items-center gap-2'
         : 'flex flex-col items-center gap-2'}>
         {unreachableMessage && (
