@@ -7,12 +7,13 @@ import {
   type ProductionCenterScene,
 } from '@/src/data/productionCenter';
 
+type ArchitecturalScene = Exclude<ProductionCenterScene, 'production_travel'>;
 type Point = readonly [number, number];
 type Motif = (typeof PRODUCTION_ROOMS)[keyof typeof PRODUCTION_ROOMS]['motif'];
 
 const { width, height, floorY, sideWallWidth: west } = PRODUCTION_CENTER;
 const east = width - west;
-const sceneLayers = new Map<ProductionCenterScene, { canvas: HTMLCanvasElement; compact: boolean }>();
+const sceneLayers = new Map<ArchitecturalScene, { canvas: HTMLCanvasElement; compact: boolean }>();
 
 function polygon(ctx: CanvasRenderingContext2D, points: readonly Point[], fill: string | CanvasGradient) {
   ctx.beginPath();
@@ -328,7 +329,7 @@ function drawMotif(ctx: CanvasRenderingContext2D, motif: Motif, x: number, y: nu
   ctx.restore();
 }
 
-function drawSpace(ctx: CanvasRenderingContext2D, scene: ProductionCenterScene, compact: boolean) {
+function drawSpace(ctx: CanvasRenderingContext2D, scene: ArchitecturalScene, compact: boolean) {
   const isHall = scene === 'production_center';
   drawSkylight(ctx);
   drawStoneCourse(ctx, west, 621, east - west, floorY - 621);
@@ -370,21 +371,12 @@ function drawSpace(ctx: CanvasRenderingContext2D, scene: ProductionCenterScene, 
   ctx.fillStyle = '#352418';
   ctx.font = 'bold 13px Georgia, "Times New Roman", serif';
   ctx.textAlign = 'center';
-  if (scene !== 'production_travel') {
-    ctx.fillText(PRODUCTION_ROOM_PENDING, 0, compact ? 748 : 698);
-  }
+  ctx.fillText(PRODUCTION_ROOM_PENDING, 0, compact ? 748 : 698);
   ctx.restore();
   drawPortal(ctx, PRODUCTION_CENTER.roomExit.x, 0, ['Salona Dön'], compact);
-  if (scene === 'production_travel') {
-    drawMotif(ctx, 'map', PRODUCTION_CENTER.travelMap.x, 774, 2.2);
-    ctx.fillStyle = '#352418';
-    ctx.font = 'bold 12px Georgia, "Times New Roman", serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('Rota Aksaray', PRODUCTION_CENTER.travelMap.x, 813);
-  }
 }
 
-export function renderProductionCenterBackground(ctx: CanvasRenderingContext2D, scene: ProductionCenterScene) {
+export function renderProductionCenterBackground(ctx: CanvasRenderingContext2D, scene: ArchitecturalScene) {
   const zoom = ctx.getTransform().d;
   const compact = ctx.canvas.width > ctx.canvas.height && ctx.canvas.height / Math.max(zoom, 0.01) < 310;
   let layer = sceneLayers.get(scene);

@@ -317,7 +317,9 @@ export function WalkableControlsOverlay({
       )}
 
       {/* Ulaşılamayan nokta veya etkileşim bildirimi */}
-      <div className={currentScene === 'discovery_classroom' || currentScene === 'discovery_doctor' || currentScene === 'discovery_vet' || currentScene === 'discovery_pilot' || currentScene === 'discovery_architect' || currentScene === 'discovery_firefighter'
+      <div className={currentScene === 'production_travel'
+        ? 'absolute bottom-3 right-3 flex max-w-[calc(100%_-_10rem)] flex-col items-end gap-2 sm:bottom-16 sm:max-w-xs [@media(orientation:landscape)_and_(max-height:360px)]:bottom-[4.5rem]'
+        : currentScene === 'discovery_classroom' || currentScene === 'discovery_doctor' || currentScene === 'discovery_vet' || currentScene === 'discovery_pilot' || currentScene === 'discovery_architect' || currentScene === 'discovery_firefighter'
         ? 'absolute inset-x-3 bottom-[24dvh] flex flex-col items-center gap-2'
         : 'flex flex-col items-center gap-2'}>
         {unreachableMessage && (
@@ -421,7 +423,7 @@ export function WalkableControlsOverlay({
         </div>
 
         {/* Sağ Alt / Masaüstü Yardımcı İpucu */}
-        <div className="hidden sm:flex pointer-events-auto items-center gap-2 bg-[var(--campus-surface)]/90 backdrop-blur-xs px-4 py-2 rounded-xl border border-[var(--campus-border)] text-xs text-[var(--campus-ink-muted)]">
+        <div className={'hidden sm:flex pointer-events-auto items-center gap-2 bg-[var(--campus-surface)]/90 backdrop-blur-xs px-4 py-2 rounded-xl border border-[var(--campus-border)] text-xs text-[var(--campus-ink-muted)]' + (currentScene === 'production_travel' ? ' ml-auto' : '')}>
           <HelpCircle className="w-4 h-4 text-[var(--seljuk-teal)]" />
           <span>
             <strong className="text-[var(--seljuk-navy)]">Yön Tuşları</strong> veya{' '}

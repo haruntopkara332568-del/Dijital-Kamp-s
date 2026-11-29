@@ -12,6 +12,23 @@ export const DEFAULT_HITBOX: HitboxConfig = {
   offsetY: 6,
 };
 
+// Saat yönündeki dışbükey çokgenlerde kenarların iç tarafı pozitif çapraz çarpıma sahiptir.
+function polygonEdgeDistance(
+  from: Position,
+  to: Position,
+  left: number,
+  right: number,
+  top: number,
+  bottom: number,
+  nearest: boolean,
+): number {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const x = (dy > 0) === nearest ? right : left;
+  const y = (dx > 0) === nearest ? top : bottom;
+  return dx * (y - from.y) - dy * (x - from.x);
+}
+
 /**
  * Verilen noktanın sahne sınırları veya engellerle çakışıp çakışmadığını denetler.
  */
@@ -22,6 +39,7 @@ export function isPositionBlocked(
   sceneWidth: number,
   sceneHeight: number,
   hitbox: HitboxConfig = DEFAULT_HITBOX,
+  walkableArea?: readonly Position[],
 ): boolean {
   const left = x - hitbox.width / 2;
   const right = x + hitbox.width / 2;
@@ -33,14 +51,23 @@ export function isPositionBlocked(
     return true;
   }
 
-  // Sahne engelleri (AABB)
+  if (walkableArea?.some((point, i) => polygonEdgeDistance(
+    point, walkableArea[(i + 1) % walkableArea.length], left, right, top, bottom, true,
+  ) < 0)) {
+    return true;
+  }
+
+  // Önce sınırlayıcı dikdörtgeni, varsa ardından ayak izinin kenarlarını denetle.
   for (let i = 0; i < obstacles.length; i++) {
     const obs = obstacles[i];
     if (
       right > obs.x &&
       left < obs.x + obs.width &&
       bottom > obs.y &&
-      top < obs.y + obs.height
+      top < obs.y + obs.height &&
+      (!obs.polygon || obs.polygon.every((point, i, points) => polygonEdgeDistance(
+        point, points[(i + 1) % points.length], left, right, top, bottom, false,
+      ) > 0))
     ) {
       return true;
     }
@@ -60,6 +87,7 @@ export function hasLineOfSight(
   sceneHeight: number,
   hitbox: HitboxConfig = DEFAULT_HITBOX,
   stepSize: number = 6,
+  walkableArea?: readonly Position[],
 ): boolean {
   const dx = p2.x - p1.x;
   const dy = p2.y - p1.y;
@@ -73,7 +101,7 @@ export function hasLineOfSight(
     const sampleX = p1.x + dx * t;
     const sampleY = p1.y + dy * t;
 
-    if (isPositionBlocked(sampleX, sampleY, obstacles, sceneWidth, sceneHeight, hitbox)) {
+    if (isPositionBlocked(sampleX, sampleY, obstacles, sceneWidth, sceneHeight, hitbox, walkableArea)) {
       return false;
     }
   }
@@ -101,10 +129,10 @@ export function findPath(
   hitbox: HitboxConfig = DEFAULT_HITBOX,
   gridSize: number = 25,
 ): Position[] | null {
-  const { obstacles, width: sceneW, height: sceneH } = config;
+  const { obstacles, width: sceneW, height: sceneH, walkableArea } = config;
 
   // 1. Hedef nokta engelin içindeyse veya sahne dışındaysa doğrudan ulaşılamaz kabul et
-  if (isPositionBlocked(goal.x, goal.y, obstacles, sceneW, sceneH, hitbox)) {
+  if (isPositionBlocked(goal.x, goal.y, obstacles, sceneW, sceneH, hitbox, walkableArea)) {
     return null;
   }
 
@@ -114,7 +142,7 @@ export function findPath(
   }
 
   // 3. Doğrudan görüş hattı varsa arama yapmadan düz rota dön (0ms hızlı yol)
-  if (hasLineOfSight(start, goal, obstacles, sceneW, sceneH, hitbox, 6)) {
+  if (hasLineOfSight(start, goal, obstacles, sceneW, sceneH, hitbox, 6, walkableArea)) {
     return [goal];
   }
 
@@ -187,7 +215,7 @@ export function findPath(
       rawPath[rawPath.length - 1] = goal;
 
       // String pulling ile yolu pürüzsüzleştir
-      return smoothPath(start, rawPath, obstacles, sceneW, sceneH, hitbox);
+      return smoothPath(start, rawPath, obstacles, sceneW, sceneH, hitbox, walkableArea);
     }
 
     const currentKey = key(current.gx, current.gy);
@@ -207,7 +235,7 @@ export function findPath(
       const worldY = ngy * gridSize + gridSize / 2;
 
       // Çarpışma kontrolü
-      if (isPositionBlocked(worldX, worldY, obstacles, sceneW, sceneH, hitbox)) {
+      if (isPositionBlocked(worldX, worldY, obstacles, sceneW, sceneH, hitbox, walkableArea)) {
         closedSet.add(neighborKey);
         continue;
       }
@@ -222,6 +250,7 @@ export function findPath(
           sceneW,
           sceneH,
           hitbox,
+          walkableArea,
         );
         const side2Blocked = isPositionBlocked(
           ngx * gridSize + gridSize / 2,
@@ -230,6 +259,7 @@ export function findPath(
           sceneW,
           sceneH,
           hitbox,
+          walkableArea,
         );
         if (side1Blocked || side2Blocked) {
           continue; // Komşu eksenlerden en az biri engelliyse köşeyi kesme!
@@ -269,6 +299,7 @@ function smoothPath(
   sceneWidth: number,
   sceneHeight: number,
   hitbox: HitboxConfig,
+  walkableArea?: readonly Position[],
 ): Position[] {
   if (waypoints.length <= 1) return waypoints;
 
@@ -280,7 +311,7 @@ function smoothPath(
     // Mümkün olan en uzak doğrudan görüş hattı olan noktayı bul
     let furthest = currentIndex;
     for (let j = waypoints.length - 1; j > currentIndex; j--) {
-      if (hasLineOfSight(currentPos, waypoints[j], obstacles, sceneWidth, sceneHeight, hitbox)) {
+      if (hasLineOfSight(currentPos, waypoints[j], obstacles, sceneWidth, sceneHeight, hitbox, 6, walkableArea)) {
         furthest = j;
         break;
       }

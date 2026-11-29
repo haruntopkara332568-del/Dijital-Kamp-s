@@ -37,6 +37,8 @@ export interface InteractiveZone {
 }
 
 export interface SceneObstacle extends BoundingBox {
+  /** İsteğe bağlı, saat yönünde tanımlanmış dışbükey ayak izi. */
+  polygon?: readonly Position[];
   id: string;
   name: string;
 }
@@ -46,6 +48,10 @@ export interface WalkableSceneConfig {
   height: number;
   playerSpawn: Position;
   obstacles: SceneObstacle[];
+  /** Saat yönündeki dışbükey yürüyüş alanı. Karakterin çarpışma kutusu bütünüyle içeride kalır. */
+  walkableArea?: readonly Position[];
+  /** Önemli oda öğelerini aynı oranda gösteren kamera kadrajı. */
+  cameraFrame?: BoundingBox;
   interactiveZones: InteractiveZone[];
   npc?: Omit<SceneNpcConfig, 'scene'> & { scene: SceneNpcConfig['scene'] | 'discovery_vet' | 'discovery_pilot' };
   npcInitialDirection?: CharacterDirection;

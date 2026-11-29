@@ -8,7 +8,7 @@ import type {
   WalkableSceneConfig,
 } from '../types';
 import { drawCharacter } from './characterRenderer';
-import { findPath, DEFAULT_HITBOX } from './pathfinding';
+import { findPath, DEFAULT_HITBOX, isPositionBlocked } from './pathfinding';
 
 const NPC_APPROACH_REPATH_DISTANCE = 24;
 const COMPANION_REPLAN_DISTANCE = 18;
@@ -482,9 +482,9 @@ export class WalkableCanvasEngine {
     const clickY = (e.clientY - (rect.top || 0)) * scaleY;
 
     // Ekran koordinatını kamera ölçeği (zoom) ve kaydırmasıyla dünya koordinatına çevir
-    const zoom = this.zoom || 1;
-    const worldX = clickX / zoom + this.camera.x;
-    const worldY = clickY / zoom + this.camera.y;
+    const { zoom, offsetX, offsetY } = this.getRenderTransform();
+    const worldX = this.config.cameraFrame ? (clickX - offsetX) / zoom : clickX / zoom + this.camera.x;
+    const worldY = this.config.cameraFrame ? (clickY - offsetY) / zoom : clickY / zoom + this.camera.y;
 
     this.navigateWalkToTarget(worldX, worldY);
   };
@@ -898,36 +898,15 @@ export class WalkableCanvasEngine {
   }
 
   private checkObstacleCollision(x: number, y: number): boolean {
-    const boxW = DEFAULT_HITBOX.width;
-    const boxH = DEFAULT_HITBOX.height;
-    const left = x - boxW / 2;
-    const right = x + boxW / 2;
-    const top = y + DEFAULT_HITBOX.offsetY;
-    const bottom = top + boxH;
-
-    // Sahne sınırları
-    if (left < 0 || right > this.config.width || top < 0 || bottom > this.config.height) {
-      return true;
-    }
-
-    for (let i = 0; i < this.config.obstacles.length; i++) {
-      const obs = this.config.obstacles[i];
-      if (
-        right > obs.x &&
-        left < obs.x + obs.width &&
-        bottom > obs.y &&
-        top < obs.y + obs.height
-      ) {
-        return true;
-      }
-    }
-
-    return false;
+    const { obstacles, width, height, walkableArea } = this.config;
+    return isPositionBlocked(x, y, obstacles, width, height, DEFAULT_HITBOX, walkableArea);
   }
 
   private calculateZoom(): number {
     const w = this.canvas.width || 800;
     const h = this.canvas.height || 600;
+    const frame = this.config.cameraFrame;
+    if (frame) return Math.min(w / frame.width, h / frame.height);
     const minZoom = w >= 1024 ? 0.85 : 1;
     return Math.max(minZoom, w / this.config.width, h / this.config.height);
   }
@@ -936,6 +915,13 @@ export class WalkableCanvasEngine {
     this.zoom = this.calculateZoom();
     const viewportW = this.canvas.width / this.zoom;
     const viewportH = this.canvas.height / this.zoom;
+    const frame = this.config.cameraFrame;
+    if (frame) {
+      const x = this.frameCameraAxis(frame.x + frame.width / 2, viewportW, this.player.x, this.config.width, 34, 34);
+      const y = this.frameCameraAxis(frame.y + frame.height / 2, viewportH, this.player.y, this.config.height, 68, 30);
+      this.moveCameraTo(x, y, instant);
+      return;
+    }
 
     const maxCamX = Math.max(0, this.config.width - viewportW);
     const maxCamY = Math.max(0, this.config.height - viewportH);
@@ -970,14 +956,27 @@ export class WalkableCanvasEngine {
       targetCamY = Math.max(0, Math.min(maxCamY, this.player.y - viewportH / 2));
     }
 
+    this.moveCameraTo(targetCamX, targetCamY, instant);
+  }
+
+  private frameCameraAxis(
+    focus: number, viewport: number, player: number, world: number, leading: number, trailing: number,
+  ): number {
+    if (viewport >= world) return (world - viewport) / 2;
+    const centered = focus - viewport / 2;
+    const following = Math.max(player - viewport + trailing, Math.min(player - leading, centered));
+    return Math.max(0, Math.min(world - viewport, following));
+  }
+
+  private moveCameraTo(x: number, y: number, instant: boolean) {
     if (instant) {
-      this.camera.x = targetCamX;
-      this.camera.y = targetCamY;
+      this.camera.x = x;
+      this.camera.y = y;
     } else {
       // Yumuşak kamera süzülmesi (Smooth camera lerp)
       const lerp = 0.12;
-      this.camera.x += (targetCamX - this.camera.x) * lerp;
-      this.camera.y += (targetCamY - this.camera.y) * lerp;
+      this.camera.x += (x - this.camera.x) * lerp;
+      this.camera.y += (y - this.camera.y) * lerp;
     }
   }
 
@@ -1005,6 +1004,9 @@ export class WalkableCanvasEngine {
 
   private getRenderTransform() {
     const zoom = this.zoom || 1;
+    if (this.config.cameraFrame) {
+      return { zoom, offsetX: -Math.round(this.camera.x * zoom), offsetY: -Math.round(this.camera.y * zoom) };
+    }
     const offsetX = Math.min(
       0,
       Math.max(this.canvas.width - this.config.width * zoom, -Math.round(this.camera.x * zoom)),

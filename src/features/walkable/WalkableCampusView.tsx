@@ -5,6 +5,12 @@ import { WalkableCanvasEngine } from './engine/WalkableCanvasEngine';
 import { drawCharacter } from './engine/characterRenderer';
 import { renderProductionCenterBackground } from './engine/productionCenterSceneRenderer';
 import {
+  preloadTravelClub,
+  renderTravelClubBackground,
+  renderTravelClubEntities,
+} from './engine/travelClubSceneRenderer';
+import { TRAVEL_CLUB, TRAVEL_CLUB_FLOOR, TRAVEL_CLUB_OBSTACLES } from '@/src/data/travelClub';
+import {
   PRODUCTION_CENTER,
   PRODUCTION_CENTER_OBSTACLES,
   PRODUCTION_CENTER_TITLE,
@@ -239,7 +245,9 @@ export function WalkableCampusView({
   const lastDiscoveryClassroomPosRef = useRef<Position>(DISCOVERY_CLASSROOM.playerSpawn);
   const lastObservatoryClassroomPosRef = useRef<Position>(OBSERVATORY_CLASSROOM.playerSpawn);
   const productionArrivalRef = useRef<{ position: Position; direction: CharacterDirection }>({
-    position: initialScene === 'production_center' ? PRODUCTION_CENTER.hallSpawn : PRODUCTION_CENTER.roomSpawn,
+    position: initialScene === 'production_travel' ? TRAVEL_CLUB.spawn
+      : initialScene === 'production_center' ? PRODUCTION_CENTER.hallSpawn
+        : PRODUCTION_CENTER.roomSpawn,
     direction: 'up',
   });
   const lastSultanhaniPosRef = useRef<Position>(SULTANHANI_SQUARE.spawn);
@@ -954,6 +962,7 @@ export function WalkableCampusView({
     direction: CharacterDirection,
     message: string,
   ) => {
+    if (scene === 'production_travel') preloadTravelClub();
     transitionProductionCenter(message, () => {
       productionArrivalRef.current = { position, direction };
       setCurrentScene(scene);
@@ -1324,6 +1333,37 @@ export function WalkableCampusView({
   // Sahneye göre konfigürasyon belirleme
   const getSceneConfig = useCallback(
     (scene: NonNullable<WalkableCampusViewProps['initialScene']>): WalkableSceneConfig => {
+      if (scene === 'production_travel') {
+        const returnToHall = () => enterProductionCenterScene(
+          'production_center', productionDoorReturn(scene), 'right', 'Salona dönülüyor…',
+        );
+        return {
+          width: TRAVEL_CLUB.width,
+          height: TRAVEL_CLUB.height,
+          playerSpawn: productionArrivalRef.current.position,
+          obstacles: TRAVEL_CLUB_OBSTACLES,
+          walkableArea: TRAVEL_CLUB_FLOOR,
+          cameraFrame: TRAVEL_CLUB.cameraFrame,
+          interactiveZones: [
+            ...TRAVEL_CLUB.exits.map((exit) => ({
+              ...exit,
+              name: 'Salona dön',
+              prompt: 'Salona dön',
+              action: returnToHall,
+            })),
+            {
+              id: 'production-travel-map',
+              name: 'Rota Aksaray',
+              prompt: 'Rota Aksaray',
+              ...TRAVEL_CLUB.tableZone,
+              action: () => transitionProductionCenter('Aksaray rotası açılıyor…', () => {
+                navigate(PRODUCTION_TRAVEL_ROUTE, { state: PRODUCTION_TRAVEL_STATE });
+              }),
+            },
+          ],
+        };
+      }
+
       if (isProductionCenterScene(scene)) {
         const interactiveZones: InteractiveZone[] = [];
         if (scene === 'production_center') {
@@ -1335,7 +1375,12 @@ export function WalkableCampusView({
               prompt: room.name,
               ...PRODUCTION_CENTER.roomExit,
               x: room.x,
-              action: () => enterProductionCenterScene(roomScene, PRODUCTION_CENTER.roomSpawn, 'up', 'Bölüme giriliyor…'),
+              action: () => enterProductionCenterScene(
+                roomScene,
+                roomScene === 'production_travel' ? TRAVEL_CLUB.spawn : PRODUCTION_CENTER.roomSpawn,
+                'up',
+                'Bölüme giriliyor…',
+              ),
             });
           }
           interactiveZones.push({
@@ -1356,17 +1401,6 @@ export function WalkableCampusView({
             ...PRODUCTION_CENTER.roomExit,
             action: () => enterProductionCenterScene('production_center', productionDoorReturn(scene), 'down', 'Salona dönülüyor…'),
           });
-          if (scene === 'production_travel') {
-            interactiveZones.push({
-              id: 'production-travel-map',
-              name: 'Rota Aksaray',
-              prompt: 'Rota Aksaray’ı Aç',
-              ...PRODUCTION_CENTER.travelMap,
-              action: () => transitionProductionCenter('Aksaray rotası açılıyor…', () => {
-                navigate(PRODUCTION_TRAVEL_ROUTE, { state: PRODUCTION_TRAVEL_STATE });
-              }),
-            });
-          }
         }
         return {
           width: PRODUCTION_CENTER.width,
@@ -2180,7 +2214,9 @@ export function WalkableCampusView({
           setTimeout(() => setUnreachableMessage(null), 2500);
         },
         onRenderBackground: (ctx) => {
-          if (isProductionCenterScene(currentScene)) {
+          if (currentScene === 'production_travel') {
+            renderTravelClubBackground(ctx);
+          } else if (isProductionCenterScene(currentScene)) {
             renderProductionCenterBackground(ctx, currentScene);
           } else if (currentScene === 'sultanhani_inner') {
             renderSultanhaniInnerBackground(ctx);
@@ -2240,7 +2276,9 @@ export function WalkableCampusView({
           }
         },
         onRenderEntities: (ctx, player, _camera, npc) => {
-          if (isProductionCenterScene(currentScene)) {
+          if (currentScene === 'production_travel') {
+            renderTravelClubEntities(ctx, player);
+          } else if (isProductionCenterScene(currentScene)) {
             drawCharacter(ctx, player, 'idle');
           } else if (currentScene === 'sultanhani_inner') {
             renderSultanhaniInnerEntities(ctx, player, npc);
@@ -2385,7 +2423,9 @@ export function WalkableCampusView({
           }
         },
         onCustomRender: (ctx) => {
-          if (isProductionCenterScene(currentScene)) {
+          if (currentScene === 'production_travel') {
+            renderTravelClubBackground(ctx);
+          } else if (isProductionCenterScene(currentScene)) {
             renderProductionCenterBackground(ctx, currentScene);
           } else if (currentScene === 'sultanhani_inner') {
             renderSultanhaniInnerBackground(ctx);

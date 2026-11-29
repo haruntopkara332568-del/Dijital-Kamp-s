@@ -16,7 +16,6 @@ export const PRODUCTION_CENTER = {
   courtyardReturn: { x: 700, y: 360 },
   courtyardExit: { x: 480, y: 911, radius: 24 },
   roomExit: { x: 480, y: 840, radius: 32 },
-  travelMap: { x: 600, y: 840, radius: 32 },
 } as const;
 
 export const PRODUCTION_ROOMS = {
