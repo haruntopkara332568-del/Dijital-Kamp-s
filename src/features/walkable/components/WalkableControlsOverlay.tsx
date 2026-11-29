@@ -16,6 +16,12 @@ import {
 import { useOptionalCampus } from '@/src/app/CampusProviders';
 import { FullscreenButton } from '@/src/components/FullscreenButton';
 import { CAMPUS_BUILDING_NAMES } from '@/src/data/brandConfig';
+import {
+  PRODUCTION_CENTER_TITLE,
+  PRODUCTION_ROOMS,
+  isProductionCenterScene,
+  type ProductionCenterScene,
+} from '@/src/data/productionCenter';
 import { STUDENT_AVATARS } from '@/src/types/campus';
 import type { InteractiveZone } from '../types';
 
@@ -38,7 +44,8 @@ interface WalkableControlsOverlayProps {
     | 'discovery_architect'
     | 'observatory_classroom'
     | 'sultanhani_square'
-    | 'sultanhani_inner';
+    | 'sultanhani_inner'
+    | ProductionCenterScene;
   isEncounterLocked?: boolean;
 }
 
@@ -59,6 +66,7 @@ export function WalkableControlsOverlay({
     STUDENT_AVATARS.find((a) => a.id === activeProfile?.avatarId) ?? STUDENT_AVATARS[0];
 
   const [guideMapOpen, setGuideMapOpen] = useState(false);
+  const isProductionScene = isProductionCenterScene(currentScene);
 
   const handlePointerDownDir = (e: React.PointerEvent<HTMLButtonElement>, vx: number, vy: number) => {
     e.preventDefault();
@@ -86,10 +94,13 @@ export function WalkableControlsOverlay({
     <div className="absolute inset-0 pointer-events-none flex flex-col justify-between p-3 sm:p-5 select-none z-20">
       {/* Üst Çubuk: Konum Rozeti, Ses Ayarı ve Rehber Harita (Sınıf seçimi avluda yer almaz) */}
       <header className="flex flex-wrap items-center justify-between gap-2 md:flex-nowrap">
-        <div className="pointer-events-auto flex items-center gap-2 bg-[var(--campus-surface)]/95 backdrop-blur-xs px-3.5 py-1.5 rounded-xl border border-[var(--campus-border)] shadow-xs">
+        <div className={'pointer-events-auto flex items-center gap-2 bg-[var(--campus-surface)]/95 backdrop-blur-xs px-3.5 py-1.5 rounded-xl border border-[var(--campus-border)] shadow-xs' +
+          (isProductionScene ? ' [@media(orientation:landscape)_and_(max-height:360px)]:sr-only' : '')}>
           <Sparkles className="w-4 h-4 text-[var(--seljuk-teal)] shrink-0" aria-hidden="true" />
           <span className="text-xs sm:text-sm font-bold text-[var(--seljuk-navy)]">
-            {currentScene === 'discovery_pilot' ? 'Pilot · Gökyüzünde İlk Görevim' : currentScene === 'discovery_architect' ? 'Mimar · Köşkü Tamamla' : currentScene === 'courtyard'
+            {isProductionScene
+              ? currentScene === 'production_center' ? PRODUCTION_CENTER_TITLE : PRODUCTION_ROOMS[currentScene].name
+              : currentScene === 'discovery_pilot' ? 'Pilot · Gökyüzünde İlk Görevim' : currentScene === 'discovery_architect' ? 'Mimar · Köşkü Tamamla' : currentScene === 'courtyard'
               ? 'Yürünebilir Kampüs Avlusu'
               : currentScene === 'classroom'
                 ? 'İngilizce Sınıfı'
@@ -109,7 +120,8 @@ export function WalkableControlsOverlay({
           </span>
         </div>
 
-        <div className="pointer-events-auto ml-auto flex max-w-full flex-wrap items-center justify-end gap-2">
+        <div className={'pointer-events-auto ml-auto flex max-w-full flex-wrap items-center justify-end gap-2' +
+          (isProductionScene ? ' [@media(orientation:landscape)_and_(max-height:360px)]:absolute [@media(orientation:landscape)_and_(max-height:360px)]:bottom-3 [@media(orientation:landscape)_and_(max-height:360px)]:right-3' : '')}>
           {/* Aktif Öğrenci Profili ve Değiştirme Düğmesi */}
           {activeProfile ? (
             <button

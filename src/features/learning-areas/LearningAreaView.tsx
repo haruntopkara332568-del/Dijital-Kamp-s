@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
+import { isProductionTravelState, PRODUCTION_TRAVEL_STATE } from '@/src/data/productionCenter';
 import { ArrowLeft, ArrowRight, Play, Volume2 } from 'lucide-react';
 import { getCampusAreaById } from '@/src/data/campusAreas';
 import { MISSIONS, getActiveMissions, getMissionById } from '@/src/data/missions';
@@ -14,6 +15,8 @@ interface LearningAreaViewProps {
 }
 
 export function LearningAreaView({ areaId }: LearningAreaViewProps) {
+  const { state: locationState } = useLocation();
+  const enteredFromProductionCenter = areaId === 'gezi-ve-kesif' && isProductionTravelState(locationState);
   const { activeGradeProfile, getLatestUnfinishedMission } = useCampus();
   const area = getCampusAreaById(areaId);
   const activeMissions = getActiveMissions();
@@ -59,10 +62,11 @@ export function LearningAreaView({ areaId }: LearningAreaViewProps) {
         <div className="flex items-center justify-between gap-4">
           <Link
             to="/"
+            state={enteredFromProductionCenter ? PRODUCTION_TRAVEL_STATE : undefined}
             className="min-h-[44px] px-3.5 py-2 rounded-lg border border-[var(--campus-border)] bg-[var(--campus-surface)] hover:bg-[var(--campus-surface-muted)] text-xs font-semibold text-[var(--seljuk-navy)] inline-flex items-center gap-2 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-            <span>Kampüs Avlusuna Dön</span>
+            <span>{enteredFromProductionCenter ? 'Gezi ve Keşif Kulübüne Dön' : 'Kampüs Avlusuna Dön'}</span>
           </Link>
 
           <span className="text-xs font-semibold text-[var(--campus-ink-muted)] tabular-nums">

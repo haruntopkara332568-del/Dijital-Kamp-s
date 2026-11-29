@@ -25,6 +25,7 @@ import {
 
 const PLAZA_RADIUS = 162;
 const STONE_PATH_WIDTH = 46;
+const COURTYARD_LIBRARY_LABEL = ['Keşif ve', 'Üretim Merkezi'] as const;
 const USE_STONE_FLOOR = true;
 
 let stoneFloorTile: HTMLCanvasElement | null | undefined;
@@ -43,7 +44,7 @@ interface CourtyardPath {
 
 const COURTYARD_PATHS: readonly CourtyardPath[] = [
   { id: 'gezi-ve-kesif', x: 300, y: 310, sign: { lines: [CAMPUS_BUILDING_NAMES.discovery], side: -1, setback: 10 } },
-  { id: 'kitap-ve-hikaye-dunyasi', x: 700, y: 270, sign: { lines: [CAMPUS_BUILDING_NAMES.library], side: 1, setback: 0 } },
+  { id: 'kitap-ve-hikaye-dunyasi', x: 700, y: 270, sign: { lines: COURTYARD_LIBRARY_LABEL, side: 1, setback: 0 } },
   { id: 'ingilizce-dunyasi', x: 960, y: 340, sign: { lines: CAMPUS_BUILDING_NAMES.english.split(' '), side: 1, setback: 10 } },
   { id: 'kampus-yolculugum', x: 340, y: 640, sign: { lines: [CAMPUS_BUILDING_NAMES.observatory], side: -1, setback: 16 } },
   { id: 'gorev-panosu', x: 980, y: 640, sign: { lines: ['Kızıl Minareli', 'Camii'], side: -1, setback: 30 } },
@@ -1071,6 +1072,46 @@ function drawDirectWallInscription(
   ctx.restore();
 }
 
+/** Taş bandında harflerin ve Türkçe işaretlerin gerçek yüksekliğine göre iki satırı sığdırır. */
+function drawLibraryWallInscription(
+  ctx: CanvasRenderingContext2D,
+  bandWidth: number,
+  bandHeight: number,
+) {
+  const outlineWidth = 1;
+  const lineGap = 0.55;
+  const textWidth = bandWidth - 1.4;
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(-bandWidth / 2, -bandHeight / 2, bandWidth, bandHeight);
+  ctx.clip();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.font = 'bold 12px Georgia, "Times New Roman", serif';
+  ctx.lineWidth = outlineWidth;
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#ffe5b9';
+  ctx.fillStyle = '#211208';
+
+  const rows = COURTYARD_LIBRARY_LABEL.map((line) => {
+    const { actualBoundingBoxAscent: ascent, actualBoundingBoxDescent: descent } = ctx.measureText(line);
+    return { line, ascent, descent: Math.max(0, descent) };
+  });
+  const inkHeight = rows.reduce((height, row) => height + row.ascent + row.descent, 0) + lineGap;
+  ctx.scale(1, Math.min(1, (bandHeight - 0.35) / (inkHeight + outlineWidth)));
+
+  let top = -inkHeight / 2;
+  for (const { line, ascent, descent } of rows) {
+    const baseline = top + ascent;
+    ctx.strokeText(line, 0, baseline, textWidth);
+    ctx.fillText(line, 0, baseline, textWidth);
+    top = baseline + descent + lineGap;
+  }
+
+  ctx.restore();
+}
+
 /** Eski harflerin yerindeki taş tonunu, mevcut kitabe bandının içinde sürdürür. */
 function restoreInscriptionStone(
   ctx: CanvasRenderingContext2D,
@@ -1737,8 +1778,8 @@ function drawLibraryBuilding(
     ctx.save();
     ctx.translate(renderX + renderW * (270 / 962), renderY + renderH * (380 / 976));
     ctx.rotate(0.09);
-    ctx.scale(1, 0.85);
-    drawDirectWallInscription(ctx, 0, 0, [CAMPUS_BUILDING_NAMES.library], 10.5, 63);
+    // Kaynak görseldeki yaklaşık 216 × 44 piksellik taş yazı alanı.
+    drawLibraryWallInscription(ctx, 216 * renderW / 962, 44 * renderH / 976);
     ctx.restore();
 
     ctx.restore();
@@ -1805,7 +1846,10 @@ function drawLibraryBuilding(
   ctx.fill();
 
   // Doğrudan Mimari Duvar Yazısı (Kumtaşı Yüzey)
-  drawDirectWallInscription(ctx, x + w / 2, portalY - 6, [CAMPUS_BUILDING_NAMES.library], 10, portalW);
+  ctx.save();
+  ctx.translate(x + w / 2, portalY - 6);
+  drawLibraryWallInscription(ctx, portalW, 12);
+  ctx.restore();
 
   ctx.restore();
 }

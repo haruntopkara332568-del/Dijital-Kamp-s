@@ -1,5 +1,6 @@
 import { Suspense, lazy, useCallback, useState } from 'react';
-import { Link, Navigate, useParams } from 'react-router';
+import { Link, Navigate, useLocation, useParams } from 'react-router';
+import { isProductionTravelState } from '@/src/data/productionCenter';
 import { useCampus } from '@/src/app/CampusProviders';
 import { isSupportedGrade } from '@/src/types/campus';
 import { CampusTopBar } from '@/src/components/CampusTopBar';
@@ -48,6 +49,7 @@ type CampusEntry =
   | { step: 'cinematic'; profileId: string; characterId: StudentCharacterId };
 
 export function HomeRoutePage() {
+  const { state: locationState } = useLocation();
   const {
     hydrated, activeProfile, enteredCourtyardProfileId, openProfileModal, updateProfile,
     markGateSeen, replayWelcomeFlow,
@@ -109,6 +111,7 @@ export function HomeRoutePage() {
         <WalkableCampusView
           characterId={character.id}
           arrivedThroughGate={entry.step === 'arrived'}
+          initialScene={entry.step === 'gate' && isProductionTravelState(locationState) ? 'production_travel' : undefined}
           onExitToGate={replayWelcomeFlow}
         />
       </Suspense>

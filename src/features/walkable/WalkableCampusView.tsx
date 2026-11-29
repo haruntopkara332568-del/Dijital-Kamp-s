@@ -2,6 +2,20 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Sparkles, DoorOpen } from 'lucide-react';
 import { WalkableCanvasEngine } from './engine/WalkableCanvasEngine';
+import { drawCharacter } from './engine/characterRenderer';
+import { renderProductionCenterBackground } from './engine/productionCenterSceneRenderer';
+import {
+  PRODUCTION_CENTER,
+  PRODUCTION_CENTER_OBSTACLES,
+  PRODUCTION_CENTER_TITLE,
+  PRODUCTION_ROOM_SCENES,
+  PRODUCTION_ROOMS,
+  PRODUCTION_TRAVEL_ROUTE,
+  PRODUCTION_TRAVEL_STATE,
+  isProductionCenterScene,
+  productionDoorReturn,
+  type ProductionCenterScene,
+} from '@/src/data/productionCenter';
 import { createCourtyardLavenderLayer } from './engine/courtyardLavender';
 import {
   COURTYARD_ENTRANCE_TREE_OBSTACLES,
@@ -132,7 +146,7 @@ import {
 import { stopSpeaking } from '@/src/services/speech';
 import type { StudentCharacterId } from '@/src/data/studentCharacters';
 import { useOptionalCampus } from '../../app/CampusProviders';
-import type { InteractiveZone, Position, SceneObstacle, WalkableSceneConfig } from './types';
+import type { CharacterDirection, InteractiveZone, Position, SceneObstacle, WalkableSceneConfig } from './types';
 import type { MissionStageId } from '@/src/types/campus';
 
 const REQUIRE_TABLE_COMPLETION_FOR_SMARTBOARD = false;
@@ -152,7 +166,8 @@ export interface WalkableCampusViewProps {
     | 'discovery_architect'
     | 'observatory_classroom'
     | 'sultanhani_square'
-    | 'sultanhani_inner';
+    | 'sultanhani_inner'
+    | ProductionCenterScene;
   onBackToMap?: () => void;
   onExitToGate?: () => void;
 }
@@ -215,6 +230,10 @@ export function WalkableCampusView({
   const lastClassroomPosRef = useRef<Position>({ x: 480, y: 520 });
   const lastDiscoveryClassroomPosRef = useRef<Position>(DISCOVERY_CLASSROOM.playerSpawn);
   const lastObservatoryClassroomPosRef = useRef<Position>(OBSERVATORY_CLASSROOM.playerSpawn);
+  const productionArrivalRef = useRef<{ position: Position; direction: CharacterDirection }>({
+    position: initialScene === 'production_center' ? PRODUCTION_CENTER.hallSpawn : PRODUCTION_CENTER.roomSpawn,
+    direction: 'up',
+  });
   const lastSultanhaniPosRef = useRef<Position>(SULTANHANI_SQUARE.spawn);
   const sultanhaniSquareEntryRef = useRef<'initial' | 'smart-board' | 'courtyard-exit'>('initial');
   const discoveryDoorOpeningLockRef = useRef(false);
@@ -222,19 +241,7 @@ export function WalkableCampusView({
   const discoveryDoorAnimFrameRef = useRef<number | null>(null);
   const discoveryDoorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const [currentScene, setCurrentScene] = useState<
-    | 'courtyard'
-    | 'classroom'
-    | 'discovery_classroom'
-    | 'discovery_moon'
-    | 'discovery_doctor'
-    | 'discovery_vet'
-    | 'discovery_pilot'
-    | 'discovery_architect'
-    | 'observatory_classroom'
-    | 'sultanhani_square'
-    | 'sultanhani_inner'
-  >(initialScene);
+  const [currentScene, setCurrentScene] = useState<NonNullable<WalkableCampusViewProps['initialScene']>>(initialScene);
   const [activeZone, setActiveZone] = useState<InteractiveZone | null>(null);
   const [unreachableMessage, setUnreachableMessage] = useState<string | null>(null);
   const [activeObservatoryStation, setActiveObservatoryStation] =
@@ -919,6 +926,32 @@ export function WalkableCampusView({
     setCurrentScene('courtyard');
   }, []);
 
+  const transitionProductionCenter = useCallback((message: string, onArrival: () => void) => {
+    if (sceneTransitionTimer.current !== null) return;
+    engineRef.current?.setInputDisabled(true);
+    setActiveZone(null);
+    setUnreachableMessage(null);
+    setTeleportMessage(message);
+    setIsTeleporting(true);
+    sceneTransitionTimer.current = setTimeout(() => {
+      sceneTransitionTimer.current = null;
+      setIsTeleporting(false);
+      onArrival();
+    }, 360);
+  }, []);
+
+  const enterProductionCenterScene = useCallback((
+    scene: ProductionCenterScene,
+    position: Position,
+    direction: CharacterDirection,
+    message: string,
+  ) => {
+    transitionProductionCenter(message, () => {
+      productionArrivalRef.current = { position, direction };
+      setCurrentScene(scene);
+    });
+  }, [transitionProductionCenter]);
+
   const handleSelectCareerSlot = useCallback((slot: number) => {
     if (!CAREER_LIST[slot] || activeCareerSlotRef.current === slot) return;
     activeCareerSlotRef.current = slot;
@@ -1276,20 +1309,60 @@ export function WalkableCampusView({
 
   // Sahneye göre konfigürasyon belirleme
   const getSceneConfig = useCallback(
-    (
-      scene:
-        | 'courtyard'
-        | 'classroom'
-        | 'discovery_classroom'
-        | 'discovery_moon'
-        | 'discovery_doctor'
-        | 'discovery_vet'
-        | 'discovery_pilot'
-        | 'discovery_architect'
-        | 'observatory_classroom'
-        | 'sultanhani_square'
-        | 'sultanhani_inner',
-    ): WalkableSceneConfig => {
+    (scene: NonNullable<WalkableCampusViewProps['initialScene']>): WalkableSceneConfig => {
+      if (isProductionCenterScene(scene)) {
+        const interactiveZones: InteractiveZone[] = [];
+        if (scene === 'production_center') {
+          for (const roomScene of PRODUCTION_ROOM_SCENES) {
+            const room = PRODUCTION_ROOMS[roomScene];
+            interactiveZones.push({
+              id: 'enter-' + roomScene,
+              name: room.name,
+              prompt: room.name,
+              ...PRODUCTION_CENTER.roomExit,
+              x: room.x,
+              action: () => enterProductionCenterScene(roomScene, PRODUCTION_CENTER.roomSpawn, 'up', 'Bölüme giriliyor…'),
+            });
+          }
+          interactiveZones.push({
+            id: 'production-courtyard-exit',
+            name: 'Avluya Dön',
+            prompt: 'Avluya Dön',
+            ...PRODUCTION_CENTER.courtyardExit,
+            action: () => transitionProductionCenter('Avluya dönülüyor…', () => {
+              lastCourtyardPosRef.current = PRODUCTION_CENTER.courtyardReturn;
+              setCurrentScene('courtyard');
+            }),
+          });
+        } else {
+          interactiveZones.push({
+            id: 'production-room-exit',
+            name: 'Salona Dön',
+            prompt: 'Salona Dön',
+            ...PRODUCTION_CENTER.roomExit,
+            action: () => enterProductionCenterScene('production_center', productionDoorReturn(scene), 'down', 'Salona dönülüyor…'),
+          });
+          if (scene === 'production_travel') {
+            interactiveZones.push({
+              id: 'production-travel-map',
+              name: 'Rota Aksaray',
+              prompt: 'Rota Aksaray’ı Aç',
+              ...PRODUCTION_CENTER.travelMap,
+              action: () => transitionProductionCenter('Aksaray rotası açılıyor…', () => {
+                navigate(PRODUCTION_TRAVEL_ROUTE, { state: PRODUCTION_TRAVEL_STATE });
+              }),
+            });
+          }
+        }
+        return {
+          width: PRODUCTION_CENTER.width,
+          height: PRODUCTION_CENTER.height,
+          playerSpawn: productionArrivalRef.current.position,
+          obstacles: [...PRODUCTION_CENTER_OBSTACLES],
+          interactiveZones,
+        };
+      }
+
       if (scene === 'discovery_architect') {
         return {
           width: 960,
@@ -1839,20 +1912,20 @@ export function WalkableCampusView({
           radius: 75,
           action: handleEnterDiscoveryClassroom,
         },
-        // 3. Hikâyeden Hayata Binası (Görsel olarak durur - Yakında)
+        // 3. Keşif ve Üretim Merkezi
         {
           id: 'enter-library',
-          name: CAMPUS_BUILDING_NAMES.library,
-          prompt: 'Yakında Açılacak',
+          name: PRODUCTION_CENTER_TITLE,
+          prompt: 'Keşif ve Üretim Merkezine Gir',
           x: 700,
           y: 285,
           radius: 70,
-          action: () => {
-            setUnreachableMessage(
-              'Hikâyeden Hayata binası yakında açılacak. Şu an İngilizce Öğreniyorum sınıfı aktiftir.',
-            );
-            setTimeout(() => setUnreachableMessage(null), 3500);
-          },
+          action: () => enterProductionCenterScene(
+            'production_center',
+            PRODUCTION_CENTER.hallSpawn,
+            'up',
+            'Keşif ve Üretim Merkezine giriliyor…',
+          ),
         },
         // 4. Yerden Göklere gözlem evi (ön ahşap kapı ve merdiven önü)
         {
@@ -1937,7 +2010,10 @@ export function WalkableCampusView({
       handleTakeRockSample,
       handleCompleteMoonMission,
       handleLanderEarlyHint,
+      enterProductionCenterScene,
+      navigate,
       resetEncounterState,
+      transitionProductionCenter,
     ],
   );
 
@@ -1987,7 +2063,9 @@ export function WalkableCampusView({
     updateCanvasSize();
 
     const spawnPos =
-      currentScene === 'sultanhani_inner'
+      isProductionCenterScene(currentScene)
+        ? config.playerSpawn
+        : currentScene === 'sultanhani_inner'
         ? SULTANHANI_INNER.playerSpawn
         : currentScene === 'sultanhani_square'
           ? lastSultanhaniPosRef.current
@@ -2055,7 +2133,10 @@ export function WalkableCampusView({
       {
         onActiveZoneChange: (zone) => setActiveZone(zone),
         onPositionChange: (pos) => {
-          if (currentScene === 'sultanhani_square') {
+          if (isProductionCenterScene(currentScene)) {
+            productionArrivalRef.current.position = pos;
+            productionArrivalRef.current.direction = engineRef.current?.player.direction ?? productionArrivalRef.current.direction;
+          } else if (currentScene === 'sultanhani_square') {
             lastSultanhaniPosRef.current = pos;
           } else if (currentScene === 'observatory_classroom') {
             lastObservatoryClassroomPosRef.current = pos;
@@ -2074,7 +2155,9 @@ export function WalkableCampusView({
           setTimeout(() => setUnreachableMessage(null), 2500);
         },
         onRenderBackground: (ctx) => {
-          if (currentScene === 'sultanhani_inner') {
+          if (isProductionCenterScene(currentScene)) {
+            renderProductionCenterBackground(ctx, currentScene);
+          } else if (currentScene === 'sultanhani_inner') {
             renderSultanhaniInnerBackground(ctx);
           } else if (currentScene === 'sultanhani_square') {
             renderSultanhaniBackground(ctx);
@@ -2130,7 +2213,9 @@ export function WalkableCampusView({
           }
         },
         onRenderEntities: (ctx, player, _camera, npc) => {
-          if (currentScene === 'sultanhani_inner') {
+          if (isProductionCenterScene(currentScene)) {
+            drawCharacter(ctx, player, 'idle');
+          } else if (currentScene === 'sultanhani_inner') {
             renderSultanhaniInnerEntities(ctx, player, npc);
           } else if (currentScene === 'sultanhani_square') {
             renderSultanhaniEntities(ctx, player, npc);
@@ -2271,7 +2356,9 @@ export function WalkableCampusView({
           }
         },
         onCustomRender: (ctx) => {
-          if (currentScene === 'sultanhani_inner') {
+          if (isProductionCenterScene(currentScene)) {
+            renderProductionCenterBackground(ctx, currentScene);
+          } else if (currentScene === 'sultanhani_inner') {
             renderSultanhaniInnerBackground(ctx);
           } else if (currentScene === 'sultanhani_square') {
             renderSultanhaniBackground(ctx);
@@ -2314,6 +2401,9 @@ export function WalkableCampusView({
     );
 
     engine.player.characterId = characterIdRef.current;
+    if (isProductionCenterScene(currentScene)) {
+      engine.player.direction = productionArrivalRef.current.direction;
+    }
     engine.start();
     if (
       (currentScene === 'courtyard' && spawnPos === COURTYARD_GATE_ARRIVAL) ||
