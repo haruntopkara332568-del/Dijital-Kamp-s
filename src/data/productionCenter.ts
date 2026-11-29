@@ -11,37 +11,67 @@ export const PRODUCTION_CENTER = {
   height: 940,
   floorY: 829,
   sideWallWidth: 74,
-  hallSpawn: { x: 480, y: 881 },
   roomSpawn: { x: 480, y: 880 },
   courtyardReturn: { x: 700, y: 360 },
-  courtyardExit: { x: 480, y: 911, radius: 24 },
   roomExit: { x: 480, y: 840, radius: 32 },
 } as const;
+
+// Salonun zemin ve kapı noktaları 2400 × 1792 referans fotoğrafına göre tanımlanır.
+const HALL_PHOTO_SCALE = 0.4;
+const HALL_WIDTH = 2400 * HALL_PHOTO_SCALE;
+const HALL_HEIGHT = 1792 * HALL_PHOTO_SCALE;
+const HALL_REAR_FLOOR_Y = 1418;
+const HALL_FEET_OFFSET = 18;
+
+function hallPoint(x: number, y: number): Position {
+  return { x: x * HALL_PHOTO_SCALE, y: y * HALL_PHOTO_SCALE };
+}
+
+function hallWalkPosition(photoX: number, photoFeetY: number): Position {
+  const feet = hallPoint(photoX, photoFeetY);
+  return { x: feet.x, y: feet.y - HALL_FEET_OFFSET };
+}
+
+export const PRODUCTION_HALL = {
+  image: '/assets/walkable/kesif-ve-uretim-merkezi-salon.jpg',
+  width: HALL_WIDTH,
+  height: HALL_HEIGHT,
+  cameraFrame: { x: 0, y: 0, width: HALL_WIDTH, height: HALL_HEIGHT },
+  feetOffset: HALL_FEET_OFFSET,
+  rearFloorY: HALL_REAR_FLOOR_Y * HALL_PHOTO_SCALE,
+  // Salon geniş görünür ve avlu çıkışı başlangıç noktasından ayrı kalır.
+  spawn: hallWalkPosition(1200, 1664),
+  courtyardExit: { ...hallWalkPosition(1200, 1763), radius: 24 },
+} as const;
+
+export const PRODUCTION_HALL_FLOOR: readonly Position[] = ([
+  [890, HALL_REAR_FLOOR_Y], [1510, HALL_REAR_FLOOR_Y], [2290, 1561],
+  [2290, 1788], [110, 1788], [110, 1561],
+] as const).map(([x, y]) => hallPoint(x, y));
+
+export const PRODUCTION_HALL_OBSTACLES: SceneObstacle[] = [
+  { id: 'production-hall-left-pier', name: 'Sol kemer ayağı', ...hallPoint(738, 1390), width: 145 * HALL_PHOTO_SCALE, height: 77 * HALL_PHOTO_SCALE },
+  { id: 'production-hall-right-pier', name: 'Sağ kemer ayağı', ...hallPoint(1517, 1390), width: 145 * HALL_PHOTO_SCALE, height: 77 * HALL_PHOTO_SCALE },
+];
 
 export const PRODUCTION_ROOMS = {
   production_travel: {
     name: 'Gezi ve Keşif Kulübü',
-    sign: ['Gezi ve Keşif Kulübü'],
-    x: 366,
-    tilt: 0.045,
-    motifX: 313,
-    motif: 'map',
+    entrance: { ...hallWalkPosition(263, 1582), radius: 30 },
+    returnPosition: hallWalkPosition(301, 1592),
+    returnDirection: 'right',
   },
   production_workshop: {
     name: 'Öğretmen Etkinlik Tasarım Atölyesi',
-    sign: ['Öğretmen Etkinlik', 'Tasarım Atölyesi'],
-    x: 480,
-    tilt: 0,
-    motifX: 537,
-    motif: 'journal',
+    entrance: { ...hallWalkPosition(1200, 1457), radius: 27 },
+    returnPosition: hallWalkPosition(1200, 1480),
+    returnDirection: 'down',
   },
   production_press: {
     name: 'Basın ve Yayın Kulübü',
-    sign: ['Basın ve Yayın Kulübü'],
-    x: 594,
-    tilt: -0.045,
-    motifX: 648,
-    motif: 'press',
+    entrance: { ...hallWalkPosition(2137, 1582), radius: 30 },
+    returnPosition: hallWalkPosition(2044, 1600),
+    returnDirection: 'left',
   },
 } as const;
 
@@ -60,7 +90,7 @@ export function isProductionTravelState(state: unknown): boolean {
 }
 
 export function productionDoorReturn(scene: ProductionRoomScene): Position {
-  return { x: PRODUCTION_ROOMS[scene].x, y: PRODUCTION_CENTER.hallSpawn.y };
+  return PRODUCTION_ROOMS[scene].returnPosition;
 }
 
 const { width, height, floorY, sideWallWidth } = PRODUCTION_CENTER;

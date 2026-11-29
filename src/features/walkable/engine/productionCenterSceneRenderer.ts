@@ -1,19 +1,21 @@
 import {
   PRODUCTION_CENTER,
-  PRODUCTION_CENTER_FRIEZE,
+  PRODUCTION_HALL,
   PRODUCTION_ROOM_PENDING,
-  PRODUCTION_ROOM_SCENES,
   PRODUCTION_ROOMS,
   type ProductionCenterScene,
 } from '@/src/data/productionCenter';
+import type { PlayerCharacter } from '../types';
+import { getLoadedAsset } from './assetLoader';
+import { drawCharacter } from './characterRenderer';
 
 type ArchitecturalScene = Exclude<ProductionCenterScene, 'production_travel'>;
+type SideRoom = Exclude<ArchitecturalScene, 'production_center'>;
 type Point = readonly [number, number];
-type Motif = (typeof PRODUCTION_ROOMS)[keyof typeof PRODUCTION_ROOMS]['motif'];
 
 const { width, height, floorY, sideWallWidth: west } = PRODUCTION_CENTER;
 const east = width - west;
-const sceneLayers = new Map<ArchitecturalScene, { canvas: HTMLCanvasElement; compact: boolean }>();
+const sceneLayers = new Map<SideRoom, { canvas: HTMLCanvasElement; compact: boolean }>();
 
 function polygon(ctx: CanvasRenderingContext2D, points: readonly Point[], fill: string | CanvasGradient) {
   ctx.beginPath();
@@ -116,7 +118,7 @@ function tileRibbon(ctx: CanvasRenderingContext2D, x: number, y: number, w: numb
   ctx.restore();
 }
 
-function drawFloor(ctx: CanvasRenderingContext2D, isHall: boolean) {
+function drawFloor(ctx: CanvasRenderingContext2D) {
   ctx.fillStyle = gradient(ctx, 0, floorY, 0, height, '#ac895f', '#d4b895');
   ctx.fillRect(0, floorY, width, height - floorY);
   ctx.strokeStyle = '#61453161';
@@ -146,14 +148,6 @@ function drawFloor(ctx: CanvasRenderingContext2D, isHall: boolean) {
   ctx.fillStyle = '#f8e2ba7a';
   ctx.fillRect(west, floorY, 2, height - floorY);
   ctx.fillRect(east - 2, floorY, 2, height - floorY);
-
-  if (isHall) {
-    const { x } = PRODUCTION_CENTER.courtyardExit;
-    const sill = gradient(ctx, 0, height - 17, 0, height - 1, '#eee0c2', '#936e50');
-    polygon(ctx, [[x - 45, height - 16], [x + 45, height - 16], [x + 57, height - 1], [x - 57, height - 1]], sill);
-    ctx.fillStyle = '#3f7772';
-    ctx.fillRect(x - 37, height - 13, 74, 3);
-  }
 }
 
 function arch(ctx: CanvasRenderingContext2D, half: number, h: number, bottom: number) {
@@ -193,28 +187,6 @@ function plaque(ctx: CanvasRenderingContext2D, y: number, plaqueWidth: number, l
   lines.forEach((line, index) => {
     ctx.fillText(line, 0, y + h / 2 + (index - (lines.length - 1) / 2) * 11.7, plaqueWidth - 10);
   });
-}
-
-function drawFrieze(ctx: CanvasRenderingContext2D, compact: boolean) {
-  const x = width / 2 - 167;
-  const y = compact ? 700 : 668;
-  const h = compact ? 21 : 27;
-
-  ctx.fillStyle = '#75543b';
-  ctx.fillRect(x + 2, y + 2, 334, h);
-  ctx.fillStyle = gradient(ctx, x, y, x, y + h, '#f4dfb4', '#c6a37b');
-  ctx.fillRect(x, y, 334, h);
-  ctx.strokeStyle = '#9e7a55';
-  ctx.lineWidth = 1;
-  ctx.strokeRect(x + 3, y + 3, 328, h - 6);
-
-  ctx.font = 'bold 14px Georgia, "Times New Roman", serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#f9e6c1';
-  ctx.fillText(PRODUCTION_CENTER_FRIEZE, width / 2, y + h / 2 + 0.8, 300);
-  ctx.fillStyle = '#342316';
-  ctx.fillText(PRODUCTION_CENTER_FRIEZE, width / 2, y + h / 2, 300);
 }
 
 function drawPortal(ctx: CanvasRenderingContext2D, x: number, tilt: number, label: readonly string[], compact: boolean) {
@@ -274,63 +246,7 @@ function drawPortal(ctx: CanvasRenderingContext2D, x: number, tilt: number, labe
   ctx.restore();
 }
 
-function drawMotif(ctx: CanvasRenderingContext2D, motif: Motif, x: number, y: number, scale = 1) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(scale, scale);
-  ctx.fillStyle = '#74513c';
-  ctx.fillRect(-10, -11, 20, 22);
-  ctx.fillStyle = '#eedab2';
-  ctx.fillRect(-8.5, -9.5, 17, 19);
-  ctx.strokeStyle = '#426562';
-  ctx.lineWidth = 0.8;
-  if (motif === 'map') {
-    ctx.beginPath();
-    ctx.moveTo(-7, 6);
-    ctx.lineTo(-3, 0);
-    ctx.lineTo(2, 2);
-    ctx.lineTo(5, -5);
-    ctx.stroke();
-    for (const [cx, cy] of [[-7, 6], [-3, 0], [2, 2], [5, -5]]) {
-      ctx.beginPath();
-      ctx.arc(cx, cy, 0.9, 0, Math.PI * 2);
-      ctx.fillStyle = '#aa673b';
-      ctx.fill();
-    }
-    polygon(ctx, [[-4, -7], [-3, -5], [-4, -3], [-5, -5]], '#426562');
-  } else if (motif === 'journal') {
-    ctx.beginPath();
-    ctx.moveTo(-7, 5);
-    ctx.lineTo(-7, -4);
-    ctx.quadraticCurveTo(-2, -6, 0, -3);
-    ctx.quadraticCurveTo(4, -6, 7, -4);
-    ctx.lineTo(7, 5);
-    ctx.quadraticCurveTo(3, 4, 0, 7);
-    ctx.quadraticCurveTo(-3, 4, -7, 5);
-    ctx.closePath();
-    ctx.moveTo(0, -3);
-    ctx.lineTo(0, 6);
-    ctx.stroke();
-    ctx.strokeStyle = '#a36239';
-    ctx.beginPath();
-    ctx.moveTo(-4, 3);
-    ctx.lineTo(6, -6);
-    ctx.stroke();
-  } else {
-    ctx.strokeRect(-6.5, -6, 5, 13);
-    ctx.strokeRect(0, -5, 6.5, 11);
-    ctx.fillStyle = '#48908b';
-    ctx.fillRect(-5.7, -4.7, 3.4, 4);
-    for (const row of [-3, 0, 3]) {
-      ctx.fillStyle = '#8d6348';
-      ctx.fillRect(1.2, row, 4, 0.65);
-    }
-  }
-  ctx.restore();
-}
-
-function drawSpace(ctx: CanvasRenderingContext2D, scene: ArchitecturalScene, compact: boolean) {
-  const isHall = scene === 'production_center';
+function drawSpace(ctx: CanvasRenderingContext2D, scene: SideRoom, compact: boolean) {
   drawSkylight(ctx);
   drawStoneCourse(ctx, west, 621, east - west, floorY - 621);
   polygon(ctx, [[west, 621], [424, 644], [424, floorY], [west, floorY]],
@@ -353,16 +269,7 @@ function drawSpace(ctx: CanvasRenderingContext2D, scene: ArchitecturalScene, com
     ctx.fillRect(x - 10, floorY - 6, 20, 6);
   }
 
-  drawFloor(ctx, isHall);
-  if (isHall) {
-    drawFrieze(ctx, compact);
-    for (const id of PRODUCTION_ROOM_SCENES) {
-      const room = PRODUCTION_ROOMS[id];
-      drawPortal(ctx, room.x, room.tilt, room.sign, compact);
-      drawMotif(ctx, room.motif, room.motifX, 773);
-    }
-    return;
-  }
+  drawFloor(ctx);
 
   const room = PRODUCTION_ROOMS[scene];
   ctx.save();
@@ -376,7 +283,36 @@ function drawSpace(ctx: CanvasRenderingContext2D, scene: ArchitecturalScene, com
   drawPortal(ctx, PRODUCTION_CENTER.roomExit.x, 0, ['Salona Dön'], compact);
 }
 
+export function preloadProductionHall() {
+  getLoadedAsset(PRODUCTION_HALL.image);
+}
+
+export function renderProductionHallStudent(ctx: CanvasRenderingContext2D, player: PlayerCharacter) {
+  const feetY = player.y + PRODUCTION_HALL.feetOffset;
+  const depth = (feetY - PRODUCTION_HALL.rearFloorY) / (PRODUCTION_HALL.height - PRODUCTION_HALL.rearFloorY);
+  const scale = 0.72 + Math.max(0, Math.min(1, depth)) * 0.28;
+  ctx.save();
+  ctx.translate(player.x, feetY);
+  ctx.scale(scale, scale);
+  drawCharacter(ctx, { ...player, x: 0, y: -PRODUCTION_HALL.feetOffset }, 'idle');
+  ctx.restore();
+}
+
 export function renderProductionCenterBackground(ctx: CanvasRenderingContext2D, scene: ArchitecturalScene) {
+  if (scene === 'production_center') {
+    ctx.save();
+    ctx.resetTransform();
+    ctx.fillStyle = '#282629';
+    ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    ctx.restore();
+    const photo = getLoadedAsset(PRODUCTION_HALL.image);
+    if (photo) {
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(photo, 0, 0, PRODUCTION_HALL.width, PRODUCTION_HALL.height);
+    }
+    return;
+  }
+
   const zoom = ctx.getTransform().d;
   const compact = ctx.canvas.width > ctx.canvas.height && ctx.canvas.height / Math.max(zoom, 0.01) < 310;
   let layer = sceneLayers.get(scene);

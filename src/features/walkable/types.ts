@@ -33,6 +33,9 @@ export interface InteractiveZone {
   /** Titremeyi önlemek için isteğe bağlı çıkış eşiği (histerezis) */
   exitRadius?: number;
   action: () => void;
+  interactionKey?: 'space' | 'e';
+  buttonLabel?: string;
+  distanceTo?: (position: Position) => number;
   targetScene?: 'courtyard' | 'classroom' | 'smart-board' | 'sultanhani_inner' | 'sultanhani_square' | 'discovery_classroom' | 'discovery_moon';
 }
 
@@ -51,7 +54,7 @@ export interface WalkableSceneConfig {
   /** Saat yönündeki dışbükey yürüyüş alanı. Karakterin çarpışma kutusu bütünüyle içeride kalır. */
   walkableArea?: readonly Position[];
   /** Önemli oda öğelerini aynı oranda gösteren kamera kadrajı. */
-  cameraFrame?: BoundingBox;
+  cameraFrame?: BoundingBox & { fit?: 'cover' };
   interactiveZones: InteractiveZone[];
   npc?: Omit<SceneNpcConfig, 'scene'> & { scene: SceneNpcConfig['scene'] | 'discovery_vet' | 'discovery_pilot' };
   npcInitialDirection?: CharacterDirection;

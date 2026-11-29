@@ -28,6 +28,8 @@ import type { InteractiveZone } from '../types';
 
 interface WalkableControlsOverlayProps {
   activeZone: InteractiveZone | null;
+  spaceZone?: InteractiveZone | null;
+  onTriggerSpace?: () => void;
   onTriggerInteraction: () => void;
   onVirtualDirection: (vx: number, vy: number) => void;
   onBackToMap?: () => void;
@@ -65,6 +67,8 @@ const TRAVEL_LIFT_HINTS: Record<TravelClubLiftState['phase'], string> = {
 
 export function WalkableControlsOverlay({
   activeZone,
+  spaceZone,
+  onTriggerSpace,
   onTriggerInteraction,
   onVirtualDirection,
   onExitClassroom,
@@ -336,7 +340,7 @@ export function WalkableControlsOverlay({
       )}
 
       {/* Ulaşılamayan nokta veya etkileşim bildirimi */}
-      <div className={currentScene === 'production_travel'
+      <div className={currentScene === 'production_travel' || currentScene === 'production_press'
         ? 'absolute bottom-3 right-3 flex max-w-[calc(100%_-_10rem)] flex-col items-end gap-2 sm:bottom-16 sm:max-w-xs [@media(orientation:landscape)_and_(max-height:360px)]:bottom-[4.5rem]'
         : currentScene === 'discovery_classroom' || currentScene === 'discovery_doctor' || currentScene === 'discovery_vet' || currentScene === 'discovery_pilot' || currentScene === 'discovery_architect' || currentScene === 'discovery_firefighter'
         ? 'absolute inset-x-3 bottom-[24dvh] flex flex-col items-center gap-2'
@@ -351,28 +355,31 @@ export function WalkableControlsOverlay({
         )}
 
         {/* Aktif Etkileşim Balonu (Örn: [E] İngilizce Sınıfına Gir / Akıllı Tahtayı Aç) */}
-        {activeZone && !isEncounterLocked && (
-          <div className="pointer-events-auto animate-pulse flex flex-col items-center gap-2 bg-[var(--campus-surface)]/95 backdrop-blur-md px-5 py-3 rounded-2xl border-2 border-[var(--seljuk-teal)] shadow-xl text-center">
+        {!isEncounterLocked && [activeZone, spaceZone].map((zone) => zone && (
+          <div key={zone.id} className="pointer-events-auto animate-pulse flex flex-col items-center gap-2 bg-[var(--campus-surface)]/95 backdrop-blur-md px-5 py-3 rounded-2xl border-2 border-[var(--seljuk-teal)] shadow-xl text-center">
             <p className="text-xs sm:text-sm font-bold text-[var(--seljuk-navy)]">
-              {activeZone.prompt}
+              {zone.prompt}
             </p>
-            {activeZone.id !== 'production-travel-map' && (
+            {zone.id !== 'production-travel-map' && (
               <button
                 type="button"
-                onClick={onTriggerInteraction}
+                onClick={zone === spaceZone ? onTriggerSpace : onTriggerInteraction}
+                onKeyDown={zone.interactionKey === 'e' ? (event) => {
+                  if (event.key === ' ') event.preventDefault();
+                } : undefined}
                 className="min-h-[48px] px-6 py-2 rounded-xl bg-[var(--seljuk-teal)] hover:bg-[var(--seljuk-teal-hover)] text-white text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition-transform active:scale-95 cursor-pointer shadow-md"
               >
                 <Sparkles className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>
-                  {activeZone.id === 'production-travel-lift' ? 'Koltuğa otur [E]'
-                    : currentScene === 'observatory_classroom' && activeZone.id !== 'observatory-exit-door'
+                  {zone.buttonLabel ?? (zone.id === 'production-travel-lift' ? 'Koltuğa otur [E]'
+                    : currentScene === 'observatory_classroom' && zone.id !== 'observatory-exit-door'
                       ? 'Keşfet [E]'
-                      : 'Etkileşimi Başlat [E]'}
+                      : 'Etkileşimi Başlat [E]')}
                 </span>
               </button>
             )}
           </div>
-        )}
+        ))}
       </div>
 
       {travelLift && (
@@ -410,7 +417,8 @@ export function WalkableControlsOverlay({
       <footer className="flex items-end justify-between gap-4">
         {/* Sol Alt: Mobil Dokunmatik D-Pad (Touch-friendly 44x44+ hedefler) */}
         <div
-          className="pointer-events-auto grid grid-cols-3 gap-1.5 w-36 h-36 bg-[var(--campus-surface)]/90 backdrop-blur-xs p-2 rounded-2xl border border-[var(--campus-border)] shadow-md sm:hidden touch-none"
+          className={'pointer-events-auto grid grid-cols-3 gap-1.5 w-36 h-36 bg-[var(--campus-surface)]/90 backdrop-blur-xs p-2 rounded-2xl border border-[var(--campus-border)] shadow-md sm:hidden touch-none' +
+            (currentScene === 'production_press' ? ' sm:[@media(pointer:coarse)]:grid' : '')}
           role="group"
           aria-label="Dokunmatik yön kontrolleri"
         >

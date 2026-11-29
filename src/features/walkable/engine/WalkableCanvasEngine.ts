@@ -5,6 +5,7 @@ import type {
   NpcPatrolPhase,
   PlayerCharacter,
   Position,
+  SceneObstacle,
   WalkableSceneConfig,
 } from '../types';
 import { drawCharacter } from './characterRenderer';
@@ -30,7 +31,9 @@ type NpcFollow = {
 
 export interface EngineCallbacks {
   onActiveZoneChange: (zone: InteractiveZone | null) => void;
+  onSpaceZoneChange?: (zone: InteractiveZone | null) => void;
   onPositionChange?: (pos: Position) => void;
+  onDirectionalMove?: (vx: number, vy: number) => boolean;
   onUnreachableTarget?: (pos: Position) => void;
   onCustomRender?: (ctx: CanvasRenderingContext2D, camera: Position) => void;
   /**
@@ -70,6 +73,7 @@ export class WalkableCanvasEngine {
   private pathWaypoints: Position[] = [];
   private currentWaypointIndex: number = 0;
   private activeZone: InteractiveZone | null = null;
+  private activeSpaceZone: InteractiveZone | null = null;
 
   private npcConfig: NonNullable<WalkableSceneConfig['npc']> | null = null;
   private npcPatrolPhase: NpcPatrolPhase = 'moving_left';
@@ -264,8 +268,9 @@ export class WalkableCanvasEngine {
    * Ekran boyutu değiştiğinde canvas boyutunu, ölçeği (zoom) ve kamerayı günceller.
    */
   public updateDimensions(width: number, height: number) {
-    this.canvas.width = Math.max(320, width);
-    this.canvas.height = Math.max(240, height);
+    const cover = this.config.cameraFrame?.fit === 'cover';
+    this.canvas.width = Math.max(cover ? 1 : 320, width);
+    this.canvas.height = Math.max(cover ? 1 : 240, height);
     this.updateCamera(true);
     this.checkNpcProximity();
     if (this.isRunning) {
@@ -423,6 +428,12 @@ export class WalkableCanvasEngine {
     };
   }
 
+  public updateWalkableArea(area: readonly Position[], obstacles?: SceneObstacle[]) {
+    this.config.walkableArea = area;
+    if (obstacles) this.config.obstacles = obstacles;
+    this.clearPath();
+  }
+
   /**
    * Etkileşim bölgelerini günceller ve mevcut aktif bölgeyi yeniler.
    */
@@ -445,12 +456,15 @@ export class WalkableCanvasEngine {
     const key = e.key.toLowerCase();
 
     // Etkileşim tuşu (Konuşma balonu açıkken Boşluk tuşunu konuşma balonuna bırak)
-    if (key === 'e' || (key === ' ' && !this.isNpcTalking)) {
-      if (this.activeZone) {
-        e.preventDefault();
-        this.activeZone.action();
-        return;
-      }
+    const zone = key === ' ' && this.callbacks.onSpaceZoneChange ? this.activeSpaceZone : this.activeZone;
+    const interactionKey = zone?.interactionKey;
+    const canInteract = interactionKey === 'space' ? key === ' '
+      : interactionKey === 'e' ? key === 'e'
+        : key === 'e' || (key === ' ' && !this.isNpcTalking);
+    if (zone && canInteract) {
+      e.preventDefault();
+      if (!interactionKey || !e.repeat) zone.action();
+      return;
     }
 
     if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(key)) {
@@ -548,11 +562,10 @@ export class WalkableCanvasEngine {
     this.clearPath();
   }
 
-  public triggerActiveInteraction() {
+  public triggerActiveInteraction(key?: 'space') {
     if (this.isPaused || this.isInputDisabled) return;
-    if (this.activeZone) {
-      this.activeZone.action();
-    }
+    const zone = key === 'space' ? this.activeSpaceZone : this.activeZone;
+    zone?.action();
   }
 
   public start() {
@@ -614,6 +627,8 @@ export class WalkableCanvasEngine {
       vx = this.virtualMovement.x;
       vy = this.virtualMovement.y;
     }
+
+    if (this.callbacks.onDirectionalMove?.(vx, vy)) return;
 
     // 3. Otomatik yol bulma rotasını takip et
     if (vx === 0 && vy === 0 && this.currentWaypointIndex < this.pathWaypoints.length) {
@@ -906,6 +921,7 @@ export class WalkableCanvasEngine {
     const w = this.canvas.width || 800;
     const h = this.canvas.height || 600;
     const frame = this.config.cameraFrame;
+    if (frame?.fit === 'cover') return Math.max(w / frame.width, h / frame.height);
     if (frame) return Math.min(w / frame.width, h / frame.height);
     const minZoom = w >= 1024 ? 0.85 : 1;
     return Math.max(minZoom, w / this.config.width, h / this.config.height);
@@ -916,6 +932,12 @@ export class WalkableCanvasEngine {
     const viewportW = this.canvas.width / this.zoom;
     const viewportH = this.canvas.height / this.zoom;
     const frame = this.config.cameraFrame;
+    if (frame?.fit === 'cover') {
+      const x = Math.max(0, Math.min(this.config.width - viewportW, this.player.x - viewportW * 0.65));
+      const y = Math.max(0, Math.min(this.config.height - viewportH, this.player.y - viewportH * 0.65));
+      this.moveCameraTo(x, y, instant);
+      return;
+    }
     if (frame) {
       const x = this.frameCameraAxis(frame.x + frame.width / 2, viewportW, this.player.x, this.config.width, 34, 34);
       const y = this.frameCameraAxis(frame.y + frame.height / 2, viewportH, this.player.y, this.config.height, 68, 30);
@@ -1004,6 +1026,9 @@ export class WalkableCanvasEngine {
 
   private getRenderTransform() {
     const zoom = this.zoom || 1;
+    if (this.config.cameraFrame?.fit === 'cover') {
+      return { zoom, offsetX: -this.camera.x * zoom, offsetY: -this.camera.y * zoom };
+    }
     if (this.config.cameraFrame) {
       return { zoom, offsetX: -Math.round(this.camera.x * zoom), offsetY: -Math.round(this.camera.y * zoom) };
     }
@@ -1290,13 +1315,20 @@ export class WalkableCanvasEngine {
 
   private checkInteractiveZones() {
     let nearest: InteractiveZone | null = null;
+    let nearestSpace: InteractiveZone | null = null;
     let minDist = Infinity;
+    let minSpaceDist = Infinity;
 
     for (const zone of this.config.interactiveZones) {
-      const dist = Math.hypot(this.player.x - zone.x, this.player.y - zone.y);
-      const isCurrentlyActive = this.activeZone?.id === zone.id;
-      const effectiveRadius = isCurrentlyActive && zone.exitRadius ? zone.exitRadius : zone.radius;
-      if (dist <= effectiveRadius && dist < minDist) {
+      const dist = zone.distanceTo?.(this.player) ?? Math.hypot(this.player.x - zone.x, this.player.y - zone.y);
+      const isSpace = this.callbacks.onSpaceZoneChange !== undefined && zone.interactionKey === 'space';
+      const previous = isSpace ? this.activeSpaceZone : this.activeZone;
+      const radius = previous?.id === zone.id ? zone.exitRadius ?? zone.radius : zone.radius;
+      if (dist > radius) continue;
+      if (isSpace && dist < minSpaceDist) {
+        nearestSpace = zone;
+        minSpaceDist = dist;
+      } else if (!isSpace && dist < minDist) {
         nearest = zone;
         minDist = dist;
       }
@@ -1305,6 +1337,10 @@ export class WalkableCanvasEngine {
     if (nearest?.id !== this.activeZone?.id || nearest?.prompt !== this.activeZone?.prompt) {
       this.activeZone = nearest;
       this.callbacks.onActiveZoneChange(nearest);
+    }
+    if (nearestSpace?.id !== this.activeSpaceZone?.id || nearestSpace?.prompt !== this.activeSpaceZone?.prompt) {
+      this.activeSpaceZone = nearestSpace;
+      this.callbacks.onSpaceZoneChange?.(nearestSpace);
     }
   }
 
