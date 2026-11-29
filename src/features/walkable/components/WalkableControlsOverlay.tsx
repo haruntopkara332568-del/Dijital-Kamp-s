@@ -16,6 +16,7 @@ import {
 import { useOptionalCampus } from '@/src/app/CampusProviders';
 import { FullscreenButton } from '@/src/components/FullscreenButton';
 import { CAMPUS_BUILDING_NAMES } from '@/src/data/brandConfig';
+import { SINIF_SECIMI_ACIK } from '@/src/data/gradeSelectionConfig';
 import type { TravelClubLiftState } from '@/src/data/travelClub';
 import {
   PRODUCTION_CENTER_TITLE,
@@ -157,9 +158,11 @@ export function WalkableControlsOverlay({
             >
               <span className="text-base" aria-hidden="true">{currentAvatar.emoji}</span>
               <span className="truncate max-w-[80px] sm:max-w-[120px]">{activeProfile.alias}</span>
-              <span className="text-[10px] font-bold text-[var(--seljuk-teal)] bg-[var(--seljuk-teal)]/10 px-1.5 py-0.5 rounded-md inline-block tabular-nums">
-                {selectedGrade || activeProfile.selectedGrade}. Sınıf
-              </span>
+              {SINIF_SECIMI_ACIK && (
+                <span className="text-[10px] font-bold text-[var(--seljuk-teal)] bg-[var(--seljuk-teal)]/10 px-1.5 py-0.5 rounded-md inline-block tabular-nums">
+                  {selectedGrade || activeProfile.selectedGrade}. Sınıf
+                </span>
+              )}
             </button>
           ) : (
             <button
@@ -186,7 +189,7 @@ export function WalkableControlsOverlay({
           )}
 
           {/* Sınıf İçindeyken Aktif Düzey Göstergesi (Seçim tahta yanındaki fiziksel panodan yapılır) */}
-          {currentScene === 'classroom' && (
+          {SINIF_SECIMI_ACIK && currentScene === 'classroom' && (
             <div
               className={`min-h-[44px] px-3 py-1.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 shadow-xs ${
                 selectedGrade
@@ -340,7 +343,7 @@ export function WalkableControlsOverlay({
       )}
 
       {/* Ulaşılamayan nokta veya etkileşim bildirimi */}
-      <div className={currentScene === 'production_travel' || currentScene === 'production_press'
+      <div className={currentScene === 'production_travel' || currentScene === 'production_press' || currentScene === 'production_workshop'
         ? 'absolute bottom-3 right-3 flex max-w-[calc(100%_-_10rem)] flex-col items-end gap-2 sm:bottom-16 sm:max-w-xs [@media(orientation:landscape)_and_(max-height:360px)]:bottom-[4.5rem]'
         : currentScene === 'discovery_classroom' || currentScene === 'discovery_doctor' || currentScene === 'discovery_vet' || currentScene === 'discovery_pilot' || currentScene === 'discovery_architect' || currentScene === 'discovery_firefighter'
         ? 'absolute inset-x-3 bottom-[24dvh] flex flex-col items-center gap-2'
@@ -418,7 +421,7 @@ export function WalkableControlsOverlay({
         {/* Sol Alt: Mobil Dokunmatik D-Pad (Touch-friendly 44x44+ hedefler) */}
         <div
           className={'pointer-events-auto grid grid-cols-3 gap-1.5 w-36 h-36 bg-[var(--campus-surface)]/90 backdrop-blur-xs p-2 rounded-2xl border border-[var(--campus-border)] shadow-md sm:hidden touch-none' +
-            (currentScene === 'production_press' ? ' sm:[@media(pointer:coarse)]:grid' : '')}
+            (currentScene === 'production_press' || currentScene === 'production_workshop' ? ' sm:[@media(pointer:coarse)]:grid' : '')}
           role="group"
           aria-label="Dokunmatik yön kontrolleri"
         >

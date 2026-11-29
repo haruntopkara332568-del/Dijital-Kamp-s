@@ -3,6 +3,7 @@ import { Tv, ArrowLeft } from 'lucide-react';
 import { MissionRunnerView } from '@/src/features/missions/MissionRunnerView';
 import { Grade3SmartBoardAdventureView } from '@/src/features/missions/Grade3SmartBoardAdventureView';
 import { useOptionalCampus } from '@/src/app/CampusProviders';
+import { SINIF_SECIMI_ACIK } from '@/src/data/gradeSelectionConfig';
 
 interface SmartBoardModalProps {
   isOpen: boolean;
@@ -168,9 +169,9 @@ export function SmartBoardModal({
           </button>
         </div>
 
-        {/* Akıllı Tahta Ekran İçi: 3. Sınıf için Sultanhanı Macerası, Diğerleri için Standart Görev */}
+        {/* Akıllı Tahta Ekran İçi: Bayrak kapalıysa veya 3. sınıfta Sultanhanı Macerası, aksi halde Standart Görev */}
         <div className="flex-1 overflow-y-auto">
-          {selectedGrade === 3 ? (
+          {!SINIF_SECIMI_ACIK || selectedGrade === 3 ? (
             <Grade3SmartBoardAdventureView onExitToClassroom={onClose} />
           ) : (
             <MissionRunnerView missionId={missionId} />

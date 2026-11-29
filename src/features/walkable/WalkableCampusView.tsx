@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Sparkles, DoorOpen } from 'lucide-react';
+import { SINIF_SECIMI_ACIK } from '@/src/data/gradeSelectionConfig';
+import { SUPPORTED_GRADES } from '@/src/types/campus';
 import { WalkableCanvasEngine } from './engine/WalkableCanvasEngine';
 import { drawCharacter } from './engine/characterRenderer';
 import {
@@ -18,7 +20,6 @@ import {
 } from '@/src/data/travelClub';
 import {
   PRODUCTION_CENTER,
-  PRODUCTION_CENTER_OBSTACLES,
   PRODUCTION_CENTER_TITLE,
   PRODUCTION_HALL,
   PRODUCTION_HALL_FLOOR,
@@ -34,6 +35,10 @@ import {
 import { PRESS_CLUB, PRESS_CLUB_FLOOR, PRESS_CLUB_FLOOR_OBSTACLES } from '@/src/data/pressClub';
 import { connectPressClubStairs } from './engine/pressClubStairs';
 import { preloadPressClub, renderPressClubBackground, renderPressClubStudent } from './engine/pressClubSceneRenderer';
+import {
+  WORKSHOP, WORKSHOP_FLOOR, WORKSHOP_OBSTACLES, WORKSHOP_TABLES, WORKSHOP_TITLE, type WorkshopTable,
+} from '@/src/data/workshop';
+import { preloadWorkshop, renderWorkshopBackground, renderWorkshopStudent } from './engine/workshopSceneRenderer';
 import { createCourtyardLavenderLayer } from './engine/courtyardLavender';
 import {
   COURTYARD_ENTRANCE_TREE_OBSTACLES,
@@ -216,10 +221,17 @@ export function WalkableCampusView({
     campus && selectedGrade
       ? campus.getMissionProgress('kapilarin-anlattigi-hikaye', selectedGrade)
       : null;
-  const completedStages = useMemo(
-    () => currentMissionProgress?.completedStages ?? [],
-    [currentMissionProgress?.completedStages],
-  );
+  const completedStages = useMemo(() => {
+    if (!SINIF_SECIMI_ACIK && campus) {
+      const merged = new Set<string>();
+      for (const grade of SUPPORTED_GRADES) {
+        const progress = campus.getMissionProgress('kapilarin-anlattigi-hikaye', grade);
+        for (const s of progress?.completedStages ?? []) merged.add(s);
+      }
+      return Array.from(merged);
+    }
+    return currentMissionProgress?.completedStages ?? [];
+  }, [campus, currentMissionProgress?.completedStages]);
   const completedStagesRef = useRef<string[]>(completedStages);
 
   useEffect(() => {
@@ -260,7 +272,7 @@ export function WalkableCampusView({
     position: initialScene === 'production_travel' ? TRAVEL_CLUB.spawn
       : initialScene === 'production_press' ? PRESS_CLUB.spawn
         : initialScene === 'production_center' ? PRODUCTION_HALL.spawn
-          : PRODUCTION_CENTER.roomSpawn,
+          : WORKSHOP.spawn,
     direction: 'up',
   });
   const lastSultanhaniPosRef = useRef<Position>(SULTANHANI_SQUARE.spawn);
@@ -277,6 +289,18 @@ export function WalkableCampusView({
   const [activeZone, setActiveZone] = useState<InteractiveZone | null>(null);
   const [pressSpaceZone, setPressSpaceZone] = useState<InteractiveZone | null>(null);
   const [pressScreenOpen, setPressScreenOpen] = useState(false);
+  const [workshopNoticeVisible, setWorkshopNoticeVisible] = useState(false);
+  const workshopNoticeTimer = useRef<number | null>(null);
+
+  const showWorkshopNotice = useCallback(() => {
+    if (campusRef.current?.isProfileModalOpen) return;
+    if (workshopNoticeTimer.current !== null) window.clearTimeout(workshopNoticeTimer.current);
+    setWorkshopNoticeVisible(true);
+    workshopNoticeTimer.current = window.setTimeout(() => {
+      workshopNoticeTimer.current = null;
+      setWorkshopNoticeVisible(false);
+    }, 3200);
+  }, []);
   const pressScreenRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -1064,6 +1088,7 @@ export function WalkableCampusView({
     if (scene === 'production_travel') preloadTravelClub();
     if (scene === 'production_center') preloadProductionHall();
     if (scene === 'production_press') preloadPressClub();
+    if (scene === 'production_workshop') preloadWorkshop();
     transitionProductionCenter(message, () => {
       if (scene === 'production_travel') updateTravelLift({ phase: 'standing' });
       productionArrivalRef.current = { position, direction };
@@ -1483,15 +1508,16 @@ export function WalkableCampusView({
           interactiveZones: [
             ...PRODUCTION_ROOM_SCENES.map((roomScene) => {
               const room = PRODUCTION_ROOMS[roomScene];
+              const doorName = roomScene === 'production_workshop' ? WORKSHOP_TITLE : room.name;
               return {
                 id: 'enter-' + roomScene,
-                name: room.name,
-                prompt: room.name,
+                name: doorName,
+                prompt: doorName,
                 ...room.entrance,
                 action: () => enterProductionCenterScene(
                   roomScene,
                   roomScene === 'production_travel' ? TRAVEL_CLUB.spawn
-                    : roomScene === 'production_press' ? PRESS_CLUB.spawn : PRODUCTION_CENTER.roomSpawn,
+                    : roomScene === 'production_press' ? PRESS_CLUB.spawn : WORKSHOP.spawn,
                   'up',
                   'Bölüme giriliyor…',
                 ),
@@ -1532,21 +1558,34 @@ export function WalkableCampusView({
         };
       }
 
-      if (isProductionCenterScene(scene)) {
+      if (scene === 'production_workshop') {
         return {
-          width: PRODUCTION_CENTER.width,
-          height: PRODUCTION_CENTER.height,
+          width: WORKSHOP.width,
+          height: WORKSHOP.height,
           playerSpawn: productionArrivalRef.current.position,
-          obstacles: [...PRODUCTION_CENTER_OBSTACLES],
-          interactiveZones: [{
-            id: 'production-room-exit',
-            name: 'Salona Dön',
-            prompt: 'Salona Dön',
-            ...PRODUCTION_CENTER.roomExit,
-            action: () => enterProductionCenterScene(
-              'production_center', productionDoorReturn(scene), PRODUCTION_ROOMS[scene].returnDirection, 'Salona dönülüyor…',
-            ),
-          }],
+          walkableArea: WORKSHOP_FLOOR,
+          obstacles: WORKSHOP_OBSTACLES,
+          cameraFrame: WORKSHOP.cameraFrame,
+          interactiveZones: [
+            {
+              id: 'production-room-exit',
+              name: WORKSHOP_TITLE,
+              prompt: 'Salona dön',
+              buttonLabel: `${WORKSHOP_TITLE}’nden çık [E]`,
+              interactionKey: 'e',
+              ...WORKSHOP.exit,
+              action: () => enterProductionCenterScene(
+                'production_center', productionDoorReturn(scene), PRODUCTION_ROOMS[scene].returnDirection, 'Salona dönülüyor…',
+              ),
+            },
+            ...WORKSHOP_TABLES.map(({ id, name, x, y, radius }): InteractiveZone => ({
+              id, name, x, y, radius,
+              prompt: WORKSHOP.tablePrompt,
+              buttonLabel: 'Masayı kullan [E]',
+              interactionKey: 'e',
+              action: showWorkshopNotice,
+            })),
+          ],
         };
       }
 
@@ -1871,7 +1910,7 @@ export function WalkableCampusView({
             name: 'Akıllı Tahta',
             prompt: !selectedGradeRef.current
               ? 'Önce Sınıfını Seç'
-              : selectedGradeRef.current === 3
+              : !SINIF_SECIMI_ACIK || selectedGradeRef.current === 3
                 ? (canStartSmartBoardAdventure()
                     ? 'Büyük Görev: Kervansaray Macerası [E]'
                     : 'Büyük Görev (Önce 4 Masayı Bitir)')
@@ -1888,7 +1927,7 @@ export function WalkableCampusView({
                 return;
               }
 
-              if (selectedGradeRef.current === 3) {
+              if (!SINIF_SECIMI_ACIK || selectedGradeRef.current === 3) {
                 if (!canStartSmartBoardAdventure()) {
                   setUnreachableMessage(
                     'Büyük Görev için önce sınıftaki dört masadaki (Keşfet, Öğren, Üret, Paylaş) görevleri tamamlamalısın.',
@@ -2210,6 +2249,7 @@ export function WalkableCampusView({
       navigate,
       resetEncounterState,
       seatInTravelLift,
+      showWorkshopNotice,
       transitionProductionCenter,
     ],
   );
@@ -2329,11 +2369,17 @@ export function WalkableCampusView({
     }
 
     let pressStairs: ReturnType<typeof connectPressClubStairs> | undefined;
+    let workshopActiveTable: WorkshopTable | undefined;
     const engine = new WalkableCanvasEngine(
       canvas,
       config,
       {
-        onActiveZoneChange: (zone) => setActiveZone(zone),
+        onActiveZoneChange: (zone) => {
+          if (currentScene === 'production_workshop') {
+            workshopActiveTable = WORKSHOP_TABLES.find((table) => table.id === zone?.id);
+          }
+          setActiveZone(zone);
+        },
         onSpaceZoneChange: currentScene === 'production_press' ? setPressSpaceZone : undefined,
         onDirectionalMove: currentScene === 'production_press' ? (x, y) => pressStairs?.handleDirection(x, y) ?? false : undefined,
         onPositionChange: (pos) => {
@@ -2363,6 +2409,8 @@ export function WalkableCampusView({
             renderTravelClubBackground(ctx);
           } else if (currentScene === 'production_press') {
             renderPressClubBackground(ctx);
+          } else if (currentScene === 'production_workshop') {
+            renderWorkshopBackground(ctx, workshopActiveTable);
           } else if (isProductionCenterScene(currentScene)) {
             renderProductionCenterBackground(ctx, currentScene);
           } else if (currentScene === 'sultanhani_inner') {
@@ -2429,6 +2477,8 @@ export function WalkableCampusView({
             renderProductionHallStudent(ctx, player);
           } else if (currentScene === 'production_press') {
             renderPressClubStudent(ctx, player);
+          } else if (currentScene === 'production_workshop') {
+            renderWorkshopStudent(ctx, player);
           } else if (isProductionCenterScene(currentScene)) {
             drawCharacter(ctx, player, 'idle');
           } else if (currentScene === 'sultanhani_inner') {
@@ -2578,6 +2628,8 @@ export function WalkableCampusView({
             renderTravelClubBackground(ctx);
           } else if (currentScene === 'production_press') {
             renderPressClubBackground(ctx);
+          } else if (currentScene === 'production_workshop') {
+            renderWorkshopBackground(ctx, workshopActiveTable);
           } else if (isProductionCenterScene(currentScene)) {
             renderProductionCenterBackground(ctx, currentScene);
           } else if (currentScene === 'sultanhani_inner') {
@@ -2744,6 +2796,11 @@ export function WalkableCampusView({
         window.clearTimeout(pilotBoardTimer.current);
         pilotBoardTimer.current = null;
       }
+      if (currentScene === 'production_workshop') {
+        if (workshopNoticeTimer.current !== null) window.clearTimeout(workshopNoticeTimer.current);
+        workshopNoticeTimer.current = null;
+        setWorkshopNoticeVisible(false);
+      }
       if (pressStairs) {
         pressStairs.dispose();
         setPressSpaceZone(null);
@@ -2882,7 +2939,7 @@ export function WalkableCampusView({
       data-encounter-phase={encounterPhase}
       data-inner-phase={innerFlowState.stepPhase}
       data-vr-state={vrState}
-      className={(isPressClub ? 'fixed inset-0' : 'relative') + ' w-full h-dvh bg-[var(--campus-canvas)] overflow-hidden select-none' +
+      className={(isPressClub || currentScene === 'production_workshop' ? 'fixed inset-0' : 'relative') + ' w-full h-dvh bg-[var(--campus-canvas)] overflow-hidden select-none' +
         (isTravelLiftOccupied
           ? ' [--travel-lift-panel-height:calc(6.5rem_+_env(safe-area-inset-bottom,0px))] [--travel-lift-panel-width:clamp(8rem,22vw,11rem)]'
           : '')}
@@ -2943,6 +3000,14 @@ export function WalkableCampusView({
         isEncounterLocked={isEncounterLocked}
         travelLift={isTravelLiftOccupied ? { phase: travelLift.phase, operate: operateTravelLift } : undefined}
       />
+
+      {currentScene === 'production_workshop' && workshopNoticeVisible && (
+        <div role="status" className="pointer-events-none absolute inset-x-4 top-28 z-30 flex justify-center">
+          <p className="rounded-xl border border-[var(--seljuk-teal)] bg-[var(--campus-surface)]/95 px-4 py-3 text-center text-sm font-semibold text-[var(--seljuk-navy)] shadow-lg">
+            {WORKSHOP.notice}
+          </p>
+        </div>
+      )}
 
       {isPressClub && pressScreenOpen && (
         <dialog

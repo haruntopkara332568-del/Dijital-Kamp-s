@@ -1,4 +1,4 @@
-import { STUDENT_ATLAS_FRAME } from '@/src/data/studentCharacters';
+import { getStudentCharacter, STUDENT_ATLAS_FRAME, STUDENT_CHARACTERS } from '@/src/data/studentCharacters';
 import type { NpcCharacter, PlayerCharacter } from '../types';
 import { getStudentCharacterAtlas, getSultanhaniTouristAtlas, hasStudentCharacterAtlasFailed } from './assetLoader';
 
@@ -150,7 +150,15 @@ export function drawCharacter(
   const { characterId, x, y, direction, state, walkFrame } = player;
   const atlas = getStudentCharacterAtlas(characterId);
   if (atlas) {
-    drawAtlasSprite(ctx, atlas, player);
+    const character = characterId ? getStudentCharacter(characterId) : STUDENT_CHARACTERS[0];
+    const scale = character?.scale ?? 1;
+    drawAtlasSprite(
+      ctx,
+      atlas,
+      player,
+      Math.round(CHARACTER_SCALES.scale15.width * scale),
+      Math.round(CHARACTER_SCALES.scale15.height * scale),
+    );
     return;
   }
   if (characterId && (missingAtlas === 'hide' || !hasStudentCharacterAtlasFailed(characterId))) return;

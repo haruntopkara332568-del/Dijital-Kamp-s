@@ -10,6 +10,7 @@
  * (480, 590, r:65) etkileşim koordinatları testler ve motorla %100 uyumludur.
  */
 
+import { SINIF_SECIMI_ACIK } from '@/src/data/gradeSelectionConfig';
 import type { PlayerCharacter } from '../types';
 import { drawCharacter } from './characterRenderer';
 import {
@@ -42,7 +43,7 @@ export function renderClassroomLayeredBackground(
   const now = isReducedMotion ? 0 : performance.now();
 
   const isSmartBoardReady =
-    selectedGrade === 3 &&
+    (!SINIF_SECIMI_ACIK || selectedGrade === 3) &&
     Array.isArray(completedStages) &&
     completedStages.includes('kesfet') &&
     completedStages.includes('ogren') &&

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { UserPlus, Check, X, Trash2, ArrowLeft, Sparkles, ShieldCheck } from 'lucide-react';
 import { useCampus } from '@/src/app/CampusProviders';
+import { SINIF_SECIMI_ACIK, VARSAYILAN_SINIF_DUZEYI } from '@/src/data/gradeSelectionConfig';
 import {
   STUDENT_ALIASES,
   STUDENT_AVATARS,
@@ -86,7 +87,11 @@ export function ProfileSelectionModal({
     }
 
     try {
-      createProfile(finalAlias, selectedAvatarId, selectedGrade);
+      createProfile(
+        finalAlias,
+        selectedAvatarId,
+        SINIF_SECIMI_ACIK ? selectedGrade : VARSAYILAN_SINIF_DUZEYI,
+      );
       onClose();
     } catch (err: unknown) {
       setFormError(err instanceof Error ? err.message : 'Profil oluşturulurken hata oluştu.');
@@ -140,8 +145,8 @@ export function ProfileSelectionModal({
             <span className="text-xl" aria-hidden="true">🏛️</span>
             <div>
               <h2 id="profile-modal-title" className="text-base sm:text-lg font-bold text-[var(--seljuk-navy)] leading-tight">
-                {mode === 'select' && 'Külliyemize Hoş Geldin!'}
-                {mode === 'create' && 'Yeni Öğrenci Profili Ekle'}
+                {mode === 'select' && 'Profil Seç'}
+                {mode === 'create' && 'Yeni Profil Ekle'}
                 {mode === 'confirm-delete' && 'Öğrenci Profilini Sil'}
               </h2>
               <p className="text-xs text-[var(--campus-ink-muted)]">
@@ -212,9 +217,11 @@ export function ProfileSelectionModal({
                               </span>
                             )}
                           </div>
-                          <span className="text-xs font-semibold text-[var(--campus-ink-muted)] block">
-                            {p.selectedGrade}. Sınıf
-                          </span>
+                          {SINIF_SECIMI_ACIK && (
+                            <span className="text-xs font-semibold text-[var(--campus-ink-muted)] block">
+                              {p.selectedGrade}. Sınıf
+                            </span>
+                          )}
                         </div>
                       </div>
 
@@ -339,34 +346,36 @@ export function ProfileSelectionModal({
                 </div>
               </div>
 
-              {/* 3. Sınıf Düzeyi Seçimi (Yalnızca 2, 3, 4) */}
-              <div className="space-y-2">
-                <label className="text-xs font-bold text-[var(--seljuk-navy)] block">
-                  3. Sınıf Düzeyini Seç
-                </label>
-                <div className="grid grid-cols-3 gap-2" role="group" aria-label="Sınıf seçimi">
-                  {SUPPORTED_GRADES.map((grade) => {
-                    const isSelected = selectedGrade === grade;
-                    return (
-                      <button
-                        key={grade}
-                        type="button"
-                        data-testid={`grade-btn-${grade}`}
-                        onClick={() => setSelectedGrade(grade)}
-                        aria-pressed={isSelected}
-                        className={`min-h-[48px] py-2.5 px-3 rounded-xl border text-sm font-bold tabular-nums transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                          isSelected
-                            ? 'bg-[var(--seljuk-navy)] text-white border-[var(--seljuk-navy)] shadow-xs scale-102'
-                            : 'bg-[var(--stone-cream)] text-[var(--seljuk-navy)] border-[var(--campus-border)] hover:bg-[var(--campus-surface-muted)]'
-                        }`}
-                      >
-                        {isSelected && <Check className="w-4 h-4 text-[var(--sandstone-gold)]" aria-hidden="true" />}
-                        <span>{grade}. Sınıf</span>
-                      </button>
-                    );
-                  })}
+              {/* 3. Sınıf Düzeyi Seçimi (Yalnızca 2, 3, 4) — tek bayrakla gizlenir/açılır */}
+              {SINIF_SECIMI_ACIK && (
+                <div className="space-y-2">
+                  <label className="text-xs font-bold text-[var(--seljuk-navy)] block">
+                    3. Sınıf Düzeyini Seç
+                  </label>
+                  <div className="grid grid-cols-3 gap-2" role="group" aria-label="Sınıf seçimi">
+                    {SUPPORTED_GRADES.map((grade) => {
+                      const isSelected = selectedGrade === grade;
+                      return (
+                        <button
+                          key={grade}
+                          type="button"
+                          data-testid={`grade-btn-${grade}`}
+                          onClick={() => setSelectedGrade(grade)}
+                          aria-pressed={isSelected}
+                          className={`min-h-[48px] py-2.5 px-3 rounded-xl border text-sm font-bold tabular-nums transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                            isSelected
+                              ? 'bg-[var(--seljuk-navy)] text-white border-[var(--seljuk-navy)] shadow-xs scale-102'
+                              : 'bg-[var(--stone-cream)] text-[var(--seljuk-navy)] border-[var(--campus-border)] hover:bg-[var(--campus-surface-muted)]'
+                          }`}
+                        >
+                          {isSelected && <Check className="w-4 h-4 text-[var(--sandstone-gold)]" aria-hidden="true" />}
+                          <span>{grade}. Sınıf</span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* Eylem Düğmeleri */}
               <div className="pt-2 flex items-center justify-between gap-3 border-t border-[var(--campus-border)]">

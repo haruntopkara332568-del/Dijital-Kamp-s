@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router';
 import { Volume2, VolumeX, SlidersHorizontal, Trash2, Compass, Footprints, UserCheck } from 'lucide-react';
 import { useCampus } from '@/src/app/CampusProviders';
 import { GRADE_LIST } from '@/src/data/gradeProfiles';
+import { SINIF_SECIMI_ACIK } from '@/src/data/gradeSelectionConfig';
 import { CAMPUS_BRAND } from '@/src/data/brandConfig';
 import { STUDENT_AVATARS, type GradeLevel } from '@/src/types/campus';
 import { DeleteDataModal } from './DeleteDataModal';
@@ -116,9 +117,11 @@ export function CampusTopBar({ onBeforeNavigate }: CampusTopBarProps) {
                   {currentAvatar.emoji}
                 </span>
                 <span className="truncate max-w-[90px] sm:max-w-[130px]">{activeProfile.alias}</span>
-                <span className="text-[11px] font-bold text-[var(--seljuk-teal)] bg-[var(--seljuk-teal)]/10 px-1.5 py-0.5 rounded-md inline-block tabular-nums">
-                  {state.selectedGrade || activeProfile.selectedGrade}. Sınıf
-                </span>
+                {SINIF_SECIMI_ACIK && (
+                  <span className="text-[11px] font-bold text-[var(--seljuk-teal)] bg-[var(--seljuk-teal)]/10 px-1.5 py-0.5 rounded-md inline-block tabular-nums">
+                    {state.selectedGrade || activeProfile.selectedGrade}. Sınıf
+                  </span>
+                )}
               </button>
             ) : (
               <button
@@ -188,10 +191,15 @@ export function CampusTopBar({ onBeforeNavigate }: CampusTopBarProps) {
                   <div>
                     <p className="text-xs font-semibold text-[var(--campus-ink-muted)]">Aktif Öğrenci Profili</p>
                     <p className="text-sm font-bold text-[var(--seljuk-navy)]">
-                      {activeProfile?.alias || 'Gezgin'} •{' '}
-                      <span className="tabular-nums">
-                        {state.selectedGrade || activeProfile?.selectedGrade || 3}. Sınıf
-                      </span>
+                      {activeProfile?.alias || 'Gezgin'}
+                      {SINIF_SECIMI_ACIK && (
+                        <>
+                          {' • '}
+                          <span className="tabular-nums">
+                            {state.selectedGrade || activeProfile?.selectedGrade || 3}. Sınıf
+                          </span>
+                        </>
+                      )}
                     </p>
                   </div>
                 </div>
@@ -209,41 +217,43 @@ export function CampusTopBar({ onBeforeNavigate }: CampusTopBarProps) {
                 </button>
               </div>
 
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <p className="text-sm font-semibold text-[var(--seljuk-navy)]">
-                    Sınıf Düzeyin
-                  </p>
-                  <p className="text-xs text-[var(--campus-ink-muted)]">
-                    Sınıfını değiştirdiğinde önceki çalışmaların silinmez; ilgili sınıf düzeyiyle saklanır.
-                  </p>
-                  {!state.selectedGrade && (
-                    <p className="mt-2 text-xs text-[var(--seljuk-navy)] bg-[var(--seljuk-teal)]/10 border border-[var(--seljuk-teal)]/20 p-2.5 rounded-lg font-medium leading-relaxed">
-                      Kampüsümüz artık 2, 3 ve 4. sınıflara yönelik çalışmalar sunuyor. Devam etmek için sınıfını seçebilirsin.
+              {SINIF_SECIMI_ACIK && (
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-semibold text-[var(--seljuk-navy)]">
+                      Sınıf Düzeyin
                     </p>
-                  )}
-                </div>
+                    <p className="text-xs text-[var(--campus-ink-muted)]">
+                      Sınıfını değiştirdiğinde önceki çalışmaların silinmez; ilgili sınıf düzeyiyle saklanır.
+                    </p>
+                    {!state.selectedGrade && (
+                      <p className="mt-2 text-xs text-[var(--seljuk-navy)] bg-[var(--seljuk-teal)]/10 border border-[var(--seljuk-teal)]/20 p-2.5 rounded-lg font-medium leading-relaxed">
+                        Kampüsümüz artık 2, 3 ve 4. sınıflara yönelik çalışmalar sunuyor. Devam etmek için sınıfını seçebilirsin.
+                      </p>
+                    )}
+                  </div>
 
-                <div className="flex flex-wrap gap-2" role="group" aria-label="Sınıf seçimi">
-                  {GRADE_LIST.map((profile) => {
-                    const selected = state.selectedGrade === profile.grade;
-                    return (
-                      <button
-                        key={profile.grade}
-                        type="button"
-                        onClick={() => handleGradeSelect(profile.grade)}
-                        className={`min-h-[44px] min-w-[64px] px-3 py-1.5 rounded-lg text-sm font-semibold tabular-nums transition-colors cursor-pointer ${
-                          selected
-                            ? 'bg-[var(--seljuk-teal)] text-white'
-                            : 'bg-[var(--stone-cream)] text-[var(--seljuk-navy)] border border-[var(--campus-border)] hover:bg-[var(--campus-surface-muted)]'
-                        }`}
-                      >
-                        {profile.grade}. Sınıf
-                      </button>
-                    );
-                  })}
+                  <div className="flex flex-wrap gap-2" role="group" aria-label="Sınıf seçimi">
+                    {GRADE_LIST.map((profile) => {
+                      const selected = state.selectedGrade === profile.grade;
+                      return (
+                        <button
+                          key={profile.grade}
+                          type="button"
+                          onClick={() => handleGradeSelect(profile.grade)}
+                          className={`min-h-[44px] min-w-[64px] px-3 py-1.5 rounded-lg text-sm font-semibold tabular-nums transition-colors cursor-pointer ${
+                            selected
+                              ? 'bg-[var(--seljuk-teal)] text-white'
+                              : 'bg-[var(--stone-cream)] text-[var(--seljuk-navy)] border border-[var(--campus-border)] hover:bg-[var(--campus-surface-muted)]'
+                          }`}
+                        >
+                          {profile.grade}. Sınıf
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
+              )}
 
               <div className="pt-3 border-t border-[var(--campus-border)] flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-3">

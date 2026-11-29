@@ -270,6 +270,8 @@ const STUDENT_CHARACTER_VOICE_GENDERS: Record<StudentCharacterId, SultanhaniVoic
   mert: 'male',
   zeynep: 'female',
   arda: 'male',
+  selin: 'female',
+  kerem: 'male',
 };
 
 /**

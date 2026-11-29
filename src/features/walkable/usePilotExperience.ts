@@ -43,6 +43,8 @@ const pilotVoices: Record<VoiceIdentity, { name: RegExp; pitch: number }> = {
   mert: { name: /\b(tr-tr-(?:standard|wavenet)-e)\b/i, pitch: 1.24 },
   zeynep: { name: /\b(filiz|yelda|tr-tr-(?:standard|wavenet)-d)\b/i, pitch: 1.29 },
   arda: { name: /\btr-tr-chirp3-hd-achird\b/i, pitch: 1.16 },
+  selin: { name: /\b(emel(?:neural)?|filiz|yelda|tr-tr-(?:standard|wavenet)-a)\b/i, pitch: 1.05 },
+  kerem: { name: /\b(aydın|aydin|ahmet(?:neural)?|tr-tr-(?:standard|wavenet)-b)\b/i, pitch: 0.98 },
 };
 
 function assignPilotVoices(voices: SpeechSynthesisVoice[]) {

@@ -442,6 +442,13 @@ export class WalkableCanvasEngine {
     this.checkInteractiveZones();
   }
 
+  /**
+   * Sahne engellerini dinamik olarak günceller (ör. köşk kapısı açıldığında iç mekânı yürüyüşe açar).
+   */
+  public updateObstacles(obstacles: SceneObstacle[]) {
+    this.config.obstacles = obstacles;
+  }
+
   private isInputFocused(): boolean {
     const el = document.activeElement;
     if (!el) return false;

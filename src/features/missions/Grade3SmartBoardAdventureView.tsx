@@ -12,6 +12,7 @@ import {
   Footprints,
 } from 'lucide-react';
 import { useOptionalCampus } from '@/src/app/CampusProviders';
+import { SINIF_SECIMI_ACIK } from '@/src/data/gradeSelectionConfig';
 
 export interface Grade3SmartBoardAdventureViewProps {
   onExitToClassroom: () => void;
@@ -765,7 +766,7 @@ export function Grade3SmartBoardAdventureView({ onExitToClassroom }: Grade3Smart
 
     if (nextIdx >= SCENE_CONFIGS.length) {
       // Macerayı Tamamla! 4 masanın aşamalarını koruyarak completed: true kaydet
-      if (campus && campus.state.selectedGrade === 3) {
+      if (campus && (!SINIF_SECIMI_ACIK || campus.state.selectedGrade === 3)) {
         const existingProgress = campus.getMissionProgress('kapilarin-anlattigi-hikaye', 3);
         if (existingProgress) {
           campus.saveMissionProgress({

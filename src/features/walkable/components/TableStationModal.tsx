@@ -6,6 +6,7 @@ import { Grade3OgrenStationView } from '@/src/features/missions/Grade3OgrenStati
 import { Grade3UretStationView } from '@/src/features/missions/Grade3UretStationView';
 import { Grade3PaylasStationView } from '@/src/features/missions/Grade3PaylasStationView';
 import { useOptionalCampus } from '@/src/app/CampusProviders';
+import { SINIF_SECIMI_ACIK } from '@/src/data/gradeSelectionConfig';
 import { GRADE_3_STAGE_2 } from '@/src/data/grade3Stage2Content';
 import { GRADE_3_STAGE_3 } from '@/src/data/grade3Stage3Content';
 import { GRADE_3_STAGE_4 } from '@/src/data/grade3Stage4Content';
@@ -111,26 +112,30 @@ export function TableStationModal({
 }: TableStationModalProps) {
   const campus = useOptionalCampus();
   const selectedGrade = campus?.state.selectedGrade ?? null;
-  const [selectedStage, setSelectedStage] = useState<1 | 2 | 3 | 4 | 5>(1);
-  const canSelectStageTwo = enableGrade3StageTwo && selectedGrade === 3;
-  const canSelectStageThree = enableGrade3StageThree && selectedGrade === 3;
+  const bypassGradeFilter = !SINIF_SECIMI_ACIK;
+  const showGrade3Track = bypassGradeFilter || selectedGrade === 3;
+  const [selectedStage, setSelectedStage] = useState<1 | 2 | 3 | 4 | 5 | 'mission'>(1);
+  const canSelectStageTwo = enableGrade3StageTwo && showGrade3Track;
+  const canSelectStageThree = enableGrade3StageThree && showGrade3Track;
   const showStageTwo = canSelectStageTwo && selectedStage === 2;
   const showStageThree = canSelectStageThree && selectedStage === 3;
-  const canSelectStageFour = enableGrade3StageFour && selectedGrade === 3;
+  const canSelectStageFour = enableGrade3StageFour && showGrade3Track;
   const showStageFour = canSelectStageFour && selectedStage === 4;
-  const canSelectStageFive = enableGrade3StageFive && selectedGrade === 3;
+  const canSelectStageFive = enableGrade3StageFive && showGrade3Track;
   const showStageFive = canSelectStageFive && selectedStage === 5;
+  const showGeneralMission = bypassGradeFilter && selectedStage === 'mission';
   const stageChoices = [
-    { id: 1, label: GRADE_3_STAGE_2.firstStageLabel, enabled: true },
-    { id: 2, label: GRADE_3_STAGE_2.secondStageLabel, enabled: canSelectStageTwo },
-    { id: 3, label: GRADE_3_STAGE_3.stageLabel, enabled: canSelectStageThree },
-    { id: 4, label: GRADE_3_STAGE_4.stageLabel, enabled: canSelectStageFour },
-    { id: 5, label: GRADE_3_STAGE_5.stageLabel, enabled: canSelectStageFive },
-  ] as const;
-  const isGrade3HelloGarden = selectedGrade === 3 && stage === 'kesfet';
-  const isGrade3OgrenStation = selectedGrade === 3 && stage === 'ogren';
-  const isGrade3UretStation = selectedGrade === 3 && stage === 'uret';
-  const isGrade3PaylasStation = selectedGrade === 3 && stage === 'paylas';
+    { id: 1 as const, label: GRADE_3_STAGE_2.firstStageLabel, enabled: true },
+    { id: 2 as const, label: GRADE_3_STAGE_2.secondStageLabel, enabled: canSelectStageTwo },
+    { id: 3 as const, label: GRADE_3_STAGE_3.stageLabel, enabled: canSelectStageThree },
+    { id: 4 as const, label: GRADE_3_STAGE_4.stageLabel, enabled: canSelectStageFour },
+    { id: 5 as const, label: GRADE_3_STAGE_5.stageLabel, enabled: canSelectStageFive },
+    { id: 'mission' as const, label: 'Kapıların Anlattığı Hikâye', enabled: bypassGradeFilter },
+  ];
+  const isGrade3HelloGarden = showGrade3Track && !showGeneralMission && stage === 'kesfet';
+  const isGrade3OgrenStation = showGrade3Track && !showGeneralMission && stage === 'ogren';
+  const isGrade3UretStation = showGrade3Track && !showGeneralMission && stage === 'uret';
+  const isGrade3PaylasStation = showGrade3Track && !showGeneralMission && stage === 'paylas';
 
   const modalRef = useRef<HTMLDivElement>(null);
   const previousActiveElementRef = useRef<HTMLElement | null>(null);
@@ -282,10 +287,10 @@ export function TableStationModal({
 
         {/* Görev İstasyonu İçeriği */}
         <div className="flex-1 overflow-y-auto">
-          {(canSelectStageTwo || canSelectStageThree || canSelectStageFour || canSelectStageFive) && (
-            <div role="group" aria-label="3. sınıf aşamaları" className="flex flex-wrap gap-2 border-b border-[var(--campus-border)] px-3 py-2 sm:px-5">
+          {(canSelectStageTwo || canSelectStageThree || canSelectStageFour || canSelectStageFive || bypassGradeFilter) && (
+            <div role="group" aria-label="Etkinlik aşamaları" className="flex flex-wrap gap-2 border-b border-[var(--campus-border)] px-3 py-2 sm:px-5">
               {stageChoices.filter(({ enabled }) => enabled).map(({ id, label }) => (
-                <button type="button" key={id} aria-pressed={id === (showStageFive ? 5 : showStageFour ? 4 : showStageThree ? 3 : showStageTwo ? 2 : 1)}
+                <button type="button" key={id} aria-pressed={id === (showGeneralMission ? 'mission' : showStageFive ? 5 : showStageFour ? 4 : showStageThree ? 3 : showStageTwo ? 2 : 1)}
                   className="min-h-[44px] rounded-lg border border-[var(--campus-border)] bg-[var(--campus-surface)] px-3 py-2 text-sm font-semibold text-[var(--seljuk-navy)] aria-pressed:border-[var(--seljuk-teal)] aria-pressed:bg-[var(--seljuk-teal-soft)] focus-visible:outline-2 focus-visible:outline-[var(--seljuk-teal)]"
                   onClick={() => setSelectedStage(id)}>
                   {label}
