@@ -10,6 +10,7 @@ import type {
 } from '../types';
 import { drawCharacter } from './characterRenderer';
 import { findPath, DEFAULT_HITBOX, isPositionBlocked } from './pathfinding';
+import { COURTYARD_FEET_OFFSET } from '@/src/data/courtyardDoors';
 
 const NPC_APPROACH_REPATH_DISTANCE = 24;
 const COMPANION_REPLAN_DISTANCE = 18;
@@ -470,7 +471,7 @@ export class WalkableCanvasEngine {
         : key === 'e' || (key === ' ' && !this.isNpcTalking);
     if (zone && canInteract) {
       e.preventDefault();
-      if (!interactionKey || !e.repeat) zone.action();
+      if (!e.repeat || (!interactionKey && !this.config.ignoreInteractionKeyRepeat)) zone.action();
       return;
     }
 
@@ -504,10 +505,14 @@ export class WalkableCanvasEngine {
 
     // Ekran koordinatını kamera ölçeği (zoom) ve kaydırmasıyla dünya koordinatına çevir
     const { zoom, offsetX, offsetY } = this.getRenderTransform();
-    const worldX = this.config.cameraFrame ? (clickX - offsetX) / zoom : clickX / zoom + this.camera.x;
-    const worldY = this.config.cameraFrame ? (clickY - offsetY) / zoom : clickY / zoom + this.camera.y;
-
-    this.navigateWalkToTarget(worldX, worldY);
+    const worldX = (clickX - offsetX) / zoom;
+    const worldY = (clickY - offsetY) / zoom;
+    const clickedPosition = { x: worldX, y: worldY - COURTYARD_FEET_OFFSET };
+    const target = this.config.interactiveZones.find((zone) =>
+      zone.walkTarget && zone.canInteractAt?.(clickedPosition) !== false &&
+      zone.distanceTo && zone.distanceTo(clickedPosition) <= zone.radius,
+    )?.walkTarget;
+    this.navigateWalkToTarget(target?.x ?? worldX, target?.y ?? worldY);
   };
 
   /**
@@ -1327,6 +1332,7 @@ export class WalkableCanvasEngine {
     let minSpaceDist = Infinity;
 
     for (const zone of this.config.interactiveZones) {
+      if (zone.canInteractAt?.(this.player) === false) continue;
       const dist = zone.distanceTo?.(this.player) ?? Math.hypot(this.player.x - zone.x, this.player.y - zone.y);
       const isSpace = this.callbacks.onSpaceZoneChange !== undefined && zone.interactionKey === 'space';
       const previous = isSpace ? this.activeSpaceZone : this.activeZone;

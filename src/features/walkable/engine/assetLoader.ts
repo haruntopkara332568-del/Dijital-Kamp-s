@@ -21,6 +21,7 @@ export function getLoadedAsset(url: string): HTMLImageElement | null {
   if (!img) {
     img = new Image();
     img.onerror = () => {
+      if (assetCache.get(url) !== img) return;
       failedAssets.add(url);
       if (!warnedAssets.has(url)) {
         warnedAssets.add(url);
@@ -33,6 +34,21 @@ export function getLoadedAsset(url: string): HTMLImageElement | null {
 
   // Görsel tamamen yüklendiyse ve geçerli bir boyutu varsa döndür
   return img.complete && img.naturalWidth > 0 ? img : null;
+}
+
+/** Wait for the same decoded image the renderer uses, and allow a failed request to be retried. */
+export async function loadWalkableImage(url: string): Promise<void> {
+  if (typeof window === 'undefined') return;
+  if (failedAssets.delete(url)) assetCache.delete(url);
+  getLoadedAsset(url);
+  const image = assetCache.get(url);
+  if (!image) throw new Error(url);
+  try {
+    await image.decode();
+  } catch (error) {
+    if (assetCache.get(url) === image) failedAssets.add(url);
+    throw error;
+  }
 }
 
 /**
@@ -220,24 +236,4 @@ export function preloadWalkableAssets() {
   getLoadedAsset(JOURNEY_PAVILION_ASSET_URL);
   getLoadedAsset(CYPRESS_TREE_ASSET_URL);
   getLoadedAsset(SHADE_TREE_ASSET_URL);
-  getLoadedAsset(CLASSROOM_BACKGROUND_ASSET_URL);
-  getLoadedAsset(CLASSROOM_DESK_ASSET_URL);
-  getLoadedAsset(CLASSROOM_DESK_MIRRORED_ASSET_URL);
-  getLoadedAsset(CLASSROOM_TEACHER_PODIUM_ASSET_URL);
-  getLoadedAsset(CLASSROOM_BOOKSHELF_ASSET_URL);
-  getLoadedAsset(SMARTBOARD_SCREEN_OFF_ASSET_URL);
-  getLoadedAsset(SMARTBOARD_SCREEN_POWERING_ASSET_URL);
-  getLoadedAsset(SMARTBOARD_SCREEN_ACTIVE_ASSET_URL);
-  getLoadedAsset(SULTANHANI_CARAVANSERAI_ASSET_URL);
-  getLoadedAsset(SULTANHANI_INNER_COURTYARD_ASSET_URL);
-  getLoadedAsset(SULTANHANI_INNER_WALKABLE_ASSET_URL);
-  getLoadedAsset(SULTANHANI_TOURIST_ATLAS_URL);
-  getLoadedAsset(MOON_SURFACE_PHOTO_ASSET_URL);
-  getLoadedAsset(ASTRONAUT_REAL_ASSET_URL);
-  getLoadedAsset(TURKEY_FLAG_ASSET_URL);
-  getLoadedAsset(OBSERVATORY_CLASSROOM_BG_ASSET_URL);
-  getLoadedAsset(OBSERVATORY_SOLAR_TABLE_ASSET_URL);
 }
-
-// Modül yüklendiğinde otomatik ön yükleme başlat
-preloadWalkableAssets();

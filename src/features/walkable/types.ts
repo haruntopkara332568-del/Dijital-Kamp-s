@@ -36,6 +36,9 @@ export interface InteractiveZone {
   interactionKey?: 'space' | 'e';
   buttonLabel?: string;
   distanceTo?: (position: Position) => number;
+  /** Limits the side and rear approach independently of distance hysteresis. */
+  canInteractAt?: (position: Position) => boolean;
+  walkTarget?: Position;
   targetScene?: 'courtyard' | 'classroom' | 'smart-board' | 'sultanhani_inner' | 'sultanhani_square' | 'discovery_classroom' | 'discovery_moon';
 }
 
@@ -56,6 +59,7 @@ export interface WalkableSceneConfig {
   /** Önemli oda öğelerini aynı oranda gösteren kamera kadrajı. */
   cameraFrame?: BoundingBox & { fit?: 'cover' };
   interactiveZones: InteractiveZone[];
+  ignoreInteractionKeyRepeat?: boolean;
   npc?: Omit<SceneNpcConfig, 'scene'> & { scene: SceneNpcConfig['scene'] | 'discovery_vet' | 'discovery_pilot' };
   npcInitialDirection?: CharacterDirection;
   npcFollowsPlayer?: boolean;

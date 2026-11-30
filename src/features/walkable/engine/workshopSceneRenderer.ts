@@ -37,6 +37,29 @@ export function renderWorkshopBackground(ctx: CanvasRenderingContext2D, table?: 
   ctx.restore();
 }
 
+export function positionWorkshopOverlay(
+  ctx: CanvasRenderingContext2D,
+  overlay: HTMLDivElement,
+  table: WorkshopTable,
+  scaleX: number,
+  scaleY: number,
+) {
+  const { a, b, c, d, e, f } = ctx.getTransform();
+  const { x, y } = table.boardAnchor;
+  const values = [
+    ['--workshop-camera', 'matrix(' + [
+      a * scaleX, b * scaleY, c * scaleX, d * scaleY, e * scaleX, f * scaleY,
+    ].join(', ') + ')'],
+    ['--workshop-table-x', `${(a * x + c * y + e) * scaleX}px`],
+    ['--workshop-table-y', `${(b * x + d * y + f) * scaleY}px`],
+    ['--workshop-display-visible', 'visible'],
+  ];
+
+  for (const [property, value] of values) {
+    if (overlay.style.getPropertyValue(property) !== value) overlay.style.setProperty(property, value);
+  }
+}
+
 export function renderWorkshopStudent(ctx: CanvasRenderingContext2D, player: PlayerCharacter) {
   const feetY = player.y + WORKSHOP.feetOffset;
   const depth = (feetY - WORKSHOP.rearFloorY) / (WORKSHOP.height - WORKSHOP.rearFloorY);

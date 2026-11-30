@@ -34,24 +34,26 @@ function ellipse(center: Position, radiusX: number, radiusY: number): Position[]
   });
 }
 
-const frame: BoundingBox = { ...fromPhoto(525, 283), width: 1350 * PHOTO_SCALE, height: 1509 * PHOTO_SCALE };
+const frame: BoundingBox = { ...fromPhoto(650, 283), width: 1350 * PHOTO_SCALE, height: 1509 * PHOTO_SCALE };
 
 export const TRAVEL_CLUB = {
-  image: '/assets/walkable/gezi-kesif-kulubu-referans.webp',
+  image: '/assets/walkable/gezi-kesif-kulubu-alcak-masa.webp',
   photoWidth: 2400,
   photoHeight: 1792,
   width: 2400 * PHOTO_SCALE,
   height: 1792 * PHOTO_SCALE,
   cameraFrame: frame,
-  spawn: fromPhoto(650, 1683),
-  tableZone: { ...fromPhoto(745, 1718), radius: 28 },
+  spawn: fromPhoto(2010, 1640),
+  tableZone: { ...fromPhoto(1740, 1690), radius: 28 },
+  tableAction: fromPhoto(1430, 1270),
   lift: {
-    base: fromPhoto(805, 1760),
+    base: fromPhoto(1965, 1588),
+    scale: 1.18,
     baseRadiusX: 18,
     baseRadiusY: 6,
-    approach: { ...fromPhoto(825, 1702), radius: 34 },
-    dismount: fromPhoto(704, 1682),
-    travel: 102,
+    approach: { ...fromPhoto(2080, 1580), radius: 28 },
+    dismount: fromPhoto(2060, 1602),
+    travel: 44,
     durationMs: 1500,
   },
   exits: [
@@ -86,5 +88,5 @@ export const TRAVEL_CLUB_OBSTACLES: SceneObstacle[] = [
   ])),
   obstacle('travel-table-clearance', 'Rota masasının çevresi', ellipse(center, radiusX, radiusY)),
   obstacle('travel-table-base', 'Rota masası kaidesi', ellipse(fromPhoto(1184, 1777), 271 * PHOTO_SCALE, 150 * PHOTO_SCALE)),
-  obstacle('travel-lift-footprint', 'Asansörlü koltuk', ellipse(lift.base, lift.baseRadiusX, lift.baseRadiusY)),
+  obstacle('travel-lift-footprint', 'Asansörlü koltuk', ellipse(lift.base, lift.baseRadiusX * lift.scale, lift.baseRadiusY * lift.scale)),
 ];

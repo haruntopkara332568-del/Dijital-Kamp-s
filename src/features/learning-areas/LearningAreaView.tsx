@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { isProductionTravelState, PRODUCTION_TRAVEL_STATE } from '@/src/data/productionCenter';
 import { ArrowLeft, ArrowRight, Play, Volume2 } from 'lucide-react';
@@ -17,7 +17,7 @@ interface LearningAreaViewProps {
 export function LearningAreaView({ areaId }: LearningAreaViewProps) {
   const { state: locationState } = useLocation();
   const enteredFromProductionCenter = areaId === 'gezi-ve-kesif' && isProductionTravelState(locationState);
-  const { activeGradeProfile, getLatestUnfinishedMission } = useCampus();
+  const { activeGradeProfile, getLatestUnfinishedMission, isProfileModalOpen } = useCampus();
   const area = getCampusAreaById(areaId);
   const activeMissions = getActiveMissions();
   const sampleMission = getMissionById('kapilarin-anlattigi-hikaye');
@@ -26,6 +26,22 @@ export function LearningAreaView({ areaId }: LearningAreaViewProps) {
   const hasActiveSampleMission = unfinished?.missionId === sampleMission?.id;
   const hasActiveAksarayMission = unfinished?.missionId === aksarayMission?.id;
   const [speechNotice, setSpeechNotice] = useState<string | null>(null);
+  const clubReturnRef = useRef<HTMLAnchorElement>(null);
+
+  useEffect(() => {
+    if (!enteredFromProductionCenter || isProfileModalOpen) return;
+    const handleClubReturn = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.repeat || event.key.toLowerCase() !== 'e' ||
+          event.altKey || event.ctrlKey || event.metaKey) return;
+      const target = event.target;
+      if (target instanceof HTMLElement &&
+          (target.isContentEditable || target.closest('input, textarea, select, [role="dialog"]'))) return;
+      event.preventDefault();
+      clubReturnRef.current?.click();
+    };
+    window.addEventListener('keydown', handleClubReturn);
+    return () => window.removeEventListener('keydown', handleClubReturn);
+  }, [enteredFromProductionCenter, isProfileModalOpen]);
 
   if (!area) {
     return (
@@ -63,10 +79,13 @@ export function LearningAreaView({ areaId }: LearningAreaViewProps) {
           <Link
             to="/"
             state={enteredFromProductionCenter ? PRODUCTION_TRAVEL_STATE : undefined}
+            ref={enteredFromProductionCenter ? clubReturnRef : undefined}
+            aria-keyshortcuts={enteredFromProductionCenter ? 'E' : undefined}
             className="min-h-[44px] px-3.5 py-2 rounded-lg border border-[var(--campus-border)] bg-[var(--campus-surface)] hover:bg-[var(--campus-surface-muted)] text-xs font-semibold text-[var(--seljuk-navy)] inline-flex items-center gap-2 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             <span>{enteredFromProductionCenter ? 'Gezi ve Keşif Kulübüne Dön' : 'Kampüs Avlusuna Dön'}</span>
+            {enteredFromProductionCenter && <kbd className="rounded bg-[var(--seljuk-teal)] px-1.5 py-0.5 text-white">E</kbd>}
           </Link>
 
           <span className="text-xs font-semibold text-[var(--campus-ink-muted)] tabular-nums">

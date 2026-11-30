@@ -64,6 +64,11 @@ export const WORKSHOP_TABLES = [
     surface: ([[498, 1178], [621, 1142], [852, 1121], [905, 1127], [996, 1194],
       [927, 1212], [762, 1232], [588, 1271], [545, 1242]] as const).map(([x, y]) => photoPoint(x, y)),
     light: photoPoint(744, 1190),
+    boardAnchor: photoPoint(770, 1240),
+    display: [
+      photoPoint(489, 737), photoPoint(862, 762),
+      photoPoint(862, 1036), photoPoint(489, 1062),
+    ] as const,
   },
   {
     id: 'workshop-right-table',
@@ -73,6 +78,11 @@ export const WORKSHOP_TABLES = [
     surface: ([[1334, 1228], [1425, 1165], [1480, 1152], [1635, 1158], [1880, 1204],
       [1963, 1240], [1934, 1292], [1844, 1356], [1710, 1324], [1445, 1268]] as const).map(([x, y]) => photoPoint(x, y)),
     light: photoPoint(1658, 1233),
+    boardAnchor: photoPoint(1658, 1315),
+    display: [
+      photoPoint(1467, 673), photoPoint(1960, 604),
+      photoPoint(1960, 1124), photoPoint(1467, 1076),
+    ] as const,
   },
 ] as const;
 

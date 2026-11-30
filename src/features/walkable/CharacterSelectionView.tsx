@@ -31,7 +31,7 @@ export function CharacterSelectionView({ initialCharacterId, onConfirm }: {
           <div className="min-h-0 flex-1 overflow-y-auto pr-0.5">
             <fieldset className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <legend className="sr-only">Yürüyüş karakteri</legend>
-              {STUDENT_CHARACTERS.map((character) => (
+              {STUDENT_CHARACTERS.map((character, index) => (
                 <label key={character.id} className="relative cursor-pointer">
                   <input
                     type="radio"
@@ -47,9 +47,9 @@ export function CharacterSelectionView({ initialCharacterId, onConfirm }: {
                       className="w-full max-w-20 bg-no-repeat sm:max-w-24"
                       style={{
                         aspectRatio: `${STUDENT_ATLAS_FRAME.width} / ${STUDENT_ATLAS_FRAME.height}`,
-                        backgroundImage: `url(${character.atlasUrl})`,
-                        backgroundPosition: 'left top',
-                        backgroundSize: `${STUDENT_ATLAS_FRAME.columns * 100}% ${STUDENT_ATLAS_FRAME.rows * 100}%`,
+                        backgroundImage: 'url(/assets/walkable/character-selection-preview.png)',
+                        backgroundPosition: `${index * 100 / (STUDENT_CHARACTERS.length - 1)}% top`,
+                        backgroundSize: `${STUDENT_CHARACTERS.length * 100}% 100%`,
                       }}
                     />
                     {character.label}

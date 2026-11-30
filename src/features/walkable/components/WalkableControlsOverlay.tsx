@@ -29,6 +29,8 @@ import type { InteractiveZone } from '../types';
 
 interface WalkableControlsOverlayProps {
   activeZone: InteractiveZone | null;
+  courtyardDoorHintRef?: React.Ref<HTMLDivElement>;
+  courtyardDoorStatus?: 'loading' | 'error';
   spaceZone?: InteractiveZone | null;
   onTriggerSpace?: () => void;
   onTriggerInteraction: () => void;
@@ -62,12 +64,14 @@ const TRAVEL_LIFT_HINTS: Record<TravelClubLiftState['phase'], string> = {
   standing: '',
   seated: '↑ veya W ile yüksel · E ile kalk',
   raising: 'Koltuk yükseliyor…',
-  raised: '↓ veya S ile in · Rota Aksaray için E',
+  raised: '↓ veya S ile in',
   lowering: 'Koltuk iniyor…',
 };
 
 export function WalkableControlsOverlay({
   activeZone,
+  courtyardDoorHintRef,
+  courtyardDoorStatus,
   spaceZone,
   onTriggerSpace,
   onTriggerInteraction,
@@ -359,13 +363,20 @@ export function WalkableControlsOverlay({
 
         {/* Aktif Etkileşim Balonu (Örn: [E] İngilizce Sınıfına Gir / Akıllı Tahtayı Aç) */}
         {!isEncounterLocked && [activeZone, spaceZone].map((zone) => zone && (
-          <div key={zone.id} className="pointer-events-auto animate-pulse flex flex-col items-center gap-2 bg-[var(--campus-surface)]/95 backdrop-blur-md px-5 py-3 rounded-2xl border-2 border-[var(--seljuk-teal)] shadow-xl text-center">
+          <div
+            key={zone.id}
+            ref={zone.walkTarget ? courtyardDoorHintRef : undefined}
+            className={'pointer-events-auto animate-pulse flex flex-col items-center gap-2 bg-[var(--campus-surface)]/95 backdrop-blur-md px-5 py-3 rounded-2xl border-2 border-[var(--seljuk-teal)] shadow-xl text-center' +
+              (zone.walkTarget ? ' absolute left-1/2 top-1/2 w-max max-w-[min(15rem,calc(100%-1.5rem))] -translate-x-1/2' : '')}
+          >
             <p className="text-xs sm:text-sm font-bold text-[var(--seljuk-navy)]">
-              {zone.prompt}
+              {zone.walkTarget && courtyardDoorStatus === 'loading' ? 'Hazırlanıyor…' : zone.prompt}
             </p>
             {zone.id !== 'production-travel-map' && (
               <button
                 type="button"
+                aria-keyshortcuts={currentScene === 'production_travel' && zone.interactionKey === 'e' ? 'E' : undefined}
+                disabled={Boolean(zone.walkTarget && courtyardDoorStatus === 'loading')}
                 onClick={zone === spaceZone ? onTriggerSpace : onTriggerInteraction}
                 onKeyDown={zone.interactionKey === 'e' ? (event) => {
                   if (event.key === ' ') event.preventDefault();
@@ -374,7 +385,7 @@ export function WalkableControlsOverlay({
               >
                 <Sparkles className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>
-                  {zone.buttonLabel ?? (zone.id === 'production-travel-lift' ? 'Koltuğa otur [E]'
+                  {zone.walkTarget && courtyardDoorStatus === 'error' ? 'Tekrar dene [E]' : zone.buttonLabel ?? (zone.id === 'production-travel-lift' ? 'Koltuğa otur [E]'
                     : currentScene === 'observatory_classroom' && zone.id !== 'observatory-exit-door'
                       ? 'Keşfet [E]'
                       : 'Etkileşimi Başlat [E]')}
@@ -393,14 +404,14 @@ export function WalkableControlsOverlay({
         >
           <p aria-live="polite" className="text-center text-xs font-bold leading-tight text-[var(--seljuk-navy)]">
             {TRAVEL_LIFT_HINTS[travelLift.phase]}
-            {liftAtTop && <span className="block font-semibold">Önce koltuğu indir</span>}
+            {liftAtTop && <span className="block font-semibold">Çıkmak için koltuğu indir.</span>}
           </p>
-          <div className="grid grid-cols-3 gap-2 landscape:grid-cols-1">
+          <div className={'grid gap-2 landscape:grid-cols-1 ' + (liftAtTop ? 'grid-cols-2' : 'grid-cols-3')}>
             {([
               { action: 'raise', label: 'Yukarı', enabled: liftAtBottom },
               { action: 'lower', label: 'Aşağı', enabled: liftAtTop },
-              { action: 'interact', label: liftAtTop ? 'Rota Aksaray' : 'Kalk', enabled: liftAtBottom || liftAtTop },
-            ] as const).map(({ action, label, enabled }) => (
+              { action: 'interact', label: 'Kalk [E]', enabled: liftAtBottom },
+            ] as const).filter(({ action }) => !liftAtTop || action !== 'interact').map(({ action, label, enabled }) => (
               <button
                 key={action}
                 type="button"

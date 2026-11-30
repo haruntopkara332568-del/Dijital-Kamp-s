@@ -1,4 +1,5 @@
 /** Hayalden Gerçeğe sınıfının perspektifli iç mekânı ve yürünebilir alanı. */
+import { DISCOVERY_PEDESTAL_APPROACH } from '@/src/data/discoveryCareerConfig';
 import { getLoadedAsset } from './assetLoader';
 import { drawCharacter } from './characterRenderer';
 import type { PlayerCharacter, SceneObstacle } from '../types';
@@ -59,7 +60,7 @@ export const DISCOVERY_CLASSROOM = {
     centerX: 480,
     topSurfaceY: 397,
     baseY: 489,
-    approach: { x: 480, y: 516 },
+    approach: DISCOVERY_PEDESTAL_APPROACH,
   },
   // Eski sahne API'siyle uyumluluk için tutulan koordinatlar.
   wallMounts: [

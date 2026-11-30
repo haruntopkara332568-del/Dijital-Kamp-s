@@ -5,7 +5,7 @@
  * İleride yapılacak ince ayarlar için "ELLE AYARLANACAK" yorumları ile işaretlenmiştir.
  */
 
-import { DISCOVERY_CLASSROOM } from '../features/walkable/engine/discoveryClassroomSceneRenderer';
+export const DISCOVERY_PEDESTAL_APPROACH = { x: 480, y: 516 } as const;
 
 /**
  * Durum Makinesi Durumları (Tüm akış için tek tip)
@@ -57,7 +57,7 @@ export const STUDENT_WIDTH_PX = 53;  /* ELLE AYARLANACAK: Karakter genişliği (
  */
 export const DISCOVERY_VR_CONFIG = {
   /** Gözlük eylemi, masanın güneyindeki açık zemine yaklaşınca belirir. */
-  pedestalInteraction: DISCOVERY_CLASSROOM.pedestal.approach,
+  pedestalInteraction: DISCOVERY_PEDESTAL_APPROACH,
   interactionEnterRadius: 42,
   interactionExitRadius: 54,
 
