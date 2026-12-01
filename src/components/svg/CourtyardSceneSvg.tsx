@@ -7,7 +7,7 @@ import {
 } from './LandscapeElementsSvg';
 import { CampusBuildingGraphic } from './CampusBuildingSvg';
 import { PeerGuideInSceneGraphic } from './PeerGuideSvg';
-import { CAMPUS_BUILDING_NAMES } from '@/src/data/brandConfig';
+import { CAMPUS_ARCHITECTURAL_INSCRIPTIONS, CAMPUS_BUILDING_NAMES } from '@/src/data/brandConfig';
 
 const COURTYARD_PATHS: IsometricPathSegment[] = [
   // Giriş Kapısından Merkez Yıldızlı Meydana
@@ -93,8 +93,15 @@ function CourtyardSvgArtwork({ compactViewBox = false }: { compactViewBox?: bool
       </g>
       <g transform="translate(696, 212)">
         <rect x="-66" y="-12" width="132" height="23" rx="5" fill="var(--campus-surface)" stroke="var(--courtyard-sage)" strokeWidth="1.6" />
-        <text x="0" y="3.5" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--seljuk-navy)">
-          {CAMPUS_BUILDING_NAMES.library}
+        <text
+          textAnchor="middle"
+          fontSize="9.5"
+          fontWeight="700"
+          fill="var(--seljuk-navy)"
+          aria-label={CAMPUS_BUILDING_NAMES.library}
+        >
+          <tspan x="0" y="-2">{CAMPUS_ARCHITECTURAL_INSCRIPTIONS.library[0]}</tspan>{' '}
+          <tspan x="0" y="8">{CAMPUS_ARCHITECTURAL_INSCRIPTIONS.library[1]}</tspan>
         </text>
       </g>
 

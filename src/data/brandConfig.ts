@@ -21,7 +21,7 @@ export const CAMPUS_BUILDING_NAMES = {
   /** Gezi ve keşif binası */
   discovery: 'Hayalden Gerçeğe',
   /** Kitap ve hikâye binası */
-  library: 'Hikâyeden Hayata',
+  library: 'Keşif ve Üretim Merkezi',
   observatory: 'Yerden Göklere',
   missions: 'Kızıl Minare Camii',
 } as const;
@@ -44,7 +44,7 @@ export const CAMPUS_INSCRIPTION_NAMES = {
 export const CAMPUS_ARCHITECTURAL_INSCRIPTIONS = {
   english: ['İngilizce', 'Öğreniyorum'],
   discovery: ['Hayalden', 'Gerçeğe'],
-  library: ['Hikâyeden', 'Hayata'],
+  library: ['Keşif ve', 'Üretim Merkezi'],
   journey: ['Kampüs', 'Yolculuğum'],
   missions: ['Keşif', 'Görevleri'],
 } as const;

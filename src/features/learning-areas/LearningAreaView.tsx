@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router';
 import { isProductionTravelState, PRODUCTION_TRAVEL_STATE } from '@/src/data/productionCenter';
 import { ArrowLeft, ArrowRight, Play, Volume2 } from 'lucide-react';
 import { getCampusAreaById } from '@/src/data/campusAreas';
+import { CAMPUS_BUILDING_NAMES } from '@/src/data/brandConfig';
 import { MISSIONS, getActiveMissions, getMissionById } from '@/src/data/missions';
 import { useCampus } from '@/src/app/CampusProviders';
 import { speakSegments } from '@/src/services/speech';
@@ -335,7 +336,7 @@ export function LearningAreaView({ areaId }: LearningAreaViewProps) {
                       <h3 className="text-lg font-bold text-[var(--seljuk-navy)]">{m.title}</h3>
                       <p className="text-xs text-[var(--campus-ink-muted)]">
                         {isReady
-                          ? 'Keşfet (Hayalden Gerçeğe) → Öğren (İngilizce Öğreniyorum) → Üret (Hikâyeden Hayata) → Paylaş (Kampüs Yolculuğum)'
+                          ? `Keşfet (Hayalden Gerçeğe) → Öğren (İngilizce Öğreniyorum) → Üret (${CAMPUS_BUILDING_NAMES.library}) → Paylaş (Kampüs Yolculuğum)`
                           : 'Bu görev kaynak ve içerik doğrulama sürecindedir.'}
                       </p>
                     </div>

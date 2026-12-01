@@ -1,4 +1,5 @@
 import type { MissionDefinition } from '@/src/types/campus';
+import { CAMPUS_BUILDING_NAMES } from '@/src/data/brandConfig';
 
 /**
  * Genişletilebilir Görev Kataloğu.
@@ -44,7 +45,7 @@ export const MISSIONS: MissionDefinition[] = [
         id: 'uret',
         title: 'Üret',
         areaId: 'kitap-ve-hikaye-dunyasi',
-        areaLabel: 'Hikâyeden Hayata',
+        areaLabel: CAMPUS_BUILDING_NAMES.library,
         journeyStepLabel: 'Özgün Üretim',
       },
       {
@@ -244,7 +245,7 @@ export const MISSIONS: MissionDefinition[] = [
         id: 'uret',
         title: 'Üret',
         areaId: 'kitap-ve-hikaye-dunyasi',
-        areaLabel: 'Hikâyeden Hayata',
+        areaLabel: CAMPUS_BUILDING_NAMES.library,
         journeyStepLabel: 'Özgün Üretim',
       },
       {

@@ -338,7 +338,7 @@ export function WalkableControlsOverlay({
               <div>
                 <strong className="text-[var(--seljuk-navy)]">Diğer Binalar (Yakında):</strong>
                 <span className="text-[var(--campus-ink-muted)] block text-[11px]">
-                  Hikâyeden Hayata ve {CAMPUS_BUILDING_NAMES.missions}.
+                  {CAMPUS_BUILDING_NAMES.library} ile {CAMPUS_BUILDING_NAMES.missions}.
                 </span>
               </div>
             </li>

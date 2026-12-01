@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useCampus } from '@/src/app/CampusProviders';
 import { getMissionById } from '@/src/data/missions';
+import { CAMPUS_BUILDING_NAMES } from '@/src/data/brandConfig';
 import { AKSARAY_MISSION_GUIDE_PROMPTS, MISSION_GUIDE_PROMPTS } from '@/src/data/dialogues';
 import { getArtifactById, saveArtifact } from '@/src/services/storage';
 import { speakSegments } from '@/src/services/speech';
@@ -1287,7 +1288,7 @@ function MissionRunnerInner({
                   onClick={() => goToStage('uret', true)}
                   className="min-h-[44px] px-6 py-2.5 rounded-lg bg-[var(--seljuk-teal)] hover:bg-[var(--seljuk-teal-hover)] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
                 >
-                  <span>Üret Aşamasına Geç (Hikâyeden Hayata)</span>
+                  <span>Üret Aşamasına Geç ({CAMPUS_BUILDING_NAMES.library})</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </button>
               )}
@@ -1306,7 +1307,7 @@ function MissionRunnerInner({
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="space-y-1">
                   <p className="text-xs font-semibold text-[var(--courtyard-sage)]">
-                    Hikâyeden Hayata Bağlantısı
+                    {CAMPUS_BUILDING_NAMES.library} Bağlantısı
                   </p>
                   <h2 className="text-xl font-bold text-[var(--campus-ink)]">
                     {isEarlyPrimary

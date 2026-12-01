@@ -1,3 +1,5 @@
+import { CAMPUS_ARCHITECTURAL_INSCRIPTIONS, CAMPUS_BUILDING_NAMES } from '@/src/data/brandConfig';
+
 /**
  * 2,5B izometrik kampüs peyzaj öğeleri:
  * Sol-üst ışığa göre sağ-alt gölgeli servi ve avlu ağaçları, taş çiçeklikler ve ahşap-taş yön levhası.
@@ -61,8 +63,15 @@ export function IsometricSignpost({ x, y }: { x: number; y: number }) {
         stroke="var(--seljuk-teal)"
         strokeWidth="1.4"
       />
-      <text x="40" y="-33.5" textAnchor="middle" fontSize="7.8" fontWeight="700" fill="var(--seljuk-navy)">
-        Hikâyeden Hayata →
+      <text
+        textAnchor="middle"
+        fontSize="6.5"
+        fontWeight="700"
+        fill="var(--seljuk-navy)"
+        aria-label={`${CAMPUS_BUILDING_NAMES.library} →`}
+      >
+        <tspan x="40" y="-37.8">{CAMPUS_ARCHITECTURAL_INSCRIPTIONS.library[0]}</tspan>{' '}
+        <tspan x="40" y="-31.2">{CAMPUS_ARCHITECTURAL_INSCRIPTIONS.library[1]} →</tspan>
       </text>
 
       {/* Alt Plaka: Merkez Meydan */}
