@@ -85,7 +85,7 @@ export function LearningAreaView({ areaId }: LearningAreaViewProps) {
             className="min-h-[44px] px-3.5 py-2 rounded-lg border border-[var(--campus-border)] bg-[var(--campus-surface)] hover:bg-[var(--campus-surface-muted)] text-xs font-semibold text-[var(--seljuk-navy)] inline-flex items-center gap-2 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-            <span>{enteredFromProductionCenter ? 'Gezi ve Keşif Kulübüne Dön' : 'Kampüs Avlusuna Dön'}</span>
+            <span>{enteredFromProductionCenter ? 'Masadan Çık' : 'Kampüs Avlusuna Dön'}</span>
             {enteredFromProductionCenter && <kbd className="rounded bg-[var(--seljuk-teal)] px-1.5 py-0.5 text-white">E</kbd>}
           </Link>
 

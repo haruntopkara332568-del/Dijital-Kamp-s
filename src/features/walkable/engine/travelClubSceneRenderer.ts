@@ -1,104 +1,96 @@
-
-import { TRAVEL_CLUB, type TravelClubLiftState } from '@/src/data/travelClub';
+import { LIFT_ROOMS, type LiftRoom, type LiftRoomTable, type RoomLiftState } from '@/src/data/liftRooms';
 import { getLoadedAsset, preloadWalkableImages } from './assetLoader';
 import { drawCharacter } from './characterRenderer';
-import type { CharacterDirection, PlayerCharacter } from '../types';
+import type { CharacterDirection, PlayerCharacter, Position } from '../types';
 
-// The new image keeps the table planted at its original base and compresses its height.
-const TABLE_HEIGHT_SCALE = 0.88;
-const TABLE_FLOOR_OFFSET = TRAVEL_CLUB.photoHeight * (1 - TABLE_HEIGHT_SCALE);
-const TABLE_CROP = {
-  x: 545,
-  y: Math.floor(1080 * TABLE_HEIGHT_SCALE + TABLE_FLOOR_OFFSET),
-  width: 1279,
-};
-
-// Masa tablasının dış çeperi ve görüntünün altına inen tek kaide, kaynak fotoğraf koordinatlarında.
-const TABLE_OUTLINE = [
-  'M 552 1287',
-  'C 551 1240 601 1198 677 1160',
-  'C 801 1103 982 1086 1171 1085',
-  'C 1382 1082 1581 1103 1705 1156',
-  'C 1779 1186 1815 1234 1816 1282',
-  'C 1819 1304 1813 1326 1804 1340',
-  'C 1794 1359 1775 1376 1752 1390',
-  'C 1730 1407 1700 1420 1673 1430',
-  'C 1629 1449 1582 1463 1532 1470',
-  'C 1478 1482 1432 1487 1386 1492',
-  'L 1385 1585',
-  'C 1418 1598 1436 1611 1444 1630',
-  'C 1462 1654 1469 1673 1467 1688',
-  'C 1466 1712 1453 1737 1446 1750',
-  'C 1432 1768 1403 1787 1399 1792',
-  'H 970',
-  'C 954 1779 932 1762 925 1750',
-  'C 913 1728 903 1708 906 1688',
-  'C 904 1666 911 1646 922 1630',
-  'C 935 1609 960 1593 986 1585',
-  'L 986 1492',
-  'C 939 1488 892 1479 842 1470',
-  'C 811 1464 785 1458 762 1450',
-  'C 737 1443 716 1436 701 1430',
-  'C 669 1419 642 1407 618 1390',
-  'C 597 1376 578 1358 566 1340',
-  'C 554 1321 550 1306 552 1287 Z',
-].join(' ');
-
-let tableMask: HTMLCanvasElement | undefined;
-let tableSource: HTMLImageElement | undefined;
+const tableMasks = new WeakMap<HTMLImageElement, HTMLCanvasElement>();
+const EMPTY_LIFT: RoomLiftState = { phase: 'standing' };
 
 export function preloadTravelClub() {
-  return preloadWalkableImages([TRAVEL_CLUB.image]);
+  return preloadWalkableImages([LIFT_ROOMS.production_travel.image]);
 }
 
-function getForeground(image: HTMLImageElement): HTMLCanvasElement | undefined {
-  if (tableMask && tableSource === image) return tableMask;
+function getForeground(image: HTMLImageElement, foreground: NonNullable<LiftRoom['foreground']>) {
+  const cached = tableMasks.get(image);
+  if (cached) return cached;
+  const { crop, path, sourceSize } = foreground;
   const canvas = document.createElement('canvas');
-  canvas.width = TABLE_CROP.width;
-  canvas.height = TRAVEL_CLUB.photoHeight - TABLE_CROP.y;
+  canvas.width = crop.width;
+  canvas.height = crop.height;
   const ctx = canvas.getContext('2d');
   if (!ctx) return undefined;
 
-  ctx.translate(-TABLE_CROP.x, -TABLE_CROP.y);
-  const lowerOutline = new Path2D();
-  lowerOutline.addPath(new Path2D(TABLE_OUTLINE), new DOMMatrix([1, 0, 0, TABLE_HEIGHT_SCALE, 0, TABLE_FLOOR_OFFSET]));
-  ctx.clip(lowerOutline);
-  ctx.drawImage(image, 0, 0, TRAVEL_CLUB.photoWidth, TRAVEL_CLUB.photoHeight);
-  tableSource = image;
-  tableMask = canvas;
+  ctx.translate(-crop.x, -crop.y);
+  ctx.clip(new Path2D(path));
+  ctx.drawImage(image, 0, 0, sourceSize.width, sourceSize.height);
+  tableMasks.set(image, canvas);
   return canvas;
 }
 
-export function renderTravelClubBackground(ctx: CanvasRenderingContext2D) {
+export function renderLiftRoomBackground(ctx: CanvasRenderingContext2D, room: LiftRoom, table?: LiftRoomTable) {
   ctx.save();
   ctx.resetTransform();
-  ctx.fillStyle = '#332e30';
+  ctx.fillStyle = room.backdrop;
   ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   ctx.restore();
 
-  const image = getLoadedAsset(TRAVEL_CLUB.image);
-  if (image) {
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(image, 0, 0, TRAVEL_CLUB.width, TRAVEL_CLUB.height);
+  const image = getLoadedAsset(room.image);
+  if (!image) return;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(image, 0, 0, room.width, room.height);
+  if (table?.surface && table.light) drawTableLight(ctx, table.surface, table.light);
+  for (const { name, actionAnchor, labelAnchor } of room.tables) {
+    drawLiftTableLabel(ctx, name, labelAnchor ?? { x: actionAnchor.x, y: actionAnchor.y - 18 });
   }
 }
 
-function drawStandingStudent(ctx: CanvasRenderingContext2D, player: PlayerCharacter, feetY: number) {
-  const depth = Math.max(0, Math.min(1,
-    (feetY - TRAVEL_CLUB.farFloorY) / (TRAVEL_CLUB.nearFloorY - TRAVEL_CLUB.farFloorY),
-  ));
-  const scale = 0.57 + depth * 0.38;
-
+function drawLiftTableLabel(ctx: CanvasRenderingContext2D, name: string, { x, y }: Position) {
   ctx.save();
-  ctx.translate(player.x, feetY);
-  ctx.scale(scale, scale);
-  drawCharacter(ctx, { ...player, x: 0, y: -TRAVEL_CLUB.feetOffset }, 'idle');
+  ctx.font = '600 17px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const width = Math.ceil(ctx.measureText(name).width) + 20;
+  ctx.beginPath();
+  ctx.roundRect(x - width / 2, y - 13, width, 26, 6);
+  ctx.fillStyle = '#102d3bee';
+  ctx.fill();
+  ctx.strokeStyle = '#74d2d4';
+  ctx.stroke();
+  ctx.fillStyle = '#effffa';
+  ctx.fillText(name, x, y);
   ctx.restore();
 }
 
-function liftHeight(state: TravelClubLiftState): number {
-  const { travel, durationMs } = TRAVEL_CLUB.lift;
+function drawTableLight(ctx: CanvasRenderingContext2D, surface: readonly Position[], { x, y }: Position) {
+  ctx.save();
+  ctx.beginPath();
+  surface.forEach(({ x, y }, index) => {
+    if (index === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.closePath();
+  const light = ctx.createRadialGradient(x, y, 1, x, y, 130);
+  light.addColorStop(0, 'rgba(92, 255, 242, 0.28)');
+  light.addColorStop(0.6, 'rgba(53, 226, 235, 0.16)');
+  light.addColorStop(1, 'rgba(53, 226, 235, 0)');
+  ctx.fillStyle = light;
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawStandingStudent(ctx: CanvasRenderingContext2D, room: LiftRoom, player: PlayerCharacter, feetY: number) {
+  const { farY, nearY, minScale, scaleRange } = room.floorDepth;
+  const depth = Math.max(0, Math.min(1, (feetY - farY) / (nearY - farY)));
+  const scale = minScale + depth * scaleRange;
+  ctx.save();
+  ctx.translate(player.x, feetY);
+  ctx.scale(scale, scale);
+  drawCharacter(ctx, { ...player, x: 0, y: -room.feetOffset }, 'idle');
+  ctx.restore();
+}
+
+function liftHeight(state: RoomLiftState, { travel, durationMs }: LiftRoomTable['lift']): number {
   if (state.phase === 'raising' || state.phase === 'lowering') {
     const t = Math.min(1, Math.max(0, (performance.now() - state.startedAt) / durationMs));
     const eased = t * t * (3 - 2 * t);
@@ -143,13 +135,15 @@ function drawRider(ctx: CanvasRenderingContext2D, player: PlayerCharacter, direc
 function drawLift(
   ctx: CanvasRenderingContext2D,
   player: PlayerCharacter,
-  state: TravelClubLiftState,
+  state: RoomLiftState,
+  lift: LiftRoomTable['lift'],
 ) {
-  const { base, baseRadiusX, baseRadiusY, scale } = TRAVEL_CLUB.lift;
-  const height = liftHeight(state);
+  const { base, baseRadiusX, baseRadiusY, scale } = lift;
+  const height = liftHeight(state, lift);
   const seatY = -27 - height;
-  const facesTable = height >= TRAVEL_CLUB.lift.travel / 2;
-  const seatRadius = facesTable ? 19 : 23;
+  const facesTable = height >= lift.travel / 2;
+  const sideView = facesTable && lift.direction === 'left';
+  const seatRadius = sideView ? 19 : 23;
 
   ctx.save();
   ctx.translate(base.x, base.y);
@@ -186,7 +180,7 @@ function drawLift(
   ctx.fillStyle = '#688786';
   ctx.fill();
 
-  if (facesTable) {
+  if (sideView) {
     // Sağdaki sırtlık ve soldaki ayaklık koltuğun masaya dönük yüzünü belirginleştirir.
     ctx.fillStyle = '#466366';
     ctx.beginPath();
@@ -205,7 +199,7 @@ function drawLift(
     ctx.save();
     ctx.translate(0, seatY);
     ctx.scale(1 / scale, 1 / scale);
-    drawRider(ctx, player, facesTable ? 'left' : 'up');
+    drawRider(ctx, player, facesTable ? lift.direction : 'up');
     ctx.restore();
   }
 
@@ -218,7 +212,7 @@ function drawLift(
   ctx.roundRect(2 - seatRadius, seatY - 1, (seatRadius - 2) * 2, 10, 4);
   ctx.fill();
   ctx.beginPath();
-  if (facesTable) {
+  if (sideView) {
     ctx.roundRect(-13, seatY - 10, 25, 6, 3);
     ctx.roundRect(7, seatY - 8, 5, 13, 2);
   } else {
@@ -229,45 +223,44 @@ function drawLift(
   ctx.restore();
 }
 
-export function positionTravelTableAction(
-  ctx: CanvasRenderingContext2D,
-  button: HTMLButtonElement,
-  scaleX: number,
-  scaleY: number,
-  canvasTop: number,
-) {
-  const { x, y } = TRAVEL_CLUB.tableAction;
-  const point = ctx.getTransform().transformPoint({ x, y });
-  const transform = `translate(${Math.round(point.x * scaleX)}px, ${Math.round(point.y * scaleY + canvasTop)}px)`;
-  if (button.style.transform !== transform) button.style.transform = transform;
-  if (button.style.visibility !== 'visible') button.style.visibility = 'visible';
+export function projectLiftTableAnchor(
+  ctx: CanvasRenderingContext2D, anchor: Position, scaleX: number, scaleY: number, canvasTop: number,
+): Position {
+  const point = ctx.getTransform().transformPoint(anchor);
+  return { x: Math.round(point.x * scaleX), y: Math.round(point.y * scaleY + canvasTop) };
 }
 
-export function renderTravelClubEntities(
-  ctx: CanvasRenderingContext2D,
-  player: PlayerCharacter,
-  lift: TravelClubLiftState,
+export function renderLiftRoomEntities(
+  ctx: CanvasRenderingContext2D, room: LiftRoom, player: PlayerCharacter, state: RoomLiftState,
 ) {
-  const image = getLoadedAsset(TRAVEL_CLUB.image);
-  if (!image) return;
-
-  const feetY = player.y + TRAVEL_CLUB.feetOffset;
-  const standing = lift.phase === 'standing';
-  const { base, baseRadiusY, scale } = TRAVEL_CLUB.lift;
-  const inFrontOfLift = feetY > base.y + baseRadiusY * scale;
-  if (standing && !inFrontOfLift) drawStandingStudent(ctx, player, feetY);
-
-  const { center, radiusX, radiusY } = TRAVEL_CLUB.tableGround;
-  const xDistance = (player.x - center.x) / radiusX;
-  const frontAtPlayer = center.y + radiusY * Math.sqrt(Math.max(0, 1 - xDistance * xDistance));
-  if (standing && feetY <= frontAtPlayer) {
-    const foreground = getForeground(image);
-    if (foreground) {
-      const ratio = TRAVEL_CLUB.width / TRAVEL_CLUB.photoWidth;
-      ctx.drawImage(foreground, TABLE_CROP.x * ratio, TABLE_CROP.y * ratio, foreground.width * ratio, foreground.height * ratio);
+  const feetY = player.y + room.feetOffset;
+  let drawStudent = state.phase === 'standing';
+  const foreground = room.foreground;
+  if (drawStudent && foreground) {
+    const { center, radiusX, radiusY } = foreground.ground;
+    const offsetX = (player.x - center.x) / radiusX;
+    const frontAtPlayer = center.y + radiusY * Math.sqrt(Math.max(0, 1 - offsetX * offsetX));
+    if (feetY <= frontAtPlayer) {
+      drawStandingStudent(ctx, room, player, feetY);
+      drawStudent = false;
+      const image = getLoadedAsset(room.image);
+      const mask = image && getForeground(image, foreground);
+      if (mask) {
+        const ratio = room.width / foreground.sourceSize.width;
+        ctx.drawImage(mask, foreground.crop.x * ratio, foreground.crop.y * ratio, mask.width * ratio, mask.height * ratio);
+      }
     }
   }
 
-  drawLift(ctx, player, lift);
-  if (standing && inFrontOfLift) drawStandingStudent(ctx, player, feetY);
+  // Room tables are ordered from back to front by chair base depth.
+  for (const table of room.tables) {
+    const { base, baseRadiusY, scale } = table.lift;
+    if (drawStudent && feetY <= base.y + baseRadiusY * scale) {
+      drawStandingStudent(ctx, room, player, feetY);
+      drawStudent = false;
+    }
+    const occupant = state.phase !== 'standing' && state.tableId === table.id ? state : EMPTY_LIFT;
+    drawLift(ctx, player, occupant, table.lift);
+  }
+  if (drawStudent) drawStandingStudent(ctx, room, player, feetY);
 }

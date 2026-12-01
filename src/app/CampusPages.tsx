@@ -1,5 +1,5 @@
 import { Suspense, lazy, useCallback, useState } from 'react';
-import { Link, Navigate, useLocation, useParams } from 'react-router';
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { isProductionTravelState } from '@/src/data/productionCenter';
 import { useCampus } from '@/src/app/CampusProviders';
 import { isSupportedGrade } from '@/src/types/campus';
@@ -49,7 +49,8 @@ type CampusEntry =
   | { step: 'cinematic'; profileId: string; characterId: StudentCharacterId };
 
 export function HomeRoutePage() {
-  const { state: locationState } = useLocation();
+  const { pathname, search, hash, state: locationState } = useLocation();
+  const navigate = useNavigate();
   const {
     hydrated, activeProfile, enteredCourtyardProfileId, openProfileModal, updateProfile,
     markGateSeen, replayWelcomeFlow,
@@ -60,6 +61,12 @@ export function HomeRoutePage() {
   const hasSeenCinematic = activeProfile?.hasSeenEntranceCinematic === true;
 
   const startEntry = () => {
+    if (isProductionTravelState(locationState)) {
+      // A new entrance flow takes precedence over a saved club return.
+      const nextState = { ...locationState };
+      delete nextState.fromProductionTravelRoom;
+      void navigate({ pathname, search, hash }, { replace: true, preventScrollReset: true, state: nextState });
+    }
     setEntry({ step: 'select' });
     if (!profileId) openProfileModal();
   };
@@ -106,12 +113,13 @@ export function HomeRoutePage() {
   }
 
   if (character && enteredCourtyardProfileId === profileId) {
+    const returnToTravelClub = isProductionTravelState(locationState);
     return (
       <Suspense fallback={<RouteLoadingFallback />}>
         <WalkableCampusView
           characterId={character.id}
-          arrivedThroughGate={entry.step === 'arrived'}
-          initialScene={entry.step === 'gate' && isProductionTravelState(locationState) ? 'production_travel' : undefined}
+          arrivedThroughGate={entry.step === 'arrived' && !returnToTravelClub}
+          initialScene={returnToTravelClub ? 'production_travel' : undefined}
           onExitToGate={replayWelcomeFlow}
         />
       </Suspense>

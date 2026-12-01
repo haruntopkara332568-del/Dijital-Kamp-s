@@ -17,7 +17,7 @@ import { useOptionalCampus } from '@/src/app/CampusProviders';
 import { FullscreenButton } from '@/src/components/FullscreenButton';
 import { CAMPUS_BUILDING_NAMES } from '@/src/data/brandConfig';
 import { SINIF_SECIMI_ACIK } from '@/src/data/gradeSelectionConfig';
-import type { TravelClubLiftState } from '@/src/data/travelClub';
+import { getLiftRoom, type RoomLiftState } from '@/src/data/liftRooms';
 import {
   PRODUCTION_CENTER_TITLE,
   PRODUCTION_ROOMS,
@@ -54,13 +54,15 @@ interface WalkableControlsOverlayProps {
     | 'sultanhani_inner'
     | ProductionCenterScene;
   isEncounterLocked?: boolean;
-  travelLift?: {
-    phase: TravelClubLiftState['phase'];
+  roomLift?: {
+    phase: RoomLiftState['phase'];
+    tableName: string;
+    raisedAction: { label: string; hint: string };
     operate: (action: 'raise' | 'lower' | 'interact') => void;
   };
 }
 
-const TRAVEL_LIFT_HINTS: Record<TravelClubLiftState['phase'], string> = {
+const ROOM_LIFT_HINTS: Record<RoomLiftState['phase'], string> = {
   standing: '',
   seated: '↑ veya W ile yüksel · E ile kalk',
   raising: 'Koltuk yükseliyor…',
@@ -80,7 +82,7 @@ export function WalkableControlsOverlay({
   unreachableMessage,
   currentScene,
   isEncounterLocked = false,
-  travelLift,
+  roomLift,
 }: WalkableControlsOverlayProps) {
   const campus = useOptionalCampus();
   const selectedGrade = campus?.state.selectedGrade ?? null;
@@ -91,8 +93,10 @@ export function WalkableControlsOverlay({
 
   const [guideMapOpen, setGuideMapOpen] = useState(false);
   const isProductionScene = isProductionCenterScene(currentScene);
-  const liftAtBottom = travelLift?.phase === 'seated';
-  const liftAtTop = travelLift?.phase === 'raised';
+  const hasLiftRoom = Boolean(getLiftRoom(currentScene));
+  const liftAtBottom = roomLift?.phase === 'seated';
+  const liftAtTop = roomLift?.phase === 'raised';
+  const raisedAction = liftAtTop ? roomLift.raisedAction : undefined;
 
   const handlePointerDownDir = (e: React.PointerEvent<HTMLButtonElement>, vx: number, vy: number) => {
     e.preventDefault();
@@ -120,7 +124,7 @@ export function WalkableControlsOverlay({
     <div className="absolute inset-0 pointer-events-none flex flex-col justify-between p-3 sm:p-5 select-none z-20">
       {/* Üst Çubuk: Konum Rozeti, Ses Ayarı ve Rehber Harita (Sınıf seçimi avluda yer almaz) */}
       <header className={'flex flex-wrap items-center justify-between gap-2 md:flex-nowrap' +
-        (travelLift ? ' landscape:mr-[var(--travel-lift-panel-width)]' : '')}>
+        (roomLift ? ' landscape:mr-[var(--travel-lift-panel-width)]' : '')}>
         <div className={'pointer-events-auto flex items-center gap-2 bg-[var(--campus-surface)]/95 backdrop-blur-xs px-3.5 py-1.5 rounded-xl border border-[var(--campus-border)] shadow-xs' +
           (isProductionScene ? ' [@media(orientation:landscape)_and_(max-height:360px)]:sr-only' : '')}>
           <Sparkles className="w-4 h-4 text-[var(--seljuk-teal)] shrink-0" aria-hidden="true" />
@@ -148,7 +152,7 @@ export function WalkableControlsOverlay({
         </div>
 
         <div className={'pointer-events-auto ml-auto flex max-w-full flex-wrap items-center justify-end gap-2' +
-          (travelLift
+          (roomLift
             ? ' [@media(orientation:landscape)_and_(max-height:480px)]:absolute [@media(orientation:landscape)_and_(max-height:480px)]:bottom-3 [@media(orientation:landscape)_and_(max-height:480px)]:right-[calc(var(--travel-lift-panel-width)_+_.75rem)]'
             : isProductionScene ? ' [@media(orientation:landscape)_and_(max-height:360px)]:absolute [@media(orientation:landscape)_and_(max-height:360px)]:bottom-3 [@media(orientation:landscape)_and_(max-height:360px)]:right-3' : '')}>
           {/* Aktif Öğrenci Profili ve Değiştirme Düğmesi */}
@@ -347,7 +351,7 @@ export function WalkableControlsOverlay({
       )}
 
       {/* Ulaşılamayan nokta veya etkileşim bildirimi */}
-      <div className={currentScene === 'production_travel' || currentScene === 'production_press' || currentScene === 'production_workshop'
+      <div className={isProductionScene && currentScene !== 'production_center'
         ? 'absolute bottom-3 right-3 flex max-w-[calc(100%_-_10rem)] flex-col items-end gap-2 sm:bottom-16 sm:max-w-xs [@media(orientation:landscape)_and_(max-height:360px)]:bottom-[4.5rem]'
         : currentScene === 'discovery_classroom' || currentScene === 'discovery_doctor' || currentScene === 'discovery_vet' || currentScene === 'discovery_pilot' || currentScene === 'discovery_architect' || currentScene === 'discovery_firefighter'
         ? 'absolute inset-x-3 bottom-[24dvh] flex flex-col items-center gap-2'
@@ -369,13 +373,15 @@ export function WalkableControlsOverlay({
             className={'pointer-events-auto animate-pulse flex flex-col items-center gap-2 bg-[var(--campus-surface)]/95 backdrop-blur-md px-5 py-3 rounded-2xl border-2 border-[var(--seljuk-teal)] shadow-xl text-center' +
               (zone.walkTarget ? ' absolute left-1/2 top-1/2 w-max max-w-[min(15rem,calc(100%-1.5rem))] -translate-x-1/2' : '')}
           >
-            <p className="text-xs sm:text-sm font-bold text-[var(--seljuk-navy)]">
+            <p id={`walkable-zone-prompt-${zone.id}`} className="text-xs sm:text-sm font-bold text-[var(--seljuk-navy)]">
               {zone.walkTarget && courtyardDoorStatus === 'loading' ? 'Hazırlanıyor…' : zone.prompt}
             </p>
-            {zone.id !== 'production-travel-map' && (
+            {!zone.hintOnly && (
               <button
                 type="button"
-                aria-keyshortcuts={currentScene === 'production_travel' && zone.interactionKey === 'e' ? 'E' : undefined}
+                aria-describedby={hasLiftRoom && zone.interactionKey === 'e'
+                  ? `walkable-zone-prompt-${zone.id}` : undefined}
+                aria-keyshortcuts={hasLiftRoom && zone.interactionKey === 'e' ? 'E' : undefined}
                 disabled={Boolean(zone.walkTarget && (courtyardDoorStatus === 'pending' || courtyardDoorStatus === 'loading'))}
                 onClick={zone === spaceZone ? onTriggerSpace : onTriggerInteraction}
                 onKeyDown={zone.interactionKey === 'e' ? (event) => {
@@ -396,27 +402,28 @@ export function WalkableControlsOverlay({
         ))}
       </div>
 
-      {travelLift && (
+      {roomLift && (
         <div
           role="group"
-          aria-label="Asansörlü koltuk kontrolleri"
+          aria-label={`${roomLift.tableName}: asansörlü koltuk kontrolleri`}
           className="pointer-events-auto absolute inset-x-0 bottom-0 flex h-[var(--travel-lift-panel-height)] flex-col justify-center gap-1.5 border-t border-[var(--campus-border)] bg-[var(--campus-surface)] px-3 pt-2 pb-[calc(.5rem_+_env(safe-area-inset-bottom,0px))] landscape:inset-y-0 landscape:left-auto landscape:h-full landscape:w-[var(--travel-lift-panel-width)] landscape:border-t-0 landscape:border-l"
         >
           <p aria-live="polite" className="text-center text-xs font-bold leading-tight text-[var(--seljuk-navy)]">
-            {TRAVEL_LIFT_HINTS[travelLift.phase]}
+            {ROOM_LIFT_HINTS[roomLift.phase]}{raisedAction ? ` · ${raisedAction.hint}` : null}
             {liftAtTop && <span className="block font-semibold">Çıkmak için koltuğu indir.</span>}
           </p>
           <div className={'grid gap-2 landscape:grid-cols-1 ' + (liftAtTop ? 'grid-cols-2' : 'grid-cols-3')}>
             {([
               { action: 'raise', label: 'Yukarı', enabled: liftAtBottom },
               { action: 'lower', label: 'Aşağı', enabled: liftAtTop },
-              { action: 'interact', label: 'Kalk [E]', enabled: liftAtBottom },
-            ] as const).filter(({ action }) => !liftAtTop || action !== 'interact').map(({ action, label, enabled }) => (
+              { action: 'interact', label: raisedAction?.label ?? 'Kalk [E]', enabled: liftAtBottom || liftAtTop },
+            ] as const).filter(({ action }) => !liftAtTop || action !== 'raise').map(({ action, label, enabled }) => (
               <button
                 key={action}
                 type="button"
                 disabled={!enabled}
-                onClick={() => travelLift.operate(action)}
+                aria-keyshortcuts={action === 'interact' && enabled ? 'E' : undefined}
+                onClick={() => roomLift.operate(action)}
                 className="min-h-[44px] min-w-[44px] rounded-lg border border-[var(--campus-border)] bg-[var(--seljuk-teal)] px-2 py-1 text-xs font-bold text-white enabled:cursor-pointer enabled:hover:bg-[var(--seljuk-teal-hover)] disabled:bg-[var(--stone-cream)] disabled:text-[var(--campus-ink-muted)]"
               >
                 {label}
@@ -432,7 +439,7 @@ export function WalkableControlsOverlay({
         {/* Sol Alt: Mobil Dokunmatik D-Pad (Touch-friendly 44x44+ hedefler) */}
         <div
           className={'pointer-events-auto grid grid-cols-3 gap-1.5 w-36 h-36 bg-[var(--campus-surface)]/90 backdrop-blur-xs p-2 rounded-2xl border border-[var(--campus-border)] shadow-md sm:hidden touch-none' +
-            (currentScene === 'production_press' || currentScene === 'production_workshop' ? ' sm:[@media(pointer:coarse)]:grid' : '')}
+            (currentScene === 'production_press' || hasLiftRoom ? ' sm:[@media(pointer:coarse)]:grid' : '')}
           role="group"
           aria-label="Dokunmatik yön kontrolleri"
         >
@@ -496,7 +503,7 @@ export function WalkableControlsOverlay({
         </div>
 
         {/* Sağ Alt / Masaüstü Yardımcı İpucu */}
-        <div className={'hidden sm:flex pointer-events-auto items-center gap-2 bg-[var(--campus-surface)]/90 backdrop-blur-xs px-4 py-2 rounded-xl border border-[var(--campus-border)] text-xs text-[var(--campus-ink-muted)]' + (currentScene === 'production_travel' ? ' ml-auto' : '')}>
+        <div className={'hidden sm:flex pointer-events-auto items-center gap-2 bg-[var(--campus-surface)]/90 backdrop-blur-xs px-4 py-2 rounded-xl border border-[var(--campus-border)] text-xs text-[var(--campus-ink-muted)]' + (hasLiftRoom ? ' ml-auto' : '')}>
           <HelpCircle className="w-4 h-4 text-[var(--seljuk-teal)]" />
           <span>
             <strong className="text-[var(--seljuk-navy)]">Yön Tuşları</strong> veya{' '}

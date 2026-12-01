@@ -1,41 +1,14 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type Ref } from 'react';
-import type { WorkshopTable } from '@/src/data/workshop';
 import { WORKSHOP_ACTIVITIES, type WorkshopActivity } from '@/src/data/workshopActivities';
 import { WORKSHOP_ACTIVITY_COMPONENTS, WORKSHOP_ACTIVITY_PREVIEWS } from './WorkshopActivities';
 import './workshopTablePanel.css';
 
 interface WorkshopTablePanelProps {
-  table: WorkshopTable;
-  projectionRef: Ref<HTMLDivElement>;
+  panelRef: Ref<HTMLDivElement>;
   onLeave: () => void;
 }
 
-// Map the result panel onto the four corners of the display in the room image.
-function displayTransform([topLeft, topRight, bottomRight, bottomLeft]: WorkshopTable['display']) {
-  const dx1 = topRight.x - bottomRight.x;
-  const dx2 = bottomLeft.x - bottomRight.x;
-  const dx3 = topLeft.x - topRight.x + bottomRight.x - bottomLeft.x;
-  const dy1 = topRight.y - bottomRight.y;
-  const dy2 = bottomLeft.y - bottomRight.y;
-  const dy3 = topLeft.y - topRight.y + bottomRight.y - bottomLeft.y;
-  const determinant = dx1 * dy2 - dx2 * dy1;
-  const g = (dx3 * dy2 - dx2 * dy3) / determinant;
-  const h = (dx1 * dy3 - dx3 * dy1) / determinant;
-  const a = topRight.x - topLeft.x + g * topRight.x;
-  const b = bottomLeft.x - topLeft.x + h * bottomLeft.x;
-  const d = topRight.y - topLeft.y + g * topRight.y;
-  const e = bottomLeft.y - topLeft.y + h * bottomLeft.y;
-
-  // The untransformed display is 360 by 260 CSS pixels.
-  return 'matrix3d(' + [
-    a / 360, d / 360, 0, g / 360,
-    b / 260, e / 260, 0, h / 260,
-    0, 0, 1, 0,
-    topLeft.x, topLeft.y, 0, 1,
-  ].join(', ') + ')';
-}
-
-export function WorkshopTablePanel({ table, projectionRef, onLeave }: WorkshopTablePanelProps) {
+export function WorkshopTablePanel({ panelRef, onLeave }: WorkshopTablePanelProps) {
   const [activity, setActivity] = useState<WorkshopActivity | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -75,15 +48,10 @@ export function WorkshopTablePanel({ table, projectionRef, onLeave }: WorkshopTa
         onLeave();
       }}
     >
-      <div ref={projectionRef} className="workshop-projection">
+      <div ref={panelRef} className="workshop-projection">
         {activity && Activity ? (
           <Activity key={activity.id} render={(work, result) => (
             <>
-              <div className="workshop-display-world" aria-hidden="true">
-                <div className="workshop-display-surface" style={{ transform: displayTransform(table.display) }}>
-                  {result}
-                </div>
-              </div>
               <section className="workshop-table-sheet workshop-work-sheet">
                 <header className="workshop-sheet-header">
                   <h2 ref={headingRef} tabIndex={-1} id="workshop-table-heading">{activity.name}</h2>
@@ -100,7 +68,7 @@ export function WorkshopTablePanel({ table, projectionRef, onLeave }: WorkshopTa
         ) : (
           <section className="workshop-table-sheet workshop-card-sheet">
             <header className="workshop-sheet-header">
-              <h2 id="workshop-table-heading">Etkinlikler</h2>
+              <h2 id="workshop-table-heading">Etkinlik seç</h2>
               <div className="workshop-sheet-actions">
                 <button type="button" onClick={onLeave}>Masadan ayrıl</button>
               </div>

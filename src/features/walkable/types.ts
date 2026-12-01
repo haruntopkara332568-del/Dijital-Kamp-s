@@ -35,6 +35,7 @@ export interface InteractiveZone {
   action: () => void;
   interactionKey?: 'space' | 'e';
   buttonLabel?: string;
+  hintOnly?: boolean;
   distanceTo?: (position: Position) => number;
   /** Limits the side and rear approach independently of distance hysteresis. */
   canInteractAt?: (position: Position) => boolean;

@@ -1,7 +1,6 @@
 import { PRODUCTION_HALL, isProductionCenterScene, type ProductionCenterScene } from '@/src/data/productionCenter';
 import { PRESS_CLUB } from '@/src/data/pressClub';
-import { TRAVEL_CLUB } from '@/src/data/travelClub';
-import { WORKSHOP } from '@/src/data/workshop';
+import { LIFT_ROOMS } from '@/src/data/liftRooms';
 import { preloadPressClub } from './pressClubSceneRenderer';
 import { preloadTravelClub } from './travelClubSceneRenderer';
 import { preloadWorkshop } from './workshopSceneRenderer';
@@ -66,8 +65,8 @@ const imageGroups: Record<DoorInterior, { load: () => Promise<void>; ready: () =
     load: () => interiorRenderers.production!.preloadProductionHall(),
     ready: () => isWalkableImageReady(PRODUCTION_HALL.image),
   },
-  production_travel: { load: preloadTravelClub, ready: () => isWalkableImageReady(TRAVEL_CLUB.image) },
-  production_workshop: { load: preloadWorkshop, ready: () => isWalkableImageReady(WORKSHOP.image) },
+  production_travel: { load: preloadTravelClub, ready: () => isWalkableImageReady(LIFT_ROOMS.production_travel.image) },
+  production_workshop: { load: preloadWorkshop, ready: () => isWalkableImageReady(LIFT_ROOMS.production_workshop.image) },
   production_press: { load: preloadPressClub, ready: () => isWalkableImageReady(PRESS_CLUB.image) },
   classroom: { load: preloadEnglishClassroomAssets, ready: isEnglishClassroomAssetsReady },
   discovery_classroom: {
