@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   CheckCircle2,
@@ -24,9 +24,10 @@ import { speakSegments, stopSpeaking } from '@/src/services/speech';
 import type { MissionProgress, MissionStageId, SupportedGrade } from '@/src/types/campus';
 import { CelestialGlobeCanvas } from './CelestialGlobeCanvas';
 import { EarthExplorerView } from './EarthExplorerView';
-import { SunExplorerView } from './SunExplorerView';
-import { MoonExplorerView } from './MoonExplorerView';
 import { EarthSunMoonExperimentsView } from './EarthSunMoonExperimentsView';
+
+const SunExplorerView = lazy(() => import('./SunExplorerView').then((module) => ({ default: module.SunExplorerView })));
+const MoonExplorerView = lazy(() => import('./MoonExplorerView').then((module) => ({ default: module.MoonExplorerView })));
 
 export interface EarthSunMoonModalProps {
   isOpen: boolean;
@@ -409,9 +410,9 @@ function EarthSunMoonModalInner({ onClose }: { onClose: () => void }) {
           {showEarth ? (
             <EarthExplorerView />
           ) : showSun ? (
-            <SunExplorerView />
+            <Suspense fallback={null}><SunExplorerView /></Suspense>
           ) : showMoon ? (
-            <MoonExplorerView />
+            <Suspense fallback={null}><MoonExplorerView /></Suspense>
           ) : (
             /* Kısa Pekiştirme Etkinliği: 3 Görseli Doğru Adlarla Eşleştirme */
             <section

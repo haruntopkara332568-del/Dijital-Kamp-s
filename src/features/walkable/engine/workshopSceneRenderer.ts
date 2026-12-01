@@ -1,10 +1,10 @@
 import { WORKSHOP, type WorkshopTable } from '@/src/data/workshop';
 import type { PlayerCharacter } from '../types';
-import { getLoadedAsset } from './assetLoader';
+import { getLoadedAsset, preloadWalkableImages } from './assetLoader';
 import { drawCharacter } from './characterRenderer';
 
 export function preloadWorkshop() {
-  getLoadedAsset(WORKSHOP.image);
+  return preloadWalkableImages([WORKSHOP.image]);
 }
 
 export function renderWorkshopBackground(ctx: CanvasRenderingContext2D, table?: WorkshopTable) {

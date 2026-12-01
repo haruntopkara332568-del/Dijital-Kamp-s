@@ -186,7 +186,7 @@ export const DISCOVERY_VR_CONFIG = {
       FLAG_SCALE: 1.25,        /* ELLE AYARLANACAK: Eski bayraktan çok az büyük ölçek çarpanı */
       poleBaseX: 708,          /* ELLE AYARLANACAK: Direk tabanı X koordinatı (arka plan fotoğrafında) */
       poleBaseY: 182,          /* ELLE AYARLANACAK: Direk tabanı Y koordinatı (arka plan fotoğrafında) */
-      assetUrl: '/assets/walkable/flag_turkey.png',
+      assetUrl: '/assets/walkable/flag_turkey.webp',
     },
 
     /**

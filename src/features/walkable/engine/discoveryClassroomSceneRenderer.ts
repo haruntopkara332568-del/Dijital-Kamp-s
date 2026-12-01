@@ -1,10 +1,11 @@
+import { defineIndoorDoor } from './indoorDoors';
 /** Hayalden Gerçeğe sınıfının perspektifli iç mekânı ve yürünebilir alanı. */
 import { DISCOVERY_PEDESTAL_APPROACH } from '@/src/data/discoveryCareerConfig';
 import { getLoadedAsset } from './assetLoader';
 import { drawCharacter } from './characterRenderer';
 import type { PlayerCharacter, SceneObstacle } from '../types';
 
-export const DISCOVERY_ROOM_ASSET_URL = '/assets/walkable/discovery-career-room.jpg';
+export const DISCOVERY_ROOM_ASSET_URL = '/assets/walkable/discovery-career-room.webp';
 
 const ART_SCALE = 0.625; // 1536 × 1024 görsel, 960 × 640 oyun dünyasına eşlenir.
 const WALL_BASE_Y = 382;
@@ -90,15 +91,26 @@ export function preloadDiscoveryClassroom() {
   getLoadedAsset(DISCOVERY_ROOM_ASSET_URL);
 }
 
+const EXIT_DOOR_WIDTH = 104;
+const EXIT_DOOR_HEIGHT = 36;
+
+export function discoveryClassroomExitDoor(width: number, height: number) {
+  const threshold = { x: width / 2, y: height - EXIT_DOOR_HEIGHT };
+  const door = defineIndoorDoor(threshold, EXIT_DOOR_WIDTH, 58, -1);
+  // Leave the center of the VR approach clear and mark the floor closer to the exit.
+  door.marker.center = { x: threshold.x, y: threshold.y - 15 };
+  return door;
+}
+
 function drawDiscoveryExitDoor(ctx: CanvasRenderingContext2D, width: number, height: number) {
   const x = width / 2 - 48;
-  const y = height - 36;
+  const y = height - EXIT_DOOR_HEIGHT;
   ctx.save();
   ctx.fillStyle = '#5a3920';
   ctx.strokeStyle = '#d8972b';
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.roundRect(x - 4, y, 104, 36, [10, 10, 0, 0]);
+  ctx.roundRect(x - 4, y, EXIT_DOOR_WIDTH, EXIT_DOOR_HEIGHT, [10, 10, 0, 0]);
   ctx.fill();
   ctx.stroke();
   ctx.fillStyle = '#172b47';

@@ -43,7 +43,7 @@ function renderStationFallback(ctx: CanvasRenderingContext2D) {
   ctx.fillStyle = '#3b2c22';
   ctx.font = '700 14px system-ui, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('Geçici Yer Tutucu — public/assets/walkable/firefighter-station.jpg (960×640)', W / 2, 160);
+  ctx.fillText('Geçici Yer Tutucu — public/assets/walkable/firefighter-station.webp (960×640)', W / 2, 160);
 }
 
 export function renderFirefighterStationBackground(ctx: CanvasRenderingContext2D): void {

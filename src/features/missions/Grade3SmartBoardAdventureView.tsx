@@ -978,7 +978,7 @@ export function Grade3SmartBoardAdventureView({ onExitToClassroom }: Grade3Smart
           <img
             src={
               currentSceneIndex === 1 || isCompletedScene
-                ? '/assets/walkable/sultanhani_inner_courtyard.jpg'
+                ? '/assets/walkable/sultanhani_inner_courtyard.webp'
                 : '/assets/walkable/sultanhani_caravanserai.jpg'
             }
             alt="Aksaray Sultanhanı Kervansarayı Taç Kapısı ve Avlusu"

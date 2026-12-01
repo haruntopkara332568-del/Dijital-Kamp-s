@@ -16,7 +16,7 @@ function playerOnFloor(x: number, y: number): Position {
 }
 
 export const PRESS_CLUB = {
-  image: '/assets/walkable/basin-ve-yayin-kulubu.png',
+  image: '/assets/walkable/basin-ve-yayin-kulubu.webp',
   width,
   height,
   cameraFrame: { x: 0, y: 0, width, height, fit: 'cover' },

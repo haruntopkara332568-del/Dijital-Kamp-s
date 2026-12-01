@@ -43,44 +43,56 @@ export async function loadWalkableImage(url: string): Promise<void> {
   getLoadedAsset(url);
   const image = assetCache.get(url);
   if (!image) throw new Error(url);
-  try {
-    await image.decode();
-  } catch (error) {
-    if (assetCache.get(url) === image) failedAssets.add(url);
-    throw error;
+  if (!image.complete) {
+    await new Promise<void>((resolve, reject) => {
+      const settle = () => {
+        image.removeEventListener('load', settle);
+        image.removeEventListener('error', settle);
+        if (image.naturalWidth > 0) resolve();
+        else reject(new Error(url));
+      };
+      image.addEventListener('load', settle);
+      image.addEventListener('error', settle);
+    });
   }
+  if (!image.naturalWidth) {
+    if (assetCache.get(url) === image) failedAssets.add(url);
+    throw new Error(url);
+  }
+  // A loaded image can still be drawn when eager decoding is unavailable or fails.
+  await image.decode?.().catch(() => {});
 }
 
 /**
  * Varlık URL sabitleri
  */
-export const ENGLISH_BUILDING_ASSET_URL = '/assets/walkable/building_english.png';
-export const DISCOVERY_BUILDING_ASSET_URL = '/assets/walkable/building_discovery.png';
-export const LIBRARY_BUILDING_ASSET_URL = '/assets/walkable/building_library.png';
-export const FOUNTAIN_ASSET_URL = '/assets/walkable/plaza_star_fountain.png';
-export const MISSIONS_KIOSK_ASSET_URL = '/assets/walkable/kizil_minare_camii_v2.png';
-export const JOURNEY_PAVILION_ASSET_URL = '/assets/walkable/kampus_yolculugum_gozlem_evi.png';
-export const CYPRESS_TREE_ASSET_URL = '/assets/walkable/tree_cypress.png';
-export const SHADE_TREE_ASSET_URL = '/assets/walkable/tree_shade.png';
+export const ENGLISH_BUILDING_ASSET_URL = '/assets/walkable/building_english.webp';
+export const DISCOVERY_BUILDING_ASSET_URL = '/assets/walkable/building_discovery.webp';
+export const LIBRARY_BUILDING_ASSET_URL = '/assets/walkable/building_library.webp';
+export const FOUNTAIN_ASSET_URL = '/assets/walkable/plaza_star_fountain.webp';
+export const MISSIONS_KIOSK_ASSET_URL = '/assets/walkable/kizil_minare_camii_v2.webp';
+export const JOURNEY_PAVILION_ASSET_URL = '/assets/walkable/kampus_yolculugum_gozlem_evi.webp';
+export const CYPRESS_TREE_ASSET_URL = '/assets/walkable/tree_cypress.webp';
+export const SHADE_TREE_ASSET_URL = '/assets/walkable/tree_shade.webp';
 export const STUDENT_CHARACTER_ATLAS_URL = STUDENT_CHARACTERS[0].atlasUrl;
-export const CLASSROOM_BACKGROUND_ASSET_URL = '/assets/walkable/classroom_background.png';
-export const CLASSROOM_DESK_ASSET_URL = '/assets/walkable/classroom_desk.png';
-export const CLASSROOM_DESK_MIRRORED_ASSET_URL = '/assets/walkable/classroom_desk_mirrored.png';
-export const CLASSROOM_TEACHER_PODIUM_ASSET_URL = '/assets/walkable/classroom_teacher_podium.png';
-export const CLASSROOM_BOOKSHELF_ASSET_URL = '/assets/walkable/classroom_bookshelf.png';
+export const CLASSROOM_BACKGROUND_ASSET_URL = '/assets/walkable/classroom_background.webp';
+export const CLASSROOM_DESK_ASSET_URL = '/assets/walkable/classroom_desk.webp';
+export const CLASSROOM_DESK_MIRRORED_ASSET_URL = '/assets/walkable/classroom_desk_mirrored.webp';
+export const CLASSROOM_TEACHER_PODIUM_ASSET_URL = '/assets/walkable/classroom_teacher_podium.webp';
+export const CLASSROOM_BOOKSHELF_ASSET_URL = '/assets/walkable/classroom_bookshelf.webp';
 export const SMARTBOARD_SCREEN_OFF_ASSET_URL = '/assets/walkable/smartboard_screen_off.png';
 export const SMARTBOARD_SCREEN_POWERING_ASSET_URL = '/assets/walkable/smartboard_screen_powering.png';
 export const SMARTBOARD_SCREEN_ACTIVE_ASSET_URL = '/assets/walkable/smartboard_screen_active.png';
 export const SULTANHANI_CARAVANSERAI_ASSET_URL = '/assets/walkable/sultanhani_caravanserai.jpg';
-export const SULTANHANI_INNER_COURTYARD_ASSET_URL = '/assets/walkable/sultanhani_inner_courtyard.jpg';
-export const SULTANHANI_INNER_WALKABLE_ASSET_URL = '/assets/walkable/sultanhani_inner_courtyard_scene.jpg';
+export const SULTANHANI_INNER_COURTYARD_ASSET_URL = '/assets/walkable/sultanhani_inner_courtyard.webp';
+export const SULTANHANI_INNER_WALKABLE_ASSET_URL = '/assets/walkable/sultanhani_inner_courtyard_scene.webp';
 export const SULTANHANI_TOURIST_ATLAS_URL = SULTANHANI_TOURIST_NPC.atlasUrl;
 export const CAREER_ASTRONAUT_CARD_ASSET_URL = '/assets/walkable/career_astronaut_card.png';
-export const MOON_SURFACE_PHOTO_ASSET_URL = '/assets/walkable/moon_surface_photo.jpg';
+export const MOON_SURFACE_PHOTO_ASSET_URL = '/assets/walkable/moon_surface_photo.webp';
 export const ASTRONAUT_REAL_ASSET_URL = '/assets/walkable/astronaut_real.png';
-export const TURKEY_FLAG_ASSET_URL = '/assets/walkable/flag_turkey.png';
-export const OBSERVATORY_CLASSROOM_BG_ASSET_URL = '/assets/walkable/observatory_classroom_bg.jpg';
-export const OBSERVATORY_SOLAR_TABLE_ASSET_URL = '/assets/walkable/observatory_solar_table.png';
+export const TURKEY_FLAG_ASSET_URL = '/assets/walkable/flag_turkey.webp';
+export const OBSERVATORY_CLASSROOM_BG_ASSET_URL = '/assets/walkable/observatory_classroom_bg.webp';
+export const OBSERVATORY_SOLAR_TABLE_ASSET_URL = '/assets/walkable/observatory_solar_table.webp';
 
 /**
  * Varlık getter fonksiyonları
@@ -223,17 +235,59 @@ export function triggerAssetLoadErrorForTesting(url: string) {
   }
 }
 
-/**
- * Yürünebilir sahne varlıklarını arka planda erkenden önbelleğe alır.
- */
-export function preloadWalkableAssets() {
-  if (typeof window === 'undefined') return;
-  getLoadedAsset(ENGLISH_BUILDING_ASSET_URL);
-  getLoadedAsset(DISCOVERY_BUILDING_ASSET_URL);
-  getLoadedAsset(LIBRARY_BUILDING_ASSET_URL);
-  getLoadedAsset(FOUNTAIN_ASSET_URL);
-  getLoadedAsset(MISSIONS_KIOSK_ASSET_URL);
-  getLoadedAsset(JOURNEY_PAVILION_ASSET_URL);
-  getLoadedAsset(CYPRESS_TREE_ASSET_URL);
-  getLoadedAsset(SHADE_TREE_ASSET_URL);
+const courtyardAssets = [
+  ENGLISH_BUILDING_ASSET_URL, DISCOVERY_BUILDING_ASSET_URL, LIBRARY_BUILDING_ASSET_URL,
+  FOUNTAIN_ASSET_URL, MISSIONS_KIOSK_ASSET_URL, JOURNEY_PAVILION_ASSET_URL,
+  CYPRESS_TREE_ASSET_URL, SHADE_TREE_ASSET_URL,
+];
+const englishClassroomAssets = [
+  CLASSROOM_BACKGROUND_ASSET_URL, CLASSROOM_DESK_ASSET_URL, CLASSROOM_DESK_MIRRORED_ASSET_URL,
+  CLASSROOM_TEACHER_PODIUM_ASSET_URL, CLASSROOM_BOOKSHELF_ASSET_URL,
+  SMARTBOARD_SCREEN_OFF_ASSET_URL, SMARTBOARD_SCREEN_POWERING_ASSET_URL, SMARTBOARD_SCREEN_ACTIVE_ASSET_URL,
+];
+const observatoryAssets = [OBSERVATORY_CLASSROOM_BG_ASSET_URL, OBSERVATORY_SOLAR_TABLE_ASSET_URL];
+const sultanhaniAssets = [SULTANHANI_CARAVANSERAI_ASSET_URL, SULTANHANI_INNER_WALKABLE_ASSET_URL, SULTANHANI_TOURIST_ATLAS_URL];
+const moonAssets = [MOON_SURFACE_PHOTO_ASSET_URL, ASTRONAUT_REAL_ASSET_URL, TURKEY_FLAG_ASSET_URL];
+
+function courtyardAssetsForCharacter(characterId?: StudentCharacterId) {
+  const character = characterId ? getStudentCharacter(characterId) : STUDENT_CHARACTERS[0];
+  return character ? [...courtyardAssets, character.atlasUrl] : courtyardAssets;
 }
+
+export function isWalkableImageReady(url: string): boolean {
+  const image = assetCache.get(url);
+  return failedAssets.has(url) ||
+    (!pendingAssetLoads.has(url) && Boolean(image?.complete && image.naturalWidth > 0));
+}
+
+const pendingAssetLoads = new Map<string, Promise<void>>();
+
+export async function preloadWalkableImages(urls: readonly string[]): Promise<void> {
+  await Promise.all(urls.map((url) => {
+    const pending = pendingAssetLoads.get(url);
+    if (pending) return pending;
+    if (isWalkableImageReady(url)) return;
+    const request = loadWalkableImage(url).catch((error: unknown) => {
+      if (warnedAssets.has(url)) return;
+      warnedAssets.add(url);
+      console.warn(`[assetLoader] Görsel dosyası yüklenemedi: ${url}`, error);
+    }).finally(() => {
+      pendingAssetLoads.delete(url);
+    });
+    pendingAssetLoads.set(url, request);
+    return request;
+  }));
+}
+
+export const preloadCourtyardAssets = (characterId?: StudentCharacterId) =>
+  preloadWalkableImages(courtyardAssetsForCharacter(characterId));
+export const isCourtyardAssetsReady = (characterId?: StudentCharacterId) =>
+  courtyardAssetsForCharacter(characterId).every(isWalkableImageReady);
+export const preloadEnglishClassroomAssets = () => preloadWalkableImages(englishClassroomAssets);
+export const isEnglishClassroomAssetsReady = () => englishClassroomAssets.every(isWalkableImageReady);
+export const preloadObservatoryAssets = () => preloadWalkableImages(observatoryAssets);
+export const isObservatoryAssetsReady = () => observatoryAssets.every(isWalkableImageReady);
+export const preloadSultanhaniAssets = () => preloadWalkableImages(sultanhaniAssets);
+export const isSultanhaniAssetsReady = () => sultanhaniAssets.every(isWalkableImageReady);
+export const preloadMoonAssets = () => preloadWalkableImages(moonAssets);
+export const isMoonAssetsReady = () => moonAssets.every(isWalkableImageReady);

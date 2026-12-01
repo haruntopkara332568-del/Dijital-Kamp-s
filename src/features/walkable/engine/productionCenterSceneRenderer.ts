@@ -7,7 +7,7 @@ import {
 } from '@/src/data/productionCenter';
 import { WORKSHOP_TITLE } from '@/src/data/workshop';
 import type { PlayerCharacter } from '../types';
-import { getLoadedAsset } from './assetLoader';
+import { getLoadedAsset, preloadWalkableImages } from './assetLoader';
 import { drawCharacter } from './characterRenderer';
 
 type ArchitecturalScene = Exclude<ProductionCenterScene, 'production_travel'>;
@@ -285,7 +285,7 @@ function drawSpace(ctx: CanvasRenderingContext2D, scene: SideRoom, compact: bool
 }
 
 export function preloadProductionHall() {
-  getLoadedAsset(PRODUCTION_HALL.image);
+  return preloadWalkableImages([PRODUCTION_HALL.image]);
 }
 
 export function renderProductionHallStudent(ctx: CanvasRenderingContext2D, player: PlayerCharacter) {

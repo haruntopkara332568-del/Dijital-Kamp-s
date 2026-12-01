@@ -2,12 +2,12 @@ import {
   DOCTOR_HEARTBEAT_MS, DOCTOR_ROOM, DOCTOR_STETHOSCOPE, canReachDoctorPatient,
   doctorStethoscopeGrip, type DoctorSpeaker,
 } from '@/src/data/doctorVisitContent';
-import type { useDoctorVisit } from '../components/DoctorVisitOverlay';
+import type { useDoctorVisit } from '../useDoctorVisit';
 import { drawCharacter } from './characterRenderer';
 import { getLoadedAsset } from './assetLoader';
 import type { PlayerCharacter, Position, SceneObstacle } from '../types';
 
-const roomUrl = '/assets/walkable/doctor-exam-room.jpg';
+const roomUrl = '/assets/walkable/doctor-exam-room.webp';
 const guideUrl = '/assets/walkable/doctor-guide-atlas.png';
 const guideHeight = 91;
 

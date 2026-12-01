@@ -7,7 +7,6 @@ import { WalkableCanvasEngine } from './engine/WalkableCanvasEngine';
 import { drawCharacter } from './engine/characterRenderer';
 import {
   positionTravelTableAction,
-  preloadTravelClub,
   renderTravelClubBackground,
   renderTravelClubEntities,
 } from './engine/travelClubSceneRenderer';
@@ -15,6 +14,7 @@ import {
   TRAVEL_CLUB, TRAVEL_CLUB_FLOOR, TRAVEL_CLUB_OBSTACLES, type TravelClubLiftState,
 } from '@/src/data/travelClub';
 import {
+  PRODUCTION_CENTER,
   PRODUCTION_CENTER_TITLE,
   PRODUCTION_HALL,
   PRODUCTION_HALL_FLOOR,
@@ -26,19 +26,21 @@ import {
   isProductionCenterScene,
   productionDoorReturn,
   type ProductionCenterScene,
+  type ProductionRoomScene,
 } from '@/src/data/productionCenter';
 import { PRESS_CLUB, PRESS_CLUB_FLOOR, PRESS_CLUB_FLOOR_OBSTACLES } from '@/src/data/pressClub';
 import { connectPressClubStairs } from './engine/pressClubStairs';
-import { preloadPressClub, renderPressClubBackground, renderPressClubStudent } from './engine/pressClubSceneRenderer';
+import { renderPressClubBackground, renderPressClubStudent } from './engine/pressClubSceneRenderer';
 import {
   WORKSHOP, WORKSHOP_FLOOR, WORKSHOP_OBSTACLES, WORKSHOP_TABLES, WORKSHOP_TITLE, type WorkshopTable,
 } from '@/src/data/workshop';
-import { positionWorkshopOverlay, preloadWorkshop, renderWorkshopBackground, renderWorkshopStudent } from './engine/workshopSceneRenderer';
+import { positionWorkshopOverlay, renderWorkshopBackground, renderWorkshopStudent } from './engine/workshopSceneRenderer';
 import { createCourtyardLavenderLayer } from './engine/courtyardLavender';
-import { COURTYARD_DOORS, courtyardDoorPreloadDistance, courtyardDoorZone } from '@/src/data/courtyardDoors';
+import { CLASSROOM_EXIT_FRAME, defineIndoorDoor, drawIndoorDoorMarkers, type IndoorDoorMarker } from './engine/indoorDoors';
+import { COURTYARD_DOORS, courtyardDoorZone } from '@/src/data/courtyardDoors';
 import {
-  canPreloadCourtyardInterior, courtyardInteriorByZone, interiorRenderers,
-  isCourtyardInteriorReady, prepareCourtyardInterior, type CourtyardInterior,
+  canPreloadCourtyardInterior, courtyardInteriorByZone, DOOR_ENTRY_TIMEOUT_MS, interiorRenderers,
+  isDoorInteriorReady, prefetchDoorInterior, prepareDoorEntry, prepareCourtyardInterior, type CourtyardInterior, type DoorInterior,
 } from './engine/courtyardInteriorLoader';
 import {
   COURTYARD_ENTRANCE_TREE_OBSTACLES,
@@ -62,7 +64,7 @@ import {
 } from '@/src/data/discoveryCareerConfig';
 import type { ObservatoryStationDefinition } from '@/src/data/observatoryClassroomConfig';
 import { DOCTOR_ROOM, DOCTOR_STETHOSCOPE, canReachDoctorPatient } from '@/src/data/doctorVisitContent';
-import { DoctorVisitOverlay, useDoctorVisit } from './components/DoctorVisitOverlay';
+import { useDoctorVisit } from './useDoctorVisit';
 import { VETERINARY_CLINIC, VET_ITEM_REACH } from '@/src/data/veterinaryClinicContent';
 import { useVeterinaryClinicVisit } from './useVeterinaryClinicVisit';
 import { PILOT_APRON } from '@/src/data/pilotExperienceContent';
@@ -102,7 +104,9 @@ import {
   SULTANHANI_INNER,
   SULTANHANI_SQUARE,
 } from './engine/sultanhaniSceneRenderer';
-import { getSultanhaniTouristAtlas, preloadWalkableAssets } from './engine/assetLoader';
+import {
+  getSultanhaniTouristAtlas, isCourtyardAssetsReady, preloadCourtyardAssets, preloadMoonAssets,
+} from './engine/assetLoader';
 import { WalkableControlsOverlay } from './components/WalkableControlsOverlay';
 import {
   NpcSpeechBubble,
@@ -151,19 +155,76 @@ const PilotApronOverlay = lazy(() => import('./components/PilotApronOverlay').th
 const PilotCockpit = lazy(() => import('./components/PilotCockpit').then((module) => ({ default: module.PilotCockpit })));
 const ArchitectExperienceView = lazy(() => import('./components/ArchitectExperienceView').then((module) => ({ default: module.ArchitectExperienceView })));
 const VeterinaryClinicOverlay = lazy(() => import('./components/VeterinaryClinicOverlay').then((module) => ({ default: module.VeterinaryClinicOverlay })));
+const loadDoctorVisitOverlay = () => import('./components/DoctorVisitOverlay');
+const DoctorVisitOverlay = lazy(() => loadDoctorVisitOverlay().then((module) => ({ default: module.DoctorVisitOverlay })));
 const SmartBoardModal = lazy(() => import('./components/SmartBoardModal').then((module) => ({ default: module.SmartBoardModal })));
 const GradeBoardModal = lazy(() => import('./components/GradeBoardModal').then((module) => ({ default: module.GradeBoardModal })));
 const TableStationModal = lazy(() => import('./components/TableStationModal').then((module) => ({ default: module.TableStationModal })));
-const WorkshopTablePanel = lazy(() => import('./components/WorkshopTablePanel').then((module) => ({ default: module.WorkshopTablePanel })));
+const loadWorkshopTablePanel = () => import('./components/WorkshopTablePanel');
+const WorkshopTablePanel = lazy(() => loadWorkshopTablePanel().then((module) => ({ default: module.WorkshopTablePanel })));
 
 const REQUIRE_TABLE_COMPLETION_FOR_SMARTBOARD = false;
 const COURTYARD_GATE_ARRIVAL: Position = { x: 700, y: 780 };
-const COURTYARD_PRELOAD_DOORS = {
-  classroom: COURTYARD_DOORS.english,
-  discovery_classroom: COURTYARD_DOORS.discovery,
-  production_center: COURTYARD_DOORS.library,
-  observatory_classroom: COURTYARD_DOORS.observatory,
-} satisfies Record<CourtyardInterior, (typeof COURTYARD_DOORS)[keyof typeof COURTYARD_DOORS]>;
+// Glass hall thresholds follow the original photo and its scene scale.
+const HALL_DOOR_SCALE = PRODUCTION_HALL.width / 2400;
+const HALL_SIDE_THRESHOLD_Y = 1564 * HALL_DOOR_SCALE;
+const HALL_ROOM_DOORS = {
+  production_travel: defineIndoorDoor(
+    { x: PRODUCTION_ROOMS.production_travel.entrance.x, y: HALL_SIDE_THRESHOLD_Y },
+    210 * HALL_DOOR_SCALE, 60, 1, PRODUCTION_ROOMS.production_travel.name,
+  ),
+  production_workshop: defineIndoorDoor(
+    { x: PRODUCTION_ROOMS.production_workshop.entrance.x, y: PRODUCTION_HALL.rearFloorY },
+    175 * HALL_DOOR_SCALE, 60, 1, WORKSHOP_TITLE,
+  ),
+  production_press: defineIndoorDoor(
+    { x: PRODUCTION_ROOMS.production_press.entrance.x, y: HALL_SIDE_THRESHOLD_Y },
+    210 * HALL_DOOR_SCALE, 60, 1, PRODUCTION_ROOMS.production_press.name,
+  ),
+};
+const HALL_EXIT_DOOR = defineIndoorDoor(
+  { x: PRODUCTION_HALL.courtyardExit.x, y: PRODUCTION_HALL.courtyardExit.y + PRODUCTION_HALL.feetOffset },
+  92, 50, -1,
+);
+// Off-camera room exits use their existing floor outline and doorway anchors.
+const TRAVEL_EXIT_DOORS = TRAVEL_CLUB.exits.map(({ id, x }) => ({
+  id,
+  ...defineIndoorDoor({ x: x + (id === 'production-room-exit-right' ? 22 : 0), y: TRAVEL_CLUB.height - 2.8 }, 64, 58, -1),
+}));
+const TRAVEL_ACTIVITY_ZONES = [TRAVEL_CLUB.lift.approach, TRAVEL_CLUB.tableZone];
+const PRESS_EXIT_DOOR = defineIndoorDoor({ x: PRESS_CLUB.exit.x, y: PRESS_CLUB.height - 1.4 }, 52, 50, -1);
+const WORKSHOP_EXIT_DOOR = defineIndoorDoor({ x: WORKSHOP.exit.x, y: WORKSHOP.height - 2.8 }, 76, 58, -1);
+
+type IndoorSceneConfig = WalkableSceneConfig & { doorMarkers?: readonly IndoorDoorMarker[] };
+
+const COURTYARD_START_TIMEOUT_MS = 3000;
+const LOADING_INDICATOR_DELAY_MS = 350;
+const LOADING_INDICATOR_MIN_MS = 400;
+
+function deferLoadingIndicator(show: () => void, timeoutMs: number) {
+  const deadline = performance.now() + timeoutMs;
+  let visibleUntil = 0;
+  let finishTimer: ReturnType<typeof setTimeout> | undefined;
+  const showTimer = setTimeout(() => {
+    const minimumEnd = performance.now() + LOADING_INDICATOR_MIN_MS;
+    if (minimumEnd > deadline) return;
+    visibleUntil = minimumEnd;
+    show();
+  }, LOADING_INDICATOR_DELAY_MS);
+
+  return {
+    finish(complete: () => void) {
+      clearTimeout(showTimer);
+      const remaining = visibleUntil - performance.now();
+      if (remaining > 0) finishTimer = setTimeout(complete, remaining);
+      else complete();
+    },
+    cancel() {
+      clearTimeout(showTimer);
+      clearTimeout(finishTimer);
+    },
+  };
+}
 
 export interface WalkableCampusViewProps {
   characterId?: StudentCharacterId;
@@ -188,8 +249,8 @@ export interface WalkableCampusViewProps {
 
 export function WalkableCampusView(props: WalkableCampusViewProps) {
   const scene = props.initialScene;
-  if (scene === 'classroom' || scene === 'discovery_classroom' ||
-      scene === 'production_center' || scene === 'observatory_classroom') {
+  if ((scene === 'classroom' || scene === 'discovery_classroom' ||
+      scene === 'production_center' || scene === 'observatory_classroom') && !isDoorInteriorReady(scene)) {
     use(prepareCourtyardInterior(scene));
   }
   return <WalkableCampusScene {...props} />;
@@ -252,6 +313,7 @@ function WalkableCampusScene({
     if (engineRef.current) engineRef.current.player.characterId = characterId;
   }, [characterId]);
   const sceneTransitionTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const productionWaitIndicator = useRef<ReturnType<typeof deferLoadingIndicator> | null>(null);
 
   // Sahne içi son konumları saklayarak geri dönüşlerde konumu koruma (Section 6)
   const lastCourtyardPosRef = useRef<Position>(
@@ -275,6 +337,38 @@ function WalkableCampusScene({
   const discoveryDoorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [currentScene, setCurrentScene] = useState<NonNullable<WalkableCampusViewProps['initialScene']>>(initialScene);
+  const [courtyardStarted, setCourtyardStarted] = useState(() => isCourtyardAssetsReady(characterId));
+  const [courtyardWaitVisible, setCourtyardWaitVisible] = useState(false);
+  const courtyardStarting = currentScene === 'courtyard' && !courtyardStarted &&
+    (courtyardWaitVisible || !isCourtyardAssetsReady(characterId));
+
+  useEffect(() => {
+    if (currentScene !== 'courtyard') return;
+    const assets = preloadCourtyardAssets(characterId);
+    if (courtyardStarted) return;
+
+    const indicator = deferLoadingIndicator(() => setCourtyardWaitVisible(true), COURTYARD_START_TIMEOUT_MS);
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timer);
+      indicator.finish(() => {
+        // Refresh the paused Canvas before revealing the first frame.
+        if (engineRef.current?.getIsPaused()) engineRef.current.pause();
+        setCourtyardStarted(true);
+        setCourtyardWaitVisible(false);
+      });
+    };
+    const timer = window.setTimeout(finish, COURTYARD_START_TIMEOUT_MS);
+    void assets.then(finish);
+    return () => {
+      settled = true;
+      window.clearTimeout(timer);
+      indicator.cancel();
+    };
+  }, [characterId, courtyardStarted, currentScene]);
+
   const travelLiftRef = useRef<TravelClubLiftState>({ phase: 'standing' });
   const [travelLift, setTravelLift] = useState<TravelClubLiftState>({ phase: 'standing' });
   const travelLiftTimer = useRef<number | null>(null);
@@ -282,33 +376,40 @@ function WalkableCampusScene({
   const [activeZone, setActiveZone] = useState<InteractiveZone | null>(null);
   const courtyardDoorHintRef = useRef<HTMLDivElement>(null);
   const courtyardActiveDoor = useRef<CourtyardInterior | undefined>(undefined);
-  const courtyardEntry = useRef<{ scene: CourtyardInterior } | null>(null);
+  const courtyardEntry = useRef<{ indicator: ReturnType<typeof deferLoadingIndicator> } | null>(null);
   const [doorFeedback, setDoorFeedback] = useState<{
     scene: CourtyardInterior;
-    status: 'loading' | 'error';
+    status: 'pending' | 'loading' | 'error';
   } | null>(null);
 
   const requestCourtyardEntry = useCallback((scene: CourtyardInterior, enter: () => void) => {
     if (courtyardActiveDoor.current !== scene || courtyardEntry.current ||
         campusRef.current?.isProfileModalOpen) return;
-    if (isCourtyardInteriorReady(scene)) {
+    if (isDoorInteriorReady(scene)) {
       enter();
       return;
     }
 
-    const request = { scene };
+    const indicator = deferLoadingIndicator(() => {
+      if (courtyardEntry.current === request) setDoorFeedback({ scene, status: 'loading' });
+    }, DOOR_ENTRY_TIMEOUT_MS);
+    const request = { indicator };
     courtyardEntry.current = request;
-    setDoorFeedback({ scene, status: 'loading' });
-    void prepareCourtyardInterior(scene).then(() => {
+    setDoorFeedback({ scene, status: 'pending' });
+
+    const settle = (error: boolean) => {
       if (courtyardEntry.current !== request) return;
-      courtyardEntry.current = null;
-      setDoorFeedback(null);
-      if (!campusRef.current?.isProfileModalOpen) enter();
-    }, () => {
-      if (courtyardEntry.current !== request) return;
-      courtyardEntry.current = null;
-      setDoorFeedback({ scene, status: 'error' });
-    });
+      indicator.finish(() => {
+        if (courtyardEntry.current !== request) return;
+        courtyardEntry.current = null;
+        setDoorFeedback(error ? { scene, status: 'error' } : null);
+        if (!error && !campusRef.current?.isProfileModalOpen) enter();
+      });
+    };
+    void prepareDoorEntry(scene, () => courtyardEntry.current === request).then(
+      () => settle(false),
+      () => settle(true),
+    );
   }, []);
   const [pressSpaceZone, setPressSpaceZone] = useState<InteractiveZone | null>(null);
   const [pressScreenOpen, setPressScreenOpen] = useState(false);
@@ -572,7 +673,12 @@ function WalkableCampusScene({
 
   useEffect(
     () => () => {
-      if (sceneTransitionTimer.current !== null) clearTimeout(sceneTransitionTimer.current);
+      if (sceneTransitionTimer.current !== null) {
+        clearTimeout(sceneTransitionTimer.current);
+        sceneTransitionTimer.current = null;
+      }
+      productionWaitIndicator.current?.cancel();
+      productionWaitIndicator.current = null;
       clearDiscoveryDoorTimers();
       cancelAllEncounterAsync();
       resetSultanhaniSceneVoices();
@@ -994,6 +1100,12 @@ function WalkableCampusScene({
     setCurrentScene('courtyard');
   }, [clearDiscoveryDoorTimers]);
 
+  const handleExitEnglishClassroom = useCallback(() => {
+    lastCourtyardPosRef.current = COURTYARD_DOORS.english.returnPosition;
+    setActiveZone(null);
+    setCurrentScene('courtyard');
+  }, []);
+
   const handleEnterObservatoryClassroom = useCallback(() => {
     setActiveZone(null);
     setActiveObservatoryStation(null);
@@ -1011,18 +1123,59 @@ function WalkableCampusScene({
     setCurrentScene('courtyard');
   }, []);
 
-  const transitionProductionCenter = useCallback((message: string, onArrival: () => void) => {
+  const transitionProductionCenter = useCallback((
+    message: string,
+    onArrival: () => void,
+    ready?: Promise<void>,
+  ) => {
     if (sceneTransitionTimer.current !== null) return;
     engineRef.current?.setInputDisabled(true);
-    setActiveZone(null);
+    if (!ready) setActiveZone(null);
     setUnreachableMessage(null);
     setTeleportMessage(message);
     setIsTeleporting(true);
-    sceneTransitionTimer.current = setTimeout(() => {
+
+    let imagesReady = !ready;
+    let transitionElapsed = false;
+    const arrive = () => {
       sceneTransitionTimer.current = null;
+      productionWaitIndicator.current = null;
+      setActiveZone(null);
       setIsTeleporting(false);
       onArrival();
+    };
+    const timer = setTimeout(() => {
+      transitionElapsed = true;
+      if (imagesReady) arrive();
     }, 360);
+    sceneTransitionTimer.current = timer;
+
+    if (ready) {
+      const indicator = deferLoadingIndicator(() => {
+        if (sceneTransitionTimer.current === timer) setTeleportMessage('Hazırlanıyor…');
+      }, DOOR_ENTRY_TIMEOUT_MS);
+      productionWaitIndicator.current = indicator;
+
+      const settle = (error: boolean) => {
+        if (sceneTransitionTimer.current !== timer) return;
+        indicator.finish(() => {
+          if (sceneTransitionTimer.current !== timer) return;
+          if (error) {
+            clearTimeout(timer);
+            sceneTransitionTimer.current = null;
+            productionWaitIndicator.current = null;
+            setIsTeleporting(false);
+            engineRef.current?.setInputDisabled(Boolean(campusRef.current?.isProfileModalOpen));
+            setUnreachableMessage('Hazırlanamadı. Tekrar dene.');
+            return;
+          }
+          imagesReady = true;
+          if (transitionElapsed) arrive();
+          else setActiveZone(null);
+        });
+      };
+      void ready.then(() => settle(false), () => settle(true));
+    }
   }, []);
 
   const updateTravelLift = useCallback((state: TravelClubLiftState) => {
@@ -1105,26 +1258,48 @@ function WalkableCampusScene({
     position: Position,
     direction: CharacterDirection,
     message: string,
+    waitForImages = false,
   ) => {
-    if (scene === 'production_travel') preloadTravelClub();
-    if (scene === 'production_press') preloadPressClub();
-    if (scene === 'production_workshop') preloadWorkshop();
-    const enter = () => transitionProductionCenter(message, () => {
+    if (sceneTransitionTimer.current !== null || campusRef.current?.isProfileModalOpen) return;
+    const engine = engineRef.current;
+    const needsPreparation = waitForImages ? !isDoorInteriorReady(scene)
+      : scene === 'production_center' && !interiorRenderers.production;
+    const ready = needsPreparation
+      ? prepareDoorEntry(scene, () => engineRef.current === engine, waitForImages)
+      : undefined;
+
+    transitionProductionCenter(message, () => {
       if (scene === 'production_travel') updateTravelLift({ phase: 'standing' });
       productionArrivalRef.current = { position, direction };
       setCurrentScene(scene);
-    });
-    if (scene === 'production_center' && !isCourtyardInteriorReady(scene)) {
-      void prepareCourtyardInterior(scene).then(enter, () => setUnreachableMessage('Hazırlanamadı. Tekrar dene.'));
-      return;
-    }
-    enter();
+    }, ready);
   }, [transitionProductionCenter, updateTravelLift]);
 
+  const handleExitProductionCenter = useCallback(() => {
+    transitionProductionCenter('Avluya dönülüyor…', () => {
+      lastCourtyardPosRef.current = PRODUCTION_CENTER.courtyardReturn;
+      setCurrentScene('courtyard');
+    });
+  }, [transitionProductionCenter]);
+
+  const handleReturnToProductionHall = useCallback((scene: ProductionRoomScene) => {
+    if (scene === 'production_travel' && travelLiftRef.current.phase !== 'standing') return;
+    enterProductionCenterScene('production_center', productionDoorReturn(scene), PRODUCTION_ROOMS[scene].returnDirection, 'Salona dönülüyor…');
+  }, [enterProductionCenterScene]);
+
   const handleSelectCareerSlot = useCallback((slot: number) => {
-    if (!CAREER_LIST[slot] || activeCareerSlotRef.current === slot) return;
+    const career = CAREER_LIST[slot];
+    if (!career || activeCareerSlotRef.current === slot) return;
     activeCareerSlotRef.current = slot;
     setActiveCareerSlot(slot);
+
+    switch (career.sceneId) {
+      case 'discovery_doctor': preloadDoctorRoom(); break;
+      case 'discovery_vet': preloadVeterinaryClinic(); break;
+      case 'discovery_pilot': preloadPilotExperience(); break;
+      case 'discovery_architect': preloadArchitectAssets(); break;
+      case 'discovery_firefighter': preloadFirefighterStation(); break;
+    }
   }, []);
 
   const closeCareerGallery = useCallback(() => {
@@ -1138,6 +1313,9 @@ function WalkableCampusScene({
     const entering = target !== 'discovery_classroom';
     if (target === 'discovery_doctor') {
       preloadDoctorRoom();
+      void loadDoctorVisitOverlay().catch((error: unknown) => {
+        console.warn('[walkable] Doktor paneli önyüklenemedi.', error);
+      });
       beginDoctorVisit();
     }
     if (target === 'discovery_vet') {
@@ -1484,12 +1662,8 @@ function WalkableCampusScene({
 
   // Sahneye göre konfigürasyon belirleme
   const getSceneConfig = useCallback(
-    (scene: NonNullable<WalkableCampusViewProps['initialScene']>): WalkableSceneConfig => {
+    (scene: NonNullable<WalkableCampusViewProps['initialScene']>): IndoorSceneConfig => {
       if (scene === 'production_travel') {
-        const returnToHall = () => {
-          if (travelLiftRef.current.phase !== 'standing') return;
-          enterProductionCenterScene('production_center', productionDoorReturn(scene), PRODUCTION_ROOMS[scene].returnDirection, 'Salona dönülüyor…');
-        };
         return {
           width: TRAVEL_CLUB.width,
           height: TRAVEL_CLUB.height,
@@ -1497,14 +1671,18 @@ function WalkableCampusScene({
           obstacles: TRAVEL_CLUB_OBSTACLES,
           walkableArea: TRAVEL_CLUB_FLOOR,
           cameraFrame: TRAVEL_CLUB.cameraFrame,
+          doorMarkers: TRAVEL_EXIT_DOORS.map((door) => door.marker),
           interactiveZones: [
-            ...TRAVEL_CLUB.exits.map((exit) => ({
-              ...exit,
+            ...TRAVEL_EXIT_DOORS.map(({ id, zone }) => ({
+              ...zone,
+              id,
               name: 'Salona dön',
-              prompt: 'Salona dön',
-              buttonLabel: 'Salona dön [E]',
-              interactionKey: 'e' as const,
-              action: returnToHall,
+              prompt: 'Salona Dön',
+              buttonLabel: 'Çık [E]',
+              canInteractAt: (position: Position) => TRAVEL_ACTIVITY_ZONES.every(
+                (activity) => Math.hypot(position.x - activity.x, position.y - activity.y) > activity.radius,
+              ),
+              action: () => handleReturnToProductionHall(scene),
             })),
             {
               id: 'production-travel-lift',
@@ -1532,6 +1710,7 @@ function WalkableCampusScene({
           obstacles: PRODUCTION_HALL_OBSTACLES,
           walkableArea: PRODUCTION_HALL_FLOOR,
           cameraFrame: PRODUCTION_HALL.cameraFrame,
+          doorMarkers: [...PRODUCTION_ROOM_SCENES.map((roomScene) => HALL_ROOM_DOORS[roomScene].marker), HALL_EXIT_DOOR.marker],
           interactiveZones: [
             ...PRODUCTION_ROOM_SCENES.map((roomScene) => {
               const room = PRODUCTION_ROOMS[roomScene];
@@ -1539,14 +1718,16 @@ function WalkableCampusScene({
               return {
                 id: 'enter-' + roomScene,
                 name: doorName,
-                prompt: doorName,
-                ...room.entrance,
+                prompt: doorName + '’ne Gir',
+                buttonLabel: 'Gir [E]',
+                ...HALL_ROOM_DOORS[roomScene].zone,
                 action: () => enterProductionCenterScene(
                   roomScene,
                   roomScene === 'production_travel' ? TRAVEL_CLUB.spawn
                     : roomScene === 'production_press' ? PRESS_CLUB.spawn : WORKSHOP.spawn,
                   'up',
                   'Bölüme giriliyor…',
+                  true,
                 ),
               };
             }),
@@ -1554,11 +1735,9 @@ function WalkableCampusScene({
               id: 'production-courtyard-exit',
               name: 'Avluya Dön',
               prompt: 'Avluya Dön',
-              ...PRODUCTION_HALL.courtyardExit,
-              action: () => transitionProductionCenter('Avluya dönülüyor…', () => {
-                lastCourtyardPosRef.current = COURTYARD_DOORS.library.returnPosition;
-                setCurrentScene('courtyard');
-              }),
+              buttonLabel: 'Çık [E]',
+              ...HALL_EXIT_DOOR.zone,
+              action: handleExitProductionCenter,
             },
           ],
         };
@@ -1572,15 +1751,14 @@ function WalkableCampusScene({
           walkableArea: PRESS_CLUB_FLOOR,
           obstacles: PRESS_CLUB_FLOOR_OBSTACLES,
           cameraFrame: PRESS_CLUB.cameraFrame,
+          doorMarkers: [PRESS_EXIT_DOOR.marker],
           interactiveZones: [{
             id: 'production-room-exit',
-            interactionKey: 'e',
             name: 'Salona Dön',
             prompt: 'Salona Dön',
-            ...PRESS_CLUB.exit,
-            action: () => enterProductionCenterScene(
-              'production_center', productionDoorReturn(scene), PRODUCTION_ROOMS[scene].returnDirection, 'Salona dönülüyor…',
-            ),
+            buttonLabel: 'Çık [E]',
+            ...PRESS_EXIT_DOOR.zone,
+            action: () => handleReturnToProductionHall(scene),
           }],
         };
       }
@@ -1593,17 +1771,15 @@ function WalkableCampusScene({
           walkableArea: WORKSHOP_FLOOR,
           obstacles: WORKSHOP_OBSTACLES,
           cameraFrame: WORKSHOP.cameraFrame,
+          doorMarkers: [WORKSHOP_EXIT_DOOR.marker],
           interactiveZones: [
             {
               id: 'production-room-exit',
               name: WORKSHOP_TITLE,
-              prompt: 'Salona dön',
+              prompt: 'Salona Dön',
               buttonLabel: `${WORKSHOP_TITLE}’nden çık [E]`,
-              interactionKey: 'e',
-              ...WORKSHOP.exit,
-              action: () => enterProductionCenterScene(
-                'production_center', productionDoorReturn(scene), PRODUCTION_ROOMS[scene].returnDirection, 'Salona dönülüyor…',
-              ),
+              ...WORKSHOP_EXIT_DOOR.zone,
+              action: () => handleReturnToProductionHall(scene),
             },
             ...WORKSHOP_TABLES.map((table): InteractiveZone => ({
               id: table.id,
@@ -1702,14 +1878,16 @@ function WalkableCampusScene({
       }
       if (scene === 'observatory_classroom') {
         const { OBSERVATORY_CLASSROOM, OBSERVATORY_CLASSROOM_OBSTACLES, OBSERVATORY_STATIONS } = interiorRenderers.observatoryConfig!;
+        const door = defineIndoorDoor(
+          { x: OBSERVATORY_CLASSROOM.exitDoor.x, y: OBSERVATORY_CLASSROOM.height }, 56, 56, -1,
+        );
         const interactiveZones: InteractiveZone[] = [
           {
             id: OBSERVATORY_CLASSROOM.exitDoor.id,
             name: OBSERVATORY_CLASSROOM.exitDoor.name,
             prompt: OBSERVATORY_CLASSROOM.exitDoor.prompt,
-            x: OBSERVATORY_CLASSROOM.exitDoor.x,
-            y: OBSERVATORY_CLASSROOM.exitDoor.y,
-            radius: OBSERVATORY_CLASSROOM.exitDoor.radius,
+            buttonLabel: 'Çık [E]',
+            ...door.zone,
             action: handleExitObservatoryClassroom,
           },
           ...OBSERVATORY_STATIONS.map((station) => ({
@@ -1736,18 +1914,25 @@ function WalkableCampusScene({
           height: OBSERVATORY_CLASSROOM.height,
           playerSpawn: lastObservatoryClassroomPosRef.current ?? OBSERVATORY_CLASSROOM.playerSpawn,
           obstacles: [...OBSERVATORY_CLASSROOM_OBSTACLES],
+          doorMarkers: [door.marker],
           interactiveZones,
         };
       }
       if (scene === 'discovery_classroom') {
+        const { DISCOVERY_CLASSROOM, discoveryClassroomExitDoor } = interiorRenderers.discovery!;
+        const door = discoveryClassroomExitDoor(DISCOVERY_CLASSROOM.width, DISCOVERY_CLASSROOM.height);
         const interactiveZones: InteractiveZone[] = [
           {
             id: 'discovery-exit-door',
             name: 'Avluya Dönüş Kapısı',
             prompt: 'Avluya Dön',
-            x: interiorRenderers.discovery!.DISCOVERY_CLASSROOM.exitDoor.x,
-            y: interiorRenderers.discovery!.DISCOVERY_CLASSROOM.exitDoor.y,
-            radius: interiorRenderers.discovery!.DISCOVERY_CLASSROOM.exitDoor.radius,
+            buttonLabel: 'Çık [E]',
+            ...door.zone,
+            canInteractAt: (position) => {
+              if (!CAREER_LIST[activeCareerSlotRef.current]?.sceneId) return true;
+              const { pedestalInteraction, interactionExitRadius } = DISCOVERY_VR_CONFIG;
+              return Math.hypot(position.x - pedestalInteraction.x, position.y - pedestalInteraction.y) > interactionExitRadius;
+            },
             action: handleExitDiscoveryClassroom,
           },
         ];
@@ -1782,6 +1967,7 @@ function WalkableCampusScene({
           height: interiorRenderers.discovery!.DISCOVERY_CLASSROOM.height,
           playerSpawn: lastDiscoveryClassroomPosRef.current ?? interiorRenderers.discovery!.DISCOVERY_CLASSROOM.playerSpawn,
           obstacles: interiorRenderers.discovery!.DISCOVERY_CLASSROOM_OBSTACLES,
+          doorMarkers: [door.marker],
           interactiveZones,
         };
       }
@@ -1907,6 +2093,7 @@ function WalkableCampusScene({
       }
 
       if (scene === 'classroom') {
+        const door = defineIndoorDoor({ x: 960 / 2, y: 640 - CLASSROOM_EXIT_FRAME.height }, CLASSROOM_EXIT_FRAME.width, 58, -1);
         const canStartSmartBoardAdventure = () =>
           !REQUIRE_TABLE_COMPLETION_FOR_SMARTBOARD ||
           ['kesfet', 'ogren', 'uret', 'paylas'].every((stage) => completedStagesRef.current.includes(stage));
@@ -2116,14 +2303,9 @@ function WalkableCampusScene({
             id: 'exit-door',
             name: 'Avluya Dönüş Kapısı',
             prompt: 'Avluya Dön',
-            x: 480,
-            y: 590,
-            radius: 65,
-            action: () => {
-              // Avluya dönerken İngilizce binasının kapı önüne çık
-              lastCourtyardPosRef.current = COURTYARD_DOORS.english.returnPosition;
-              setCurrentScene('courtyard');
-            },
+            buttonLabel: 'Çık [E]',
+            ...door.zone,
+            action: handleExitEnglishClassroom,
           },
         ];
 
@@ -2132,6 +2314,7 @@ function WalkableCampusScene({
           height: 640,
           playerSpawn: lastClassroomPosRef.current,
           obstacles,
+          doorMarkers: [door.marker],
           interactiveZones,
         };
       }
@@ -2183,9 +2366,9 @@ function WalkableCampusScene({
           name: PRODUCTION_CENTER_TITLE,
           prompt: 'Keşif ve Üretim Merkezine Gir',
           ...courtyardDoorZone(COURTYARD_DOORS.library),
-          action: () => requestCourtyardEntry('production_center', () => enterProductionCenterScene(
-            'production_center', PRODUCTION_HALL.spawn, 'up', 'Keşif ve Üretim Merkezine giriliyor…',
-          )),
+          action: () => enterProductionCenterScene(
+            'production_center', PRODUCTION_HALL.spawn, 'up', 'Keşif ve Üretim Merkezine giriliyor…', true,
+          ),
         },
         // 4. Yerden Göklere gözlem evi (ön ahşap kapı ve merdiven önü)
         {
@@ -2255,6 +2438,9 @@ function WalkableCampusScene({
       dispatchFlowEvent,
       handleEnterDiscoveryClassroom,
       handleExitDiscoveryClassroom,
+      handleExitEnglishClassroom,
+      handleExitProductionCenter,
+      handleReturnToProductionHall,
       handleExitClinic,
       handleDoctorPickup,
       readDoctorVisit,
@@ -2273,7 +2459,6 @@ function WalkableCampusScene({
       seatInTravelLift,
       openWorkshopTable,
       requestCourtyardEntry,
-      transitionProductionCenter,
     ],
   );
 
@@ -2298,8 +2483,9 @@ function WalkableCampusScene({
     const container = containerRef.current;
     if (!canvas || !container) return;
 
-    if (currentScene === 'courtyard') preloadWalkableAssets();
+    if (currentScene === 'discovery_moon') void preloadMoonAssets();
     const config = getSceneConfig(currentScene);
+    const reduceDoorMotion = config.doorMarkers && window.matchMedia?.('(prefers-reduced-motion: reduce)');
     const cameraViewport = currentScene === 'production_travel' ? canvas : container;
     const lavender = currentScene === 'courtyard' ? createCourtyardLavenderLayer() : undefined;
     let careerOverlayScaleX = 1;
@@ -2397,27 +2583,19 @@ function WalkableCampusScene({
     let pressStairs: ReturnType<typeof connectPressClubStairs> | undefined;
     let workshopActiveTable: WorkshopTable | undefined;
     let courtyardDoor: InteractiveZone | null = null;
-    let nearbyInterior: CourtyardInterior | undefined;
     let doorPreloadTimer: number | undefined;
-    const scheduleDoorPreload = (position: Position) => {
-      let nearest: CourtyardInterior | undefined;
-      let nearestDistance = 1.75;
-      for (const zone of config.interactiveZones) {
-        const interior = courtyardInteriorByZone[zone.id];
-        if (!interior) continue;
-        const distance = courtyardDoorPreloadDistance(COURTYARD_PRELOAD_DOORS[interior], position);
-        if (distance > nearestDistance) continue;
-        nearest = interior;
-        nearestDistance = distance;
-      }
-      if (nearbyInterior === nearest) return;
-      nearbyInterior = nearest;
+    let doorPreloadVersion = 0;
+    const scheduleDoorPreload = (interior: DoorInterior | undefined) => {
       window.clearTimeout(doorPreloadTimer);
-      if (!nearest || isCourtyardInteriorReady(nearest) || !canPreloadCourtyardInterior()) return;
-      const interior = nearest;
+      const version = ++doorPreloadVersion;
+      if (!interior || isDoorInteriorReady(interior) || !canPreloadCourtyardInterior()) return;
+
       doorPreloadTimer = window.setTimeout(() => {
-        if (canPreloadCourtyardInterior()) void prepareCourtyardInterior(interior).catch(() => {});
-      }, 300);
+        if (!canPreloadCourtyardInterior()) return;
+        void prefetchDoorInterior(interior, () => version === doorPreloadVersion).catch((error: unknown) => {
+          console.warn('[walkable] Bina önyüklenemedi.', error);
+        });
+      }, 280);
     };
     const drawWorkshop = (ctx: CanvasRenderingContext2D) => {
       const table = workshopActiveTable?.id === workshopDismissedTable.current ? undefined : workshopActiveTable;
@@ -2435,13 +2613,23 @@ function WalkableCampusScene({
             const interior = zone ? courtyardInteriorByZone[zone.id] : undefined;
             if (courtyardActiveDoor.current !== interior) {
               courtyardActiveDoor.current = interior;
+              scheduleDoorPreload(interior);
+              courtyardEntry.current?.indicator.cancel();
               courtyardEntry.current = null;
               setDoorFeedback(null);
             }
           }
+          if (currentScene === 'production_center') {
+            scheduleDoorPreload(PRODUCTION_ROOM_SCENES.find((scene) => zone?.id === 'enter-' + scene));
+          }
           if (currentScene === 'production_workshop') {
             if (workshopDismissedTable.current !== zone?.id) workshopDismissedTable.current = null;
             workshopActiveTable = WORKSHOP_TABLES.find((table) => table.id === zone?.id);
+            if (workshopActiveTable) {
+              void loadWorkshopTablePanel().catch((error: unknown) => {
+                console.warn('[walkable] Atölye paneli önyüklenemedi.', error);
+              });
+            }
           }
           setActiveZone(zone);
         },
@@ -2463,7 +2651,6 @@ function WalkableCampusScene({
             lastClassroomPosRef.current = pos;
           } else if (currentScene === 'courtyard') {
             lastCourtyardPosRef.current = pos;
-            scheduleDoorPreload(pos);
           }
         },
         onUnreachableTarget: () => {
@@ -2534,6 +2721,9 @@ function WalkableCampusScene({
             );
           } else {
             renderCourtyardLayeredBackground(ctx, config.width, config.height, lavender);
+          }
+          if (config.doorMarkers) {
+            drawIndoorDoorMarkers(ctx, config.doorMarkers, reduceDoorMotion?.matches ? 0 : performance.now());
           }
         },
         onRenderEntities: (ctx, player, _camera, npc) => {
@@ -2887,7 +3077,9 @@ function WalkableCampusScene({
         setWorkshopSession(null);
       }
       window.clearTimeout(doorPreloadTimer);
+      doorPreloadVersion++;
       if (currentScene === 'courtyard') {
+        courtyardEntry.current?.indicator.cancel();
         courtyardEntry.current = null;
         courtyardActiveDoor.current = undefined;
         setDoorFeedback(null);
@@ -2965,6 +3157,7 @@ function WalkableCampusScene({
   useEffect(() => {
     if (!engineRef.current) return;
     if (
+      courtyardStarting ||
       isSmartBoardModalOpen ||
       isGradeModalOpen ||
       isTableModalOpen ||
@@ -2978,6 +3171,7 @@ function WalkableCampusScene({
       engineRef.current.resume();
     }
   }, [
+    courtyardStarting,
     isSmartBoardModalOpen,
     isGradeModalOpen,
     isTableModalOpen,
@@ -3089,17 +3283,20 @@ function WalkableCampusScene({
             : currentScene === 'discovery_moon'
               ? handleRemoveGlasses
               : currentScene === 'classroom'
-                ? () => {
-                    lastCourtyardPosRef.current = COURTYARD_DOORS.english.returnPosition;
-                    setCurrentScene('courtyard');
-                  }
+                ? handleExitEnglishClassroom
                 : currentScene === 'discovery_classroom'
                   ? handleExitDiscoveryClassroom
                   : currentScene === 'observatory_classroom'
                     ? handleExitObservatoryClassroom
                     : currentScene === 'sultanhani_square' || currentScene === 'sultanhani_inner'
                       ? handleExitSultanhani
-                      : undefined
+                      : currentScene === 'production_center'
+                        ? handleExitProductionCenter
+                        : (currentScene === 'production_travel' && !isTravelLiftOccupied) ||
+                            (currentScene === 'production_press' && !pressScreenOpen) ||
+                            (currentScene === 'production_workshop' && !workshopSession)
+                          ? () => handleReturnToProductionHall(currentScene)
+                          : undefined
         }
         unreachableMessage={unreachableMessage}
         currentScene={currentScene}
@@ -3230,19 +3427,24 @@ function WalkableCampusScene({
       )}
 
       {/* Işınlanma Geçiş Efekti (Portal Teleport Animation) */}
-      {isTeleporting && (
+      {(isTeleporting || courtyardStarting) && (
         <div
-          data-testid="teleport-overlay"
-          className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-[var(--seljuk-navy)]/80 backdrop-blur-md animate-fade-in transition-all duration-300 pointer-events-none"
+          data-testid={isTeleporting ? 'teleport-overlay' : undefined}
+          role={courtyardStarting && courtyardWaitVisible ? 'status' : undefined}
+          className={'absolute inset-0 z-50 flex flex-col items-center justify-center ' + (courtyardStarting
+            ? 'bg-[var(--seljuk-navy)]'
+            : 'bg-[var(--seljuk-navy)]/80 backdrop-blur-md animate-fade-in transition-all duration-300 pointer-events-none')}
         >
-          <div className="relative flex flex-col items-center gap-4 text-center px-6 py-8 rounded-2xl bg-[var(--campus-surface)]/95 border border-[var(--campus-border)] shadow-2xl max-w-sm mx-4">
-            <div className="w-16 h-16 rounded-full bg-[var(--seljuk-teal)]/15 border-2 border-[var(--seljuk-teal)] flex items-center justify-center animate-spin motion-reduce:animate-none">
-              <Sparkles className="w-8 h-8 text-[var(--seljuk-teal)]" />
+          {(!courtyardStarting || courtyardWaitVisible) && (
+            <div className="relative flex flex-col items-center gap-4 text-center px-6 py-8 rounded-2xl bg-[var(--campus-surface)]/95 border border-[var(--campus-border)] shadow-2xl max-w-sm mx-4">
+              <div className="w-16 h-16 rounded-full bg-[var(--seljuk-teal)]/15 border-2 border-[var(--seljuk-teal)] flex items-center justify-center animate-spin motion-reduce:animate-none">
+                <Sparkles className="w-8 h-8 text-[var(--seljuk-teal)]" />
+              </div>
+              <p className="text-sm font-bold text-[var(--seljuk-navy)]">
+                {courtyardStarting ? 'Hazırlanıyor…' : teleportMessage}
+              </p>
             </div>
-            <p className="text-sm font-bold text-[var(--seljuk-navy)]">
-              {teleportMessage}
-            </p>
-          </div>
+          )}
         </div>
       )}
 

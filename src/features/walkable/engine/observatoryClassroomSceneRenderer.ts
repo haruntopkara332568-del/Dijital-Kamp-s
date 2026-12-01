@@ -38,17 +38,6 @@ function drawSubtleAtmosphere(ctx: CanvasRenderingContext2D, now: number) {
     ctx.fill();
   }
 
-  // Avluya dönüş eşiği üzerinde hafif yönlendirici zemin ışığı
-  const { exitDoor } = OBSERVATORY_CLASSROOM;
-  const exitPulse = 0.22 + 0.1 * Math.sin(now / 800);
-  ctx.fillStyle = `rgba(14, 118, 138, ${exitPulse.toFixed(3)})`;
-  ctx.beginPath();
-  ctx.ellipse(exitDoor.x, exitDoor.y + 8, 28, 9, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(246, 220, 155, 0.72)';
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-
   ctx.restore();
 }
 

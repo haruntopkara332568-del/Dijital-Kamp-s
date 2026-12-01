@@ -4,9 +4,9 @@ import { getLoadedAsset } from './assetLoader';
 import { drawCharacter } from './characterRenderer';
 
 export const PILOT_CAPTAIN_ATLAS = '/assets/walkable/pilot-captain-atlas.png';
-export const PILOT_COCKPIT_ART = '/assets/walkable/pilot-cockpit.jpg';
-export const PILOT_VALLEY_ART = '/assets/walkable/pilot-valley.jpg';
-const apronUrl = '/assets/walkable/pilot-apron.jpg';
+export const PILOT_COCKPIT_ART = '/assets/walkable/pilot-cockpit.webp';
+export const PILOT_VALLEY_ART = '/assets/walkable/pilot-valley.webp';
+const apronUrl = '/assets/walkable/pilot-apron.webp';
 
 export const PILOT_APRON_OBSTACLES: SceneObstacle[] = [
   { id: 'pilot-apron-line', name: 'Uçağın güvenlik sınırı', x: 0, y: 0, width: 960, height: 354 },

@@ -1,3 +1,4 @@
+import { CLASSROOM_EXIT_FRAME } from './indoorDoors';
 /**
  * İngilizce Dünyası Sınıfı (Classroom) Görsel Sahne Çizici — Aşama 4.7 Sinematik Dönüşümü.
  * Onaylanmış konsept görselindeki (digital_campus_english_classroom_concept.png)
@@ -1301,16 +1302,16 @@ function drawStudentDesk(
  */
 function drawExitDoor(ctx: CanvasRenderingContext2D, width: number, height: number) {
   const doorX = width / 2 - 45;
-  const doorY = height - 35;
+  const doorY = height - CLASSROOM_EXIT_FRAME.height;
 
   ctx.save();
 
   ctx.fillStyle = '#5a422e';
   ctx.beginPath();
   if (typeof ctx.roundRect === 'function') {
-    ctx.roundRect(doorX - 4, doorY, 98, 35, [10, 10, 0, 0]);
+    ctx.roundRect(doorX - 4, doorY, CLASSROOM_EXIT_FRAME.width, CLASSROOM_EXIT_FRAME.height, [10, 10, 0, 0]);
   } else {
-    ctx.rect(doorX - 4, doorY, 98, 35);
+    ctx.rect(doorX - 4, doorY, CLASSROOM_EXIT_FRAME.width, CLASSROOM_EXIT_FRAME.height);
   }
   ctx.fill();
   ctx.strokeStyle = '#d8972b';

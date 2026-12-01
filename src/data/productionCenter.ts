@@ -33,7 +33,7 @@ function hallWalkPosition(photoX: number, photoFeetY: number): Position {
 }
 
 export const PRODUCTION_HALL = {
-  image: '/assets/walkable/kesif-ve-uretim-merkezi-salon.jpg',
+  image: '/assets/walkable/kesif-ve-uretim-merkezi-salon.webp',
   width: HALL_WIDTH,
   height: HALL_HEIGHT,
   cameraFrame: { x: 0, y: 0, width: HALL_WIDTH, height: HALL_HEIGHT },
@@ -58,19 +58,19 @@ export const PRODUCTION_ROOMS = {
   production_travel: {
     name: 'Gezi ve Keşif Kulübü',
     entrance: { ...hallWalkPosition(263, 1582), radius: 30 },
-    returnPosition: hallWalkPosition(301, 1592),
+    returnPosition: hallWalkPosition(556, 1622),
     returnDirection: 'right',
   },
   production_workshop: {
     name: 'Öğretmen Etkinlik Tasarım Atölyesi',
     entrance: { ...hallWalkPosition(1200, 1457), radius: 27 },
-    returnPosition: hallWalkPosition(1200, 1480),
+    returnPosition: hallWalkPosition(1200, 1605),
     returnDirection: 'down',
   },
   production_press: {
     name: 'Basın ve Yayın Kulübü',
     entrance: { ...hallWalkPosition(2137, 1582), radius: 30 },
-    returnPosition: hallWalkPosition(2044, 1600),
+    returnPosition: hallWalkPosition(1844, 1622),
     returnDirection: 'left',
   },
 } as const;

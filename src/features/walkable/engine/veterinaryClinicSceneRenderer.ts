@@ -7,7 +7,7 @@ import type { NpcCharacter, PlayerCharacter, Position, SceneObstacle } from '../
 import { getLoadedAsset } from './assetLoader';
 import { drawCharacter } from './characterRenderer';
 
-const clinicUrl = '/assets/walkable/veterinary-clinic.jpg';
+const clinicUrl = '/assets/walkable/veterinary-clinic.webp';
 export const VETERINARY_ADULTS_ATLAS = '/assets/walkable/veterinary-adults-atlas.png';
 const BONCUK_ATLAS_URL = '/assets/walkable/boncuk-atlas.png';
 const adultHeight = 112;

@@ -30,7 +30,7 @@ import type { InteractiveZone } from '../types';
 interface WalkableControlsOverlayProps {
   activeZone: InteractiveZone | null;
   courtyardDoorHintRef?: React.Ref<HTMLDivElement>;
-  courtyardDoorStatus?: 'loading' | 'error';
+  courtyardDoorStatus?: 'pending' | 'loading' | 'error';
   spaceZone?: InteractiveZone | null;
   onTriggerSpace?: () => void;
   onTriggerInteraction: () => void;
@@ -222,19 +222,19 @@ export function WalkableControlsOverlay({
             </button>
           )}
 
-          {/* Sınıf İçindeyken Hızlı Avluya Dönüş Düğmesi */}
+          {/* Sınıf, salon ve odalardaki mevcut çıkış eylemlerinin kısayolu */}
           {(currentScene === 'classroom' ||
             currentScene === 'discovery_classroom' ||
-            currentScene === 'observatory_classroom') &&
-            onExitClassroom && (
+            currentScene === 'observatory_classroom' || isProductionScene) && onExitClassroom && (
             <button
               type="button"
               onClick={onExitClassroom}
-              className="min-h-[44px] px-3.5 py-1.5 rounded-lg bg-[var(--stone-cream)] hover:bg-[var(--campus-surface-muted)] text-[var(--seljuk-navy)] border border-[var(--campus-border)] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
-              aria-label="Avluya dön"
+              className={'min-h-[44px] px-3.5 py-1.5 rounded-lg bg-[var(--stone-cream)] hover:bg-[var(--campus-surface-muted)] text-[var(--seljuk-navy)] border border-[var(--campus-border)] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs' +
+                (isProductionScene ? ' [@media(orientation:landscape)_and_(max-height:360px)]:fixed [@media(orientation:landscape)_and_(max-height:360px)]:right-3 [@media(orientation:landscape)_and_(max-height:360px)]:top-3' : '')}
+              aria-label={isProductionScene && currentScene !== 'production_center' ? 'Salona dön' : 'Avluya dön'}
             >
               <DoorOpen className="w-4 h-4 text-[var(--seljuk-teal)]" aria-hidden="true" />
-              <span>Avluya Dön</span>
+              <span>{isProductionScene && currentScene !== 'production_center' ? 'Salona Dön' : 'Avluya Dön'}</span>
             </button>
           )}
 
@@ -376,7 +376,7 @@ export function WalkableControlsOverlay({
               <button
                 type="button"
                 aria-keyshortcuts={currentScene === 'production_travel' && zone.interactionKey === 'e' ? 'E' : undefined}
-                disabled={Boolean(zone.walkTarget && courtyardDoorStatus === 'loading')}
+                disabled={Boolean(zone.walkTarget && (courtyardDoorStatus === 'pending' || courtyardDoorStatus === 'loading'))}
                 onClick={zone === spaceZone ? onTriggerSpace : onTriggerInteraction}
                 onKeyDown={zone.interactionKey === 'e' ? (event) => {
                   if (event.key === ' ') event.preventDefault();

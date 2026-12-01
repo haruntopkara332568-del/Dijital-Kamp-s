@@ -148,7 +148,7 @@ export function CampusGateView({ onEnterCourtyard, characterId, canSkipCinematic
                   isOpening ? 'motion-safe:scale-105' : isEntering ? '' : 'motion-safe:group-hover:scale-[1.01]'
                 }`}>
                   <img
-                    src="/assets/entrance/campus_portal_gate.jpg"
+                    src="/assets/entrance/campus_portal_gate.webp"
                     alt="Anadolu-Selçuklu mimarisinden esinlenen, üzerinde Yeni Nesil Külliye kitabesi yer alan mukarnaslı Taç Kapı"
                     className={`w-full h-auto aspect-[16/9] object-cover saturate-[.88] contrast-[1.07] ${isOpening ? 'brightness-105' : ''}`}
                     loading="eager"

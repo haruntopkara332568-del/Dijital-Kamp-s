@@ -1262,7 +1262,7 @@ function drawCourtyardPathSign(
 
 /**
  * A. İngilizce Dünyası Binası (860, 140, 220, 180)
- * 3D animasyon filmi estetiğinde bağımsız görsel varlık (building_english.png) ve drawImage ile çizilir.
+ * 3D animasyon filmi estetiğinde bağımsız görsel varlık (building_english.webp) ve drawImage ile çizilir.
  * Varlık yüklenene kadar veya test ortamlarında geriye dönük vektörel çizim yedeği devreye girer.
  */
 function drawEnglishBuilding(
@@ -1457,7 +1457,7 @@ function drawEnglishBuilding(
 }
 
 export const DISCOVERY_DOOR_PORTAL = {
-  /** building_discovery.png (930x761) içindeki gerçek ahşap kapı açıklığı piksel sınırları */
+  /** building_discovery.webp (930x761) içindeki gerçek ahşap kapı açıklığı piksel sınırları */
   sourceWidth: 930,
   sourceHeight: 761,
   doorLeftPx: 545,

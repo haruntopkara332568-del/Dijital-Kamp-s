@@ -7,7 +7,7 @@ const rect = (x: number, y: number, width: number, height: number): CropRect => 
 
 export const SULTANHANI_IMAGES = {
   exterior: { url: '/assets/walkable/sultanhani_caravanserai.jpg', width: 553, height: 466 },
-  courtyard: { url: '/assets/walkable/sultanhani_inner_courtyard.jpg', width: 1376, height: 768 },
+  courtyard: { url: '/assets/walkable/sultanhani_inner_courtyard.webp', width: 1376, height: 768 },
 } as const;
 export type SultanhanıImageId = keyof typeof SULTANHANI_IMAGES;
 export const SHOW_SULTANHANI_ILLUSTRATION_NOTE = false;

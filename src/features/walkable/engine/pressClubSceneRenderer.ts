@@ -1,10 +1,10 @@
 import { PRESS_CLUB } from '@/src/data/pressClub';
 import type { PlayerCharacter } from '../types';
-import { getLoadedAsset } from './assetLoader';
+import { getLoadedAsset, preloadWalkableImages } from './assetLoader';
 import { drawCharacter } from './characterRenderer';
 
 export function preloadPressClub() {
-  getLoadedAsset(PRESS_CLUB.image);
+  return preloadWalkableImages([PRESS_CLUB.image]);
 }
 
 export function renderPressClubBackground(ctx: CanvasRenderingContext2D) {

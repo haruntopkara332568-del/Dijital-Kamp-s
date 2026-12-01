@@ -1,6 +1,6 @@
 
 import { TRAVEL_CLUB, type TravelClubLiftState } from '@/src/data/travelClub';
-import { getLoadedAsset } from './assetLoader';
+import { getLoadedAsset, preloadWalkableImages } from './assetLoader';
 import { drawCharacter } from './characterRenderer';
 import type { CharacterDirection, PlayerCharacter } from '../types';
 
@@ -48,7 +48,7 @@ let tableMask: HTMLCanvasElement | undefined;
 let tableSource: HTMLImageElement | undefined;
 
 export function preloadTravelClub() {
-  getLoadedAsset(TRAVEL_CLUB.image);
+  return preloadWalkableImages([TRAVEL_CLUB.image]);
 }
 
 function getForeground(image: HTMLImageElement): HTMLCanvasElement | undefined {
