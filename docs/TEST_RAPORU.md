@@ -1,9 +1,9 @@
 # Test ve Kalite Güvence Raporu — Hayalden Gerçeğe: VR Meslek Keşfi ve Ay Yüzeyinde Yürüme (Sürüm 2 — Parça 3: Kaya Örneği ve Görevin Tamamlanması)
 
-## 1. Çalıştırıldı ve Geçti
+## 1. Çalıştırma Sonuçları (2026-12-01 güncellemesi)
 - **`npm run typecheck` (`tsc --noEmit`)**: Geçti — **0 hata** (Tam TypeScript tip güvenliği).
-- **`npm run lint` (`eslint .`)**: Geçti — **0 hata, 0 uyarı** (ESLint kuralları %100 temiz).
-- **`npm run test` (`vitest run`)**: Geçti — **236 / 236 test** (%100 başarı, 15 test dosyası):
+- **`npm run lint` (`eslint .`)**: **Geçmedi** — 19 hata, 3 uyarı (`react-hooks/refs` 14, `rules-of-hooks` 2, `set-state-in-effect` 3, `exhaustive-deps` 1, `only-export-components` 2).
+- **`npm run test` (`vitest run`)**: **26 birim test eski beklenti nedeniyle kırık, güncellenmedi** (239 testten 213 geçti, 10 test dosyası etkilendi). Testler PowerShell'den çalıştırılmalı; Git Bash'te tüm dosyalar yanlış hatayla düşer. Aşağıdaki dosya bazlı sayımlar bu güncellemeden önceki kayıttır:
   - `src/test/discoveryCareerPart3.test.tsx`: **17 / 17 test** —
     1. `MOON_SCENE` ölçüleri yapılandırmayla tam uyumludur (1340×680 px, ufuk çizgisi 260 px).
     2. Lander çıkışı ile hedef kaya arasındaki mesafe 8-10 AB aralığındadır (571 px = 8.52 AB).

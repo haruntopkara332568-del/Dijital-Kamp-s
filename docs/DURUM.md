@@ -35,9 +35,9 @@
 
 ## 2. Kalite Güvencesi ve Test Doğrulaması
 - **`npm run typecheck` (`tsc --noEmit`)**: Geçti — **0 hata**.
-- **`npm run lint` (`eslint .`)**: Geçti — **0 hata, 0 uyarı**.
-- **`npm run test` (`vitest run`)**: Geçti — **236 / 236 test** (%100 başarı, 15 test dosyası).
-- **`npm run build` (`vite build`)**: Geçti — **920ms** içinde hatasız optimize edilmiş üretim paketi (`dist/`).
+- **`npm run lint` (`eslint .`)**: **Geçmedi** — 19 hata, 3 uyarı (2026-12-01 ölçümü; `MoonExplorerView`, `EarthExplorerView`, `SunExplorerView`, `usePilotExperience`, `useVeterinaryClinicVisit` vb.).
+- **`npm run test` (`vitest run`)**: **26 birim test eski beklenti nedeniyle kırık, güncellenmedi** (239 testten 213 geçti, 10 test dosyası etkilendi). Testler PowerShell'den çalıştırılmalı; Git Bash'te tüm dosyalar yanlış hatayla düşer.
+- **`npm run build` (`vite build`)**: Bu sürümde yeniden çalıştırılmadı; önceki "920ms, hatasız" kaydı doğrulanmış değildir.
 - **Canlı Tarayıcı Görsel Kayıtları (Chromium Playwright ile 3 Ekran Boyutu)**:
   - Masaüstü (`1366×768`):
     - `vr_moon_walking_to_rock_desktop.png`: Astronot yüzeyde yürürken, hedef kaya parlayan işaretçisi ve yönerge çubuğu.
