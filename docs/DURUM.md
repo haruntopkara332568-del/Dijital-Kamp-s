@@ -1,4 +1,4 @@
-# Proje Durum Raporu — 2 Aralık 2026
+# Proje Durum Raporu — 3 Aralık 2026
 
 ## Güncel davranış ve test kapsamı
 
@@ -12,9 +12,9 @@
 ## Son doğrulama
 
 - TypeScript ve üretim derlemesi geçti. Vitest’te 244 testin tamamı geçti.
-- Playwright tam turunda masaüstü ve mobil Chromium’da 80 senaryo çalıştı. 77’si geçti, 3’ü başarısız oldu. Portal testi düzeltildikten sonra iki görünümde geçti. Tam tur ve hedefli tekrar birlikte değerlendirildiğinde 78 senaryo geçti, 2 senaryo eksik konuşma adımında kaldı.
+- Playwright tam paketinde masaüstü ve mobil Chromium’da 80 senaryonun tamamı geçti. Sultanhanı tanışma testi ayrıca her görünümde üç kez geçti.
 - Lint başlangıçtan gelen 19 hata ve 3 uyarıyla kapanıyor. Ayrıntılar test raporunda.
-- Sultanhanı’nda Alex’in öğrenciden kendi adını söylemesini istediği konuşma adımı eksik. Tarayıcıdaki hata test raporunda kaynak satırlarıyla kayıtlı.
+- Sultanhanı tanışma testi, onaylı hazır cevap akışını ve ardından iç avluyu keşfetme ve meydana dönme adımlarını doğruluyor. Üret etkinliğindeki mevcut React uyarısı test raporunda kayıtlı.
 
 ---
 

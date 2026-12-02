@@ -2,7 +2,7 @@ import { COURTYARD_DOORS } from '../src/data/courtyardDoors';
 import { finishWalkableEntry } from './walkableEntry';
 import { test, expect, type Page } from '@playwright/test';
 import { SULTANHANI_TOURIST_NPC } from '../src/data/sultanhaniNpc';
-import { buildSultanhaniDialogExchanges } from '../src/data/sultanhaniDialogContent';
+import { buildSultanhaniInnerDialogExchanges } from '../src/data/sultanhaniDialogContent';
 import { PORTAL, SULTANHANI_INNER, SULTANHANI_SQUARE } from '../src/features/walkable/engine/sultanhaniSceneRenderer';
 import type { WalkableCanvasEngine } from '../src/features/walkable/engine/WalkableCanvasEngine';
 import {
@@ -127,9 +127,6 @@ async function waitForAlexToStop(page: Page) {
 
 async function exploreInnerCourtyard(page: Page, isMobile: boolean) {
   await expect(page.getByText('Sultanhanı Meydanı’na Çık', { exact: true })).toHaveCount(0);
-  const onArrival = await readEncounter(page);
-  expect(onArrival.player).toMatchObject(SULTANHANI_INNER.playerSpawn);
-  expect(onArrival.alex).toMatchObject({ ...SULTANHANI_INNER.touristSpawn, state: 'idle' });
   await moveLeftFromInnerEntrance(page, isMobile);
   await expect.poll(async () => (await readEncounter(page)).alex?.state).toBe('walk');
   await waitForAlexToStop(page);
@@ -188,7 +185,7 @@ async function mockEncounterSpeech(page: Page) {
           current = null;
           events.push(speaker + ':end:' + utterance.text);
           utterance.onend?.();
-        }, utterance.text === 'What is your name?' ? 2100 : speaker === 'student' ? 2300 : 650);
+        }, speaker === 'student' ? 2300 : 650);
       },
       cancel: () => {
         if (current) events.push('cancel:' + current.text);
@@ -338,47 +335,69 @@ test.describe('3. Sınıf Akıllı Tahta — Sultanhanı Kervansarayı Macerası
     expect(meeting.distance).toBeLessThanOrEqual(npc.interactionEnterRadius);
     await expect(panel).toHaveCount(1);
 
-    const exchanges = buildSultanhaniDialogExchanges(0, 'Gezgin');
-    for (const { studentText, touristText } of exchanges) {
-      if (!touristText) break;
-      await panel.getByRole('button', { name: studentText, exact: true }).click();
+    const introductionLine = "My name is Gezgin. What's your name?";
+    const alexReply = 'My name is Alex. Nice to meet you!';
+    const choices = page.getByRole('region', { name: 'İngilizce cevap seçenekleri', exact: true });
+    for (const [studentText, touristText] of [
+      ['Hello!', 'Hello!'],
+      ['Good morning!', 'Good morning!'],
+      [introductionLine, alexReply],
+    ]) {
+      const answer = choices.getByRole('button', { name: studentText, exact: true });
+      await expect(answer).toBeVisible();
+      if (studentText === introductionLine) {
+        await expect(choices.getByText('Sen ne söylersin?', { exact: true })).toBeVisible();
+        await expect(choices.getByRole('button', { name: "My name is Alex. What's your name?", exact: true })).toBeVisible();
+        await expect(choices.getByRole('button', { name: 'Good morning! Nice to meet you!', exact: true })).toBeVisible();
+      }
+      await answer.click();
       await expect(bubble).toHaveAttribute('data-speaker', 'student');
-      await expect(bubble).toContainText(studentText);
+      await expect(bubble.getByText(studentText, { exact: true })).toBeVisible();
       await expect(panel).toHaveCount(0);
-      await expect(bubble).toHaveAttribute('data-speaker', 'tourist');
-      await expect(bubble).toContainText(touristText);
+
+      const alexBubble = page.getByRole('dialog', { name: 'Alex konuşması', exact: true });
+      await expect(alexBubble.getByText(touristText, { exact: true })).toBeVisible();
     }
 
-    const square = page.locator('[data-scene="sultanhani_square"]');
-    const introduction = page.getByTestId('student-introduction-panel');
-    await expect(bubble.getByText('What is your name?', { exact: true })).toBeVisible({ timeout: 5000 });
-    await expect(bubble).toHaveAttribute('data-speaker', 'tourist');
-    await expect.poll(speechEvents).toContain('tourist:start:What is your name?');
-    await expect(introduction).toHaveCount(0);
-    await expect.poll(speechEvents).toContain('tourist:end:What is your name?');
-    await expect(introduction.getByText('My name is …', { exact: true })).toBeVisible();
-    await expect(introduction.getByText('Şimdi kendi adını söyle.', { exact: true })).toBeVisible();
-    await expect(introduction.locator('input, textarea')).toHaveCount(0);
+    await expect.poll(speechEvents).toContain('tourist:end:' + alexReply);
+    const courtesyReply = choices.getByRole('button', { name: 'Nice to meet you, too!', exact: true });
+    await expect(courtesyReply).toBeVisible();
     await expect(bubble).toHaveCount(0);
+    await courtesyReply.click();
+    await expect(bubble).toHaveAttribute('data-speaker', 'student');
+    await expect(bubble.getByText('Nice to meet you, too!', { exact: true })).toBeVisible();
+    await expect(panel).toHaveCount(0);
 
-    await introduction.getByRole('button', { name: 'Söyledim', exact: true }).click();
+    const square = page.locator('[data-scene="sultanhani_square"]');
     await expect(square).toHaveAttribute('data-encounter-phase', 'WALK_TO_DOOR', { timeout: 6_000 });
     await expect.poll(async () => {
       const { player, alex } = await readEncounter(page);
       return player.y < meeting.player.y - 16 && Boolean(alex && meeting.alex && alex.x < meeting.alex.x - 16);
     }).toBe(true);
-    await expect(page.locator('[data-scene="sultanhani_inner"]')).toBeVisible({ timeout: 8_000 });
+    const inner = page.locator('[data-scene="sultanhani_inner"]');
+    await expect(inner).toBeVisible({ timeout: 8_000 });
+    const onArrival = await readEncounter(page);
+    expect(onArrival.player.x).toBe(SULTANHANI_INNER.playerSpawn.x);
+    expect(onArrival.player.y).toBeLessThanOrEqual(SULTANHANI_INNER.playerSpawn.y);
+    expect(onArrival.player.y).toBeGreaterThanOrEqual(SULTANHANI_INNER.innerWalkTargets.player.y);
+    expect(onArrival.alex!.x).toBeGreaterThanOrEqual(SULTANHANI_INNER.touristSpawn.x);
+    expect(onArrival.alex!.x).toBeLessThanOrEqual(SULTANHANI_INNER.innerWalkTargets.tourist.x);
+    expect(onArrival.alex!.y).toBeLessThanOrEqual(SULTANHANI_INNER.touristSpawn.y);
+    expect(onArrival.alex!.y).toBeGreaterThanOrEqual(SULTANHANI_INNER.innerWalkTargets.tourist.y);
+    // İlk girişte iç avlu diyaloğu bitince serbest yürüyüş başlar.
+    for (const { studentText } of buildSultanhaniInnerDialogExchanges()) {
+      await choices.getByRole('button', { name: studentText, exact: true }).click();
+    }
+    await expect(inner).toHaveAttribute('data-inner-phase', 'DONE');
     await exploreInnerCourtyard(page, isMobile);
     await exitToSquare(page, isMobile);
-    await page.waitForTimeout(2600);
     await expect(square).toHaveAttribute('data-encounter-phase', 'DONE');
     await expect(panel).toHaveCount(0);
-    await expect(introduction).toHaveCount(0);
+    await expect(bubble).toHaveCount(0);
     expect((await readEncounter(page)).alex).toMatchObject({ ...SULTANHANI_SQUARE.portalExit.alex, state: 'idle' });
 
     await walkOnCanvas(page, { x: PORTAL.centerX, y: PORTAL.triggerY + 24 }, isMobile);
     await interactAtPortal(page, isMobile, 'Taç Kapıdan İçeri Gir');
-    const inner = page.locator('[data-scene="sultanhani_inner"]');
     await expect(inner).toBeVisible({ timeout: 8000 });
     await expect(inner).toHaveAttribute('data-encounter-phase', 'DONE');
     expect((await readEncounter(page)).player).toMatchObject(SULTANHANI_INNER.playerSpawn);

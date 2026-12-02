@@ -1,3 +1,17 @@
+# Test ve Kalite Güvence Raporu — 3 Aralık 2026
+
+## Sultanhanı tanışma senaryosu
+
+`b728841` ile getirilen hazır cevap akışı onaylandı. [Playwright senaryosu](../e2e/grade3_smartboard_adventure.spec.ts#L314) artık öğrenci için üç tanışma seçeneğinin görünmesini, “My name is Gezgin. What's your name?” seçimini, Alex’in “My name is Alex. Nice to meet you!” yanıtını ve ardından “Nice to meet you, too!” seçimini doğruluyor. İlk iç avlu diyalogları tamamlanınca mevcut yürüme, keşif, meydana dönüş ve yeniden giriş kontrolleri devam ediyor. Önceki raporda eksik adım olarak yazılan serbest tanışma beklentisi, onaylı akışa göre güncellendi.
+
+- Hedefli Playwright tekrarı üç turda masaüstü Chromium 3/3, mobil Chromium 3/3. Toplam 6/6 geçti.
+- Tam Playwright paketi 80/80 geçti. Önceki sonuç 78/80’di.
+- `npm run typecheck` ve `npm run build` geçti. Vitest 244/244 geçti.
+- `npm run lint` önceki 19 hata ve 3 uyarıyı bildirdi. Güncellenen senaryo dosyasında 0 hata, 0 uyarı.
+- Üret etkinliğinde `CampusProviders` durumunun başka bileşenin çizimi sırasında güncellenmesine ilişkin React uyarısı yeniden görüldü. Üret senaryosu geçti. [İlgili kaynak](../src/features/missions/Grade3UretStationView.tsx#L364)
+
+---
+
 # Test ve Kalite Güvence Raporu — 1–2 Aralık 2026
 
 Kontrol edilen başlangıç sürümü `main` dalındaki `f73527a`. Bu çalışma Vitest ve Playwright testleri, test yardımcıları ve iki durum belgesini kapsar.
