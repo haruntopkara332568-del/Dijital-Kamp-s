@@ -1,4 +1,4 @@
-import { finishWalkableEntry } from './walkableEntry';
+import { enterEnglishClassroom } from './walkableEntry';
 import { test, expect } from '@playwright/test';
 
 test.describe('3. Sınıf Öğren Masası — "Greetings (Dinle ve Anla)" Dinle-Bul & Sesleri Ayırt Et', () => {
@@ -6,6 +6,7 @@ test.describe('3. Sınıf Öğren Masası — "Greetings (Dinle ve Anla)" Dinle-
     page,
     isMobile,
   }) => {
+    test.setTimeout(60000);
     // 1. Temiz başlangıç ve 3. Sınıf Keşfet Masası Tamamlanmış Başlangıç Durumu
     await page.goto('/');
     await page.evaluate(() => {
@@ -51,42 +52,7 @@ test.describe('3. Sınıf Öğren Masası — "Greetings (Dinle ve Anla)" Dinle-
     });
     await page.evaluate(() => localStorage.removeItem('dek_campus_migrated_v1'));
     await page.reload();
-    await finishWalkableEntry(page);
-
-    // 2. Giriş Kapısını Aç -> Avluya Gir
-    const openGateBtn = page.getByRole('button', { name: /Kapıyı Aç ve İçeri Gir/i });
-    await expect(openGateBtn).toBeVisible();
-    await openGateBtn.click();
-
-    const walkableCanvas = page.locator('canvas[data-testid="walkable-canvas"]');
-    await expect(walkableCanvas).toBeVisible({ timeout: 10000 });
-
-    // 3. İngilizce Dünyası Binasına Yürü ve Gir
-    await page.evaluate(() => {
-      const engine = (
-        window as unknown as {
-          __WALKABLE_ENGINE__?: {
-            setPosition: (p: { x: number; y: number }) => void;
-          };
-        }
-      ).__WALKABLE_ENGINE__;
-      if (engine) {
-        engine.setPosition({ x: 970, y: 335 });
-      }
-    });
-    await page.waitForTimeout(300);
-
-    await page.evaluate(() => {
-      const engine = (
-        window as unknown as {
-          __WALKABLE_ENGINE__?: { triggerActiveInteraction: () => void };
-        }
-      ).__WALKABLE_ENGINE__;
-      engine?.triggerActiveInteraction();
-    });
-
-    // 4. İngilizce Sınıfındayız
-    await expect(page.getByRole('button', { name: /Avluya dön/i })).toBeVisible({ timeout: 5000 });
+    await enterEnglishClassroom(page);
 
     // 5. 2. ÖĞREN MASASINA DOĞRU YÜRÜ (x: 665, y: 288)
     await page.evaluate(() => {
@@ -122,7 +88,7 @@ test.describe('3. Sınıf Öğren Masası — "Greetings (Dinle ve Anla)" Dinle-
 
     // Ekran Görüntüsü Kaydı: Modal Açılışı
     const prefix = isMobile ? 'grade3_ogren_mobile' : 'grade3_ogren_desktop';
-    await page.screenshot({ path: `docs/assets/${prefix}_modal.png` });
+    await page.screenshot({ path: test.info().outputPath(`${prefix}_modal.png`) });
 
     // 9. DİNLE VE YAVAŞ DİNLE BUTONLARI ÇALIŞIR
     const listenBtn = tableDialog.getByRole('button', { name: /normal hızda dinle/i });
@@ -214,7 +180,7 @@ test.describe('3. Sınıf Öğren Masası — "Greetings (Dinle ve Anla)" Dinle-
     await expect(directTeleportBtn).not.toBeVisible();
 
     // Ekran Görüntüsü Kaydı: Tamamlama
-    await page.screenshot({ path: `docs/assets/${prefix}_completed.png` });
+    await page.screenshot({ path: test.info().outputPath(`${prefix}_completed.png`) });
 
     // 14. MASADAN KALK VE SINIFTA KALMA DOĞRULAMASI
     const leaveTableBtn = tableDialog.getByRole('button', { name: /Masadan kalk ve sınıfa dön/i }).first();
@@ -228,11 +194,12 @@ test.describe('3. Sınıf Öğren Masası — "Greetings (Dinle ve Anla)" Dinle-
     await expect(page.getByRole('button', { name: /Avluya dön/i })).toBeVisible();
 
     // Ekran Görüntüsü Kaydı: Sınıfa Dönüş
-    await page.screenshot({ path: `docs/assets/${prefix}_return_classroom.png` });
+    await page.screenshot({ path: test.info().outputPath(`${prefix}_return_classroom.png`) });
 
     // Yerel depolamada 'ogren' aşamasının kaydedildiğini doğrula
     const isOgrenSaved = await page.evaluate(() => {
-      const raw = window.localStorage.getItem('dek_campus_v1_state');
+      const profileId = localStorage.getItem('dek_campus_active_profile_id_v1');
+      const raw = localStorage.getItem(`dek_campus_profile_v1:${profileId}:state`);
       if (!raw) return false;
       return raw.includes('"ogren"');
     });

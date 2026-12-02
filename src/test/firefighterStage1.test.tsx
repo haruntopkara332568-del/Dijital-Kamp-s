@@ -2,6 +2,9 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, act, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { CampusProviders } from '@/src/app/CampusProviders';
+import { DISCOVERY_NICHE_LAYOUT } from '@/src/features/walkable/engine/discoveryClassroomSceneRenderer';
+import { prepareCourtyardInterior } from '@/src/features/walkable/engine/courtyardInteriorLoader';
+import { withReadyWalkableImages } from './walkableFixtures';
 import { WalkableCampusView } from '@/src/features/walkable/WalkableCampusView';
 import { WalkableCanvasEngine } from '@/src/features/walkable/engine/WalkableCanvasEngine';
 import { CAREER_LIST, DISCOVERY_VR_CONFIG } from '@/src/data/discoveryCareerConfig';
@@ -90,6 +93,7 @@ describe('Hayalden Gerçeğe — 6. Meslek: İtfaiyeci (Aşama 1)', () => {
   });
 
   it('3. İtfaiyeci seçimi -> istasyona giriş -> Gözlüğü Çıkar dönüşü -> ikinci kez tekrar giriş akışı çalışır', async () => {
+    await withReadyWalkableImages(() => prepareCourtyardInterior('discovery_classroom'));
     vi.useFakeTimers();
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(createMockCanvasContext());
     HTMLCanvasElement.prototype.getBoundingClientRect = vi.fn().mockReturnValue({
@@ -111,9 +115,10 @@ describe('Hayalden Gerçeğe — 6. Meslek: İtfaiyeci (Aşama 1)', () => {
     expect(root.dataset.scene).toBe('discovery_classroom');
 
     // 1. 6. kart "İtfaiyeci"yi seç ve VR gözlüğü masasının önüne gel
-    fireEvent.click(screen.getByRole('button', { name: 'İtfaiyeci' }));
     const engine = (window as unknown as { __WALKABLE_ENGINE__?: WalkableCanvasEngine }).__WALKABLE_ENGINE__!;
     await act(async () => {
+      engine.setPosition(DISCOVERY_NICHE_LAYOUT[5].approach);
+      engine.triggerActiveInteraction();
       engine.setPosition(DISCOVERY_VR_CONFIG.pedestalInteraction);
       (engine as unknown as { update: (delta: number) => void }).update(0.05);
     });
@@ -150,5 +155,5 @@ describe('Hayalden Gerçeğe — 6. Meslek: İtfaiyeci (Aşama 1)', () => {
       vi.advanceTimersByTime(500);
     });
     expect(root.dataset.scene).toBe('discovery_firefighter');
-  });
+  }, 15000);
 });

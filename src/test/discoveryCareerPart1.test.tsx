@@ -2,6 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { CampusProviders } from '@/src/app/CampusProviders';
+import { prepareCourtyardInterior } from '@/src/features/walkable/engine/courtyardInteriorLoader';
+import { withReadyWalkableImages } from './walkableFixtures';
 import { WalkableCampusView } from '@/src/features/walkable/WalkableCampusView';
 import { WalkableCanvasEngine } from '@/src/features/walkable/engine/WalkableCanvasEngine';
 import {
@@ -51,28 +53,29 @@ function createMockCanvasContext() {
 }
 
 describe('Hayalden Gerçeğe — VR Meslek Keşfi Parça 1 Doğrulaması', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
+    vi.useRealTimers();
     vi.clearAllMocks();
     localStorage.clear();
+    await withReadyWalkableImages(() => prepareCourtyardInterior('discovery_classroom'));
   });
 
-  it('1. Yapılandırma ve meslek veri listesi: İlk sürümde tek Astronot kartı ve histerezis eşikleri (1.5x / 2.0x)', () => {
-    expect(CAREER_LIST).toHaveLength(1);
+  it('1. Yapılandırma ve meslek veri listesi: 12 meslek, Astronot bağlantısı ve histerezis eşikleri', () => {
+    expect(CAREER_LIST).toHaveLength(12);
     const astronaut = CAREER_LIST[0];
     expect(astronaut.id).toBe('astronaut');
     expect(astronaut.title).toBe('Astronot');
     expect(astronaut.buttonText).toBe('Ay Görevine Başla');
     expect(astronaut.sceneId).toBe('discovery_moon');
 
-    // Histerezis eşikleri: Giriş 1.5 boy (~101 px), Çıkış 2.0 boy (~134 px)
-    expect(DISCOVERY_VR_CONFIG.interactionEnterRadius).toBe(101);
-    expect(DISCOVERY_VR_CONFIG.interactionExitRadius).toBe(134);
+    expect(DISCOVERY_VR_CONFIG.interactionEnterRadius).toBe(42);
+    expect(DISCOVERY_VR_CONFIG.interactionExitRadius).toBe(54);
     expect(DISCOVERY_VR_CONFIG.interactionExitRadius).toBeGreaterThan(
       DISCOVERY_VR_CONFIG.interactionEnterRadius,
     );
   });
 
-  it('2. Sehpaya yaklaşınca "VR Gözlüğünü Tak" görünür, uzaklaşınca kaybolur (histerezis eşikleri)', async () => {
+  it('2. Sehpaya yaklaşınca "Gözlüğü Tak" görünür, uzaklaşınca kaybolur (histerezis eşikleri)', async () => {
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(createMockCanvasContext());
     HTMLCanvasElement.prototype.getBoundingClientRect = vi.fn().mockReturnValue({
       left: 0,
@@ -94,32 +97,32 @@ describe('Hayalden Gerçeğe — VR Meslek Keşfi Parça 1 Doğrulaması', () =>
     ).__WALKABLE_ENGINE__!;
     expect(engine).toBeDefined();
 
-    // 1. Öğrenci doğuş noktasında (480, 470) - sehpadan ~170 px uzakta, istem görünmez
-    expect(screen.queryByText('VR Gözlüğünü Tak')).not.toBeInTheDocument();
+    // Doğuş noktası giriş eşiğinin dışında.
+    expect(screen.queryByText('Gözlüğü Tak')).not.toBeInTheDocument();
 
-    // 2. Öğrenci sehpaya yaklaşır (480, 340) - mesafe: |340 - 300| = 40 px <= 101 px
+    // Öğrenci masanın önünde giriş eşiğine ulaşır.
     await act(async () => {
-      engine.setPosition({ x: 480, y: 340 });
+      engine.setPosition(DISCOVERY_VR_CONFIG.pedestalInteraction);
       (engine as unknown as { update: (delta: number) => void }).update(0.05);
     });
-    expect(screen.getByText('VR Gözlüğünü Tak')).toBeInTheDocument();
+    expect(screen.getByText('Gözlüğü Tak')).toBeInTheDocument();
 
-    // 3. Öğrenci biraz geri çekilir (480, 420) - mesafe 120 px. Giriş eşiğini (101) aştı ama çıkış eşiğinde (134) olduğu için açık kalır
+    // Giriş eşiği aşılır, çıkış eşiği henüz aşılmaz.
     await act(async () => {
-      engine.setPosition({ x: 480, y: 420 });
+      engine.setPosition({ x: 480, y: 564 });
       (engine as unknown as { update: (delta: number) => void }).update(0.05);
     });
-    expect(screen.getByText('VR Gözlüğünü Tak')).toBeInTheDocument();
+    expect(screen.getByText('Gözlüğü Tak')).toBeInTheDocument();
 
-    // 4. Öğrenci tamamen uzaklaşır (480, 470) - mesafe 170 px > 134 px, istem kapanır
+    // Çıkış eşiğinin ötesinde ipucu kapanır.
     await act(async () => {
-      engine.setPosition({ x: 480, y: 470 });
+      engine.setPosition({ x: 480, y: 575 });
       (engine as unknown as { update: (delta: number) => void }).update(0.05);
     });
-    expect(screen.queryByText('VR Gözlüğünü Tak')).not.toBeInTheDocument();
+    expect(screen.queryByText('Gözlüğü Tak')).not.toBeInTheDocument();
   });
 
-  it('3. Meslek ekranında tek Astronot kartı, "Ay Görevine Başla" ve "Gözlüğü Çıkar/Esc" çalışır', async () => {
+  it('3. Seçili Astronot diyaloğu Ay görevini sunar ve Escape ile kapanır', async () => {
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(createMockCanvasContext());
     HTMLCanvasElement.prototype.getBoundingClientRect = vi.fn().mockReturnValue({
       left: 0,
@@ -142,31 +145,30 @@ describe('Hayalden Gerçeğe — VR Meslek Keşfi Parça 1 Doğrulaması', () =>
 
     // Sehpaya yaklaş
     await act(async () => {
-      engine.setPosition({ x: 480, y: 340 });
+      engine.setPosition(DISCOVERY_VR_CONFIG.pedestalInteraction);
       (engine as unknown as { update: (delta: number) => void }).update(0.05);
     });
 
-    // "VR Gözlüğünü Tak" eylemini tetikle
+    // "Gözlüğü Tak" eylemini tetikle
     await act(async () => {
       engine.triggerActiveInteraction();
     });
 
     // Meslek modalı açılır
-    expect(screen.getByText('Hangi mesleği keşfetmek istersin?')).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: 'Astronot' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Astronot' })).toBeInTheDocument();
     expect(screen.getByText('Ay Görevine Başla')).toBeInTheDocument();
-    expect(screen.getByText('Gözlüğü Çıkar')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Kapat' })).toBeInTheDocument();
 
     // Esc tuşu ile çıkış
     await act(async () => {
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     });
 
-    expect(screen.queryByText('Hangi mesleği keşfetmek istersin?')).not.toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: 'Astronot' })).not.toBeInTheDocument();
   });
 
   it('4. Tam akış: Gözlüğü tak -> Mesleği seç -> Ay sahnesi iskeletine geç -> Gözlüğü çıkar -> Sehpa önüne dön (2 kez tekrarlanır)', async () => {
-    vi.useFakeTimers();
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(createMockCanvasContext());
     HTMLCanvasElement.prototype.getBoundingClientRect = vi.fn().mockReturnValue({
       left: 0,
@@ -190,7 +192,7 @@ describe('Hayalden Gerçeğe — VR Meslek Keşfi Parça 1 Doğrulaması', () =>
 
       // Sehpaya yaklaş
       await act(async () => {
-        vrEngine.setPosition({ x: 480, y: 340 });
+        vrEngine.setPosition(DISCOVERY_VR_CONFIG.pedestalInteraction);
         (vrEngine as unknown as { update: (delta: number) => void }).update(0.05);
       });
 
@@ -199,8 +201,9 @@ describe('Hayalden Gerçeğe — VR Meslek Keşfi Parça 1 Doğrulaması', () =>
         vrEngine.triggerActiveInteraction();
       });
 
-      expect(screen.getByText('Hangi mesleği keşfetmek istersin?')).toBeInTheDocument();
+      expect(await screen.findByRole('dialog', { name: 'Astronot' })).toBeInTheDocument();
 
+      vi.useFakeTimers();
       // "Ay Görevine Başla" düğmesine tıkla
       const startButton = screen.getByText('Ay Görevine Başla');
       await act(async () => {
@@ -237,8 +240,7 @@ describe('Hayalden Gerçeğe — VR Meslek Keşfi Parça 1 Doğrulaması', () =>
         window as unknown as { __WALKABLE_ENGINE__?: WalkableCanvasEngine }
       ).__WALKABLE_ENGINE__!;
       expect(returnedEngine.getPosition()).toEqual(DISCOVERY_VR_CONFIG.returnClassroomSpawn);
+      vi.useRealTimers();
     }
-
-    vi.useRealTimers();
   });
 });

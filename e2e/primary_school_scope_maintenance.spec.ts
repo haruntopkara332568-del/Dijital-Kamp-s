@@ -1,35 +1,7 @@
-import { finishWalkableEntry } from './walkableEntry';
-import { test, expect, Page } from '@playwright/test';
+import { enterEnglishClassroom, finishWalkableEntry } from './walkableEntry';
+import { test, expect } from '@playwright/test';
 
-async function enterEnglishClassroom(page: Page) {
-  await finishWalkableEntry(page);
-  await page.evaluate(() => {
-    const engine = (
-      window as unknown as {
-        __WALKABLE_ENGINE__?: {
-          setPosition: (p: { x: number; y: number }) => void;
-        };
-      }
-    ).__WALKABLE_ENGINE__;
-    engine?.setPosition({ x: 970, y: 335 });
-  });
 
-  await page.waitForTimeout(400);
-  await expect(page.getByText(/İngilizce Sınıfına Gir/i)).toBeVisible({ timeout: 6000 });
-
-  await page.evaluate(() => {
-    const engine = (
-      window as unknown as {
-        __WALKABLE_ENGINE__?: {
-          triggerActiveInteraction: () => void;
-        };
-      }
-    ).__WALKABLE_ENGINE__;
-    engine?.triggerActiveInteraction();
-  });
-
-  await expect(page.getByRole('button', { name: /Avluya dön/i })).toBeVisible({ timeout: 6000 });
-}
 
 test.describe('ONARIM 01 — İlkokul Kapsamı (2, 3, 4. Sınıflar) ve 18 Senaryo Doğrulaması', () => {
   test.beforeEach(async ({ page }) => {
@@ -277,7 +249,7 @@ test.describe('ONARIM 01 — İlkokul Kapsamı (2, 3, 4. Sınıflar) ve 18 Senar
     ).toBeVisible({ timeout: 5000 });
   });
 
-  test('Senaryo 2 & 4: 2. ve 4. sınıflar için akıllı tahta koruma altındadır', async ({ page }) => {
+  test('Senaryo 2 & 4: sınıf filtresi kapalıyken mevcut 2. sınıf kaydı da akıllı tahtayı açar', async ({ page }) => {
     await page.addInitScript(() => {
       window.localStorage.setItem(
         'dek_campus_v1_state',
@@ -321,10 +293,7 @@ test.describe('ONARIM 01 — İlkokul Kapsamı (2, 3, 4. Sınıflar) ve 18 Senar
       engine?.triggerActiveInteraction();
     });
 
-    // Korumalı akıllı tahta mesajı
-    await expect(
-      page.getByText(/Öğrenme etkinlikleri sınıftaki dört masaya .* taşınmıştır/i),
-    ).toBeVisible({ timeout: 5000 });
+    await expect(page.locator('[data-scene="sultanhani_square"]')).toBeVisible({ timeout: 10000 });
   });
 
   test('Senaryo 3, 13, 14, 15, 16, 17: 3. Sınıf 4 Masası ve Sultanhanı Kervansarayı taç kapı yürüyüşü', async ({
@@ -403,15 +372,6 @@ test.describe('ONARIM 01 — İlkokul Kapsamı (2, 3, 4. Sınıflar) ve 18 Senar
     // Işınlanma tamamlanıp meydan açılır
     await page.waitForTimeout(1500);
 
-    // Meydanda sınıftaki aynı karakterle taç kapıya doğru yürüme
-    const inSultanhani = await page.evaluate(() => {
-      const engine = (
-        window as unknown as {
-          __WALKABLE_ENGINE__?: { getPlayerPosition: () => { x: number; y: number } };
-        }
-      ).__WALKABLE_ENGINE__;
-      return Boolean(engine);
-    });
-    expect(inSultanhani).toBe(true);
+    await expect(page.locator('[data-scene="sultanhani_square"]')).toBeVisible({ timeout: 10000 });
   });
 });

@@ -1,36 +1,8 @@
-import { finishWalkableEntry } from './walkableEntry';
-import { test, expect, Page } from '@playwright/test';
-import path from 'path';
+import { enterEnglishClassroom, finishWalkableEntry, setWalkablePosition } from './walkableEntry';
+import { COURTYARD_DOORS } from '../src/data/courtyardDoors';
+import { test, expect } from '@playwright/test';
 
-async function enterEnglishClassroom(page: Page) {
-  await finishWalkableEntry(page);
-  await page.evaluate(() => {
-    const engine = (
-      window as unknown as {
-        __WALKABLE_ENGINE__?: {
-          setPosition: (p: { x: number; y: number }) => void;
-        };
-      }
-    ).__WALKABLE_ENGINE__;
-    engine?.setPosition({ x: 970, y: 335 });
-  });
 
-  await page.waitForTimeout(400);
-  await expect(page.getByText(/İngilizce Sınıfına Gir/i)).toBeVisible({ timeout: 6000 });
-
-  await page.evaluate(() => {
-    const engine = (
-      window as unknown as {
-        __WALKABLE_ENGINE__?: {
-          triggerActiveInteraction: () => void;
-        };
-      }
-    ).__WALKABLE_ENGINE__;
-    engine?.triggerActiveInteraction();
-  });
-
-  await expect(page.getByRole('button', { name: /Avluya dön/i })).toBeVisible({ timeout: 6000 });
-}
 
 test.describe('ONARIM 02 — Marka Kimliği, Mimari Kitabeler ve 20 Senaryo Doğrulaması', () => {
   test.beforeEach(async ({ page }) => {
@@ -52,14 +24,14 @@ test.describe('ONARIM 02 — Marka Kimliği, Mimari Kitabeler ve 20 Senaryo Doğ
     await expect(page.getByText('Dijital Öğrenme Kampüsü').first()).toBeVisible();
 
     // 3. Mimari Taş Kitabe Katmanı
-    await expect(page.getByText('YENİ NESİL KÜLLİYE')).toBeVisible();
+    await expect(page.getByRole('img', { name: /Yeni Nesil Külliye kitabesi.*Taç Kapı/i })).toHaveAttribute('src', '/assets/entrance/campus_portal_gate.webp');
     await expect(page.getByText('Geçmişin bilgeliği, geleceğin öğrenme dünyası')).toBeVisible();
 
     // Ekran Görüntüsü Kaydı: Ana giriş
     const isMobile = testInfo.project.name.includes('mobile');
     const screenshotPath = isMobile
-      ? path.join('docs', 'assets', 'brand_gate_mobile.png')
-      : path.join('docs', 'assets', 'brand_gate_desktop.png');
+      ? test.info().outputPath('brand_gate_mobile.png')
+      : test.info().outputPath('brand_gate_desktop.png');
     await page.screenshot({ path: screenshotPath });
   });
 
@@ -102,8 +74,8 @@ test.describe('ONARIM 02 — Marka Kimliği, Mimari Kitabeler ve 20 Senaryo Doğ
 
     // 1. Avlu Genel Görünüm Ekran Görüntüsü
     const generalScreenshotPath = isMobile
-      ? path.join('docs', 'assets', 'brand_courtyard_mobile.png')
-      : path.join('docs', 'assets', 'brand_courtyard_desktop.png');
+      ? test.info().outputPath('brand_courtyard_mobile.png')
+      : test.info().outputPath('brand_courtyard_desktop.png');
     await page.screenshot({ path: generalScreenshotPath });
 
     if (!isMobile) {
@@ -119,7 +91,7 @@ test.describe('ONARIM 02 — Marka Kimliği, Mimari Kitabeler ve 20 Senaryo Doğ
         engine?.setPosition({ x: 970, y: 250 });
       });
       await page.waitForTimeout(400);
-      await page.screenshot({ path: path.join('docs', 'assets', 'brand_english_building_close.png') });
+      await page.screenshot({ path: test.info().outputPath('brand_english_building_close.png') });
 
       // 3. Hayalden Gerçeğe Binası Yakın Görünüm
       await page.evaluate(() => {
@@ -133,9 +105,9 @@ test.describe('ONARIM 02 — Marka Kimliği, Mimari Kitabeler ve 20 Senaryo Doğ
         engine?.setPosition({ x: 290, y: 240 });
       });
       await page.waitForTimeout(400);
-      await page.screenshot({ path: path.join('docs', 'assets', 'brand_discovery_building_close.png') });
+      await page.screenshot({ path: test.info().outputPath('brand_discovery_building_close.png') });
 
-      // 4. Hikâyeden Hayata Binası Yakın Görünüm
+      // 4. Keşif ve Üretim Merkezi Yakın Görünüm
       await page.evaluate(() => {
         const engine = (
           window as unknown as {
@@ -147,7 +119,7 @@ test.describe('ONARIM 02 — Marka Kimliği, Mimari Kitabeler ve 20 Senaryo Doğ
         engine?.setPosition({ x: 700, y: 200 });
       });
       await page.waitForTimeout(400);
-      await page.screenshot({ path: path.join('docs', 'assets', 'brand_library_building_close.png') });
+      await page.screenshot({ path: test.info().outputPath('brand_library_building_close.png') });
     }
   });
 
@@ -210,57 +182,22 @@ test.describe('ONARIM 02 — Marka Kimliği, Mimari Kitabeler ve 20 Senaryo Doğ
     expect(await modal.getByRole('button', { name: /^[567]\. Sınıf/ }).count()).toBe(0);
 
     if (!testInfo.project.name.includes('mobile')) {
-      await page.screenshot({ path: path.join('docs', 'assets', 'brand_classroom_grade_board.png') });
+      await page.screenshot({ path: test.info().outputPath('brand_classroom_grade_board.png') });
     }
   });
 
-  test('Senaryo 13, 14: Yakında açılacak binalara yaklaşıldığında yeni isimlerle bildirim verilir', async ({
-    page,
-  }) => {
-    await page.addInitScript(() => {
-      window.localStorage.setItem(
-        'dek_campus_v1_state',
-        JSON.stringify({
-          schemaVersion: 1,
-          selectedGrade: 3,
-          hasSeenGate: true,
-          hasCompletedOnboarding: true,
-          speechEnabled: true,
-          discoveryPreference: 'free',
-          missionProgressByKey: {},
-          updatedAt: new Date().toISOString(),
-        }),
-      );
-    });
-
+  test('Senaryo 13, 14: Açık VR sınıfı ve müstakbel cami etkileşimi güncel konumları kullanır', async ({ page }) => {
     await page.goto('/');
     await finishWalkableEntry(page);
+    await setWalkablePosition(page, COURTYARD_DOORS.mosque.approach);
+    await expect(page.getByText('Yakında Açılacak', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Etkileşimi Başlat [E]' }).click();
+    await expect(page.getByText(/Görev panosu yakında açılacak/)).toBeVisible();
 
-    // Hayalden Gerçeğe binası etkileşimi
-    await page.evaluate(() => {
-      const engine = (
-        window as unknown as {
-          __WALKABLE_ENGINE__?: {
-            setPosition: (p: { x: number; y: number }) => void;
-            triggerActiveInteraction: () => void;
-          };
-        }
-      ).__WALKABLE_ENGINE__;
-      engine?.setPosition({ x: 290, y: 335 });
-    });
-    await page.waitForTimeout(400);
-    await page.evaluate(() => {
-      const engine = (
-        window as unknown as {
-          __WALKABLE_ENGINE__?: {
-            triggerActiveInteraction: () => void;
-          };
-        }
-      ).__WALKABLE_ENGINE__;
-      engine?.triggerActiveInteraction();
-    });
-
-    await expect(page.getByText(/Hayalden Gerçeğe binası yakında açılacak/i)).toBeVisible({ timeout: 5000 });
+    await setWalkablePosition(page, COURTYARD_DOORS.discovery.approach);
+    await expect(page.getByText('Hayalden Gerçeğe Sınıfına Gir', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Etkileşimi Başlat [E]' }).click();
+    await expect(page.locator('[data-scene="discovery_classroom"]')).toBeVisible({ timeout: 12000 });
   });
 
   test('Senaryo 16, 20: Eski öğrenci kayıtları ve sayfa yenileme bütünlüğü korunur', async ({

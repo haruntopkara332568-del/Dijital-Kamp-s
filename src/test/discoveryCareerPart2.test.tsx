@@ -2,6 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { CampusProviders } from '@/src/app/CampusProviders';
+import { prepareCourtyardInterior } from '@/src/features/walkable/engine/courtyardInteriorLoader';
+import { withReadyWalkableImages } from './walkableFixtures';
 import { WalkableCampusView } from '@/src/features/walkable/WalkableCampusView';
 import { DISCOVERY_VR_CONFIG } from '@/src/data/discoveryCareerConfig';
 import {
@@ -237,6 +239,7 @@ describe('Hayalden Gerçeğe — VR Ay İnişi ve Merdiven Çıkışı Parça 2 
     });
 
     it('"Gözlüğü Çıkar" butonuna tıklandığında sahne sınıfa döner ve öğrenci sehpada yer alır', async () => {
+      await withReadyWalkableImages(() => prepareCourtyardInterior('discovery_classroom'));
       vi.useFakeTimers();
       vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(createMockCanvasContext());
       HTMLCanvasElement.prototype.getBoundingClientRect = vi.fn().mockReturnValue({
@@ -266,6 +269,7 @@ describe('Hayalden Gerçeğe — VR Ay İnişi ve Merdiven Çıkışı Parça 2 
       await act(async () => {
         vi.advanceTimersByTime(DISCOVERY_VR_CONFIG.fadeTransitionMs);
       });
+      expect(document.querySelector('[data-scene]')).toHaveAttribute('data-scene', 'discovery_classroom');
 
       vi.useRealTimers();
     });

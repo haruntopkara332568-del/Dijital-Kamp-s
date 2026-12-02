@@ -1,6 +1,6 @@
-import { finishWalkableEntry } from './walkableEntry';
+import { enterEnglishClassroom, finishWalkableEntry, setWalkablePosition } from './walkableEntry';
 import { test, expect } from '@playwright/test';
-import path from 'path';
+import { COURTYARD_DOORS } from '../src/data/courtyardDoors';
 import fs from 'fs';
 
 interface EngineWindow extends Window {
@@ -36,7 +36,7 @@ const auditResults: Record<string, unknown> = {
 };
 
 test.describe('Aşama 4.8 — Bütünleşik İşlevsel Test ve Kalite Güvence', () => {
-  // Testlerin sıralı ve deterministik çalışması için serial mod
+  // Altı senaryonun ölçümleri aynı JSON raporunda toplanır.
   test.describe.configure({ mode: 'serial' });
 
   // -------------------------------------------------------------
@@ -56,7 +56,7 @@ test.describe('Aşama 4.8 — Bütünleşik İşlevsel Test ve Kalite Güvence',
 
     // KANIT 1: Avlu Masaüstü Genel Görünüm
     await canvas.screenshot({
-      path: path.join(process.cwd(), 'docs/assets/audit_courtyard_desktop.png'),
+      path: test.info().outputPath('audit_courtyard_desktop.png'),
     });
 
     // 1.1. Klavye WASD / Ok Tuşları Hareketi
@@ -67,8 +67,13 @@ test.describe('Aşama 4.8 — Bütünleşik İşlevsel Test ve Kalite Güvence',
     });
 
     await page.keyboard.down('KeyD');
-    await page.waitForTimeout(300);
-    await page.keyboard.up('KeyD');
+    try {
+      await expect.poll(() => page.evaluate(() => (window as EngineWindow).__WALKABLE_ENGINE__?.player.x), {
+        timeout: 5000,
+      }).toBeGreaterThan(initialPos.x);
+    } finally {
+      await page.keyboard.up('KeyD');
+    }
 
     const movedPos = await page.evaluate(() => {
       const eng = (window as unknown as EngineWindow).__WALKABLE_ENGINE__;
@@ -107,13 +112,7 @@ test.describe('Aşama 4.8 — Bütünleşik İşlevsel Test ve Kalite Güvence',
     (auditResults.scenarios as Record<string, unknown>).unreachableTargetFeedback = { passed: true };
 
     // 1.4. Senaryo B: İngilizce Dünyası Kapısına Yaklaşma ve Giriş
-    await page.evaluate(() => {
-      const eng = (window as unknown as EngineWindow).__WALKABLE_ENGINE__;
-      if (eng) {
-        eng.player.x = 970;
-        eng.player.y = 330;
-      }
-    });
+    await setWalkablePosition(page, COURTYARD_DOORS.english.approach);
     await page.waitForTimeout(300);
 
     // Etkileşim balonu görünür olmalı
@@ -122,7 +121,8 @@ test.describe('Aşama 4.8 — Bütünleşik İşlevsel Test ve Kalite Güvence',
 
     // E tuşuyla sınıfa gir
     await page.keyboard.press('KeyE');
-    await expect(page.getByText('İngilizce Sınıfı')).toBeVisible({ timeout: 5000 });
+    await expect(page.locator('[data-scene="classroom"]')).toBeVisible({ timeout: 12000 });
+    await expect.poll(() => page.evaluate(() => (window as EngineWindow).__WALKABLE_ENGINE__?.player.x)).toBe(480);
 
     const classroomSpawnPos = await page.evaluate(() => {
       const eng = (window as unknown as EngineWindow).__WALKABLE_ENGINE__;
@@ -143,14 +143,14 @@ test.describe('Aşama 4.8 — Bütünleşik İşlevsel Test ve Kalite Güvence',
     await expect(page.getByText('Yürünebilir Kampüs Avlusu')).toBeVisible();
 
     // Sınıfa doğrudan geç
-    await page.getByRole('button', { name: /Doğrudan Sınıfa Gir/i }).click();
+    await enterEnglishClassroom(page);
     await expect(page.getByText('İngilizce Sınıfı')).toBeVisible();
     const canvas = page.getByTestId('walkable-canvas');
     await page.waitForTimeout(1000);
 
     // KANIT 3: Sınıf Masaüstü Genel Görünüm
     await canvas.screenshot({
-      path: path.join(process.cwd(), 'docs/assets/audit_classroom_desktop.png'),
+      path: test.info().outputPath('audit_classroom_desktop.png'),
     });
 
     // 2.1. Sıra Çarpışma Testi (Desk 3: x: 190, y: 390, w: 150, h: 55)
@@ -184,7 +184,7 @@ test.describe('Aşama 4.8 — Bütünleşik İşlevsel Test ve Kalite Güvence',
     await page.waitForTimeout(500);
     // KANIT 5: Sıranın Arkasında Öğrenci
     await canvas.screenshot({
-      path: path.join(process.cwd(), 'docs/assets/audit_student_behind_desk.png'),
+      path: test.info().outputPath('audit_student_behind_desk.png'),
     });
 
     // 2.3. Y-Sorting: Öğrenci Sıranın Önünde (y = 330 > 315)
@@ -199,7 +199,7 @@ test.describe('Aşama 4.8 — Bütünleşik İşlevsel Test ve Kalite Güvence',
     await page.waitForTimeout(500);
     // KANIT 6: Sıranın Önünde Öğrenci
     await canvas.screenshot({
-      path: path.join(process.cwd(), 'docs/assets/audit_student_in_front_desk.png'),
+      path: test.info().outputPath('audit_student_in_front_desk.png'),
     });
 
     (auditResults.scenarios as Record<string, unknown>).ySorting = { passed: true, behindDeskY: 280, inFrontDeskY: 330 };
@@ -212,7 +212,7 @@ test.describe('Aşama 4.8 — Bütünleşik İşlevsel Test ve Kalite Güvence',
     await page.setViewportSize({ width: 1366, height: 768 });
     await page.goto('/yuruyus');
     await finishWalkableEntry(page);
-    await page.getByRole('button', { name: /Doğrudan Sınıfa Gir/i }).click();
+    await enterEnglishClassroom(page);
     await expect(page.getByText('İngilizce Sınıfı')).toBeVisible();
 
     // 3.1. Akıllı Tahtaya Yaklaşma
@@ -225,48 +225,32 @@ test.describe('Aşama 4.8 — Bütünleşik İşlevsel Test ve Kalite Güvence',
     });
     await page.waitForTimeout(300);
 
-    await expect(page.getByText('Akıllı Tahtayı Aç')).toBeVisible({ timeout: 4000 });
+    await expect(page.getByText(/Büyük Görev: Kervansaray Macerası/i)).toBeVisible();
     await page.keyboard.press('KeyE');
-
-    // Akıllı Tahta modalının açılması (600ms animasyon sonrası)
-    const modalTitle = page.getByText(/İngilizce Sınıfı — Etkileşimli Akıllı Tahta/i);
-    await expect(modalTitle).toBeVisible({ timeout: 6000 });
-    await expect(page.getByLabel('Görev aşamaları')).toBeVisible({ timeout: 5000 });
-    await page.waitForTimeout(600);
+    await expect(page.locator('[data-scene="sultanhani_square"]')).toBeVisible({ timeout: 12000 });
 
     // KANIT 7: Akıllı Tahta Modalı Açık
     await page.screenshot({
-      path: path.join(process.cwd(), 'docs/assets/audit_smartboard_open.png'),
+      path: test.info().outputPath('audit_smartboard_open.png'),
     });
     (auditResults.scenarios as Record<string, unknown>).smartboardOpen = { passed: true };
 
-    // Sınıfa dön butonuyla modalı kapat
-    const closeBtn = page.getByRole('button', { name: /Sınıfa Dön/i });
-    await closeBtn.click();
-    await expect(page.getByText('İngilizce Sınıfı')).toBeVisible({ timeout: 5000 });
+    // Dış meydandan çık, ardından sınıfın gerçek kapı eşiğini kullan.
+    await page.getByRole('button', { name: 'Sınıfa dön', exact: true }).click();
+    await expect(page.locator('[data-scene="classroom"]')).toBeVisible();
+    await setWalkablePosition(page, { x: 480, y: 575 });
+    await page.getByRole('button', { name: 'Çık [E]', exact: true }).click();
+    await expect(page.locator('[data-scene="courtyard"]')).toBeVisible();
+    await expect.poll(() => page.evaluate(() => (window as EngineWindow).__WALKABLE_ENGINE__?.player.x))
+      .toBeCloseTo(COURTYARD_DOORS.english.returnPosition.x);
 
-    // 3.2. Çıkış Kapısına Yaklaşma ve Avluya Dönüş
-    await page.evaluate(() => {
-      const eng = (window as unknown as EngineWindow).__WALKABLE_ENGINE__;
-      if (eng) {
-        eng.player.x = 480;
-        eng.player.y = 575;
-      }
-    });
-    await page.waitForTimeout(300);
-
-    await expect(page.getByText('Avluya Dön')).toBeVisible({ timeout: 4000 });
-    await page.keyboard.press('KeyE');
-
-    await expect(page.getByText('Yürünebilir Kampüs Avlusu')).toBeVisible({ timeout: 5000 });
-
-    // Avluya dönüş koordinatı: İngilizce binası önü (970, 350)
+    // Avluya dönüşte İngilizce binasının önündeki güvenli konum.
     const returnPos = await page.evaluate(() => {
       const eng = (window as unknown as EngineWindow).__WALKABLE_ENGINE__;
       return { x: eng?.player?.x ?? 0, y: eng?.player?.y ?? 0 };
     });
-    expect(returnPos.x).toBe(970);
-    expect(returnPos.y).toBe(350);
+    expect(returnPos.x).toBeCloseTo(COURTYARD_DOORS.english.returnPosition.x);
+    expect(returnPos.y).toBeCloseTo(COURTYARD_DOORS.english.returnPosition.y);
     (auditResults.scenarios as Record<string, unknown>).returnToCourtyard = { passed: true, pos: returnPos };
 
     const canvas = page.getByTestId('walkable-canvas');
@@ -274,7 +258,7 @@ test.describe('Aşama 4.8 — Bütünleşik İşlevsel Test ve Kalite Güvence',
 
     // KANIT 8: Avluya Dönüş Kanıtı
     await canvas.screenshot({
-      path: path.join(process.cwd(), 'docs/assets/audit_return_to_courtyard.png'),
+      path: test.info().outputPath('audit_return_to_courtyard.png'),
     });
   });
 
@@ -287,14 +271,16 @@ test.describe('Aşama 4.8 — Bütünleşik İşlevsel Test ve Kalite Güvence',
     await expect(page.getByText('Yürünebilir Kampüs Avlusu')).toBeVisible();
 
     const savedState = await page.evaluate(() => {
-      const raw = localStorage.getItem('dek_campus_v1_state');
+      const id = localStorage.getItem('dek_campus_active_profile_id_v1');
+      const raw = localStorage.getItem(`dek_campus_profile_v1:${id}:state`);
       return raw ? JSON.parse(raw) : null;
     });
-    expect(savedState).toBeDefined();
+    expect(savedState).not.toBeNull();
     (auditResults.scenarios as Record<string, unknown>).localStorageFound = !!savedState;
 
     // Sayfa yenileme testi
     await page.reload();
+    await finishWalkableEntry(page);
     await expect(page.getByText('Yürünebilir Kampüs Avlusu')).toBeVisible();
     (auditResults.scenarios as Record<string, unknown>).reloadSurvived = true;
   });
@@ -346,15 +332,15 @@ test.describe('Aşama 4.8 — Bütünleşik İşlevsel Test ve Kalite Güvence',
     await page.setViewportSize({ width: 390, height: 844 });
     await page.waitForTimeout(400);
     await page.screenshot({
-      path: path.join(process.cwd(), 'docs/assets/audit_courtyard_mobile.png'),
+      path: test.info().outputPath('audit_courtyard_mobile.png'),
     });
 
     // KANIT 4: Sınıf Mobil Görünüm (390 x 844)
-    await page.getByRole('button', { name: /Doğrudan Sınıfa Gir/i }).click();
+    await enterEnglishClassroom(page);
     await expect(page.getByText('İngilizce Sınıfı')).toBeVisible();
     await page.waitForTimeout(500);
     await page.screenshot({
-      path: path.join(process.cwd(), 'docs/assets/audit_classroom_mobile.png'),
+      path: test.info().outputPath('audit_classroom_mobile.png'),
     });
   });
 
@@ -406,7 +392,7 @@ test.describe('Aşama 4.8 — Bütünleşik İşlevsel Test ve Kalite Güvence',
     (auditResults.fps as Record<string, unknown>).courtyard = courtyardFps;
 
     // 6.2. Sınıf Gerçek FPS ve Kare Süresi
-    await page.getByRole('button', { name: /Doğrudan Sınıfa Gir/i }).click();
+    await enterEnglishClassroom(page);
     await expect(page.getByText('İngilizce Sınıfı')).toBeVisible();
     await page.waitForTimeout(600);
 
@@ -460,7 +446,7 @@ test.describe('Aşama 4.8 — Bütünleşik İşlevsel Test ve Kalite Güvence',
       await expect(page.getByText('Yürünebilir Kampüs Avlusu')).toBeVisible();
 
       // Avlu -> Sınıf
-      await page.getByRole('button', { name: /Doğrudan Sınıfa Gir/i }).click();
+      await enterEnglishClassroom(page);
       await expect(page.getByText('İngilizce Sınıfı')).toBeVisible();
       await page.waitForTimeout(150);
 
@@ -492,7 +478,7 @@ test.describe('Aşama 4.8 — Bütünleşik İşlevsel Test ve Kalite Güvence',
 
     // Ölçüm sonuçlarını JSON dosyasına yaz
     fs.writeFileSync(
-      path.join(process.cwd(), 'docs/PERFORMANS_DENETIMI.json'),
+      test.info().outputPath('PERFORMANS_DENETIMI.json'),
       JSON.stringify(auditResults, null, 2),
       'utf8',
     );

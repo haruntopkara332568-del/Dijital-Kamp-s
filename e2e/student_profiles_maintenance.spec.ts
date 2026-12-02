@@ -1,6 +1,5 @@
 import { finishWalkableEntry } from './walkableEntry';
 import { test, expect } from '@playwright/test';
-import path from 'path';
 
 test.describe('ONARIM 03A — Cihaz Tabanlı Öğrenci Profil Altyapısı E2E Doğrulaması', () => {
   test.beforeEach(async ({ page }) => {
@@ -21,7 +20,7 @@ test.describe('ONARIM 03A — Cihaz Tabanlı Öğrenci Profil Altyapısı E2E Do
     await openGateBtn.click();
 
     // 2. Profil olmadığı için "Külliyemize Hoş Geldin!" modalı otomatik açılır
-    const modalTitle = page.getByRole('heading', { name: /Yeni Öğrenci Profili Ekle|Külliyemize Hoş Geldin/i });
+    const modalTitle = page.getByRole('heading', { name: 'Yeni Profil Ekle' });
     await expect(modalTitle).toBeVisible({ timeout: 6000 });
 
     // 3. Takma ad olarak "Gezgin" seçilir
@@ -29,14 +28,11 @@ test.describe('ONARIM 03A — Cihaz Tabanlı Öğrenci Profil Altyapısı E2E Do
     await expect(gezginChip).toBeVisible();
     await gezginChip.click();
 
-    // 4. 3. Sınıf seçilir
-    const grade3Btn = page.getByTestId('grade-btn-3');
-    await expect(grade3Btn).toBeVisible();
-    await grade3Btn.click();
+    await expect(page.getByRole('group', { name: 'Sınıf seçimi' })).toHaveCount(0);
 
     // Modal ekran görüntüsü
     if (!testInfo.project.name.includes('mobile')) {
-      await page.screenshot({ path: path.join('docs', 'assets', 'profile_modal_create_desktop.png') });
+      await page.screenshot({ path: test.info().outputPath('profile_modal_create_desktop.png') });
     }
 
     // 5. "Öğrenmeye Başla" düğmesine basılır
@@ -46,15 +42,18 @@ test.describe('ONARIM 03A — Cihaz Tabanlı Öğrenci Profil Altyapısı E2E Do
 
     await finishWalkableEntry(page, 'Zeynep');
 
-    // 7. Üst barda Gezgin ve 3. Sınıf görünür
+    // Üst barda profil adı görünür, varsayılan sınıf kayıtta saklanır.
     await expect(page.getByText('Gezgin').first()).toBeVisible();
-    await expect(page.getByText('3. Sınıf').first()).toBeVisible();
+    await expect(page.getByText('3. Sınıf', { exact: true })).toHaveCount(0);
+
+    const profile = await page.evaluate(() => JSON.parse(localStorage.getItem('dek_campus_profiles_v1') ?? '[]')[0]);
+    expect(profile).toMatchObject({ alias: 'Gezgin', selectedGrade: 3, characterId: 'zeynep' });
 
     // Ekran görüntüsü kaydı
     const isMobile = testInfo.project.name.includes('mobile');
     const screenshotPath = isMobile
-      ? path.join('docs', 'assets', 'profile_created_mobile.png')
-      : path.join('docs', 'assets', 'profile_created_desktop.png');
+      ? test.info().outputPath('profile_created_mobile.png')
+      : test.info().outputPath('profile_created_desktop.png');
     await page.screenshot({ path: screenshotPath });
   });
 
@@ -104,10 +103,10 @@ test.describe('ONARIM 03A — Cihaz Tabanlı Öğrenci Profil Altyapısı E2E Do
 
     // 2. Gezgin düğmesine tıklayarak profil modalını aç
     await gezginBtn.click();
-    await expect(page.getByRole('heading', { name: /Külliyemize Hoş Geldin/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Profil Seç' })).toBeVisible();
 
     if (!testInfo.project.name.includes('mobile')) {
-      await page.screenshot({ path: path.join('docs', 'assets', 'profile_modal_select_desktop.png') });
+      await page.screenshot({ path: test.info().outputPath('profile_modal_select_desktop.png') });
     }
 
     // 3. "+ Yeni Öğrenci Ekle" düğmesine bas
@@ -115,27 +114,33 @@ test.describe('ONARIM 03A — Cihaz Tabanlı Öğrenci Profil Altyapısı E2E Do
     await expect(addStudentBtn).toBeVisible();
     await addStudentBtn.click();
 
-    // 4. "Bilgin" ve 4. Sınıf seç
+    // Yeni Bilgin profili varsayılan sınıfla oluşturulur.
     const bilginChip = page.getByTestId('alias-chip-Bilgin');
     await expect(bilginChip).toBeVisible();
     await bilginChip.click();
 
-    const grade4Btn = page.getByTestId('grade-btn-4');
-    await expect(grade4Btn).toBeVisible();
-    await grade4Btn.click();
+    await expect(page.getByRole('group', { name: 'Sınıf seçimi' })).toHaveCount(0);
 
     await page.getByTestId('start-learning-btn').click();
     await finishWalkableEntry(page, 'Deniz');
 
-    // 5. Artık üst barda Bilgin ve 4. Sınıf görünür
+    // Bilgin'in yeni profili önceki öğrencinin ilerlemesini almaz.
     await expect(page.getByText('Bilgin').first()).toBeVisible();
-    await expect(page.getByText('4. Sınıf').first()).toBeVisible();
+    const isolated = await page.evaluate(() => {
+      const id = localStorage.getItem('dek_campus_active_profile_id_v1');
+      return {
+        progress: JSON.parse(localStorage.getItem(`dek_campus_profile_v1:${id}:state`) ?? '{}').missionProgressByKey,
+        previous: JSON.parse(localStorage.getItem('dek_campus_profile_v1:prof_gezgin:state') ?? '{}').missionProgressByKey,
+      };
+    });
+    expect(isolated.progress).toEqual({});
+    expect(isolated.previous).toHaveProperty(['english-smartboard-station-1::grade-3', 'completed'], true);
 
     // Ekran görüntüsü kaydı: Bilgin aktifken
     const isMobile = testInfo.project.name.includes('mobile');
     const screenshotPath = isMobile
-      ? path.join('docs', 'assets', 'profile_switch_bilgin_mobile.png')
-      : path.join('docs', 'assets', 'profile_switch_bilgin_desktop.png');
+      ? test.info().outputPath('profile_switch_bilgin_mobile.png')
+      : test.info().outputPath('profile_switch_bilgin_desktop.png');
     await page.screenshot({ path: screenshotPath });
 
     // 6. Tekrar Gezgin'e geçiş yap
@@ -145,10 +150,11 @@ test.describe('ONARIM 03A — Cihaz Tabanlı Öğrenci Profil Altyapısı E2E Do
     const gezginCard = page.getByTestId('profile-card-Gezgin');
     await expect(gezginCard).toBeVisible();
     await gezginCard.click();
+    await finishWalkableEntry(page);
 
-    // 7. Tekrar Gezgin ve 3. Sınıf geri gelir
+    // Gezgin'in kendi profiline geri dönülür.
     await expect(page.getByText('Gezgin').first()).toBeVisible();
-    await expect(page.getByText('3. Sınıf').first()).toBeVisible();
+    await expect(page.getByText('3. Sınıf', { exact: true })).toHaveCount(0);
   });
 
   test('Senaryo 29-32: Profil Silme Onayı ve İzolasyonu', async ({ page }) => {
@@ -203,9 +209,13 @@ test.describe('ONARIM 03A — Cihaz Tabanlı Öğrenci Profil Altyapısı E2E Do
     await expect(confirmDeleteBtn).toBeVisible();
     await confirmDeleteBtn.click();
 
-    // Kalan profil listesinde sadece Bilgin görünür
-    await expect(page.getByText('Bilgin').first()).toBeVisible();
-    await expect(page.getByText('Gezgin')).not.toBeVisible();
+    // Açık profil listesinde yalnızca Bilgin kalır.
+    const profiles = page.getByRole('dialog', { name: 'Profil Seç' });
+    await expect(profiles.getByText('Bilgin', { exact: true })).toBeVisible();
+    await expect(profiles.getByText('Gezgin', { exact: true })).toHaveCount(0);
+    await profiles.getByRole('button', { name: 'Kapat', exact: true }).click();
+    await finishWalkableEntry(page);
+    await expect(page.getByRole('button', { name: /Öğrenci Profili: Bilgin/ })).toBeVisible();
   });
 });
 

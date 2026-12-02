@@ -1,4 +1,4 @@
-import { finishWalkableEntry } from './walkableEntry';
+import { enterEnglishClassroom } from './walkableEntry';
 import { test, expect } from '@playwright/test';
 
 test.describe('3. Sınıf Keşfet Masası — "Greetings (Selamlaşma)" Görsel Destekli Öğrenme ve Eşleştirme', () => {
@@ -11,77 +11,7 @@ test.describe('3. Sınıf Keşfet Masası — "Greetings (Selamlaşma)" Görsel 
     await page.evaluate(() => window.localStorage.clear());
     await page.evaluate(() => localStorage.removeItem('dek_campus_migrated_v1'));
     await page.reload();
-    await finishWalkableEntry(page);
-
-    // 2. Giriş Kapısını Aç -> Avluya Gir
-    const openGateBtn = page.getByRole('button', { name: /Kapıyı Aç ve İçeri Gir/i });
-    await expect(openGateBtn).toBeVisible();
-    await openGateBtn.click();
-
-    const walkableCanvas = page.locator('canvas[data-testid="walkable-canvas"]');
-    await expect(walkableCanvas).toBeVisible({ timeout: 10000 });
-
-    // 3. İngilizce Dünyası Binasına Yürü ve Gir
-    await page.evaluate(() => {
-      const engine = (
-        window as unknown as {
-          __WALKABLE_ENGINE__?: {
-            setPosition: (p: { x: number; y: number }) => void;
-            triggerActiveInteraction: () => void;
-          };
-        }
-      ).__WALKABLE_ENGINE__;
-      if (engine) {
-        engine.setPosition({ x: 970, y: 335 });
-      }
-    });
-    await page.waitForTimeout(300);
-
-    await page.evaluate(() => {
-      const engine = (
-        window as unknown as {
-          __WALKABLE_ENGINE__?: { triggerActiveInteraction: () => void };
-        }
-      ).__WALKABLE_ENGINE__;
-      engine?.triggerActiveInteraction();
-    });
-
-    // 4. İngilizce Sınıfındayız
-    await expect(page.getByRole('button', { name: /Avluya dön/i })).toBeVisible({ timeout: 5000 });
-
-    // 5. Sınıf Panosuna Git (x: 270, y: 160) ve 3. SINIFI SEÇ
-    await page.evaluate(() => {
-      const engine = (
-        window as unknown as {
-          __WALKABLE_ENGINE__?: {
-            setPosition: (p: { x: number; y: number }) => void;
-            triggerActiveInteraction: () => void;
-          };
-        }
-      ).__WALKABLE_ENGINE__;
-      if (engine) {
-        engine.setPosition({ x: 270, y: 160 });
-      }
-    });
-    await page.waitForTimeout(300);
-
-    await page.evaluate(() => {
-      const engine = (
-        window as unknown as {
-          __WALKABLE_ENGINE__?: { triggerActiveInteraction: () => void };
-        }
-      ).__WALKABLE_ENGINE__;
-      engine?.triggerActiveInteraction();
-    });
-
-    const gradeBoardDialog = page.getByRole('dialog');
-    await expect(gradeBoardDialog).toBeVisible();
-
-    // 3. Sınıf butonuna tıkla
-    const grade3Btn = page.getByRole('button', { name: /3\. Sınıf/i });
-    await expect(grade3Btn).toBeVisible();
-    await grade3Btn.click();
-    await page.waitForTimeout(400);
+    await enterEnglishClassroom(page);
 
     // 6. 1. KEŞFET MASASI'na Yürü (x: 265, y: 240)
     await page.evaluate(() => {
@@ -126,9 +56,9 @@ test.describe('3. Sınıf Keşfet Masası — "Greetings (Selamlaşma)" Görsel 
 
     // Ekran Görüntüsü — Bölüm A (Masaüstü ve Mobil)
     const prefix = isMobile ? 'grade3_greetings_mobile' : 'grade3_greetings_desktop';
-    await page.screenshot({ path: `docs/assets/${prefix}_modal.png` });
+    await page.screenshot({ path: test.info().outputPath(`${prefix}_modal.png`) });
     if (!isMobile) {
-      await page.screenshot({ path: 'docs/assets/grade3_hello_garden_modal.png' });
+      await page.screenshot({ path: test.info().outputPath('grade3_hello_garden_modal.png') });
     }
 
     // 7. BÖLÜM A: Dört kartın dinleme butonlarına basılır
@@ -193,9 +123,9 @@ test.describe('3. Sınıf Keşfet Masası — "Greetings (Selamlaşma)" Görsel 
     await expect(page.getByRole('button', { name: /Öğren Masasına Git/i })).not.toBeVisible();
 
     // Ekran Görüntüsü — Tamamlama Ekranı
-    await page.screenshot({ path: `docs/assets/${prefix}_completed.png` });
+    await page.screenshot({ path: test.info().outputPath(`${prefix}_completed.png`) });
     if (!isMobile) {
-      await page.screenshot({ path: 'docs/assets/grade3_hello_garden_completed.png' });
+      await page.screenshot({ path: test.info().outputPath('grade3_hello_garden_completed.png') });
     }
 
     // 13. Masadan Kalk / Sınıfa Dön
@@ -208,9 +138,9 @@ test.describe('3. Sınıf Keşfet Masası — "Greetings (Selamlaşma)" Görsel 
     await expect(page.getByRole('button', { name: /Avluya dön/i })).toBeVisible();
 
     // Ekran Görüntüsü — Sınıfa Dönüş
-    await page.screenshot({ path: `docs/assets/${prefix}_return_classroom.png` });
+    await page.screenshot({ path: test.info().outputPath(`${prefix}_return_classroom.png`) });
     if (!isMobile) {
-      await page.screenshot({ path: 'docs/assets/grade3_hello_garden_return_classroom.png' });
+      await page.screenshot({ path: test.info().outputPath('grade3_hello_garden_return_classroom.png') });
     }
   });
 });

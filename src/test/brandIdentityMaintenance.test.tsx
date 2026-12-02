@@ -24,15 +24,15 @@ describe('ONARIM 02 — Marka Kimliği ve Mimari Kitabeler Doğrulaması', () =>
   it('2. Kesinleşmiş bina isimleri (CAMPUS_BUILDING_NAMES) doğru tanımlanmıştır', () => {
     expect(CAMPUS_BUILDING_NAMES.english).toBe('İngilizce Öğreniyorum');
     expect(CAMPUS_BUILDING_NAMES.discovery).toBe('Hayalden Gerçeğe');
-    expect(CAMPUS_BUILDING_NAMES.library).toBe('Hikâyeden Hayata');
+    expect(CAMPUS_BUILDING_NAMES.library).toBe('Keşif ve Üretim Merkezi');
   });
 
   it('3. Mimari kitabeler onaylı yazım biçimlerini korur', () => {
     expect(CAMPUS_INSCRIPTION_NAMES.brand).toBe('YENİ NESİL KÜLLİYE');
     expect(CAMPUS_INSCRIPTION_NAMES.english).toBe('İNGİLİZCE ÖĞRENİYORUM');
     expect(CAMPUS_INSCRIPTION_NAMES.discovery).toBe('HAYALDEN GERÇEĞE');
-    expect(CAMPUS_INSCRIPTION_NAMES.library).toBe('Hikâyeden Hayata');
-    expect(CAMPUS_ARCHITECTURAL_INSCRIPTIONS.library.join(' ')).toBe('Hikâyeden Hayata');
+    expect(CAMPUS_INSCRIPTION_NAMES.library).toBe('Keşif ve Üretim Merkezi');
+    expect(CAMPUS_ARCHITECTURAL_INSCRIPTIONS.library).toEqual(['Keşif ve', 'Üretim Merkezi']);
   });
 
   it('4. CAMPUS_AREAS veri modelinde teknik ID korunurken kullanıcı başlıkları yeni isimlerle güncellenmiştir', () => {
@@ -52,8 +52,8 @@ describe('ONARIM 02 — Marka Kimliği ve Mimari Kitabeler Doğrulaması', () =>
 
     const libraryArea = getCampusAreaById('kitap-ve-hikaye-dunyasi');
     expect(libraryArea).toBeDefined();
-    expect(libraryArea?.title).toBe('Hikâyeden Hayata');
-    expect(libraryArea?.shortTitle).toBe('Hikâyeden Hayata');
+    expect(libraryArea?.title).toBe('Keşif ve Üretim Merkezi');
+    expect(libraryArea?.shortTitle).toBe('Keşif ve Üretim Merkezi');
     expect(libraryArea?.route).toBe('/alan/kitap-ve-hikaye-dunyasi');
   });
 
@@ -68,7 +68,7 @@ describe('ONARIM 02 — Marka Kimliği ve Mimari Kitabeler Doğrulaması', () =>
     expect(screen.getByText('Geçmişin bilgeliği, geleceğin öğrenme dünyası.')).toBeInTheDocument();
 
     expect(screen.getByRole('img', { name: /Yeni Nesil Külliye kitabesi.*Taç Kapı/i }))
-      .toHaveAttribute('src', '/assets/entrance/campus_portal_gate.jpg');
+      .toHaveAttribute('src', '/assets/entrance/campus_portal_gate.webp');
   });
 
   it('6. Üst menü (CampusTopBar) yeni ana marka adını tek satırlık başlık olarak gösterir', () => {

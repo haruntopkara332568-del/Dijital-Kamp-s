@@ -1,4 +1,4 @@
-import { finishWalkableEntry } from './walkableEntry';
+import { enterEnglishClassroom } from './walkableEntry';
 import { test, expect } from '@playwright/test';
 
 test.describe('3. Sınıf Üret Masası — "Greetings (Cümlemi Oluştur)" Cümle Kurma & Doğru Cümleyi Bul', () => {
@@ -52,42 +52,7 @@ test.describe('3. Sınıf Üret Masası — "Greetings (Cümlemi Oluştur)" Cüm
     });
     await page.evaluate(() => localStorage.removeItem('dek_campus_migrated_v1'));
     await page.reload();
-    await finishWalkableEntry(page);
-
-    // 2. Giriş Kapısını Aç -> Avluya Gir
-    const openGateBtn = page.getByRole('button', { name: /Kapıyı Aç ve İçeri Gir/i });
-    await expect(openGateBtn).toBeVisible();
-    await openGateBtn.click();
-
-    const walkableCanvas = page.locator('canvas[data-testid="walkable-canvas"]');
-    await expect(walkableCanvas).toBeVisible({ timeout: 10000 });
-
-    // 3. İngilizce Dünyası Binasına Yürü ve Gir
-    await page.evaluate(() => {
-      const engine = (
-        window as unknown as {
-          __WALKABLE_ENGINE__?: {
-            setPosition: (p: { x: number; y: number }) => void;
-          };
-        }
-      ).__WALKABLE_ENGINE__;
-      if (engine) {
-        engine.setPosition({ x: 970, y: 335 });
-      }
-    });
-    await page.waitForTimeout(300);
-
-    await page.evaluate(() => {
-      const engine = (
-        window as unknown as {
-          __WALKABLE_ENGINE__?: { triggerActiveInteraction: () => void };
-        }
-      ).__WALKABLE_ENGINE__;
-      engine?.triggerActiveInteraction();
-    });
-
-    // 4. İngilizce Sınıfındayız
-    await expect(page.getByRole('button', { name: /Avluya dön/i })).toBeVisible({ timeout: 5000 });
+    await enterEnglishClassroom(page);
 
     // 5. 3. ÜRET MASASINA DOĞRU YÜRÜ (x: 265, y: 418)
     await page.evaluate(() => {
@@ -123,7 +88,7 @@ test.describe('3. Sınıf Üret Masası — "Greetings (Cümlemi Oluştur)" Cüm
 
     // Ekran Görüntüsü Kaydı: Modal Açılışı
     const prefix = isMobile ? 'grade3_uret_mobile' : 'grade3_uret_desktop';
-    await page.screenshot({ path: `docs/assets/${prefix}_modal.png` });
+    await page.screenshot({ path: test.info().outputPath(`${prefix}_modal.png`) });
 
     // 7. DİNLE VE YAVAŞ DİNLE BUTONLARI ÇALIŞIR
     const listenBtn = tableDialog.getByRole('button', { name: /ifadesini dinle/i }).first();
@@ -254,7 +219,7 @@ test.describe('3. Sınıf Üret Masası — "Greetings (Cümlemi Oluştur)" Cüm
     await expect(directTeleportBtn).not.toBeVisible();
 
     // Ekran Görüntüsü Kaydı: Tamamlama
-    await page.screenshot({ path: `docs/assets/${prefix}_completed.png` });
+    await page.screenshot({ path: test.info().outputPath(`${prefix}_completed.png`) });
 
     // "Tekrar Oyna" Butonunun Testi: Görevleri ve Kilitleri Sıfırlamalıdır
     const restartBtn = tableDialog.getByRole('button', { name: /Üret masası etkinliğini tekrar oyna/i });
@@ -307,11 +272,12 @@ test.describe('3. Sınıf Üret Masası — "Greetings (Cümlemi Oluştur)" Cüm
     await expect(page.getByRole('button', { name: /Avluya dön/i })).toBeVisible();
 
     // Ekran Görüntüsü Kaydı: Sınıfa Dönüş
-    await page.screenshot({ path: `docs/assets/${prefix}_return_classroom.png` });
+    await page.screenshot({ path: test.info().outputPath(`${prefix}_return_classroom.png`) });
 
     // Yerel depolamada 'uret' aşamasının kaydedildiğini ve currentStage'in 'paylas' olduğunu doğrula
     const isUretSaved = await page.evaluate(() => {
-      const raw = window.localStorage.getItem('dek_campus_v1_state');
+      const profileId = localStorage.getItem('dek_campus_active_profile_id_v1');
+      const raw = localStorage.getItem(`dek_campus_profile_v1:${profileId}:state`);
       if (!raw) return false;
       const parsed = JSON.parse(raw);
       const progress = parsed.missionProgressByKey?.['kapilarin-anlattigi-hikaye::grade-3'];

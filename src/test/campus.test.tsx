@@ -16,6 +16,8 @@ import {
   loadStudentProfiles,
 } from '@/src/services/storage';
 import { speakSegments } from '@/src/services/speech';
+import { preloadCourtyardAssets } from '@/src/features/walkable/engine/assetLoader';
+import { withReadyWalkableImages } from './walkableFixtures';
 import { CampusProviders } from '@/src/app/CampusProviders';
 import { CampusGateView } from '@/src/features/entrance/CampusGateView';
 import { CourtyardWelcomeView } from '@/src/features/courtyard/CourtyardWelcomeView';
@@ -205,11 +207,12 @@ describe('Seslendirme Servisi Yedek Davranışı ve Karma Dil Desteği', () => {
 });
 
 describe('Arayüz Akışları ve İki Adımlı Silme Onayı', () => {
-  it('Giriş kapısı animasyonu atlama düğmesi ile doğrudan avluya geçer', () => {
+  it('Kapıdan giriş isteği başlatır, ilk ekranda atlama sunmaz', () => {
     const onEnter = vi.fn();
     render(<CampusGateView onEnterCourtyard={onEnter} />);
-    fireEvent.click(screen.getByRole('button', { name: /Animasyonu Atla/i }));
-    expect(onEnter).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('button', { name: 'Girişi atla' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Kapıyı Aç ve İçeri Gir' }));
+    expect(onEnter).toHaveBeenCalledExactlyOnceWith(false);
   });
 
   it('Karşılama avlusunda onaylı metni gösterir ve tercih sonrası sınıf seçimine geçer', () => {
@@ -836,6 +839,7 @@ describe('Aşama 5.0 — Tek Girişli Yürünebilir Kampüs Deneyimi ve Navigasy
     window.localStorage.clear();
     await clearAllCampusData();
 
+    await withReadyWalkableImages(() => preloadCourtyardAssets('zeynep'));
     // Canvas 2D context mock for WalkableCampusView
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
       clearRect: vi.fn(),
@@ -845,6 +849,7 @@ describe('Aşama 5.0 — Tek Girişli Yürünebilir Kampüs Deneyimi ve Navigasy
       rotate: vi.fn(),
       scale: vi.fn(),
       clip: vi.fn(),
+      rect: vi.fn(),
       beginPath: vi.fn(),
       closePath: vi.fn(),
       arc: vi.fn(),
@@ -881,18 +886,14 @@ describe('Aşama 5.0 — Tek Girişli Yürünebilir Kampüs Deneyimi ve Navigasy
     });
   });
 
-  it('1. Sinematik Taç Kapı Giriş Sahnesi: Aksaray Sultanhanı esinli görsel ve animasyonu atla düğmesi içerir', () => {
+  it('1. Sinematik Taç Kapı Giriş Sahnesi: tekrar girişte atlama düğmesi çalışır', () => {
     const onEnter = vi.fn();
-    render(<CampusGateView onEnterCourtyard={onEnter} />);
+    render(<CampusGateView onEnterCourtyard={onEnter} characterId="zeynep" canSkipCinematic />);
 
     expect(screen.getByRole('heading', { level: 1, name: 'Yeni Nesil Külliye' })).toBeInTheDocument();
     expect(screen.getByText('Dijital Öğrenme Kampüsü', { selector: 'p' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Kapıyı Aç ve İçeri Gir/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Animasyonu Atla/i })).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: /Kapıyı Aç ve İçeri Gir/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Animasyonu Atla/i }));
-    expect(onEnter).toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Girişi atla' }));
+    expect(onEnter).toHaveBeenCalledExactlyOnceWith(false);
   });
 
   it('2. Tek giriş akışı: Taç kapıdan sonra karakter seçilir ve takip eden girişte korunur', async () => {
@@ -919,8 +920,10 @@ describe('Aşama 5.0 — Tek Girişli Yürünebilir Kampüs Deneyimi ve Navigasy
       </MemoryRouter>,
     );
 
+    fireEvent.click(await screen.findByRole('button', { name: 'Kapıyı Aç ve İçeri Gir' }));
     expect(await screen.findByRole('heading', { name: 'Karakterini Seç' })).toBeInTheDocument();
-    expect(screen.getAllByRole('radio')).toHaveLength(6);
+    expect(screen.getAllByRole('radio').map((radio) => (radio as HTMLInputElement).labels?.[0]?.textContent?.trim()))
+      .toEqual(['Ece', 'Deniz', 'Elif', 'Mert', 'Zeynep', 'Arda', 'Selin', 'Kerem']);
     expect(screen.queryByTestId('walkable-canvas')).not.toBeInTheDocument();
     const continueButton = screen.getByRole('button', { name: 'Bu karakterle devam et' });
     expect(continueButton).toBeDisabled();
@@ -928,15 +931,14 @@ describe('Aşama 5.0 — Tek Girişli Yürünebilir Kampüs Deneyimi ve Navigasy
     expect(continueButton).toBeEnabled();
     fireEvent.click(continueButton);
 
-    expect(await screen.findByTestId('walkable-canvas')).toBeInTheDocument();
+    expect(await screen.findByTestId('walkable-canvas', {}, { timeout: 4000 })).toBeInTheDocument();
     expect(loadStudentProfiles().find((student) => student.id === profile.id)?.characterId).toBe('zeynep');
     expect(screen.queryByText(/Rehber Eşliğinde Gez/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Kuşbakışı Harita/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Doğrudan Sınıfa Gir/i)).not.toBeInTheDocument();
     unmount2();
 
-    // Yeniden açıldığında öğrenci aynı karakterle avluya girer.
-
+    // Yeniden girişte onay ekranı kayıtlı karakteri seçili gösterir.
     render(
       <MemoryRouter initialEntries={['/']}>
         <CampusProviders>
@@ -945,11 +947,14 @@ describe('Aşama 5.0 — Tek Girişli Yürünebilir Kampüs Deneyimi ve Navigasy
       </MemoryRouter>,
     );
 
-    expect(await screen.findByTestId('walkable-canvas')).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole('button', { name: 'Kapıyı Aç ve İçeri Gir' }));
+    expect(await screen.findByRole('radio', { name: 'Zeynep' })).toBeChecked();
+    fireEvent.click(screen.getByRole('button', { name: 'Bu karakterle devam et' }));
+    expect(await screen.findByTestId('walkable-canvas', {}, { timeout: 4000 })).toBeInTheDocument();
     // Kuşbakışı harita veya doğrudan sınıfa gir gibi eski çift giriş butonları yoktur
     expect(screen.queryByText(/Kuşbakışı Harita/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Doğrudan Sınıfa Gir/i)).not.toBeInTheDocument();
-  });
+  }, 10000);
 
   it('3. /harita adresi yönlendirme döngüsü veya 404 olmadan doğrudan anasayfaya (/) yönlendirir', () => {
     render(

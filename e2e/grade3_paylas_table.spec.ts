@@ -1,4 +1,4 @@
-import { finishWalkableEntry } from './walkableEntry';
+import { enterEnglishClassroom } from './walkableEntry';
 import { test, expect } from '@playwright/test';
 
 test.describe('3. Sınıf Paylaş Masası — "Greetings (Birlikte Konuşalım)" Karşılık Ver & Sen Başlat', () => {
@@ -6,6 +6,7 @@ test.describe('3. Sınıf Paylaş Masası — "Greetings (Birlikte Konuşalım)"
     page,
     isMobile,
   }) => {
+    test.setTimeout(60000);
     console.log('>>> [E2E] Step 1: Navigating to home and seeding state...');
     // 1. Temiz başlangıç ve 3. Sınıf Keşfet, Öğren, Üret Masaları Tamamlanmış Başlangıç Durumu
     await page.goto('/');
@@ -52,45 +53,7 @@ test.describe('3. Sınıf Paylaş Masası — "Greetings (Birlikte Konuşalım)"
     });
     await page.evaluate(() => localStorage.removeItem('dek_campus_migrated_v1'));
     await page.reload();
-    await finishWalkableEntry(page);
-
-    console.log('>>> [E2E] Step 2: Opening entrance gate...');
-    // 2. Giriş Kapısını Aç -> Avluya Gir
-    const openGateBtn = page.getByRole('button', { name: /Kapıyı Aç ve İçeri Gir/i });
-    await expect(openGateBtn).toBeVisible();
-    await openGateBtn.click();
-
-    const walkableCanvas = page.locator('canvas[data-testid="walkable-canvas"]');
-    await expect(walkableCanvas).toBeVisible({ timeout: 10000 });
-
-    console.log('>>> [E2E] Step 3: Entering English building...');
-    // 3. İngilizce Dünyası Binasına Yürü ve Gir
-    await page.evaluate(() => {
-      const engine = (
-        window as unknown as {
-          __WALKABLE_ENGINE__?: {
-            setPosition: (p: { x: number; y: number }) => void;
-          };
-        }
-      ).__WALKABLE_ENGINE__;
-      if (engine) {
-        engine.setPosition({ x: 970, y: 335 });
-      }
-    });
-    await page.waitForTimeout(300);
-
-    await page.evaluate(() => {
-      const engine = (
-        window as unknown as {
-          __WALKABLE_ENGINE__?: { triggerActiveInteraction: () => void };
-        }
-      ).__WALKABLE_ENGINE__;
-      engine?.triggerActiveInteraction();
-    });
-
-    console.log('>>> [E2E] Step 4: Arrived in classroom, walking to Paylas table (x: 665, y: 418)...');
-    // 4. İngilizce Sınıfındayız
-    await expect(page.getByRole('button', { name: /Avluya dön/i })).toBeVisible({ timeout: 5000 });
+    await enterEnglishClassroom(page);
 
     // 5. 4. PAYLAŞ MASASINA DOĞRU YÜRÜ (x: 665, y: 418)
     await page.evaluate(() => {
@@ -129,7 +92,7 @@ test.describe('3. Sınıf Paylaş Masası — "Greetings (Birlikte Konuşalım)"
     console.log('>>> [E2E] Step 6: Modal opened, taking modal screenshot...');
     // Ekran Görüntüsü Kaydı: Modal Açılışı
     const prefix = isMobile ? 'grade3_paylas_mobile' : 'grade3_paylas_desktop';
-    await page.screenshot({ path: `docs/assets/${prefix}_modal.png` });
+    await page.screenshot({ path: test.info().outputPath(`${prefix}_modal.png`) });
 
     console.log('>>> [E2E] Step 7: Starting Etkinlik A...');
     // ==========================================
@@ -240,11 +203,12 @@ test.describe('3. Sınıf Paylaş Masası — "Greetings (Birlikte Konuşalım)"
     await expect(tableDialog.getByText('Good night!').first()).toBeVisible();
 
     // Ekran Görüntüsü Kaydı: Tamamlama
-    await page.screenshot({ path: `docs/assets/${prefix}_completed.png` });
+    await page.screenshot({ path: test.info().outputPath(`${prefix}_completed.png`) });
 
     // LocalStorage verisini kontrol et: paylas tamamlanmış olmalı
     const studentState = await page.evaluate(() => {
-      const raw = window.localStorage.getItem('dek_campus_v1_state');
+      const profileId = localStorage.getItem('dek_campus_active_profile_id_v1');
+      const raw = localStorage.getItem(`dek_campus_profile_v1:${profileId}:state`);
       return raw ? JSON.parse(raw) : null;
     });
     const missionProg = studentState?.missionProgressByKey?.['kapilarin-anlattigi-hikaye::grade-3'];
@@ -267,7 +231,7 @@ test.describe('3. Sınıf Paylaş Masası — "Greetings (Birlikte Konuşalım)"
     await expect(page.getByRole('button', { name: /Avluya dön/i })).toBeVisible();
 
     // Ekran Görüntüsü Kaydı: Sınıfta Kalma
-    await page.screenshot({ path: `docs/assets/${prefix}_return_classroom.png` });
+    await page.screenshot({ path: test.info().outputPath(`${prefix}_return_classroom.png`) });
 
     console.log('>>> [E2E] Test successfully finished!');
   });

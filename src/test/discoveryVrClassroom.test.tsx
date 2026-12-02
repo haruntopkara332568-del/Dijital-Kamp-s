@@ -2,6 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { CampusProviders } from '@/src/app/CampusProviders';
+import { prepareCourtyardInterior } from '@/src/features/walkable/engine/courtyardInteriorLoader';
+import { withReadyWalkableImages } from './walkableFixtures';
 import { WalkableCampusView } from '@/src/features/walkable/WalkableCampusView';
 import { WalkableCanvasEngine } from '@/src/features/walkable/engine/WalkableCanvasEngine';
 import {
@@ -11,11 +13,24 @@ import {
 import {
   DISCOVERY_CLASSROOM,
   DISCOVERY_CLASSROOM_OBSTACLES,
+  DISCOVERY_ROOM_ASSET_URL,
   renderDiscoveryClassroomBackground,
 } from '@/src/features/walkable/engine/discoveryClassroomSceneRenderer';
+import { COURTYARD_DOORS } from '@/src/data/courtyardDoors';
+import { DISCOVERY_VR_CONFIG } from '@/src/data/discoveryCareerConfig';
 import { isPositionBlocked } from '@/src/features/walkable/engine/pathfinding';
 import {
+  CYPRESS_TREE_ASSET_URL,
   DISCOVERY_BUILDING_ASSET_URL,
+  ENGLISH_BUILDING_ASSET_URL,
+  FOUNTAIN_ASSET_URL,
+  JOURNEY_PAVILION_ASSET_URL,
+  LIBRARY_BUILDING_ASSET_URL,
+  MISSIONS_KIOSK_ASSET_URL,
+  SHADE_TREE_ASSET_URL,
+  STUDENT_CHARACTER_ATLAS_URL,
+  clearCachedAssetForTesting,
+  preloadCourtyardAssets,
   setCachedAssetForTesting,
 } from '@/src/features/walkable/engine/assetLoader';
 
@@ -65,7 +80,7 @@ describe('Hayalden Gerçeğe Binası Kapısı ve Selçuklu VR Sınıfı Doğrula
     vi.restoreAllMocks();
   });
 
-  it('1. Bina kapı sınırları building_discovery.png üzerindeki gerçek kapı açıklığıyla örtüşür ve açılma efekti yalnız bu bölgeye uygulanır', () => {
+  it('1. Bina kapı sınırları building_discovery.webp üzerindeki gerçek kapı açıklığıyla örtüşür ve açılma efekti yalnız bu bölgeye uygulanır', () => {
     expect(DISCOVERY_DOOR_PORTAL.sourceWidth).toBe(930);
     expect(DISCOVERY_DOOR_PORTAL.sourceHeight).toBe(761);
     expect(DISCOVERY_DOOR_PORTAL.doorLeftPx).toBe(545);
@@ -94,7 +109,7 @@ describe('Hayalden Gerçeğe Binası Kapısı ve Selçuklu VR Sınıfı Doğrula
       900,
       0,
     );
-    expect(ctxClosed.clip).not.toHaveBeenCalled();
+    const closedClips = vi.mocked(ctxClosed.clip).mock.calls.length;
 
     const ctxOpening = createMockCanvasContext();
     renderCourtyardEntities(
@@ -114,7 +129,7 @@ describe('Hayalden Gerçeğe Binası Kapısı ve Selçuklu VR Sınıfı Doğrula
       900,
       0.65,
     );
-    expect(ctxOpening.clip).toHaveBeenCalled();
+    expect(ctxOpening.clip).toHaveBeenCalledTimes(closedClips + 1);
   });
 
   it('2. VR sınıfında 1 adet sergileme sehpası ve duvarda tam 3 adet boş askı bulunur; askılarda numara veya "Yakında" yazısı yoktur', () => {
@@ -158,15 +173,26 @@ describe('Hayalden Gerçeğe Binası Kapısı ve Selçuklu VR Sınıfı Doğrula
     expect(
       checkBlocked(DISCOVERY_CLASSROOM.playerSpawn.x, DISCOVERY_CLASSROOM.playerSpawn.y),
     ).toBe(false);
-    expect(checkBlocked(480, 326)).toBe(false);
-    expect(checkBlocked(395, 290)).toBe(false);
-    expect(checkBlocked(565, 290)).toBe(false);
+    const { x, y } = DISCOVERY_VR_CONFIG.pedestalInteraction;
+    expect(checkBlocked(x, y)).toBe(false);
+    expect(checkBlocked(280, 444)).toBe(false);
+    expect(checkBlocked(680, 444)).toBe(false);
 
     // Sehpanın içi çarpışma kutusuyla engellenmiştir
-    expect(checkBlocked(480, 285)).toBe(true);
+    expect(checkBlocked(480, 430)).toBe(true);
   });
 
   it('4. Avluda kapıya yaklaşınca "Hayalden Gerçeğe Sınıfına Gir" görünür, art arda basılması ikinci geçiş başlatmaz, çıkışta aynı binanın önünde doğar (2 kez tekrarlanır)', async () => {
+    await withReadyWalkableImages(async () => {
+      for (const url of [
+        ENGLISH_BUILDING_ASSET_URL, DISCOVERY_BUILDING_ASSET_URL, LIBRARY_BUILDING_ASSET_URL,
+        FOUNTAIN_ASSET_URL, MISSIONS_KIOSK_ASSET_URL, JOURNEY_PAVILION_ASSET_URL,
+        CYPRESS_TREE_ASSET_URL, SHADE_TREE_ASSET_URL, STUDENT_CHARACTER_ATLAS_URL,
+        DISCOVERY_ROOM_ASSET_URL,
+      ]) clearCachedAssetForTesting(url);
+      await preloadCourtyardAssets();
+      await prepareCourtyardInterior('discovery_classroom');
+    });
     vi.useFakeTimers();
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(createMockCanvasContext());
     HTMLCanvasElement.prototype.getBoundingClientRect = vi.fn().mockReturnValue({
@@ -191,9 +217,9 @@ describe('Hayalden Gerçeğe Binası Kapısı ve Selçuklu VR Sınıfı Doğrula
       expect(courtyardEngine).toBeDefined();
       expect(document.querySelector('[data-scene]')?.getAttribute('data-scene')).toBe('courtyard');
 
-      // Öğrenci Hayalden Gerçeğe binasının kapısına yaklaşır (290, 335)
+      // Öğrenci kapı eşiğine bağlı yaklaşma alanına girer.
       await act(async () => {
-        courtyardEngine.setPosition({ x: 290, y: 335 });
+        courtyardEngine.setPosition(COURTYARD_DOORS.discovery.approach);
         (courtyardEngine as unknown as { update: (delta: number) => void }).update(0.05);
       });
 
@@ -239,10 +265,10 @@ describe('Hayalden Gerçeğe Binası Kapısı ve Selçuklu VR Sınıfı Doğrula
       const returnedEngine = (
         window as unknown as { __WALKABLE_ENGINE__?: WalkableCanvasEngine }
       ).__WALKABLE_ENGINE__!;
-      // Öğrenci dönüşte aynı binanın (Hayalden Gerçeğe: x=290, y=350) önünde belirir
-      expect(returnedEngine.getPosition()).toEqual({ x: 290, y: 350 });
+      // Öğrenci dönüşte aynı binanın kapı önü noktasına yerleşir.
+      expect(returnedEngine.getPosition()).toEqual(COURTYARD_DOORS.discovery.returnPosition);
     }
 
     vi.useRealTimers();
-  });
+  }, 15000);
 });

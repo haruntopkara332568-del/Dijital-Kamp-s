@@ -1,3 +1,144 @@
+# Test ve Kalite Güvence Raporu — 1–2 Aralık 2026
+
+Kontrol edilen başlangıç sürümü `main` dalındaki `f73527a`. Bu çalışma Vitest ve Playwright testleri, test yardımcıları ve iki durum belgesini kapsar.
+
+## 1. Çalıştırılan kontroller
+
+| Komut | Başlangıç | Son kontrol |
+| --- | --- | --- |
+| `npm run typecheck` | Geçti | Geçti |
+| `npm run lint` | 19 hata, 3 uyarı | 19 hata, 3 uyarı |
+| `npm run test` | 239 test: 213 geçti, 26 başarısız | 244 test: 244 geçti, 0 başarısız |
+| `npm run test:e2e` | 76 senaryo: 4 geçti, 62 başarısız, 10 çalışmadı | Tam tur: 80 senaryo, 77 geçti, 3 başarısız, 0 çalışmadı. Hedefli tekrar: 2/2 geçti. Güncel sonuç: 78/80 geçti, 2 başarısız. |
+| `npm run build` | Geçti | Geçti |
+
+Playwright masaüstü Chromium ve mobil Chromium emülasyonunda çalıştırıldı. Başlangıçta ilk denetim senaryosu kesilince seri grubun kalan beş senaryosu, her iki projede de, yürütülmedi. Tarayıcı çıktıları `test-results/` altında tutulur. Gerçek telefonda ve gerçek hoparlör çıkışıyla kontrol yapılmadı.
+
+## 2. Test değişiklikleri
+
+| Dosya | Senaryo | Sınıf | Düzenleme |
+| --- | --- | --- | --- |
+| `src/test/brandIdentityMaintenance.test.tsx` | 2–5: ad, kitabe, alan kimliği ve giriş | A | Yeni adı, iki satırı, aynı teknik kimliği ve WebP giriş görselini doğrular. |
+| `src/test/campus.test.tsx` | Kapı ve tek giriş akışı | A/B | İlk girişte atlama düğmesinin olmadığını, yeniden girişte sinematik atlama davranışını ve sekiz karakter arasından kaydedilen seçimi denetler. |
+| `src/test/discoveryCareerPart1.test.tsx` | 1–4: meslekler, VR gözlüğü, Ay geçiş ve dönüşü | A/B | On iki meslek, ön zemindeki etkileşim noktası ve histerezis kullanılır. Sınıfın görsel grubu ve çizicisi testte hazırlanır. |
+| `src/test/discoveryCareerPart2.test.tsx` | Gözlüğü çıkarıp sınıfa dönme | B | Dönüş çizicisinin yüklenmesi beklenir. Sahne ve dönüş konumu denetlenir. |
+| `src/test/discoveryVrClassroom.test.tsx` | 1, 3, 4: kapı efekti, çarpışma, çift giriş ve dönüş | A/B | WebP yolu, kitabe kırpması, güncel sehpa ve kapı önü kullanılır. Önbellek jsdom görselleriyle hazırlanır. |
+| `src/test/firefighterStage1.test.tsx` | İtfaiyeci seçimi ve iki VR girişi | B | İlgili çizici hazırlanır, meslek normal yaklaşma etkileşimiyle seçilir. |
+| `src/test/primaryScopeMaintenance.test.tsx` | Üst çubuk ve sınıf seçimi | A | Üst çubukta sınıf seçiminin gizli olduğunu doğrular. Sınıf içi fiziksel pano kapsamı korunur. |
+| `src/test/studentProfilesMaintenance.test.tsx` | Üst çubuk ve profil oluşturma | A | Profil değiştirme erişilebilir adı, “Profil Seç” ve sınıf adımı olmadan varsayılan 3. sınıfın kaydı denetlenir. |
+| `src/test/sultanhaniNpc.test.tsx` | Öğrenci ve Alex konuşması, ortak ses yedeği | A | Aynı yedek seste 0,85 okuma hızı ve konuşmacıları ayıran farklı ses perdesi doğrulanır. |
+| `src/test/walkable.test.tsx` | 33, 34, 37–39, 41, 64 ve yeni kapı/kitabe testleri | A/B | Canvas taklidi gerçek çizim çağrılarını içerir. Sınıf filtresi kapalıyken etkinlik erişimi, kapı geometrisi ve iki satır denetlenir. |
+| `src/test/walkableFixtures.ts` | Gruplu görsel yükleme düzeneği | B | jsdom çözemediği görselleri hazır olarak sağlar. Üretim yükleyicisi çalışır. |
+| `src/test/productionRooms.test.tsx` | Gezi masaları ve Atölye seçimi | A/B | Gerçek oda yapılandırması ile iki masa adı ve kip, Atölye seçicisi ve Escape denetlenir. |
+| `e2e/walkableEntry.ts` | Ortak giriş ve İngilizce kapısı | A/B | Taç kapı, profil, karakter ve motor hazırlığı sırasını takip eder. Kapı önü kaynak geometrisini kullanır. |
+| `e2e/audit_stage48.spec.ts` | Altı avlu, sınıf, depolama ve performans senaryosu | A/B | Kapı, tahta ve profil kurtarma akışı güncellendi. Klavye hareketinin gerçekten başlaması beklenir. Ortak ölçüm raporu test çıktı klasörüne yazılır. |
+| `e2e/brand_identity_maintenance.spec.ts` | Marka, kapı, kitabe, sınıf ve bina etkileşimleri | A/B | Başlık ve WebP, güncel bina adı, fiziksel sınıf panosu ve açık VR sınıfı doğrulanır. |
+| `e2e/campus.spec.ts` | Beş genel kampüs yolculuğu | A/B | Kaldırılan rehberli giriş ve kuşbakışı kısayol yerine yürünebilir avlu kullanılır. Öğrenme ve üretim kontrolleri desteklenen sınıfların metinleriyle çalışır. |
+| `e2e/grade3_hello_garden.spec.ts` | Keşfet | A/B | Sınıf seçim adımı kaldırıldı. Dinleme, eşleştirme ve sınıfa dönüş beklentileri korunur. |
+| `e2e/grade3_ogren_table.spec.ts` | Öğren | A/B | Giriş ve profil anahtarı güncellendi. Zamanlanmış iki etkinlik ve ilerleme kaydı aynı beklentilerle doğrulanır. |
+| `e2e/grade3_uret_table.spec.ts` | Üret | A/B | Giriş ve profil anahtarı güncellendi. Tekrar oynama, tamamlama ve ilerleme beklentileri korunur. |
+| `e2e/grade3_paylas_table.spec.ts` | Paylaş | A/B | Giriş ve profil anahtarı güncellendi. Zamanlanmış etkinlikler, sınıfa dönüş ve ilerleme aynı beklentilerle denetlenir. |
+| `e2e/grade3_smartboard_adventure.spec.ts` | Tahta, Alex, geri dönüş | A/B | Yeni kapı önü, etkinlik aşamaları ve profil takma adı kullanılır. Öğrencinin kendi adını söyleme beklentisi korunur. |
+| `e2e/grade3_sultanhani_walkable.spec.ts` | Sınıftan dış meydana geçiş, hareket ve portal | A/B | Serbest yürüyüş, mevcut tanışma tamamlanıp dış meydana dönüldüğünde ölçülür. Dokunma ve tıklama, kamera yakınlaştırmasını kullanır. Video test çıktısına yazılır. |
+| `e2e/primary_school_scope_maintenance.spec.ts` | Pano, arşivlenen sınıflar, rota koruması ve akıllı tahta | A/B | Ortak giriş ve güncel tahta davranışı doğrulanır. Eski verinin korunması ve fiziksel panonun sınırları test edilir. |
+| `e2e/stage502_verify.spec.ts` | Kampüse giriş ve çıkış döngüsü | A/B | Önceden zorunlu sınıf seçimi ve eski tahta penceresi, güncel Sultanhanı geçişi ve sınıfa dönüşle değiştirildi. Fiziksel sınıf panosu diğer kapsam testlerinde açıkça denetlenir. |
+| `e2e/stage51_tables.spec.ts` | Dört masa ve akıllı tahta | A/B | Tahtaya geçmek için dört masayı bitirme beklentisi kaldırıldı. Masa etkinliklerinin kendi ön koşulları dört masa üzerinden sınanır. |
+| `e2e/student_profiles_maintenance.spec.ts` | Oluşturma, profil değiştirme, silme ve kayıt yalıtımı | A/B | Yeni profil adımları, varsayılan sınıf, aktif profil deposu ve silme sonrası açık profil penceresi kullanılır. |
+| `e2e/production_rooms.spec.ts` | Gezi ve Atölye normal sahne yolu | A | Salon kapıları, iki Gezi kipi, masadan çıkış, Atölye seçicisi ve koltuktan kalkma sınanır. |
+
+## 3. Eklenen hedefli kapsam
+
+- Merkezin yeni adı ve Canvas cephesinde üstten alta “Keşif ve” ve “Üretim Merkezi” satırları.
+- “Profil Seç” başlığı, sınıf seçim adımının yokluğu ve varsayılan üçüncü sınıfın kaydı.
+- İngilizce binasının önünde E ile etkileşim, yanında ve arkasında etkinleşmeme.
+- Atölye “Etkinlik Masası” seçicisinde “Motifi Tamamla” ve “Gezi Rotamı Oluştur”, panelden çıkış.
+- Gezi masalarında “Geziyi Planla” ve “Gezi Yap” adları, `planla` / `yap` kipleri ve kulübe dönüş.
+
+## 4. C sınıfı ve bilinen açık sonuçlar
+
+- **C — Sultanhanı tanışmasında öğrencinin kendi adını sözlü söyleme adımı eksik.** Masaüstü ve mobil Chromium’da ilk üç replik ve Alex’in “My name is Alex. Nice to meet you!” yanıtı açılıyor. Sonraki adım doğrudan “Nice to meet you, too!” seçeneği. Alex’in “What is your name?” sorusu ve öğrencinin kendi cevabını vermesi için duraklama yok. [Diyalog tanımları](../src/data/sultanhaniDialogContent.ts#L525) ve [yanıt sonrası geçiş](../src/features/walkable/WalkableCampusView.tsx#L841). Bu beklenti tarayıcı testinde tutuldu.
+- **C — Üret etkinliği son turunda React uyarısı.** `Grade3UretStationView.tsx:364` içindeki durum güncelleyicisi `campus.saveMissionProgress` ile `CampusProviders` durumunu çizim sırasında değiştiriyor (satır 405). Chromium çalıştırmasında React, `Cannot update a component (CampusProviders) while rendering a different component (Grade3UretStationView)` bildirdi. İlerleme doğrulaması yine de geçti. [Üret etkinliği](../src/features/missions/Grade3UretStationView.tsx#L364)
+- **B — Mobil Sultanhanı portal testinin dokunma koordinatı.** Tam turda mobil test Canvas boyutunu ve yaklaşık kamera konumunu ayrı okuduğu için kapı merkezine hedeflediği dokunma sapabiliyordu. Test artık çizim motorunun ölçek ve ofset değerlerini Canvas ölçüsüyle aynı anda okuyor, bir sonraki dokunmadan önce hareketin bitmesini bekliyor. Hedefli tekrar masaüstü ve mobilde geçti. Tam turun sonuçları ve bu tekrar birlikte değerlendirildiğinde aynı Sultanhanı diyalog testi iki projede başarısız kaldı.
+
+Lint başlangıçta ve son kontrolde **19 hata ve 3 uyarı** bildirdi. Hatalar `EarthExplorerView.tsx` ve `SunExplorerView.tsx` içindeki `useFallback` çağrılarına, `MoonExplorerView.tsx` içindeki çizim sırasında referans okumalarına, `usePilotExperience.ts` ve `useVeterinaryClinicVisit.ts` içindeki efekt sırasında eşzamanlı durum güncellemelerine ait. Uyarılar `WalkableCampusView.tsx` içindeki gereksiz Hook bağımlılığına ve `WorkshopActivities.tsx` içindeki iki Fast Refresh dışa aktarımına ait. Güncellenen test dosyalarında lint bulgusu çıkmadı.
+
+## 5. Başlangıç hata dökümü
+
+### Başlangıçtaki başarısız senaryolar
+
+A, ürünün bilerek değişen davranışını, B test kurulumundaki veya yardımcısındaki sorunu, C üretim kodundaki hatayı gösterir. Başlangıçta giriş yardımcısında kesilen tarayıcı senaryoları B olarak işaretlendi. Bu senaryoların sonraki beklentileri ayrıca incelendi.
+
+#### Vitest
+
+| Dosya (`src/test/`) | Test | Sınıf | İlk hata |
+| --- | --- | --- | --- |
+| `brandIdentityMaintenance.test.tsx` | 2. Kesinleşmiş bina isimleri (CAMPUS_BUILDING_NAMES) doğru tanımlanmıştır | A | AssertionError: expected 'Keşif ve Üretim Merkezi' to be 'Hikâyeden Hayata' |
+| `brandIdentityMaintenance.test.tsx` | 3. Mimari kitabeler onaylı yazım biçimlerini korur | A | AssertionError: expected 'Keşif ve Üretim Merkezi' to be 'Hikâyeden Hayata' |
+| `brandIdentityMaintenance.test.tsx` | 4. CAMPUS_AREAS veri modelinde teknik ID korunurken kullanıcı başlıkları yeni isimlerle güncellenmiştir | A | AssertionError: expected 'Keşif ve Üretim Merkezi' to be 'Hikâyeden Hayata' |
+| `brandIdentityMaintenance.test.tsx` | 5. Ana giriş ekranı (CampusGateView) yeni marka adı, alt başlık, slogan ve mimari kitabeyi eksiksiz render eder | A | Error: expect(element).toHaveAttribute("src", "/assets/entrance/campus_portal_gate.jpg") // element.getAttribute("src") === "/assets/entrance/campus_portal_gate.jpg" |
+| `campus.test.tsx` | Giriş kapısı animasyonu atlama düğmesi ile doğrudan avluya geçer | A | TestingLibraryElementError: Unable to find an accessible element with the role "button" and name `/Animasyonu Atla/i` |
+| `campus.test.tsx` | 1. Sinematik Taç Kapı Giriş Sahnesi: Aksaray Sultanhanı esinli görsel ve animasyonu atla düğmesi içerir | A | TestingLibraryElementError: Unable to find an accessible element with the role "button" and name `/Animasyonu Atla/i` |
+| `campus.test.tsx` | 2. Tek giriş akışı: Taç kapıdan sonra karakter seçilir ve takip eden girişte korunur | B | TestingLibraryElementError: Unable to find role="heading" and name "Karakterini Seç" |
+| `discoveryCareerPart1.test.tsx` | 1. Yapılandırma ve meslek veri listesi: İlk sürümde tek Astronot kartı ve histerezis eşikleri (1.5x / 2.0x) | A | AssertionError: expected [ { id: 'astronaut', …(4) }, …(11) ] to have a length of 1 but got 12 |
+| `discoveryCareerPart1.test.tsx` | 2. Sehpaya yaklaşınca "VR Gözlüğünü Tak" görünür, uzaklaşınca kaybolur (histerezis eşikleri) | B | AssertionError: expected undefined to be defined |
+| `discoveryCareerPart1.test.tsx` | 3. Meslek ekranında tek Astronot kartı, "Ay Görevine Başla" ve "Gözlüğü Çıkar/Esc" çalışır | B | TypeError: Cannot read properties of undefined (reading 'setPosition') |
+| `discoveryCareerPart1.test.tsx` | 4. Tam akış: Gözlüğü tak -> Mesleği seç -> Ay sahnesi iskeletine geç -> Gözlüğü çıkar -> Sehpa önüne dön (2 kez tekrarlanır) | B | TypeError: Cannot read properties of undefined (reading 'setPosition') |
+| `discoveryCareerPart2.test.tsx` | "Gözlüğü Çıkar" butonuna tıklandığında sahne sınıfa döner ve öğrenci sehpada yer alır | B | TypeError: Cannot destructure property 'DISCOVERY_CLASSROOM' of 'interiorRenderers.discovery' as it is undefined. |
+| `discoveryVrClassroom.test.tsx` | 1. Bina kapı sınırları building_discovery.png üzerindeki gerçek kapı açıklığıyla örtüşür ve açılma efekti yalnız bu bölgeye uygulanır | A | AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times |
+| `discoveryVrClassroom.test.tsx` | 3. Öğrenci sehpanın içinden geçemez (çarpışma aktif), gözlüğe yaklaşabilir ve çıkış kapısına dönebilir | A | AssertionError: expected true to be false |
+| `discoveryVrClassroom.test.tsx` | 4. Avluda kapıya yaklaşınca "Hayalden Gerçeğe Sınıfına Gir" görünür, art arda basılması ikinci geçiş başlatmaz, çıkışta aynı binanın önünde doğar (2 kez tekrarlanır) | A | TestingLibraryElementError: Unable to find an element with the text: Hayalden Gerçeğe Sınıfına Gir. |
+| `firefighterStage1.test.tsx` | 3. İtfaiyeci seçimi -> istasyona giriş -> Gözlüğü Çıkar dönüşü -> ikinci kez tekrar giriş akışı çalışır | B | TypeError: Cannot read properties of null (reading 'dataset') |
+| `primaryScopeMaintenance.test.tsx` | 4. Üst Gezinme Çubuğu (CampusTopBar) menüsünde yalnızca 2, 3 ve 4 seçenekleri sunulur | A | TestingLibraryElementError: Unable to find an accessible element with the role "group" and name "Sınıf seçimi" |
+| `studentProfilesMaintenance.test.tsx` | CampusTopBar: Aktif öğrenci adını ve sınıfını gösterir ve Öğrenci Değiştir düğmesi sunar | A | TestingLibraryElementError: Unable to find an element with the text: 3. Sınıf. |
+| `sultanhaniNpc.test.tsx` | 2. Öğrenci adı, dış/iç mekân diyalog sırası, cinsiyet sesi ayrımı ve Türkçe isim parçalama kuralları doğrudur | A | AssertionError: expected 0.85 not to be 0.85 |
+| `walkable.test.tsx` | 33. prefers-reduced-motion aktifken karakter ve çevre animasyonları güvenle çizilir | B | AssertionError: expected [Function] to not throw an error but 'TypeError: ctx.rect is not a function' was thrown |
+| `walkable.test.tsx` | 34. Kampüs avlusu zemin, Selçuklu yıldız meydanı, binalar ve peyzaj unsurları hatasız çizilir | B | AssertionError: expected [Function] to not throw an error but 'TypeError: ctx.rect is not a function' was thrown |
+| `walkable.test.tsx` | 37. Aşama 4.2 Katmanlı zemin, Y-Sorting varlıklar ve ön plan saçağı hatasız çizilir | B | AssertionError: expected [Function] to not throw an error but 'TypeError: ctx.rect is not a function' was thrown |
+| `walkable.test.tsx` | 38. Aşama 4.2 Y-Sorting derinlik sıralaması: Karakter kuzeydeyken varlığın arkasında, güneydeyken önünde çizilir | B | TypeError: ctx.rect is not a function |
+| `walkable.test.tsx` | 39. İngilizce Dünyası binası görsel varlık yüklendiğinde drawImage ile çizilir | B | TypeError: ctx.rect is not a function |
+| `walkable.test.tsx` | 41. Aşama 4.3: Tüm bağımsız 2,5B avlu varlıkları (Keşif, Kütüphane, Şadırvan, Pano, Köşk, Ağaçlar) yüklendiğinde drawImage ile çizilir | B | TypeError: ctx.rect is not a function |
+| `walkable.test.tsx` | 64. Diğer sınıflar veya diğer masalar Tanışma Bahçesi prototipinden etkilenmez, orijinal akışlarını korur | A | Error: expect(element).not.toBeInTheDocument() |
+
+#### Playwright
+
+Aynı test ve hata iki tarayıcı projesinde de görülüyorsa tek satırda gösterilir. `M`, masaüstü Chromium; `T`, mobil Chromium emülasyonudur.
+
+| Dosya (`e2e/`) | Test | Proje | Sınıf | İlk hata |
+| --- | --- | --- | --- | --- |
+| `audit_stage48.spec.ts` | 1. Senaryo A & B: Avlu Hareketi, Çarpışmalar ve Sınıf Girişi | M, T | B | Error: expect(locator).toBeVisible() failed Locator: giriş yardımcısının Canvas/profil/karakter bekleme seçicisi |
+| `brand_identity_maintenance.spec.ts` | Senaryo 1 & 15: Ana Giriş Ekranı ve Tarayıcı Başlığı yeni marka kimliğini doğru sunar | M, T | A | Error: expect(locator).toBeVisible() failed Locator: getByText('YENİ NESİL KÜLLİYE') |
+| `brand_identity_maintenance.spec.ts` | Senaryo 2: Kapı geçiş animasyonu ve avluya adım atma kesintisiz çalışır | M, T | A | Test timeout of 30000ms exceeded. - waiting for getByTestId('grade-btn-3') |
+| `brand_identity_maintenance.spec.ts` | Senaryo 3, 4, 18: Kampüs Avlusu, Bina Kitabeleri ve Kamera Hareketi | M, T | B | Error: expect(locator).toBeVisible() failed Locator: giriş yardımcısının Canvas/profil/karakter bekleme seçicisi |
+| `brand_identity_maintenance.spec.ts` | Senaryo 5, 6: İngilizce Öğreniyorum binasına giriş ve Sınıf Seçim Panosu | M, T | B | Error: expect(locator).toBeVisible() failed Locator: giriş yardımcısının Canvas/profil/karakter bekleme seçicisi |
+| `brand_identity_maintenance.spec.ts` | Senaryo 13, 14: Yakında açılacak binalara yaklaşıldığında yeni isimlerle bildirim verilir | M, T | B | Error: expect(locator).toBeVisible() failed Locator: giriş yardımcısının Canvas/profil/karakter bekleme seçicisi |
+| `campus.spec.ts` | İlk ziyaret: kapı → karşılama → 5. sınıf → rehberli tur → harita → boş üretim engeli → üretim/kaydet/tamamla → yolculuğum → silme | M, T | A | Error: expect(locator).toBeVisible() failed Locator: getByRole('heading', { name: 'Dijital Eğitim Kampüsü' }) |
+| `campus.spec.ts` | 2. sınıf akışı (basit çizim + serbest çizim + isteğe bağlı yazı), klavye erişimi ve 4 ekran boyutunda taşmasızlık | M, T | A | Test timeout of 30000ms exceeded. - waiting for getByRole('button', { name: /Animasyonu Atla/i }) |
+| `campus.spec.ts` | Aşama 2: Aksaray Kültürel Miras Rotası (4 durak, 5. sınıf KEŞFET → ÖĞREN → ÜRET → PAYLAŞ ve taşmasızlık) | M, T | A | Test timeout of 30000ms exceeded. - waiting for getByRole('button', { name: /Animasyonu Atla/i }) |
+| `campus.spec.ts` | Tasarım Sistemi ön izlemesi (/tasarim-sistemi): sınıf uyarlama, motifler ve mobil dokunma/taşma denetimi | M, T | A | Error: expect(locator).toBeVisible() failed Locator: getByRole('heading', { name: 'Dijital Eğitim Kampüsü Tasarım Sistemi' }) |
+| `campus.spec.ts` | Aşama 3: Yürünebilir kampüs avlusu, İngilizce sınıfı, akıllı tahta ve harita geçişi | M, T | B | Error: expect(locator).toBeVisible() failed Locator: giriş yardımcısının Canvas/profil/karakter bekleme seçicisi |
+| `grade3_hello_garden.spec.ts` | 3. Sınıf Seçimi -> Keşfet Masasına Otur -> Bölüm A (4 Kartı Dinle) -> Bölüm B (Eşleştir) -> Hata İpucu -> Tamamlama -> Sınıfta Kalma | M, T | B | Error: expect(locator).toBeVisible() failed Locator: giriş yardımcısının Canvas/profil/karakter bekleme seçicisi |
+| `grade3_ogren_table.spec.ts` | 3. Sınıf Seçimi -> Keşfet Tamamlama -> Öğren Masasına Yürüyüş -> Etkinlik A -> Etkinlik B -> Tamamlama -> Sınıfta Kalma | M, T | B | Error: expect(locator).toBeVisible() failed Locator: giriş yardımcısının Canvas/profil/karakter bekleme seçicisi |
+| `grade3_paylas_table.spec.ts` | 3. Sınıf Seçimi -> Keşfet, Öğren ve Üret Tamamlanmış -> Paylaş Masasına Yürüyüş -> Etkinlik A -> Etkinlik B -> Tamamlama -> Sınıfta Kalma | M, T | B | Error: expect(locator).toBeVisible() failed Locator: giriş yardımcısının Canvas/profil/karakter bekleme seçicisi |
+| `grade3_smartboard_adventure.spec.ts` | Senaryo 1: Akıllı tahta 0 tamamlanmış masayla açılır | M, T | B | Error: expect(locator).toBeVisible() failed Locator: giriş yardımcısının Canvas/profil/karakter bekleme seçicisi |
+| `grade3_smartboard_adventure.spec.ts` | Senaryo 1: Akıllı tahta 3 tamamlanmış masayla açılır | M, T | B | Error: expect(locator).toBeVisible() failed Locator: giriş yardımcısının Canvas/profil/karakter bekleme seçicisi |
+| `grade3_smartboard_adventure.spec.ts` | Akıllı tahtadan gelen öğrenci Alex ile tanışır, iç avluyu gezer ve meydana döner | M, T | A | Test timeout of 85000ms exceeded. - waiting for getByRole('button', { name: 'Animasyonu Atla' }) |
+| `grade3_smartboard_adventure.spec.ts` | Yaklaşma veya replik sırasında sınıfa dönüldüğünde sonraki açılış temiz başlar | M, T | A | Test timeout of 60000ms exceeded. - waiting for getByRole('button', { name: 'Animasyonu Atla' }) |
+| `grade3_sultanhani_walkable.spec.ts` | Masaüstü ve Mobil: Sınıftan ışınlanma, öğrenci kontrollü yürüyüş ve taç kapıdan geçiş | M, T | B | Error: expect(locator).toBeVisible() failed Locator: giriş yardımcısının Canvas/profil/karakter bekleme seçicisi |
+| `grade3_uret_table.spec.ts` | 3. Sınıf Seçimi -> Keşfet ve Öğren Tamamlanmış -> Üret Masasına Yürüyüş -> Senaryo A, B, C Doğrulama -> Etkinlik B -> Tekrar Oyna -> Tamamlama -> Sınıfta Kalma | M, T | B | Error: expect(locator).toBeVisible() failed Locator: giriş yardımcısının Canvas/profil/karakter bekleme seçicisi |
+| `primary_school_scope_maintenance.spec.ts` | Senaryo 1 & 5: Sınıf Seçim Panosu yalnızca 2, 3 ve 4. sınıfları sunar; 5, 6, 7 kesinlikle yoktur | M, T | B | Error: expect(locator).toBeVisible() failed Locator: giriş yardımcısının Canvas/profil/karakter bekleme seçicisi |
+| `primary_school_scope_maintenance.spec.ts` | Senaryo 10: Bozuk veya geçersiz sınıf verisi uygulamanın çökmesini engeller | M, T | B | Error: expect(locator).toBeVisible() failed Locator: giriş yardımcısının Canvas/profil/karakter bekleme seçicisi |
+| `primary_school_scope_maintenance.spec.ts` | Senaryo 11: Desteklenmeyen veya seçilmemiş sınıfla doğrudan görev URL erişimi ana sayfaya yönlendirir | M, T | B | Error: expect(locator).toBeVisible() failed Locator: giriş yardımcısının Canvas/profil/karakter bekleme seçicisi |
+| `primary_school_scope_maintenance.spec.ts` | Senaryo 12: Sınıf seçilmemişken masalara veya tahtaya yaklaşıldığında yönlendirme mesajı sunulur | M, T | B | Error: expect(locator).toBeVisible() failed Locator: giriş yardımcısının Canvas/profil/karakter bekleme seçicisi |
+| `primary_school_scope_maintenance.spec.ts` | Senaryo 2 & 4: 2. ve 4. sınıflar için akıllı tahta koruma altındadır | M, T | B | Error: expect(locator).toBeVisible() failed Locator: giriş yardımcısının Canvas/profil/karakter bekleme seçicisi |
+| `primary_school_scope_maintenance.spec.ts` | Senaryo 3, 13, 14, 15, 16, 17: 3. Sınıf 4 Masası ve Sultanhanı Kervansarayı taç kapı yürüyüşü | M, T | B | Error: expect(locator).toBeVisible() failed Locator: giriş yardımcısının Canvas/profil/karakter bekleme seçicisi |
+| `stage502_verify.spec.ts` | Tam Döngü: Giriş Kapısı -> Avlu -> İngilizce Sınıfı -> Pano Seçimi -> Akıllı Tahta -> Avlu -> Dış Kapı -> Giriş Kapısı | M, T | B | Error: expect(locator).toBeVisible() failed Locator: giriş yardımcısının Canvas/profil/karakter bekleme seçicisi |
+| `stage51_tables.spec.ts` | Tam Döngü: Giriş Kapısı -> Avlu -> İngilizce Sınıfı -> Sınıf Panosu -> 4 Masa Kontrolü -> Akıllı Tahta Koruması -> Avluya Dönüş | M, T | B | Error: expect(locator).toBeVisible() failed Locator: giriş yardımcısının Canvas/profil/karakter bekleme seçicisi |
+| `student_profiles_maintenance.spec.ts` | Senaryo 1-3 & 34: İlk girişte profil oluşturma, taç kapı ve üst bar entegrasyonu | M, T | A | Error: expect(locator).toBeVisible() failed Locator: getByRole('heading', { name: /Yeni Öğrenci Profili Ekle\|Külliyemize Hoş Geldin/i }) |
+| `student_profiles_maintenance.spec.ts` | Senaryo 7-12: İki Öğrenci (Gezgin & Bilgin) profil değişimi ve veri izolasyonu | M, T | B | Error: expect(locator).toBeVisible() failed Locator: giriş yardımcısının Canvas/profil/karakter bekleme seçicisi |
+| `student_profiles_maintenance.spec.ts` | Senaryo 29-32: Profil Silme Onayı ve İzolasyonu | M, T | B | Error: expect(locator).toBeVisible() failed Locator: giriş yardımcısının Canvas/profil/karakter bekleme seçicisi |
+
+---
+
 # Test ve Kalite Güvence Raporu — Hayalden Gerçeğe: VR Meslek Keşfi ve Ay Yüzeyinde Yürüme (Sürüm 2 — Parça 3: Kaya Örneği ve Görevin Tamamlanması)
 
 ## 1. Çalıştırıldı ve Geçti

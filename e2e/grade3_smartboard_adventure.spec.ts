@@ -1,7 +1,8 @@
+import { COURTYARD_DOORS } from '../src/data/courtyardDoors';
 import { finishWalkableEntry } from './walkableEntry';
 import { test, expect, type Page } from '@playwright/test';
 import { SULTANHANI_TOURIST_NPC } from '../src/data/sultanhaniNpc';
-import { SULTANHANI_ACTIVE_EXCHANGE_DEFINITIONS } from '../src/data/sultanhaniDialogContent';
+import { buildSultanhaniDialogExchanges } from '../src/data/sultanhaniDialogContent';
 import { PORTAL, SULTANHANI_INNER, SULTANHANI_SQUARE } from '../src/features/walkable/engine/sultanhaniSceneRenderer';
 import type { WalkableCanvasEngine } from '../src/features/walkable/engine/WalkableCanvasEngine';
 import {
@@ -47,7 +48,6 @@ async function walkOnCanvas(page: Page, target: { x: number; y: number }, isMobi
 
 async function enterClassroomWithNewStudent(page: Page, isMobile: boolean) {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Animasyonu Atla' }).click();
   await finishWalkableEntry(page);
 
   const pathPoint = { x: 830, y: 410 };
@@ -56,7 +56,7 @@ async function enterClassroomWithNewStudent(page: Page, isMobile: boolean) {
     const { player } = await readEncounter(page);
     return Math.hypot(player.x - pathPoint.x, player.y - pathPoint.y);
   }).toBeLessThan(12);
-  await walkOnCanvas(page, { x: 970, y: 350 }, isMobile);
+  await walkOnCanvas(page, COURTYARD_DOORS.english.approach, isMobile);
   await expect(page.getByText('İngilizce Sınıfına Gir')).toBeVisible();
   await page.getByRole('button', { name: /Etkileşimi Başlat/i }).click();
   await expect(page.locator('[data-scene="classroom"]')).toBeVisible();
@@ -264,6 +264,12 @@ test.describe('3. Sınıf Akıllı Tahta — Sultanhanı Kervansarayı Macerası
       await page.goto('/');
       await finishWalkableEntry(page);
 
+      const readSavedProgress = () => page.evaluate(({ stateKey, missionKey }) => {
+        const raw = window.localStorage.getItem(stateKey);
+        return raw ? JSON.parse(raw).missionProgressByKey[missionKey] : undefined;
+      }, { stateKey, missionKey });
+      const initialProgress = await readSavedProgress();
+
       const interact = async (x: number, y: number, prompt: RegExp) => {
         await page.evaluate((position) => {
           (window as unknown as { __WALKABLE_ENGINE__: WalkableCanvasEngine })
@@ -281,12 +287,12 @@ test.describe('3. Sınıf Akıllı Tahta — Sultanhanı Kervansarayı Macerası
         await expect(classroom).toBeVisible();
       };
 
-      await interact(970, 335, /İngilizce Sınıfına Gir/i);
+      await interact(COURTYARD_DOORS.english.approach.x, COURTYARD_DOORS.english.approach.y, /İngilizce Sınıfına Gir/i);
       await expect(classroom).toBeVisible();
       await visitSmartBoard();
 
       const desk = page.getByRole('dialog');
-      const stageGroup = desk.getByRole('group', { name: '3. sınıf aşamaları' });
+      const stageGroup = desk.getByRole('group', { name: 'Etkinlik aşamaları' });
       for (const stage of [1, 2, 3, 4]) {
         await interact(265, 240, /Keşfet Masası'na Otur/i);
         const button = stageGroup.getByRole('button', { name: new RegExp('^' + stage + '\\. Aşama') });
@@ -304,11 +310,7 @@ test.describe('3. Sınıf Akıllı Tahta — Sultanhanı Kervansarayı Macerası
         await expect(page.getByText("Önce Keşfet Masası'ndaki etkinliği tamamlamalısın.")).toBeVisible();
       }
 
-      const savedProgress = await page.evaluate(({ stateKey, missionKey }) => {
-        const raw = window.localStorage.getItem(stateKey);
-        return raw ? JSON.parse(raw).missionProgressByKey[missionKey] : undefined;
-      }, { stateKey, missionKey });
-      expect(savedProgress).toEqual(state.missionProgressByKey[missionKey]);
+      expect(await readSavedProgress()).toEqual(initialProgress);
     });
   }
 
@@ -336,7 +338,9 @@ test.describe('3. Sınıf Akıllı Tahta — Sultanhanı Kervansarayı Macerası
     expect(meeting.distance).toBeLessThanOrEqual(npc.interactionEnterRadius);
     await expect(panel).toHaveCount(1);
 
-    for (const { studentText, touristText } of SULTANHANI_ACTIVE_EXCHANGE_DEFINITIONS) {
+    const exchanges = buildSultanhaniDialogExchanges(0, 'Gezgin');
+    for (const { studentText, touristText } of exchanges) {
+      if (!touristText) break;
       await panel.getByRole('button', { name: studentText, exact: true }).click();
       await expect(bubble).toHaveAttribute('data-speaker', 'student');
       await expect(bubble).toContainText(studentText);
@@ -347,7 +351,7 @@ test.describe('3. Sınıf Akıllı Tahta — Sultanhanı Kervansarayı Macerası
 
     const square = page.locator('[data-scene="sultanhani_square"]');
     const introduction = page.getByTestId('student-introduction-panel');
-    await expect(bubble.getByText('What is your name?', { exact: true })).toBeVisible();
+    await expect(bubble.getByText('What is your name?', { exact: true })).toBeVisible({ timeout: 5000 });
     await expect(bubble).toHaveAttribute('data-speaker', 'tourist');
     await expect.poll(speechEvents).toContain('tourist:start:What is your name?');
     await expect(introduction).toHaveCount(0);

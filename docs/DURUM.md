@@ -1,3 +1,23 @@
+# Proje Durum Raporu — 2 Aralık 2026
+
+## Güncel davranış ve test kapsamı
+
+- Keşif ve Üretim Merkezi’nin görünür adı güncellendi. Avlu cephesindeki kitabe “Keşif ve” ve “Üretim Merkezi” olarak iki satırda çiziliyor.
+- Girişte “Profil Seç” penceresi sınıf adımı göstermiyor. Yeni profilde varsayılan düzey 3. Öğrenci sekiz karakterden birini seçiyor, seçim profiline kaydediliyor.
+- Avlu etkileşimi ön cephede kapı eşiğine bağlı. Görsel varlıklar gruplar hâlinde gerektiğinde yükleniyor. “Hazırlanıyor…” göstergesi yalnızca gerçek beklemede devreye giriyor. Kullanımdaki büyük sahne görselleri WebP yolunu kullanıyor.
+- Salon ve odalarda kapı önü işaretleri ve “Gir [E]” / “Çık [E]” etiketleri var. Salondan “Avluya Dön”, kulüplerden “Salona Dön” ile çıkılabiliyor.
+- Gezi ve Keşif Kulübündeki iki koltuk sırasıyla “Geziyi Planla” ve “Gezi Yap” masalarına çıkıyor. Tasarım Atölyesi’nde tek “Etkinlik Masası”, motif ve gezi rotası seçeneklerini sunuyor.
+- Bu bakımda üretim davranışları için Vitest ve Playwright beklentileri güncellendi. Son sonuçlar ve açık bulgular [Test ve Kalite Güvence Raporu](TEST_RAPORU.md) içinde.
+
+## Son doğrulama
+
+- TypeScript ve üretim derlemesi geçti. Vitest’te 244 testin tamamı geçti.
+- Playwright tam turunda masaüstü ve mobil Chromium’da 80 senaryo çalıştı. 77’si geçti, 3’ü başarısız oldu. Portal testi düzeltildikten sonra iki görünümde geçti. Tam tur ve hedefli tekrar birlikte değerlendirildiğinde 78 senaryo geçti, 2 senaryo eksik konuşma adımında kaldı.
+- Lint başlangıçtan gelen 19 hata ve 3 uyarıyla kapanıyor. Ayrıntılar test raporunda.
+- Sultanhanı’nda Alex’in öğrenciden kendi adını söylemesini istediği konuşma adımı eksik. Tarayıcıdaki hata test raporunda kaynak satırlarıyla kayıtlı.
+
+---
+
 # Proje Durum Raporu — Hayalden Gerçeğe: VR Meslek Keşfi ve Ay Yüzeyinde Yürüme (Sürüm 2 — Parça 3: Kaya Örneği ve Görevin Tamamlanması)
 
 ## 1. Kapsam ve Tamamlanan İşler (Parça 3)

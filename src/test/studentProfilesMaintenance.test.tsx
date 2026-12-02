@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import {
@@ -19,6 +19,7 @@ import {
   getProfileStateKey,
 } from '@/src/services/storage';
 import { CampusProviders, useCampus } from '@/src/app/CampusProviders';
+import { ProfileSelectionModal } from '@/src/features/profile/ProfileSelectionModal';
 import { CampusTopBar } from '@/src/components/CampusTopBar';
 import { SUPPORTED_GRADES, type SavedArtifact } from '@/src/types/campus';
 
@@ -447,7 +448,25 @@ describe('ONARIM 03A — Cihaz Tabanlı Öğrenci Profil Altyapısı ve Doğrula
       });
     });
 
-    it('CampusTopBar: Aktif öğrenci adını ve sınıfını gösterir ve Öğrenci Değiştir düğmesi sunar', async () => {
+    it('Profil Seç penceresinden sınıf adımı olmadan varsayılan 3. sınıf profili eklenir', () => {
+      createStudentProfile('Bilgin', 'avatar_1', 4);
+      const onClose = vi.fn();
+      render(
+        <CampusProviders>
+          <ProfileSelectionModal open onClose={onClose} />
+        </CampusProviders>,
+      );
+
+      expect(screen.getByRole('heading', { name: 'Profil Seç' })).toBeVisible();
+      fireEvent.click(screen.getByTestId('add-student-btn'));
+      expect(screen.getByRole('heading', { name: 'Yeni Profil Ekle' })).toBeVisible();
+      expect(screen.queryByRole('group', { name: 'Sınıf seçimi' })).not.toBeInTheDocument();
+      fireEvent.click(screen.getByTestId('start-learning-btn'));
+      expect(loadStudentProfiles().find(({ alias }) => alias === 'Gezgin')?.selectedGrade).toBe(3);
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it('CampusTopBar: Aktif öğrenci adını ve Öğrenci Değiştir düğmesini gösterir, sınıfı gizler', async () => {
       // Bir profil oluştur
       createStudentProfile('Gezgin', 'avatar_1', 3);
 
@@ -461,7 +480,7 @@ describe('ONARIM 03A — Cihaz Tabanlı Öğrenci Profil Altyapısı ve Doğrula
 
       // Üst barda aktif öğrencinin takma adı yer alır
       expect(screen.getByText('Gezgin')).toBeInTheDocument();
-      expect(screen.getByText('3. Sınıf')).toBeInTheDocument();
+      expect(screen.queryByText('3. Sınıf')).not.toBeInTheDocument();
 
       // Ayarlar / Drawer düğmesi açıldığında Öğrenci Değiştir butonu bulunur
       const settingsBtn = screen.getByRole('button', { name: /Kampüs ayarları ve sınıf paneli/i });

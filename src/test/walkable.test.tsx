@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
+import { COURTYARD_DOORS, COURTYARD_FEET_OFFSET, courtyardDoorZone } from '@/src/data/courtyardDoors';
 import { CampusProviders } from '@/src/app/CampusProviders';
 import { WalkableCanvasEngine } from '@/src/features/walkable/engine/WalkableCanvasEngine';
 import {
@@ -78,6 +79,7 @@ describe('Aşama 3 — Yürünebilir Kampüs Motoru (WalkableCanvasEngine)', () 
       fillRect: vi.fn(),
       strokeRect: vi.fn(),
       roundRect: vi.fn(),
+      rect: vi.fn(),
       moveTo: vi.fn(),
       lineTo: vi.fn(),
       quadraticCurveTo: vi.fn(),
@@ -91,7 +93,9 @@ describe('Aşama 3 — Yürünebilir Kampüs Motoru (WalkableCanvasEngine)', () 
       lineWidth: 1,
       font: '',
       textAlign: '',
+      measureText: vi.fn().mockReturnValue({ width: 50, actualBoundingBoxAscent: 10, actualBoundingBoxDescent: 2 }),
       fillText: vi.fn(),
+      strokeText: vi.fn(),
     } as unknown as CanvasRenderingContext2D;
 
     vi.spyOn(canvas, 'getContext').mockReturnValue(mockCtx);
@@ -878,16 +882,45 @@ describe('Aşama 3 — Yürünebilir Kampüs Motoru (WalkableCanvasEngine)', () 
     );
   });
 
+  it('İngilizce kapısı yalnız önünden etkinleşir ve basılı tutulan E veya Boşluk giriş yapmaz', () => {
+    const door = COURTYARD_DOORS.english;
+    const action = vi.fn();
+    const onActiveZoneChange = vi.fn();
+    const engine = new WalkableCanvasEngine(canvas, {
+      ...config,
+      interactiveZones: [{
+        id: 'enter-english', name: 'İngilizce', prompt: 'Gir', ...courtyardDoorZone(door), action,
+      }],
+      ignoreInteractionKeyRepeat: true,
+    }, { onActiveZoneChange });
+
+    try {
+      const front = { x: door.x, y: door.thresholdY + 16 - COURTYARD_FEET_OFFSET };
+      engine.setPosition(front);
+      expect(onActiveZoneChange).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'enter-english' }));
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'e', repeat: true }));
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', repeat: true }));
+      expect(action).not.toHaveBeenCalled();
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'e' }));
+      expect(action).toHaveBeenCalledTimes(1);
+
+      engine.setPosition({ x: front.x + door.width, y: front.y });
+      expect(onActiveZoneChange).toHaveBeenLastCalledWith(null);
+      engine.setPosition(front);
+      engine.setPosition({ x: front.x, y: door.thresholdY - COURTYARD_FEET_OFFSET - 1 });
+      expect(onActiveZoneChange).toHaveBeenLastCalledWith(null);
+    } finally {
+      engine.destroy();
+    }
+  });
+
   it('40. İngilizce Dünyası binası AABB çarpışma sınırları ve kapı etkileşim koordinatı doğrulanır', () => {
     const bldgObstacle = { x: 860, y: 140, width: 220, height: 180 };
-    const doorZone = { x: 970, y: 335, radius: 70 };
+    const doorZone = courtyardDoorZone(COURTYARD_DOORS.english);
 
-    // Kapı X koordinatı binanın yatay merkezinde olmalıdır (860 + 220 / 2 = 970)
-    expect(doorZone.x).toBe(bldgObstacle.x + bldgObstacle.width / 2);
-
-    // Kapı Y koordinatı binanın zemin tabanının hemen önünde olmalıdır (140 + 180 = 320; kapı: 335)
-    expect(doorZone.y).toBeGreaterThan(bldgObstacle.y + bldgObstacle.height);
-    expect(doorZone.y - (bldgObstacle.y + bldgObstacle.height)).toBeLessThanOrEqual(20);
+    expect(doorZone.x).toBeCloseTo(995.3, 1);
+    expect(doorZone.radius).toBe(10);
+    expect(doorZone.exitRadius).toBe(22);
 
     // Binanın içine doğru adım engellenmelidir
     const insideBldg = isPositionBlocked(
@@ -910,8 +943,20 @@ describe('Aşama 3 — Yürünebilir Kampüs Motoru (WalkableCanvasEngine)', () 
     expect(outsideDoor).toBe(false);
   });
 
+  it('Keşif ve Üretim Merkezi cephe kitabesini Canvas üzerinde iki satır çizer', () => {
+    const ctx = canvas.getContext('2d')!;
+    renderCourtyardBackground(ctx, 1400, 900);
+    const lines = vi.mocked(ctx.fillText).mock.calls.filter(([label, x]) =>
+      x === 0 && (label === 'Keşif ve' || label === 'Üretim Merkezi'),
+    );
+    expect(lines.map(([label]) => label)).toEqual(['Keşif ve', 'Üretim Merkezi']);
+    expect(lines[0][2]).toBeLessThan(lines[1][2]);
+  });
+
   it('41. Aşama 4.3: Tüm bağımsız 2,5B avlu varlıkları (Keşif, Kütüphane, Şadırvan, Pano, Köşk, Ağaçlar) yüklendiğinde drawImage ile çizilir', () => {
     const mockCtx = {
+      clip: vi.fn(),
+      measureText: vi.fn().mockReturnValue({ width: 50, actualBoundingBoxAscent: 10, actualBoundingBoxDescent: 2 }),
       clearRect: vi.fn(),
       save: vi.fn(),
       restore: vi.fn(),
@@ -927,12 +972,14 @@ describe('Aşama 3 — Yürünebilir Kampüs Motoru (WalkableCanvasEngine)', () 
       fillRect: vi.fn(),
       strokeRect: vi.fn(),
       roundRect: vi.fn(),
+      rect: vi.fn(),
       moveTo: vi.fn(),
       lineTo: vi.fn(),
       quadraticCurveTo: vi.fn(),
       bezierCurveTo: vi.fn(),
       setLineDash: vi.fn(),
       fillText: vi.fn(),
+      strokeText: vi.fn(),
       drawImage: vi.fn(),
       createRadialGradient: vi.fn().mockReturnValue({ addColorStop: vi.fn() }),
       createLinearGradient: vi.fn().mockReturnValue({ addColorStop: vi.fn() }),
@@ -1824,7 +1871,7 @@ function createClassroomMockCtx(): CanvasRenderingContext2D {
       expect(handleExit).toHaveBeenCalledTimes(1);
     });
 
-    it('64. Diğer sınıflar veya diğer masalar Tanışma Bahçesi prototipinden etkilenmez, orijinal akışlarını korur', async () => {
+    it('64. Sınıf filtresi kapalıyken 2. ve 4. sınıf kayıtları da ilgili Greetings masalarını açar', async () => {
       await clearAllCampusData();
       // 2. Sınıf Keşfet Masası
       saveStudentState({
@@ -1845,9 +1892,7 @@ function createClassroomMockCtx(): CanvasRenderingContext2D {
         </MemoryRouter>,
       );
 
-      // 5. Sınıfta Tanışma Bahçesi değil, orijinal kapı keşfi başlığı olmalıdır
-      expect(document.getElementById('table-station-title')).toHaveTextContent(/1\. KEŞFET MASASI/i);
-      expect(screen.queryByText(/Hello! Tanışma Bahçesi/i)).not.toBeInTheDocument();
+      expect(document.getElementById('table-station-title')).toHaveTextContent('1. KEŞFET MASASI — GREETINGS (SELAMLAŞMA)');
 
       // 4. Sınıf Öğren Masası
       saveStudentState({
@@ -1857,7 +1902,7 @@ function createClassroomMockCtx(): CanvasRenderingContext2D {
 
       rerender(
         <MemoryRouter>
-          <CampusProviders>
+          <CampusProviders key="grade-4">
             <TableStationModal
               isOpen={true}
               stage="ogren"
@@ -1868,9 +1913,7 @@ function createClassroomMockCtx(): CanvasRenderingContext2D {
         </MemoryRouter>,
       );
 
-      // 4. Sınıfın Öğren Masasında 3. sınıf istasyonu değil, standart Öğren Masası olmalıdır
-      expect(document.getElementById('table-station-title')).toHaveTextContent(/2\. ÖĞREN MASASI/i);
-      expect(screen.queryByText(/GREETINGS \(DİNLE VE ANLA\)/i)).not.toBeInTheDocument();
+      expect(document.getElementById('table-station-title')).toHaveTextContent('2. ÖĞREN MASASI — GREETINGS (DİNLE VE ANLA)');
     });
 
     it('65. Aşama 6.2: 3. Sınıf Öğren Masası: "GREETINGS (DİNLE VE ANLA)" başlığını ve sarı istasyon temasını açar', async () => {

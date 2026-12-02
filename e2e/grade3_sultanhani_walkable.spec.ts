@@ -1,7 +1,8 @@
+import { COURTYARD_DOORS } from '../src/data/courtyardDoors';
 import { finishWalkableEntry } from './walkableEntry';
 import { test, expect, type Page } from '@playwright/test';
-import fs from 'node:fs';
-import path from 'node:path';
+import { buildSultanhaniDialogExchanges, buildSultanhaniInnerDialogExchanges } from '../src/data/sultanhaniDialogContent';
+import { PORTAL, SULTANHANI_INNER } from '../src/features/walkable/engine/sultanhaniSceneRenderer';
 
 test.use({ video: 'on' });
 
@@ -21,7 +22,7 @@ test.describe('Aşama 6.5: Sultanhanı Meydanında Aynı Karakterle Yürüyüş 
         discoveryPreference: 'independent',
         selectedGrade: 3,
         hasCompletedGuidedTour: true,
-        speechEnabled: true,
+        speechEnabled: false,
         missionProgressByKey: {
           'kapilarin-anlattigi-hikaye::grade-3': {
             missionId: 'kapilarin-anlattigi-hikaye',
@@ -57,11 +58,6 @@ test.describe('Aşama 6.5: Sultanhanı Meydanında Aynı Karakterle Yürüyüş 
     await page.reload();
     await finishWalkableEntry(page);
 
-    // Giriş kapısını aç -> Avluya gir
-    const openGateBtn = page.getByRole('button', { name: /Kapıyı Aç ve İçeri Gir/i });
-    await expect(openGateBtn).toBeVisible({ timeout: 10000 });
-    await openGateBtn.click();
-
     const touch = !!testInfo.project.use.hasTouch;
     if (!touch) await page.setViewportSize({ width: 1000, height: 650 });
 
@@ -74,7 +70,7 @@ test.describe('Aşama 6.5: Sultanhanı Meydanında Aynı Karakterle Yürüyüş 
       await pointAtWorld(page, !!testInfo.project.use.hasTouch, 815, 470);
       await expect.poll(async () => (await readScene(page)).x).toBeGreaterThan(800);
     }
-    await pointAtWorld(page, touch, 970, 350);
+    await pointAtWorld(page, touch, COURTYARD_DOORS.english.approach.x, COURTYARD_DOORS.english.approach.y);
     const interaction = page.getByRole('button', { name: /Etkileşimi başlat/i });
     await expect(page.getByText('İngilizce Sınıfına Gir', { exact: true })).toBeVisible({ timeout: 12000 });
     await interaction.click();
@@ -100,11 +96,32 @@ test.describe('Aşama 6.5: Sultanhanı Meydanında Aynı Karakterle Yürüyüş 
     await expect(teleport).toContainText('Sultanhanı Kervansarayı');
     await expect(teleport).toBeHidden();
     await expect(page.getByText(/Sultanhanı Kervansarayı — Dış Meydan/)).toBeVisible();
-    const arrival = await readScene(page);
+    const firstArrival = await readScene(page);
     await page.waitForTimeout(550);
-    expect(await readScene(page)).toEqual(arrival);
+    expect(await readScene(page)).toEqual(firstArrival);
 
-    await pointAtWorld(page, touch, arrival.x - 85, arrival.y - 75);
+    // İlk gelişte Alex ile konuşmak gerekir; serbest hareketi dönüşte ölç.
+    const choices = page.getByTestId('student-choice-panel');
+    await expect(page.getByRole('button', { name: /^Öğrenci Profili: Gezgin/ })).toBeVisible();
+    for (const { studentText } of buildSultanhaniDialogExchanges(0, 'Gezgin')) {
+      await choices.getByRole('button', { name: studentText, exact: true }).click({ timeout: 10000 });
+    }
+    await expect(page.locator('[data-scene="sultanhani_inner"]')).toBeVisible({ timeout: 10000 });
+    for (const { studentText } of buildSultanhaniInnerDialogExchanges()) {
+      await choices.getByRole('button', { name: studentText, exact: true }).click({ timeout: 12000 });
+    }
+    await expect(choices).toHaveCount(0);
+    await expect(page.getByTestId('npc-speech-bubble')).toHaveCount(0, { timeout: 10000 });
+    await expect.poll(() => page.evaluate(() => (window as unknown as {
+      __WALKABLE_ENGINE__: { getInputDisabled: () => boolean };
+    }).__WALKABLE_ENGINE__.getInputDisabled())).toBe(false);
+    await pointAtWorld(page, touch, SULTANHANI_INNER.exit.x, SULTANHANI_INNER.exit.y);
+    await expect(page.getByText('Sultanhanı Meydanı’na Çık', { exact: true })).toBeVisible();
+    await interaction.click();
+    await expect(page.locator('[data-scene="sultanhani_square"]')).toHaveAttribute('data-encounter-phase', 'DONE');
+
+    const arrival = await readScene(page);
+    await pointAtWorld(page, touch, arrival.x - 85, arrival.y + 15);
     await expect.poll(async () => (await readScene(page)).x).toBeLessThan(arrival.x - 70);
 
     if (!touch) {
@@ -128,10 +145,11 @@ test.describe('Aşama 6.5: Sultanhanı Meydanında Aynı Karakterle Yürüyüş 
       expect(Math.abs((await readScene(page)).y - stopped.y)).toBeLessThan(4);
     }
 
-    // 553 × 466 kaynak fotoğrafında kapı açıklığı x~298–327, eşik y~296.
-    await pointAtWorld(page, touch, 625, touch ? 653 : 645);
-    await expect.poll(async () => Math.abs((await readScene(page)).x - 625)).toBeLessThan(8);
-    await pointAtWorld(page, touch, 625, 540);
+    await expect.poll(async () => (await readScene(page)).pathLength).toBe(0);
+    await pointAtWorld(page, touch, PORTAL.centerX, touch ? 653 : 645);
+    await expect.poll(async () => (await readScene(page)).pathLength).toBe(0);
+    await expect.poll(async () => Math.abs((await readScene(page)).x - PORTAL.centerX)).toBeLessThan(8);
+    await pointAtWorld(page, touch, PORTAL.centerX, PORTAL.passageEnd + 10);
     await expect.poll(async () => (await readScene(page)).y).toBeLessThan(556);
 
     const passage = await readScene(page);
@@ -151,9 +169,7 @@ test.describe('Aşama 6.5: Sultanhanı Meydanında Aynı Karakterle Yürüyüş 
     await page.close();
     const video = page.video();
     if (video) {
-      const videosDir = path.resolve('docs/assets/videos');
-      fs.mkdirSync(videosDir, { recursive: true });
-      await video.saveAs(path.join(videosDir, touch
+      await video.saveAs(testInfo.outputPath(touch
         ? 'grade3_sultanhani_walkable_mobile.webm'
         : 'grade3_sultanhani_walkable_desktop.webm'));
     }
@@ -166,6 +182,7 @@ async function readScene(page: Page) {
       __WALKABLE_ENGINE__: {
         getPosition: () => { x: number; y: number };
         camera: { x: number; y: number };
+        getPathWaypoints: () => readonly unknown[];
       };
     }).__WALKABLE_ENGINE__;
     return {
@@ -174,16 +191,24 @@ async function readScene(page: Page) {
       cameraY: Math.round(engine.camera.y),
       width: canvas.width,
       height: canvas.height,
+      pathLength: engine.getPathWaypoints().length,
     };
   });
 }
 
 async function pointAtWorld(page: Page, touch: boolean, worldX: number, worldY: number) {
-  const scene = await readScene(page);
-  const bounds = await page.getByTestId('walkable-canvas').boundingBox();
-  if (!bounds) throw new Error('Sahne tuvali bulunamadı.');
-  const x = bounds.x + (worldX - scene.cameraX) * bounds.width / scene.width;
-  const y = bounds.y + (worldY - scene.cameraY) * bounds.height / scene.height;
+  const { bounds, x, y } = await page.getByTestId('walkable-canvas').evaluate((canvas: HTMLCanvasElement, point) => {
+    const engine = (window as unknown as {
+      __WALKABLE_ENGINE__: { getRenderTransform: () => { zoom: number; offsetX: number; offsetY: number } };
+    }).__WALKABLE_ENGINE__;
+    const { zoom, offsetX, offsetY } = engine.getRenderTransform();
+    const { left, top, width, height } = canvas.getBoundingClientRect();
+    return {
+      bounds: { x: left, y: top, width, height },
+      x: left + (point.x * zoom + offsetX) * width / canvas.width,
+      y: top + (point.y * zoom + offsetY) * height / canvas.height,
+    };
+  }, { x: worldX, y: worldY });
   expect(x).toBeGreaterThan(bounds.x);
   expect(x).toBeLessThan(bounds.x + bounds.width);
   expect(y).toBeGreaterThan(bounds.y);

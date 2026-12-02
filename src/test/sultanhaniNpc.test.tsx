@@ -205,14 +205,15 @@ describe('Sultanhanı Dış Meydan Etkileşimli Konuşma ve Geçiş Doğrulamas�
     expect(boyProfile.englishVoice?.name).toBe('Microsoft Ryan');
     expect(boyProfile.englishVoice).not.toBe(alexProfile.englishVoice);
 
-    // Tek erkek ses varsa pitch ve rate farkıyla ayrılır
+    // Tek erkek ses varsa aynı hızda farklı perde kullanılır.
     const singleMaleVoice = [
       { lang: 'en-US', name: 'Microsoft David', voiceURI: 'Microsoft David' },
     ] as unknown as SpeechSynthesisVoice[];
     const boySingle = resolveSultanhaniSpeakerVoice(singleMaleVoice, 'student', 'male');
     const alexSingle = resolveSultanhaniSpeakerVoice(singleMaleVoice, 'tourist', 'male');
     expect(boySingle.pitch).not.toBe(alexSingle.pitch);
-    expect(boySingle.englishRate).not.toBe(alexSingle.englishRate);
+    expect(boySingle.englishRate).toBe(0.85);
+    expect(alexSingle.englishRate).toBe(0.85);
 
     const exchanges = buildSultanhaniDialogExchanges(1, 'Ece');
     expect(
@@ -648,7 +649,7 @@ describe('Sultanhanı Dış Meydan Etkileşimli Konuşma ve Geçiş Doğrulamas�
     });
     expect(document.querySelector('[data-scene]')?.getAttribute('data-scene')).toBe('classroom');
     expect(document.querySelector('[data-encounter-phase]')?.getAttribute('data-encounter-phase')).toBe('ARRIVAL');
-  });
+  }, 15000);
 
   it.each([
     { mode: 'Ses kapalı', speechEnabled: false, languages: ['en-US'] },
@@ -698,10 +699,12 @@ describe('Sultanhanı Dış Meydan Etkileşimli Konuşma ve Geçiş Doğrulamas�
     expect(screen.getByTestId('npc-speech-bubble')).toHaveAttribute('data-speaker', 'tourist');
     expect(utterances).toHaveLength(0);
 
-    // Konuşma ortasında Sınıfa Dön'e tıklanınca durum temizlenir
+    // Önce çıkışı başlat, sonra zamanlayıcı ve iptal edilen repliği işle.
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Sınıfa dön' }));
-      vi.advanceTimersByTime(650);
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(650);
     });
     expect(document.querySelector('[data-scene]')?.getAttribute('data-scene')).toBe('classroom');
     expect(screen.queryByTestId('student-choice-panel')).not.toBeInTheDocument();

@@ -98,7 +98,7 @@ describe('ONARIM 01 — İlkokul Kapsamı (2, 3, 4. Sınıflar) Doğrulaması', 
     expect(handleSelect).toHaveBeenCalledWith(3);
   });
 
-  it('4. Üst Gezinme Çubuğu (CampusTopBar) menüsünde yalnızca 2, 3 ve 4 seçenekleri sunulur', () => {
+  it('4. Üst gezinme menüsünde sınıf seçimi kapalıdır', () => {
     render(
       <MemoryRouter>
         <CampusProviders>
@@ -111,16 +111,8 @@ describe('ONARIM 01 — İlkokul Kapsamı (2, 3, 4. Sınıflar) Doğrulaması', 
     const openDrawerBtn = screen.getByRole('button', { name: /Sınıf Seç|Sınıf/i });
     fireEvent.click(openDrawerBtn);
 
-    const gradeGroup = screen.getByRole('group', { name: 'Sınıf seçimi' });
-    expect(gradeGroup).toBeInTheDocument();
-
-    expect(screen.getByRole('button', { name: /^2\. Sınıf$/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^3\. Sınıf$/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^4\. Sınıf$/ })).toBeInTheDocument();
-
-    expect(screen.queryByRole('button', { name: /^5\. Sınıf$/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /^6\. Sınıf$/ })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /^7\. Sınıf$/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Sınıf seçimi' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^[2-7]\. Sınıf$/ })).not.toBeInTheDocument();
   });
 
   it('5. Senaryo 6, 7, 8: Eski 5, 6, 7. sınıf verisiyle giriş yapan öğrencinin selectedGrade değeri null olur', () => {
