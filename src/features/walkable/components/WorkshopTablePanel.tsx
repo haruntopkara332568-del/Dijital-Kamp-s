@@ -1,7 +1,9 @@
-import { useLayoutEffect, useRef, useState, type KeyboardEvent, type Ref } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type Ref } from 'react';
+import { Loader2, RotateCcw } from 'lucide-react';
 import { WORKSHOP_ACTIVITIES, type WorkshopActivity } from '@/src/data/workshopActivities';
-import { WORKSHOP_ACTIVITY_COMPONENTS, WORKSHOP_ACTIVITY_PREVIEWS } from './WorkshopActivities';
 import './workshopTablePanel.css';
+
+const LOAD_TIMEOUT_MS = 12_000;
 
 interface WorkshopTablePanelProps {
   panelRef: Ref<HTMLDivElement>;
@@ -9,11 +11,16 @@ interface WorkshopTablePanelProps {
 }
 
 export function WorkshopTablePanel({ panelRef, onLeave }: WorkshopTablePanelProps) {
-  const [activity, setActivity] = useState<WorkshopActivity | null>(null);
+  const [selectedActivity, setSelectedActivity] = useState<WorkshopActivity | null>(() =>
+    WORKSHOP_ACTIVITIES.length === 1 ? WORKSHOP_ACTIVITIES[0] : null,
+  );
+  const [loadStatus, setLoadStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [reloadKey, setReloadKey] = useState(0);
+
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const headingRef = useRef<HTMLHeadingElement>(null);
-  const selectedCard = useRef(0);
-  const cards = useRef<Array<HTMLButtonElement | null>>([]);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+
+  const activeActivity = selectedActivity ?? WORKSHOP_ACTIVITIES[0];
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
@@ -22,21 +29,39 @@ export function WorkshopTablePanel({ panelRef, onLeave }: WorkshopTablePanelProp
     return () => dialog.close();
   }, []);
 
-  useLayoutEffect(() => {
-    if (activity) headingRef.current?.focus();
-    else cards.current[selectedCard.current]?.focus();
-  }, [activity]);
+  // Açılışta ve tekrar denemede 12 saniyelik yükleme zaman aşımı ve odak aktarımı
+  useEffect(() => {
+    if (!activeActivity || loadStatus !== 'loading') return;
 
-  const moveBetweenCards = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
-    const { key } = event;
-    if (key !== 'ArrowLeft' && key !== 'ArrowRight' && key !== 'ArrowUp' && key !== 'ArrowDown') return;
-    event.preventDefault();
-    const direction = key === 'ArrowLeft' || key === 'ArrowUp' ? -1 : 1;
-    const next = (index + direction + WORKSHOP_ACTIVITIES.length) % WORKSHOP_ACTIVITIES.length;
-    cards.current[next]?.focus();
+    iframeRef.current?.focus();
+
+    const timer = window.setTimeout(() => {
+      setLoadStatus('error');
+    }, LOAD_TIMEOUT_MS);
+
+    return () => window.clearTimeout(timer);
+  }, [activeActivity, loadStatus, reloadKey]);
+
+  const handleIframeLoad = () => {
+    setLoadStatus('ready');
+    iframeRef.current?.focus();
   };
 
-  const Activity = activity ? WORKSHOP_ACTIVITY_COMPONENTS[activity.component] : null;
+  const handleIframeError = () => {
+    setLoadStatus('error');
+  };
+
+  const handleRetry = () => {
+    setLoadStatus('loading');
+    setReloadKey((prev) => prev + 1);
+  };
+
+  const handleStageMouseDown = () => {
+    iframeRef.current?.focus();
+  };
+
+  // Gelecekte birden fazla etkinlik eklenirse seçim işlevi korunur; tek kayıtta doğrudan açılır
+  void setSelectedActivity;
 
   return (
     <dialog
@@ -44,59 +69,58 @@ export function WorkshopTablePanel({ panelRef, onLeave }: WorkshopTablePanelProp
       aria-labelledby="workshop-table-heading"
       className="workshop-table-dialog"
       onCancel={(event) => {
+        // Esc tuşu kampüs çıkışına bağlanmaz; oyun kendi Esc kullanımını yönetebilir
         event.preventDefault();
-        onLeave();
       }}
     >
-      <div ref={panelRef} className="workshop-projection">
-        {activity && Activity ? (
-          <Activity key={activity.id} render={(work, result) => (
-            <>
-              <section className="workshop-table-sheet workshop-work-sheet">
-                <header className="workshop-sheet-header">
-                  <h2 ref={headingRef} tabIndex={-1} id="workshop-table-heading">{activity.name}</h2>
-                  <div className="workshop-sheet-actions">
-                    <button type="button" onClick={() => setActivity(null)}>Etkinliklere dön</button>
-                    <button type="button" onClick={onLeave}>Masadan ayrıl</button>
-                  </div>
-                </header>
-                <div className="workshop-compact-result" aria-hidden="true">{result}</div>
-                <div className="workshop-work-content">{work}</div>
-              </section>
-            </>
-          )} />
-        ) : (
-          <section className="workshop-table-sheet workshop-card-sheet">
-            <header className="workshop-sheet-header">
-              <h2 id="workshop-table-heading">Etkinlik seç</h2>
-              <div className="workshop-sheet-actions">
-                <button type="button" onClick={onLeave}>Masadan ayrıl</button>
-              </div>
-            </header>
-            <div className="workshop-card-strip">
-              {WORKSHOP_ACTIVITIES.map((item, index) => {
-                const Preview = WORKSHOP_ACTIVITY_PREVIEWS[item.preview];
-                return (
-                  <button
-                    key={item.id}
-                    ref={(button) => { cards.current[index] = button; }}
-                    className="workshop-activity-card"
-                    type="button"
-                    onKeyDown={(event) => moveBetweenCards(event, index)}
-                    onClick={() => {
-                      selectedCard.current = index;
-                      setActivity(item);
-                    }}
-                  >
-                    <span className="workshop-card-preview"><Preview /></span>
-                    <strong>{item.name}</strong>
-                    <span>{item.description}</span>
-                  </button>
-                );
-              })}
+      <div ref={panelRef} className="workshop-game-shell">
+        <header className="workshop-game-header">
+          <h2 id="workshop-table-heading" className="workshop-game-title">
+            {activeActivity.name}
+          </h2>
+          <button
+            type="button"
+            onClick={onLeave}
+            className="workshop-game-exit-btn"
+          >
+            Masadan ayrıl
+          </button>
+        </header>
+
+        <div className="workshop-game-stage" onMouseDown={handleStageMouseDown}>
+          <iframe
+            key={`${activeActivity.id}-${reloadKey}`}
+            ref={iframeRef}
+            src={activeActivity.url}
+            title={activeActivity.name}
+            allowFullScreen
+            allow="fullscreen; autoplay"
+            onLoad={handleIframeLoad}
+            onError={handleIframeError}
+            className="workshop-game-frame"
+          />
+
+          {loadStatus === 'loading' && (
+            <div role="status" aria-live="polite" className="workshop-game-overlay">
+              <Loader2 className="workshop-game-spinner" aria-hidden="true" />
+              <p className="workshop-game-status-text">{activeActivity.name} yükleniyor…</p>
             </div>
-          </section>
-        )}
+          )}
+
+          {loadStatus === 'error' && (
+            <div role="alert" className="workshop-game-overlay">
+              <p className="workshop-game-status-text">Oyun yüklenemedi</p>
+              <button
+                type="button"
+                onClick={handleRetry}
+                className="workshop-game-retry-btn"
+              >
+                <RotateCcw className="size-4" aria-hidden="true" />
+                <span>Tekrar dene</span>
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </dialog>
   );
