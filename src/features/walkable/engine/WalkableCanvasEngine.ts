@@ -523,12 +523,16 @@ export class WalkableCanvasEngine {
     const clampedX = Math.max(16, Math.min(this.config.width - 16, targetX));
     const clampedY = Math.max(20, Math.min(this.config.height - 20, targetY));
 
-    const path = findPath(
-      { x: this.player.x, y: this.player.y },
-      { x: clampedX, y: clampedY },
-      this.config,
-      DEFAULT_HITBOX,
-    );
+    const origin = { x: this.player.x, y: this.player.y };
+    const target = { x: clampedX, y: clampedY };
+    const clearance = this.config.pathClearance ?? 0;
+    // Keep a buffer at turns, where the walker may advance before reaching a waypoint's center.
+    const clearPath = clearance > 0 ? findPath(origin, target, this.config, {
+      width: DEFAULT_HITBOX.width + clearance * 2,
+      height: DEFAULT_HITBOX.height + clearance * 2,
+      offsetY: DEFAULT_HITBOX.offsetY - clearance,
+    }) : null;
+    const path = clearPath ?? findPath(origin, target, this.config, DEFAULT_HITBOX);
 
     if (!path || path.length === 0) {
       if (this.callbacks.onUnreachableTarget) {
@@ -946,7 +950,7 @@ export class WalkableCanvasEngine {
     const frame = this.config.cameraFrame;
     if (frame?.fit === 'cover') {
       const x = Math.max(0, Math.min(this.config.width - viewportW, this.player.x - viewportW * 0.65));
-      const y = Math.max(0, Math.min(this.config.height - viewportH, this.player.y - viewportH * 0.65));
+      const y = Math.max(0, Math.min(this.config.height - viewportH, this.player.y - viewportH * (frame.coverAnchorY ?? 0.65)));
       this.moveCameraTo(x, y, instant);
       return;
     }

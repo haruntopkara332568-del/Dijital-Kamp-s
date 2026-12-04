@@ -31,6 +31,14 @@ import { createCourtyardLavenderLayer } from './engine/courtyardLavender';
 import { CLASSROOM_EXIT_FRAME, defineIndoorDoor, drawIndoorDoorMarkers, type IndoorDoorMarker } from './engine/indoorDoors';
 import { COURTYARD_DOORS, courtyardDoorZone } from '@/src/data/courtyardDoors';
 import {
+  getMosqueActivity, getMosquePanelActivity, isMosqueScene, MOSQUE_ACTIVITY_TEXT, MOSQUE_COMPASS, MOSQUE_DOORS,
+  MOSQUE_HALL_RETURN, MOSQUE_PANEL_TEXT, MOSQUE_ROOMS, MOSQUE_STOPS, MOSQUE_TEXT,
+  type MosqueActivity, type MosquePanelActivity, type MosqueHallVisual, type MosqueScene,
+} from '@/src/data/mosque';
+import { useMosqueCourtyardActivities } from './useMosqueCourtyardActivities';
+import { MosqueCourtyardActivities } from './components/MosqueCourtyardActivities';
+import { MosqueStopActivities } from './components/MosqueHallActivities';
+import {
   canPreloadCourtyardInterior, courtyardInteriorByZone, DOOR_ENTRY_TIMEOUT_MS, interiorRenderers,
   isDoorInteriorReady, prefetchDoorInterior, prepareDoorEntry, prepareCourtyardInterior, type CourtyardInterior, type DoorInterior,
 } from './engine/courtyardInteriorLoader';
@@ -324,7 +332,7 @@ function WalkableCampusScene({
   const discoveryDoorAnimFrameRef = useRef<number | null>(null);
   const discoveryDoorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const [currentScene, setCurrentScene] = useState<NonNullable<WalkableCampusViewProps['initialScene']>>(initialScene);
+  const [currentScene, setCurrentScene] = useState<NonNullable<WalkableCampusViewProps['initialScene']> | MosqueScene>(initialScene);
   const [courtyardStarted, setCourtyardStarted] = useState(() => isCourtyardAssetsReady(characterId));
   const [courtyardWaitVisible, setCourtyardWaitVisible] = useState(false);
   const courtyardStarting = currentScene === 'courtyard' && !courtyardStarted &&
@@ -474,6 +482,17 @@ function WalkableCampusScene({
   const [isSmartBoardPoweringOn, setIsSmartBoardPoweringOn] = useState(false);
   const [isSmartBoardActive, setIsSmartBoardActive] = useState(false);
   const [isTeleporting, setIsTeleporting] = useState(false);
+  const mosqueActivityAnchors = useRef<Record<string, HTMLButtonElement>>({});
+  const {
+    session: mosqueActivity, open: openMosqueActivity, close: closeMosqueActivity,
+    closeTap: closeMosqueTap, startFountain: replayMosqueFountain, finishThreshold: finishMosqueThreshold,
+    count: countMosqueColumn, onPosition: updateMosqueActivityPosition, read: readMosqueActivity,
+    readStoppedFountain: readStoppedMosqueFountain,
+    fountainPreview: mosqueFountainPreview, observeTap: observeMosqueTap,
+  } = useMosqueCourtyardActivities(
+    currentScene === 'cami_avlusu' && !isTeleporting && !campus?.isProfileModalOpen,
+    campus?.state.speechEnabled ?? false,
+  );
   const doctorVisit = useDoctorVisit(
     currentScene === 'discovery_doctor' && !isTeleporting && !campus?.isProfileModalOpen,
     doctorSpeechEnabled,
@@ -1258,6 +1277,60 @@ function WalkableCampusScene({
     return () => window.removeEventListener('keydown', onLiftKeyDown, true);
   }, [liftRoom, operateRoomLift]);
 
+  const mosqueArrivalRef = useRef({ position: MOSQUE_ROOMS.cami_avlusu.spawn, direction: 'up' as CharacterDirection });
+  const [mosquePanelActivity, setMosquePanelActivity] = useState<MosquePanelActivity | null>(null);
+  const mosqueHallVisual = useRef<MosqueHallVisual | null>(null);
+  const mosqueTileCompletedRef = useRef(false);
+  const [mosqueTileCompleted, setMosqueTileCompleted] = useState(false);
+
+  const completeMosqueTile = useCallback(() => {
+    mosqueTileCompletedRef.current = true;
+    setMosqueTileCompleted(true);
+  }, []);
+
+  const updateMosqueHallVisual = useCallback((visual: MosqueHallVisual) => {
+    mosqueHallVisual.current = visual;
+  }, []);
+
+  const openMosquePanelActivity = useCallback((activity: MosquePanelActivity) => {
+    const engine = engineRef.current;
+    if (!engine || engine.getInputDisabled() || sceneTransitionTimer.current !== null || campusRef.current?.isProfileModalOpen) return;
+    engine.setInputDisabled(true);
+    mosqueHallVisual.current = activity === 'compass' ? { kind: 'compass', heading: MOSQUE_COMPASS.startingHeading } : null;
+    setMosquePanelActivity(activity);
+  }, []);
+
+  const closeMosquePanelActivity = useCallback(() => {
+    mosqueHallVisual.current = null;
+    setMosquePanelActivity(null);
+    if (sceneTransitionTimer.current === null) engineRef.current?.setInputDisabled(false);
+  }, []);
+  const enterMosqueScene = useCallback((scene: MosqueScene, fromHarim = false) => {
+    if (campusRef.current?.isProfileModalOpen) return;
+    const message = fromHarim ? MOSQUE_TEXT.returningToCourtyard
+      : scene === 'harim' ? MOSQUE_TEXT.enteringHall : MOSQUE_TEXT.entering;
+    transitionProductionCenter(message, () => {
+      mosqueHallVisual.current = null;
+      setMosquePanelActivity(null);
+      mosqueArrivalRef.current = {
+        position: fromHarim ? MOSQUE_HALL_RETURN : MOSQUE_ROOMS[scene].spawn,
+        direction: fromHarim ? 'down' : 'up',
+      };
+      setCurrentScene(scene);
+    });
+  }, [transitionProductionCenter]);
+
+  const exitMosqueToCampus = useCallback(() => {
+    if (campusRef.current?.isProfileModalOpen) return;
+    transitionProductionCenter(MOSQUE_TEXT.returningToCampus, () => {
+      mosqueTileCompletedRef.current = false;
+      setMosqueTileCompleted(false);
+      setMosquePanelActivity(null);
+      lastCourtyardPosRef.current = COURTYARD_DOORS.mosque.returnPosition;
+      setCurrentScene('courtyard');
+    });
+  }, [transitionProductionCenter]);
+
   const enterProductionCenterScene = useCallback((
     scene: ProductionCenterScene,
     position: Position,
@@ -1676,7 +1749,7 @@ function WalkableCampusScene({
 
   // Sahneye göre konfigürasyon belirleme
   const getSceneConfig = useCallback(
-    (scene: NonNullable<WalkableCampusViewProps['initialScene']>): IndoorSceneConfig => {
+    (scene: NonNullable<WalkableCampusViewProps['initialScene']> | MosqueScene): IndoorSceneConfig => {
       const room = getLiftRoom(scene);
       if (room) {
         const activityZones = room.tables.map(({ lift }) => lift.approach);
@@ -1785,6 +1858,50 @@ function WalkableCampusScene({
               ...HALL_EXIT_DOOR.zone,
               action: handleExitProductionCenter,
             },
+          ],
+        };
+      }
+
+      if (isMosqueScene(scene)) {
+        const room = MOSQUE_ROOMS[scene];
+        const passage = scene === 'cami_avlusu'
+          ? { id: 'cami-harim-giris', name: MOSQUE_TEXT.toHall, position: MOSQUE_DOORS.hall, action: () => enterMosqueScene('harim') }
+          : { id: 'harim-avlu-cikis', name: MOSQUE_TEXT.toCourtyard, position: MOSQUE_DOORS.courtyard, action: () => enterMosqueScene('cami_avlusu', true) };
+        const doors = scene === 'cami_avlusu'
+          ? [passage, { id: 'cami-kampus-cikis', name: MOSQUE_TEXT.toCampus, position: MOSQUE_DOORS.campus, action: exitMosqueToCampus }]
+          : [passage];
+        return {
+          width: room.width,
+          height: room.height,
+          playerSpawn: mosqueArrivalRef.current.position,
+          walkableArea: room.floor,
+          obstacles: room.obstacles,
+          cameraFrame: room.cameraFrame,
+          ignoreInteractionKeyRepeat: true,
+          pathClearance: 8,
+          interactiveZones: [
+            ...doors.map(({ id, name, position, action }): InteractiveZone => ({
+              ...position, id, name, prompt: name, buttonLabel: name + ' [E]', interactionKey: 'e', action,
+            })),
+            ...MOSQUE_STOPS.filter((stop) => stop.scene === scene).map(({ id, name, approach, buttonLabel }): InteractiveZone => {
+              const panelActivity = getMosquePanelActivity(id);
+              if (panelActivity) {
+                return {
+                  ...approach, id, name, prompt: name,
+                  buttonLabel: MOSQUE_PANEL_TEXT[panelActivity].title + ' [E]', interactionKey: 'e',
+                  action: () => openMosquePanelActivity(panelActivity),
+                };
+              }
+              const activity = getMosqueActivity(id);
+              if (!activity) return { ...approach, id, name, prompt: name, buttonLabel, hintOnly: true, action: () => {} };
+              const title = MOSQUE_ACTIVITY_TEXT[activity].title;
+              return {
+                ...approach, id, name, prompt: name, buttonLabel: title + ' [E]', interactionKey: 'e',
+                action: () => {
+                  if (!campusRef.current?.isProfileModalOpen && sceneTransitionTimer.current === null) openMosqueActivity(activity);
+                },
+              };
+            }),
           ],
         };
       }
@@ -2391,18 +2508,13 @@ function WalkableCampusScene({
           ...courtyardDoorZone(COURTYARD_DOORS.observatory),
           action: () => requestCourtyardEntry('observatory_classroom', handleEnterObservatoryClassroom),
         },
-        // 5. Keşif Görevleri Panosu (Görsel olarak durur - Yakında)
         {
           id: 'enter-kiosk',
           name: CAMPUS_BUILDING_NAMES.missions,
-          prompt: 'Yakında Açılacak',
+          prompt: CAMPUS_BUILDING_NAMES.missions,
+          buttonLabel: MOSQUE_TEXT.enter + ' [E]',
           ...courtyardDoorZone(COURTYARD_DOORS.mosque),
-          action: () => {
-            setUnreachableMessage(
-              'Görev panosu yakında açılacak. Şu an İngilizce Öğreniyorum sınıfı aktiftir.',
-            );
-            setTimeout(() => setUnreachableMessage(null), 3500);
-          },
+          action: () => requestCourtyardEntry('cami_avlusu', () => enterMosqueScene('cami_avlusu')),
         },
         // 6. Selçuklu Yıldız Havuzu (Meydan Dinlenme Noktası)
         {
@@ -2467,6 +2579,10 @@ function WalkableCampusScene({
       handleCompleteMoonMission,
       handleLanderEarlyHint,
       enterProductionCenterScene,
+      enterMosqueScene,
+      exitMosqueToCampus,
+      openMosqueActivity,
+      openMosquePanelActivity,
       navigate,
       resetEncounterState,
       canUseLiftRoomZones,
@@ -2527,7 +2643,7 @@ function WalkableCampusScene({
     updateCanvasSize();
 
     const spawnPos =
-      isProductionCenterScene(currentScene)
+      (isProductionCenterScene(currentScene) || isMosqueScene(currentScene))
         ? config.playerSpawn
         : currentScene === 'sultanhani_inner'
         ? SULTANHANI_INNER.playerSpawn
@@ -2596,6 +2712,9 @@ function WalkableCampusScene({
     let pressStairs: ReturnType<typeof connectPressClubStairs> | undefined;
     let nearbyLiftTable: LiftRoomTable | undefined;
     let courtyardDoor: InteractiveZone | null = null;
+    let nearbyMosqueActivity: MosqueActivity | undefined;
+    let mosquePreviewStartedAt = 0;
+    const mosqueMotion = currentScene === 'cami_avlusu' ? window.matchMedia?.('(prefers-reduced-motion: reduce)') : undefined;
     let doorPreloadTimer: number | undefined;
     let doorPreloadVersion = 0;
     const scheduleDoorPreload = (interior: DoorInterior | undefined) => {
@@ -2615,6 +2734,12 @@ function WalkableCampusScene({
       config,
       {
         onActiveZoneChange: (zone) => {
+          if (currentScene === 'cami_avlusu') {
+            const activity = zone ? getMosqueActivity(zone.id) : undefined;
+            if (activity !== nearbyMosqueActivity) mosquePreviewStartedAt = performance.now();
+            nearbyMosqueActivity = activity;
+            observeMosqueTap(activity === 'fountain');
+          }
           if (currentScene === 'courtyard') {
             courtyardDoor = zone?.walkTarget ? zone : null;
             const interior = zone ? courtyardInteriorByZone[zone.id] : undefined;
@@ -2642,7 +2767,9 @@ function WalkableCampusScene({
         onSpaceZoneChange: currentScene === 'production_press' ? setPressSpaceZone : undefined,
         onDirectionalMove: currentScene === 'production_press' ? (x, y) => pressStairs?.handleDirection(x, y) ?? false : undefined,
         onPositionChange: (pos) => {
-          if (isProductionCenterScene(currentScene)) {
+          if (currentScene === 'cami_avlusu') {
+            updateMosqueActivityPosition(pos);
+          } else if (isProductionCenterScene(currentScene)) {
             productionArrivalRef.current.position = pos;
             productionArrivalRef.current.direction = engineRef.current?.player.direction ?? productionArrivalRef.current.direction;
           } else if (currentScene === 'sultanhani_square') {
@@ -2668,6 +2795,17 @@ function WalkableCampusScene({
             renderLiftRoomBackground(ctx, liftRoom, nearbyLiftTable);
           } else if (currentScene === 'production_press') {
             renderPressClubBackground(ctx);
+          } else if (isMosqueScene(currentScene)) {
+            interiorRenderers.mosque?.renderMosqueBackground(ctx, currentScene);
+            if (currentScene === 'cami_avlusu' && (nearbyMosqueActivity === 'arcade' || readMosqueActivity()?.kind === 'arcade')) {
+              interiorRenderers.mosque?.renderMosqueArcadeStrip(ctx);
+            } else if (currentScene === 'harim') {
+              const visual = mosqueHallVisual.current;
+              if (mosqueTileCompletedRef.current) interiorRenderers.mosque?.renderCompletedMosqueTile(ctx);
+              if (visual?.kind === 'light') interiorRenderers.mosque?.renderMosqueHallLight(ctx, visual.position);
+              const player = engineRef.current?.player;
+              if (visual?.kind === 'compass' && player) interiorRenderers.mosque?.renderMosqueHallDirection(ctx, player, visual.heading);
+            }
           } else if (currentScene === 'production_center') {
             interiorRenderers.production?.renderProductionCenterBackground(ctx, currentScene);
           } else if (currentScene === 'sultanhani_inner') {
@@ -2760,6 +2898,8 @@ function WalkableCampusScene({
                 }
               }
             }
+          } else if (isMosqueScene(currentScene)) {
+            interiorRenderers.mosque?.renderMosqueStudent(ctx, currentScene, player);
           } else if (currentScene === 'production_center') {
             interiorRenderers.production?.renderProductionHallStudent(ctx, player);
           } else if (currentScene === 'production_press') {
@@ -2903,7 +3043,20 @@ function WalkableCampusScene({
           })();
         },
         onRenderForeground: (ctx) => {
-          if (currentScene === 'classroom') {
+          if (currentScene === 'cami_avlusu') {
+            const session = readMosqueActivity();
+            if (session?.kind === 'fountain' || nearbyMosqueActivity === 'fountain') {
+              const now = performance.now();
+              const fountain = session?.kind === 'fountain' ? session : readStoppedMosqueFountain();
+              interiorRenderers.mosque?.renderMosqueTap(
+                ctx, now - (fountain?.startedAt ?? mosquePreviewStartedAt),
+                fountain?.stoppedAt === undefined, now - (fountain?.stoppedAt ?? now), mosqueMotion?.matches ?? false,
+              );
+            }
+            interiorRenderers.mosque?.positionMosqueActivityControls(
+              ctx, mosqueActivityAnchors.current, careerOverlayScaleX, careerOverlayScaleY,
+            );
+          } else if (currentScene === 'classroom') {
             interiorRenderers.classroom?.renderClassroomForeground(ctx, config.width, config.height);
           } else if (currentScene === 'courtyard') {
             renderCourtyardForeground(ctx, config.width, config.height);
@@ -2930,6 +3083,8 @@ function WalkableCampusScene({
             renderLiftRoomBackground(ctx, liftRoom, nearbyLiftTable);
           } else if (currentScene === 'production_press') {
             renderPressClubBackground(ctx);
+          } else if (isMosqueScene(currentScene)) {
+            interiorRenderers.mosque?.renderMosqueBackground(ctx, currentScene);
           } else if (currentScene === 'production_center') {
             interiorRenderers.production?.renderProductionCenterBackground(ctx, currentScene);
           } else if (currentScene === 'sultanhani_inner') {
@@ -2977,6 +3132,10 @@ function WalkableCampusScene({
     );
 
     engine.player.characterId = characterIdRef.current;
+    if (isMosqueScene(currentScene)) {
+      engine.player.direction = mosqueArrivalRef.current.direction;
+      engine.player.speed = 118;
+    }
     if (isProductionCenterScene(currentScene)) {
       engine.player.direction = productionArrivalRef.current.direction;
     }
@@ -3128,6 +3287,10 @@ function WalkableCampusScene({
     openExchangeChoice,
     moveDoctorTip,
     readDoctorAnimation,
+    readMosqueActivity,
+    readStoppedMosqueFountain,
+    observeMosqueTap,
+    updateMosqueActivityPosition,
     readVetScene,
     resetEncounterState,
   ]);
@@ -3236,6 +3399,7 @@ function WalkableCampusScene({
   const liftActionLabel = activeLiftTable?.travel ? activeLiftTable.name : 'Etkinlikleri Aç';
   const liftActionHint = activeLiftTable?.travel ? `${activeLiftTable.name} için E` : 'Etkinlikleri aç için E';
   const isEncounterLocked =
+    (isMosqueScene(currentScene) && mosquePanelActivity !== null) ||
     (isPressClub && pressScreenOpen) ||
     isRoomLiftOccupied ||
     (currentScene === 'sultanhani_square' &&
@@ -3258,7 +3422,7 @@ function WalkableCampusScene({
       data-encounter-phase={encounterPhase}
       data-inner-phase={innerFlowState.stepPhase}
       data-vr-state={vrState}
-      className={(isPressClub || liftRoom?.fullBleed ? 'fixed inset-0' : 'relative') + ' w-full h-dvh bg-[var(--campus-canvas)] overflow-hidden select-none' +
+      className={(isPressClub || isMosqueScene(currentScene) || liftRoom?.fullBleed ? 'fixed inset-0' : 'relative') + ' w-full h-dvh bg-[var(--campus-canvas)] overflow-hidden select-none' +
         (isRoomLiftOccupied
           ? ' [--travel-lift-panel-height:calc(6.5rem_+_env(safe-area-inset-bottom,0px))] [--travel-lift-panel-width:clamp(8rem,22vw,11rem)]'
           : '')}
@@ -3289,7 +3453,8 @@ function WalkableCampusScene({
 
       {/* Ekran Üstü Kontroller ve İpuçları */}
       <WalkableControlsOverlay
-        activeZone={activeZone?.id === 'doctor-stethoscope' ? null : activeZone}
+        activeZone={activeZone?.id === 'doctor-stethoscope' ||
+          (activeZone && mosqueActivity && getMosqueActivity(activeZone.id) === mosqueActivity.kind) ? null : activeZone}
         courtyardDoorHintRef={courtyardDoorHintRef}
         courtyardDoorStatus={currentScene === 'courtyard' && activeZone &&
           courtyardInteriorByZone[activeZone.id] === doorFeedback?.scene ? doorFeedback?.status : undefined}
@@ -3315,7 +3480,11 @@ function WalkableCampusScene({
                     ? handleExitObservatoryClassroom
                     : currentScene === 'sultanhani_square' || currentScene === 'sultanhani_inner'
                       ? handleExitSultanhani
-                      : currentScene === 'production_center'
+                      : currentScene === 'cami_avlusu'
+                        ? exitMosqueToCampus
+                        : currentScene === 'harim'
+                          ? () => enterMosqueScene('cami_avlusu', true)
+                          : currentScene === 'production_center'
                         ? handleExitProductionCenter
                         : liftRoom && !isRoomLiftOccupied
                           ? () => handleReturnToProductionHall(liftRoom.scene)
@@ -3333,6 +3502,22 @@ function WalkableCampusScene({
           raisedAction: { label: liftActionLabel, hint: liftActionHint },
         } : undefined}
       />
+
+      {isMosqueScene(currentScene) && mosquePanelActivity && !isTeleporting && (
+        <MosqueStopActivities
+          activity={mosquePanelActivity} onLeave={closeMosquePanelActivity} onVisual={updateMosqueHallVisual}
+          tileCompleted={mosqueTileCompleted} onTileComplete={completeMosqueTile}
+          speechEnabled={campus?.state.speechEnabled ?? false}
+        />
+      )}
+
+      {currentScene === 'cami_avlusu' && !isTeleporting && !campus?.isProfileModalOpen && (mosqueActivity || mosqueFountainPreview) && (
+        <MosqueCourtyardActivities
+          session={mosqueActivity} fountainPreview={mosqueFountainPreview} anchors={mosqueActivityAnchors} onClose={closeMosqueActivity}
+          onThresholdChoice={finishMosqueThreshold} onCloseTap={closeMosqueTap}
+          onReplay={replayMosqueFountain} onCount={countMosqueColumn}
+        />
+      )}
 
       {liftRoom && roomLift.phase === 'raised' && (
         <button

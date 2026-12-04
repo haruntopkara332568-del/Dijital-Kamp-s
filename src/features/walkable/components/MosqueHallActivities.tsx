@@ -1,0 +1,408 @@
+import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
+import { ArrowUp, ChevronLeft, ChevronRight } from 'lucide-react';
+import {
+  MOSQUE_ACTIVITY_TEXT, MOSQUE_COMPASS, MOSQUE_PANEL_TEXT as text, MOSQUE_LECTERN_STORY, MOSQUE_LISTEN_DURATION_MS,
+  MOSQUE_MINBAR_SPEAKERS, MOSQUE_MINBAR_TURN_MS, mosqueShadowDivisions,
+  type MosquePanelActivity, type MosqueHallVisual, type MosqueLightPosition,
+} from '@/src/data/mosque';
+import { STUDENT_ATLAS_FRAME, STUDENT_CHARACTERS } from '@/src/data/studentCharacters';
+import { MosqueInscriptionStop, MosqueMinaretStop, MosqueTileStop } from './MosqueFinalStops';
+
+const buttonClass = 'min-h-11 rounded-xl border border-[var(--campus-border)] bg-[var(--stone-cream)] px-3 py-2 text-sm font-semibold hover:bg-[var(--seljuk-teal-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--seljuk-teal)] aria-pressed:border-[var(--seljuk-teal)] aria-pressed:bg-[var(--seljuk-teal-soft)]';
+const lightPositions = ['high', 'low'] as const;
+
+function Reflection({ children }: { children?: string }) {
+  return (
+    <div role="status" className="space-y-1 rounded-xl bg-[var(--stone-cream)] px-3 py-2">
+      {children && <p>{children}</p>}
+      <p className="font-semibold">{MOSQUE_ACTIVITY_TEXT.reflection}</p>
+    </div>
+  );
+}
+
+function Listen({ onCalm }: { onCalm: (calm: boolean) => void }) {
+  const [deadline, setDeadline] = useState<number | null>(null);
+  const [seconds, setSeconds] = useState(MOSQUE_LISTEN_DURATION_MS / 1000);
+  const counter = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    if (deadline === null) return;
+    counter.current?.focus({ preventScroll: true });
+    const timer = window.setInterval(() => {
+      const remaining = Math.max(0, Math.ceil((deadline - performance.now()) / 1000));
+      setSeconds(remaining);
+      if (remaining === 0) {
+        window.clearInterval(timer);
+        onCalm(false);
+      }
+    }, 200);
+    return () => window.clearInterval(timer);
+  }, [deadline, onCalm]);
+
+  if (deadline === null) {
+    return (
+      <div className="space-y-3">
+        <p>{text.listen.instruction}</p>
+        <button type="button" className={buttonClass} onClick={() => {
+          setDeadline(performance.now() + MOSQUE_LISTEN_DURATION_MS);
+          onCalm(true);
+        }}>{text.listen.start}</button>
+      </div>
+    );
+  }
+
+  const clock = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
+  return (
+    <div className="space-y-3">
+      <div className="relative isolate mx-auto grid h-28 w-28 place-items-center text-3xl font-semibold tabular-nums">
+        <span aria-hidden="true" className={'absolute inset-0 -z-10 rounded-full bg-[var(--seljuk-teal-soft)]' +
+          (seconds > 0 ? ' motion-safe:animate-[pulse_8s_ease-in-out_infinite]' : '')} />
+        <span ref={counter} role="timer" aria-label={text.listen.timer} tabIndex={-1}>{clock}</span>
+      </div>
+      {seconds === 0 && <Reflection>{text.listen.invitation}</Reflection>}
+    </div>
+  );
+}
+
+function Direction({ onVisual }: { onVisual: (visual: MosqueHallVisual) => void }) {
+  const [heading, setHeading] = useState(MOSQUE_COMPASS.startingHeading);
+  const [attempt, setAttempt] = useState<'try' | 'hint' | 'goal'>('try');
+  const [goal, setGoal] = useState<string | null>(null);
+  const pointer = useRef<number | null>(null);
+  const goalRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (attempt === 'goal') goalRef.current?.focus();
+  }, [attempt]);
+
+  function turn(angle: number) {
+    const normalized = (angle % 360 + 360) % 360;
+    setHeading(normalized);
+    setAttempt('try');
+    onVisual({ kind: 'compass', heading: normalized });
+  }
+
+  function pointArrow(event: PointerEvent<HTMLDivElement>) {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const dx = event.clientX - rect.left - rect.width / 2;
+    const dy = event.clientY - rect.top - rect.height / 2;
+    if (Math.hypot(dx, dy) > 8) turn(Math.atan2(dx, -dy) * 180 / Math.PI);
+  }
+
+  function check() {
+    const difference = (heading - MOSQUE_COMPASS.mihrabWallAngle + 540) % 360 - 180;
+    setAttempt(Math.abs(difference) <= MOSQUE_COMPASS.tolerance ? 'goal' : 'hint');
+  }
+
+  if (attempt === 'goal') {
+    return (
+      <div className="space-y-3">
+        <h3 ref={goalRef} tabIndex={-1} className="text-base font-bold">{text.compass.goal}</h3>
+        {goal ? <Reflection>{goal}</Reflection> : (
+          <div className="grid gap-2">
+            {text.compass.goals.map((choice) => (
+              <button key={choice} type="button" className={buttonClass + ' text-left'} onClick={() => setGoal(choice)}>{choice}</button>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      <p>{text.compass.instruction}</p>
+      <div className="flex items-center justify-center gap-3">
+        <button type="button" className={buttonClass} aria-label={text.compass.left} onClick={() => turn(heading - MOSQUE_COMPASS.step)}>
+          <ChevronLeft aria-hidden="true" className="h-5 w-5" />
+        </button>
+        <div
+          aria-hidden="true" className="relative h-28 w-28 shrink-0 touch-none rounded-full border-2 border-[var(--seljuk-teal)] bg-[var(--stone-cream)]"
+          onPointerDown={(event) => {
+            if (pointer.current !== null || event.button !== 0) return;
+            pointer.current = event.pointerId;
+            event.currentTarget.setPointerCapture(event.pointerId);
+            pointArrow(event);
+          }}
+          onPointerMove={(event) => {
+            if (pointer.current === event.pointerId) pointArrow(event);
+          }}
+          onLostPointerCapture={() => { pointer.current = null; }}
+        >
+          <div className="absolute inset-0 grid justify-items-center pt-1 font-bold" style={{ transform: 'rotate(' + MOSQUE_COMPASS.sceneNorthAngle + 'deg)' }}>
+            <span className="self-start text-xs" style={{ transform: 'rotate(' + -MOSQUE_COMPASS.sceneNorthAngle + 'deg)' }}>K</span>
+            <span className="absolute top-4 h-7 w-0.5 bg-[var(--seljuk-navy)]" />
+          </div>
+          <div className="absolute inset-0 grid justify-items-center pt-5 text-[var(--seljuk-teal)]" style={{ transform: 'rotate(' + heading + 'deg)' }}>
+            <ArrowUp className="h-9 w-9 stroke-[3]" />
+          </div>
+          <span className="absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--seljuk-navy)]" />
+        </div>
+        <button type="button" className={buttonClass} aria-label={text.compass.right} onClick={() => turn(heading + MOSQUE_COMPASS.step)}>
+          <ChevronRight aria-hidden="true" className="h-5 w-5" />
+        </button>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-xs">{text.compass.north} · {text.illustrative}</span>
+        <button type="button" className={buttonClass} onClick={check}>{text.compass.check}</button>
+      </div>
+      {attempt === 'hint' && <p role="status">{text.compass.hint}</p>}
+    </div>
+  );
+}
+
+function Light({ onVisual }: { onVisual: (visual: MosqueHallVisual) => void }) {
+  const [position, setPosition] = useState<MosqueLightPosition | null>(null);
+  const [observed, setObserved] = useState<MosqueLightPosition[]>([]);
+  const label = position === null ? text.light.prediction : text.light.explore;
+
+  function show(next: MosqueLightPosition) {
+    setPosition(next);
+    setObserved((seen) => seen.includes(next) ? seen : [...seen, next]);
+    onVisual({ kind: 'light', position: next });
+  }
+
+  return (
+    <div className="space-y-3">
+      <p className="font-semibold">{label}</p>
+      <div className="grid grid-cols-2 gap-2">
+        {lightPositions.map((light) => (
+          <button key={light} type="button" className={buttonClass}
+            aria-pressed={position === null ? undefined : position === light} onClick={() => show(light)}>{text.light[light]}</button>
+        ))}
+      </div>
+      {position !== null && (
+        <>
+          <p className="text-xs font-semibold">{text.light.measure} · {text.illustrative}</p>
+          <div className="grid gap-2">
+            {lightPositions.filter((light) => observed.includes(light)).map((light) => {
+              const divisions = mosqueShadowDivisions(light);
+              return (
+                <div key={light} className="flex flex-wrap items-center gap-x-2" aria-current={position === light ? 'true' : undefined}>
+                  <span>{text.light[light]}</span>
+                  <span aria-hidden="true" className="flex gap-px">
+                    {Array.from({ length: divisions }, (_, index) => (
+                      <span key={index} className="h-3 w-3 rounded-sm bg-[var(--seljuk-teal)]" />
+                    ))}
+                  </span>
+                  <span className="font-semibold tabular-nums">{divisions} {text.light.division}</span>
+                </div>
+              );
+            })}
+          </div>
+          {observed.length === lightPositions.length && <Reflection />}
+        </>
+      )}
+    </div>
+  );
+}
+
+
+type SpeakerId = (typeof MOSQUE_MINBAR_SPEAKERS)[number]['characterId'];
+type SpeakingTurn = { order: readonly SpeakerId[]; index: number; deadline: number };
+
+const minbarSpeakers = MOSQUE_MINBAR_SPEAKERS.map((speaker) => {
+  const avatarIndex = STUDENT_CHARACTERS.findIndex(({ id }) => id === speaker.characterId);
+  return { ...speaker, avatarIndex, name: STUDENT_CHARACTERS[avatarIndex].label };
+});
+
+function advanceSpeakingTurn(turn: SpeakingTurn, now: number): SpeakingTurn {
+  return { ...turn, index: turn.index + 1, deadline: now + MOSQUE_MINBAR_TURN_MS };
+}
+
+function Minbar() {
+  const [first, setFirst] = useState<SpeakerId | null>(null);
+  const [turn, setTurn] = useState<SpeakingTurn | null>(null);
+  const [clock, setClock] = useState<{ deadline: number; seconds: number } | null>(null);
+  const active = turn ? minbarSpeakers.find(({ characterId }) => characterId === turn.order[turn.index]) : undefined;
+  const runningTurn = active ? turn : null;
+  const deadline = runningTurn?.deadline;
+  const turnIndex = runningTurn?.index;
+  const nextSpeaker = useRef<HTMLButtonElement>(null);
+  const transfer = useRef<HTMLButtonElement>(null);
+  const choosingSecond = first !== null && turn === null;
+  const speaking = runningTurn !== null;
+
+  useEffect(() => {
+    if (choosingSecond) nextSpeaker.current?.focus({ preventScroll: true });
+    if (speaking) transfer.current?.focus({ preventScroll: true });
+  }, [choosingSecond, speaking]);
+
+  const handOff = useCallback((expectedIndex: number) => {
+    const now = performance.now();
+    setTurn((current) => current?.index === expectedIndex ? advanceSpeakingTurn(current, now) : current);
+  }, []);
+
+  useEffect(() => {
+    if (deadline === undefined || turnIndex === undefined) return;
+    const timer = window.setInterval(() => {
+      const seconds = Math.max(0, Math.ceil((deadline - performance.now()) / 1000));
+      if (seconds === 0) {
+        window.clearInterval(timer);
+        handOff(turnIndex);
+      } else {
+        setClock((previous) => previous?.deadline === deadline && previous.seconds === seconds ? previous : { deadline, seconds });
+      }
+    }, 100);
+    return () => window.clearInterval(timer);
+  }, [deadline, handOff, turnIndex]);
+
+  function chooseSpeaker(id: SpeakerId, now: number) {
+    if (turn || first === id) return;
+    if (!first) {
+      setFirst(id);
+      return;
+    }
+    const last = minbarSpeakers.find(({ characterId }) => characterId !== first && characterId !== id);
+    if (!last) return;
+    setTurn({ order: [first, id, last.characterId], index: 0, deadline: now + MOSQUE_MINBAR_TURN_MS });
+  }
+
+  if (turn && !active) return <Reflection>{text.minbar.closing}</Reflection>;
+
+  const remaining = deadline !== undefined && clock?.deadline === deadline ? clock.seconds : MOSQUE_MINBAR_TURN_MS / 1000;
+
+  return (
+    <div className="space-y-3">
+      {!turn && <p className="font-semibold" role="status">{first ? text.minbar.next : text.minbar.first}</p>}
+      <div className="grid grid-cols-3 gap-2">
+        {minbarSpeakers.map(({ avatarIndex, characterId, name }) => {
+          const place = turn ? turn.order.indexOf(characterId) + 1 : first === characterId ? 1 : 0;
+          const isCurrentSpeaker = active?.characterId === characterId;
+          const nextChoice = choosingSecond && minbarSpeakers.find((speaker) => speaker.characterId !== first)?.characterId === characterId;
+          return (
+            <button
+              key={characterId}
+              ref={nextChoice ? nextSpeaker : undefined}
+              type="button"
+              disabled={turn !== null || first === characterId}
+              onClick={() => chooseSpeaker(characterId, performance.now())}
+              className={buttonClass + ' relative grid justify-items-center gap-1 px-1 disabled:cursor-default' +
+                (isCurrentSpeaker ? ' border-[var(--seljuk-teal)] ring-2 ring-[var(--seljuk-teal)]' : '')}
+              aria-current={isCurrentSpeaker ? 'true' : undefined}
+            >
+              {place > 0 && (
+                <span className="absolute left-1 top-1 grid h-5 w-5 place-items-center rounded-full bg-[var(--seljuk-navy)] text-xs text-white">{place}</span>
+              )}
+              <span
+                aria-hidden="true"
+                className="w-9 bg-no-repeat sm:w-12"
+                style={{
+                  aspectRatio: STUDENT_ATLAS_FRAME.width / STUDENT_ATLAS_FRAME.height,
+                  backgroundImage: 'url(/assets/walkable/character-selection-preview.png)',
+                  backgroundPosition: avatarIndex * 100 / (STUDENT_CHARACTERS.length - 1) + '% top',
+                  backgroundSize: STUDENT_CHARACTERS.length * 100 + '% 100%',
+                }}
+              />
+              <span>{name}</span>
+            </button>
+          );
+        })}
+      </div>
+      {active && runningTurn && (
+        <>
+          <div role="status" className="space-y-1 rounded-xl bg-[var(--stone-cream)] p-3">
+            <p className="font-bold">{active.name} · {text.minbar.speaking}</p>
+            <p>{active.line}</p>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span role="timer" aria-label={text.minbar.timer} className="text-lg font-semibold tabular-nums">
+              0:{String(remaining).padStart(2, '0')}
+            </span>
+            <button ref={transfer} type="button" className={buttonClass} onClick={() => handOff(runningTurn.index)}>{text.minbar.handoff}</button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function Lectern() {
+  const [step, setStep] = useState(0);
+  const [choice, setChoice] = useState<(typeof MOSQUE_LECTERN_STORY)[number] | null>(null);
+  const prompt = useRef<HTMLHeadingElement>(null);
+  const choosing = step === MOSQUE_LECTERN_STORY.length;
+
+  useEffect(() => {
+    if (choosing) prompt.current?.focus({ preventScroll: true });
+  }, [choosing]);
+
+  if (choice) {
+    return (
+      <div className="space-y-3">
+        <h3 className="font-bold">{text.lectern.selected}</h3>
+        <blockquote className="border-l-2 border-[var(--seljuk-teal)] pl-3">{choice}</blockquote>
+        <Reflection />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      {choosing ? (
+        <>
+          <h3 ref={prompt} tabIndex={-1} className="font-semibold">{text.lectern.question}</h3>
+          <ul className="grid gap-2">
+            {MOSQUE_LECTERN_STORY.map((line) => (
+              <li key={line}><button className={buttonClass + ' w-full text-left'} type="button" onClick={() => setChoice(line)}>{line}</button></li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <div className="space-y-2" role="status">
+          <p className="text-xs font-semibold tabular-nums">{step + 1} / {MOSQUE_LECTERN_STORY.length}</p>
+          <p className="rounded-xl bg-[var(--stone-cream)] p-3 text-base leading-relaxed">{MOSQUE_LECTERN_STORY[step]}</p>
+        </div>
+      )}
+      <div className="flex flex-wrap justify-between gap-2">
+        <button type="button" disabled={step === 0} className={buttonClass + ' disabled:opacity-50'} onClick={() => setStep((index) => Math.max(0, index - 1))}>{text.lectern.previous}</button>
+        {!choosing && (
+          <button type="button" className={buttonClass} onClick={() => setStep((index) => Math.min(MOSQUE_LECTERN_STORY.length, index + 1))}>{text.lectern.next}</button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function MosqueStopActivities({ activity, onLeave, onVisual, tileCompleted, onTileComplete, speechEnabled }: {
+  activity: MosquePanelActivity;
+  onLeave: () => void;
+  onVisual: (visual: MosqueHallVisual) => void;
+  tileCompleted: boolean;
+  onTileComplete: () => void;
+  speechEnabled: boolean;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
+  const [calm, setCalm] = useState(false);
+  const centered = activity === 'listen';
+  useEffect(() => {
+    const element = dialog.current;
+    if (!element) return;
+    element.showModal();
+    title.current?.focus({ preventScroll: true });
+    return () => element.close();
+  }, []);
+
+  return (
+    <dialog
+      ref={dialog} aria-labelledby="mosque-hall-title"
+      onCancel={(event) => { event.preventDefault(); onLeave(); }}
+      className={'fixed w-[min(22rem,calc(100%-1.5rem))] max-w-none overflow-y-auto rounded-2xl border border-[var(--campus-border)] bg-[var(--campus-surface)] p-4 text-sm text-[var(--seljuk-navy)] shadow-xl motion-safe:backdrop:transition-colors motion-safe:backdrop:duration-1000' +
+        (calm ? ' backdrop:bg-[#0d2528]/45' : ' backdrop:bg-transparent') +
+        (centered ? ' inset-0 m-auto max-h-[calc(100dvh-2rem)]' : ' inset-auto right-3 top-[max(3.75rem,env(safe-area-inset-top))] m-0 max-h-[calc(100dvh-max(3.75rem,env(safe-area-inset-top))-1rem)] sm:right-5')}
+    >
+      <header className="mb-3 flex items-center justify-between gap-3">
+        <h2 ref={title} id="mosque-hall-title" tabIndex={-1} className="text-base font-bold">{text[activity].title}</h2>
+        <button type="button" className={buttonClass} onClick={onLeave}>{text.leave}</button>
+      </header>
+      {activity === 'listen' && <Listen onCalm={setCalm} />}
+      {activity === 'compass' && <Direction onVisual={onVisual} />}
+      {activity === 'minbar' && <Minbar />}
+      {activity === 'lectern' && <Lectern />}
+      {activity === 'light' && <Light onVisual={onVisual} />}
+      {activity === 'tile' && <MosqueTileStop completed={tileCompleted} onComplete={onTileComplete} />}
+      {activity === 'inscription' && <MosqueInscriptionStop />}
+      {activity === 'minaret' && <MosqueMinaretStop speechEnabled={speechEnabled} />}
+    </dialog>
+  );
+}

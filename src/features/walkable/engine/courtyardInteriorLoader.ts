@@ -10,13 +10,14 @@ import {
   preloadSultanhaniAssets, preloadWalkableImages,
 } from './assetLoader';
 
-export type CourtyardInterior = 'classroom' | 'discovery_classroom' | 'production_center' | 'observatory_classroom';
+export type CourtyardInterior = 'classroom' | 'discovery_classroom' | 'production_center' | 'observatory_classroom' | 'cami_avlusu';
 
 export const courtyardInteriorByZone: Partial<Record<string, CourtyardInterior>> = {
   'enter-english': 'classroom',
   'enter-discovery': 'discovery_classroom',
   'enter-library': 'production_center',
   'enter-journey': 'observatory_classroom',
+  'enter-kiosk': 'cami_avlusu',
 };
 
 export const interiorRenderers: {
@@ -24,6 +25,7 @@ export const interiorRenderers: {
   discovery?: typeof import('./discoveryClassroomSceneRenderer');
   production?: typeof import('./productionCenterSceneRenderer');
   observatory?: typeof import('./observatoryClassroomSceneRenderer');
+  mosque?: typeof import('./mosqueSceneRenderer');
   observatoryConfig?: typeof import('@/src/data/observatoryClassroomConfig');
 } = {};
 
@@ -38,6 +40,9 @@ const loadRenderers: Record<CourtyardInterior, () => Promise<void>> = {
   },
   production_center: async () => {
     interiorRenderers.production = await import('./productionCenterSceneRenderer');
+  },
+  cami_avlusu: async () => {
+    interiorRenderers.mosque = await import('./mosqueSceneRenderer');
   },
   observatory_classroom: async () => {
     [interiorRenderers.observatory, interiorRenderers.observatoryConfig] = await Promise.all([
@@ -82,6 +87,10 @@ const imageGroups: Record<DoorInterior, { load: () => Promise<void>; ready: () =
       isWalkableImageReady(interiorRenderers.discovery.DISCOVERY_ROOM_ASSET_URL)) && isSultanhaniAssetsReady(),
   },
   observatory_classroom: { load: preloadObservatoryAssets, ready: isObservatoryAssetsReady },
+  cami_avlusu: {
+    load: () => interiorRenderers.mosque!.preloadMosqueAssets(),
+    ready: () => interiorRenderers.mosque?.areMosqueAssetsReady() ?? false,
+  },
 };
 
 const rendererReady = new Set<CourtyardInterior>();
@@ -168,7 +177,10 @@ export async function prepareDoorEntry(
       new Promise<void>((resolve) => { timeout = setTimeout(resolve, DOOR_ENTRY_TIMEOUT_MS); }),
     ]);
     // Renderers and scene geometry must exist even when the image deadline expires.
-    if (needsRenderer(scene) && !rendererReady.has(scene)) throw new Error('Bina sahnesi yüklenemedi.');
+    if ((needsRenderer(scene) && !rendererReady.has(scene)) ||
+        (scene === 'cami_avlusu' && waitForImages && !isDoorInteriorReady(scene))) {
+      throw new Error('Bina sahnesi yüklenemedi.');
+    }
   } finally {
     waiting = false;
     clearTimeout(timeout);

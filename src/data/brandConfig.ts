@@ -23,7 +23,7 @@ export const CAMPUS_BUILDING_NAMES = {
   /** Kitap ve hikâye binası */
   library: 'Keşif ve Üretim Merkezi',
   observatory: 'Yerden Göklere',
-  missions: 'Kızıl Minare Camii',
+  missions: 'Kızıl Minareli Cami',
 } as const;
 
 export const CAMPUS_INSCRIPTION_NAMES = {

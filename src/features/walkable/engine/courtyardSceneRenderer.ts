@@ -47,7 +47,7 @@ const COURTYARD_PATHS: readonly CourtyardPath[] = [
   { id: 'kitap-ve-hikaye-dunyasi', x: 700, y: 270, sign: { lines: COURTYARD_LIBRARY_LABEL, side: 1, setback: 0 } },
   { id: 'ingilizce-dunyasi', x: 960, y: 340, sign: { lines: CAMPUS_BUILDING_NAMES.english.split(' '), side: 1, setback: 10 } },
   { id: 'kampus-yolculugum', x: 340, y: 640, sign: { lines: [CAMPUS_BUILDING_NAMES.observatory], side: -1, setback: 16 } },
-  { id: 'gorev-panosu', x: 980, y: 640, sign: { lines: ['Kızıl Minareli', 'Camii'], side: -1, setback: 30 } },
+  { id: 'gorev-panosu', x: 980, y: 640, sign: { lines: CAMPUS_BUILDING_NAMES.missions.split(/ (?=\S+$)/), side: -1, setback: 30 } },
   { id: 'exit-gate', x: 700, y: 860 },
 ];
 

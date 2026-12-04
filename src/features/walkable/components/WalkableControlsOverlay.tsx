@@ -16,6 +16,7 @@ import {
 import { useOptionalCampus } from '@/src/app/CampusProviders';
 import { FullscreenButton } from '@/src/components/FullscreenButton';
 import { CAMPUS_BUILDING_NAMES } from '@/src/data/brandConfig';
+import { isMosqueScene, MOSQUE_ROOMS, MOSQUE_TEXT, type MosqueScene } from '@/src/data/mosque';
 import { SINIF_SECIMI_ACIK } from '@/src/data/gradeSelectionConfig';
 import { getLiftRoom, type RoomLiftState } from '@/src/data/liftRooms';
 import {
@@ -52,7 +53,8 @@ interface WalkableControlsOverlayProps {
     | 'observatory_classroom'
     | 'sultanhani_square'
     | 'sultanhani_inner'
-    | ProductionCenterScene;
+    | ProductionCenterScene
+    | MosqueScene;
   isEncounterLocked?: boolean;
   roomLift?: {
     phase: RoomLiftState['phase'];
@@ -93,6 +95,9 @@ export function WalkableControlsOverlay({
 
   const [guideMapOpen, setGuideMapOpen] = useState(false);
   const isProductionScene = isProductionCenterScene(currentScene);
+  const inMosque = isMosqueScene(currentScene);
+  const returnLabel = currentScene === 'cami_avlusu' ? MOSQUE_TEXT.toCampus
+    : isProductionScene && currentScene !== 'production_center' ? 'Salona Dön' : MOSQUE_TEXT.toCourtyard;
   const hasLiftRoom = Boolean(getLiftRoom(currentScene));
   const liftAtBottom = roomLift?.phase === 'seated';
   const liftAtTop = roomLift?.phase === 'raised';
@@ -129,7 +134,9 @@ export function WalkableControlsOverlay({
           (isProductionScene ? ' [@media(orientation:landscape)_and_(max-height:360px)]:sr-only' : '')}>
           <Sparkles className="w-4 h-4 text-[var(--seljuk-teal)] shrink-0" aria-hidden="true" />
           <span className="text-xs sm:text-sm font-bold text-[var(--seljuk-navy)]">
-            {isProductionScene
+            {inMosque
+              ? CAMPUS_BUILDING_NAMES.missions + ' — ' + MOSQUE_ROOMS[currentScene].name
+              : isProductionScene
               ? currentScene === 'production_center' ? PRODUCTION_CENTER_TITLE : PRODUCTION_ROOMS[currentScene].name
               : currentScene === 'discovery_pilot' ? 'Pilot · Gökyüzünde İlk Görevim' : currentScene === 'discovery_architect' ? 'Mimar · Köşkü Tamamla' : currentScene === 'discovery_firefighter' ? 'İtfaiyeci · İtfaiye İstasyonu' : currentScene === 'courtyard'
               ? 'Yürünebilir Kampüs Avlusu'
@@ -229,16 +236,16 @@ export function WalkableControlsOverlay({
           {/* Sınıf, salon ve odalardaki mevcut çıkış eylemlerinin kısayolu */}
           {(currentScene === 'classroom' ||
             currentScene === 'discovery_classroom' ||
-            currentScene === 'observatory_classroom' || isProductionScene) && onExitClassroom && (
+            currentScene === 'observatory_classroom' || isProductionScene || inMosque) && onExitClassroom && (
             <button
               type="button"
               onClick={onExitClassroom}
               className={'min-h-[44px] px-3.5 py-1.5 rounded-lg bg-[var(--stone-cream)] hover:bg-[var(--campus-surface-muted)] text-[var(--seljuk-navy)] border border-[var(--campus-border)] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs' +
                 (isProductionScene ? ' [@media(orientation:landscape)_and_(max-height:360px)]:fixed [@media(orientation:landscape)_and_(max-height:360px)]:right-3 [@media(orientation:landscape)_and_(max-height:360px)]:top-3' : '')}
-              aria-label={isProductionScene && currentScene !== 'production_center' ? 'Salona dön' : 'Avluya dön'}
+              aria-label={inMosque ? returnLabel : isProductionScene && currentScene !== 'production_center' ? 'Salona dön' : 'Avluya dön'}
             >
               <DoorOpen className="w-4 h-4 text-[var(--seljuk-teal)]" aria-hidden="true" />
-              <span>{isProductionScene && currentScene !== 'production_center' ? 'Salona Dön' : 'Avluya Dön'}</span>
+              <span>{returnLabel}</span>
             </button>
           )}
 
@@ -370,7 +377,9 @@ export function WalkableControlsOverlay({
           <div
             key={zone.id}
             ref={zone.walkTarget ? courtyardDoorHintRef : undefined}
-            className={'pointer-events-auto animate-pulse flex flex-col items-center gap-2 bg-[var(--campus-surface)]/95 backdrop-blur-md px-5 py-3 rounded-2xl border-2 border-[var(--seljuk-teal)] shadow-xl text-center' +
+            role={inMosque && zone.hintOnly ? 'status' : undefined}
+            className={'pointer-events-auto flex flex-col items-center gap-2 bg-[var(--campus-surface)]/95 backdrop-blur-md px-5 py-3 rounded-2xl border-2 border-[var(--seljuk-teal)] shadow-xl text-center' +
+              (inMosque ? '' : ' animate-pulse') +
               (zone.walkTarget ? ' absolute left-1/2 top-1/2 w-max max-w-[min(15rem,calc(100%-1.5rem))] -translate-x-1/2' : '')}
           >
             <p id={`walkable-zone-prompt-${zone.id}`} className="text-xs sm:text-sm font-bold text-[var(--seljuk-navy)]">
@@ -379,9 +388,9 @@ export function WalkableControlsOverlay({
             {!zone.hintOnly && (
               <button
                 type="button"
-                aria-describedby={hasLiftRoom && zone.interactionKey === 'e'
+                aria-describedby={(hasLiftRoom || inMosque) && zone.interactionKey === 'e'
                   ? `walkable-zone-prompt-${zone.id}` : undefined}
-                aria-keyshortcuts={hasLiftRoom && zone.interactionKey === 'e' ? 'E' : undefined}
+                aria-keyshortcuts={(hasLiftRoom || inMosque) && zone.interactionKey === 'e' ? 'E' : undefined}
                 disabled={Boolean(zone.walkTarget && (courtyardDoorStatus === 'pending' || courtyardDoorStatus === 'loading'))}
                 onClick={zone === spaceZone ? onTriggerSpace : onTriggerInteraction}
                 onKeyDown={zone.interactionKey === 'e' ? (event) => {

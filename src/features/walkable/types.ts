@@ -58,9 +58,10 @@ export interface WalkableSceneConfig {
   /** Saat yönündeki dışbükey yürüyüş alanı. Karakterin çarpışma kutusu bütünüyle içeride kalır. */
   walkableArea?: readonly Position[];
   /** Önemli oda öğelerini aynı oranda gösteren kamera kadrajı. */
-  cameraFrame?: BoundingBox & { fit?: 'cover' };
+  cameraFrame?: BoundingBox & { fit?: 'cover'; coverAnchorY?: number };
   interactiveZones: InteractiveZone[];
   ignoreInteractionKeyRepeat?: boolean;
+  pathClearance?: number;
   npc?: Omit<SceneNpcConfig, 'scene'> & { scene: SceneNpcConfig['scene'] | 'discovery_vet' | 'discovery_pilot' };
   npcInitialDirection?: CharacterDirection;
   npcFollowsPlayer?: boolean;
