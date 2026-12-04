@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Link, useLocation } from 'react-router';
-import { isProductionTravelState, PRODUCTION_TRAVEL_STATE } from '@/src/data/productionCenter';
-import { ArrowLeft, ArrowRight, Play, Volume2 } from 'lucide-react';
+import { isProductionTravelState, PRODUCTION_TRAVEL_STATE, ROTA_AKSARAY_URL } from '@/src/data/productionCenter';
+import { ArrowLeft, ArrowRight, ExternalLink, Play, Volume2 } from 'lucide-react';
 import { getCampusAreaById } from '@/src/data/campusAreas';
 import { CAMPUS_BUILDING_NAMES } from '@/src/data/brandConfig';
 import { MISSIONS, getActiveMissions, getMissionById } from '@/src/data/missions';
@@ -11,6 +11,40 @@ import { CampusTopBar } from '@/src/components/CampusTopBar';
 import { DoorIllustrationSvg } from '@/src/components/svg/DoorIllustrationSvg';
 import { CampusBuildingSvg } from '@/src/components/svg/CampusBuildingSvg';
 
+function subscribeToNetworkStatus(onChange: () => void) {
+  window.addEventListener('online', onChange);
+  window.addEventListener('offline', onChange);
+  return () => {
+    window.removeEventListener('online', onChange);
+    window.removeEventListener('offline', onChange);
+  };
+}
+
+const isOnline = () => navigator.onLine;
+
+function TravelPlannerFrame() {
+  const online = useSyncExternalStore(subscribeToNetworkStatus, isOnline);
+
+  return (
+    <>
+      <p id="rota-aksaray-frame-help" role="status" className="px-3 pb-2 text-sm text-[var(--campus-ink-muted)] sm:px-5">
+        {online
+          ? 'Rota Aksaray görünmüyorsa bağlantını kontrol et veya kulübe dön.'
+          : 'İnternet bağlantısı yok. Bağlantını kontrol et veya kulübe dön.'}
+      </p>
+      <iframe
+        title="Rota Aksaray"
+        aria-describedby="rota-aksaray-frame-help"
+        src={ROTA_AKSARAY_URL}
+        sandbox="allow-scripts allow-same-origin allow-forms"
+        allow="camera 'none'; microphone 'none'; geolocation 'none'; fullscreen 'none'"
+        referrerPolicy="no-referrer"
+        className="block min-h-[60dvh] w-full flex-1 border-0 bg-[var(--campus-surface)]"
+      />
+    </>
+  );
+}
+
 interface LearningAreaViewProps {
   areaId: string;
 }
@@ -18,6 +52,7 @@ interface LearningAreaViewProps {
 export function LearningAreaView({ areaId }: LearningAreaViewProps) {
   const { state: locationState } = useLocation();
   const enteredFromProductionCenter = areaId === 'gezi-ve-kesif' && isProductionTravelState(locationState);
+  const isTravelPlanning = enteredFromProductionCenter && locationState?.travelMode === 'planla';
   const { activeGradeProfile, getLatestUnfinishedMission, isProfileModalOpen } = useCampus();
   const area = getCampusAreaById(areaId);
   const activeMissions = getActiveMissions();
@@ -61,6 +96,44 @@ export function LearningAreaView({ areaId }: LearningAreaViewProps) {
     );
   }
 
+  const returnLink = (
+    <Link
+      to="/"
+      state={enteredFromProductionCenter ? PRODUCTION_TRAVEL_STATE : undefined}
+      ref={enteredFromProductionCenter ? clubReturnRef : undefined}
+      aria-keyshortcuts={enteredFromProductionCenter ? 'E' : undefined}
+      className="min-h-[44px] px-3.5 py-2 rounded-lg border border-[var(--campus-border)] bg-[var(--campus-surface)] hover:bg-[var(--campus-surface-muted)] text-xs font-semibold text-[var(--seljuk-navy)] inline-flex items-center gap-2 transition-colors"
+    >
+      <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+      <span>{isTravelPlanning ? 'Kulübe dön' : enteredFromProductionCenter ? 'Masadan Çık' : 'Kampüs Avlusuna Dön'}</span>
+      {enteredFromProductionCenter && <kbd className="rounded bg-[var(--seljuk-teal)] px-1.5 py-0.5 text-white">E</kbd>}
+    </Link>
+  );
+
+  if (isTravelPlanning) {
+    return (
+      <div className="flex min-h-dvh flex-col">
+        <CampusTopBar />
+        <main className="flex min-w-0 flex-1 flex-col bg-[var(--campus-canvas)]">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-3 py-2 sm:px-5">
+            {returnLink}
+            <h1 className="text-base font-bold text-[var(--seljuk-navy)] sm:text-xl">Geziyi Planla</h1>
+            <a
+              href={ROTA_AKSARAY_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center gap-2 px-2 text-xs font-semibold text-[var(--seljuk-teal)] underline"
+            >
+              Rota Aksaray’ı yeni sekmede aç
+              <ExternalLink className="h-4 w-4" aria-hidden="true" />
+            </a>
+          </div>
+          <TravelPlannerFrame />
+        </main>
+      </div>
+    );
+  }
+
   const isPrimary = activeGradeProfile.tier === 'ilkokul';
 
   const handleSpeak = async (text: string) => {
@@ -77,17 +150,7 @@ export function LearningAreaView({ areaId }: LearningAreaViewProps) {
 
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
         <div className="flex items-center justify-between gap-4">
-          <Link
-            to="/"
-            state={enteredFromProductionCenter ? PRODUCTION_TRAVEL_STATE : undefined}
-            ref={enteredFromProductionCenter ? clubReturnRef : undefined}
-            aria-keyshortcuts={enteredFromProductionCenter ? 'E' : undefined}
-            className="min-h-[44px] px-3.5 py-2 rounded-lg border border-[var(--campus-border)] bg-[var(--campus-surface)] hover:bg-[var(--campus-surface-muted)] text-xs font-semibold text-[var(--seljuk-navy)] inline-flex items-center gap-2 transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-            <span>{enteredFromProductionCenter ? 'Masadan Çık' : 'Kampüs Avlusuna Dön'}</span>
-            {enteredFromProductionCenter && <kbd className="rounded bg-[var(--seljuk-teal)] px-1.5 py-0.5 text-white">E</kbd>}
-          </Link>
+          {returnLink}
 
           <span className="text-xs font-semibold text-[var(--campus-ink-muted)] tabular-nums">
             {activeGradeProfile.label} · {area.type === 'learning-area' ? 'Öğrenme Alanı' : 'Kampüs İşlevi'}

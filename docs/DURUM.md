@@ -1,3 +1,13 @@
+# Proje Durum Raporu — 4 Aralık 2026
+
+## Geziyi Planla · Rota Aksaray
+
+- Gezi ve Keşif Kulübündeki “Geziyi Planla” masası, canlı Rota Aksaray uygulamasını kampüs içinde açar. “Kulübe dön” ile kulübe dönülür. Gerekirse Rota Aksaray ayrı sekmede açılabilir.
+- Çerçeve yalnızca planlama masasından açılır. “Gezi Yap” ve doğrudan ziyaret edilen Gezi ve Keşif alanı mevcut kültürel miras içeriğini gösterir.
+- TypeScript ve üretim derlemesi geçti. Vitest 244/244, hedefli Playwright 2/2. Masaüstü ve 390 px mobil Chromium’da canlı rota sihirbazı açıldı, başlangıç noktası seçildi ve kulübe dönüldü. [Test ayrıntıları](TEST_RAPORU.md)
+
+---
+
 # Proje Durum Raporu — 3 Aralık 2026
 
 ## Güncel davranış ve test kapsamı

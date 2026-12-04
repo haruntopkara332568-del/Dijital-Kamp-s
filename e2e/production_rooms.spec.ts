@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { COURTYARD_DOORS } from '../src/data/courtyardDoors';
 import { LIFT_ROOMS } from '../src/data/liftRooms';
-import { PRODUCTION_ROOMS } from '../src/data/productionCenter';
+import { PRODUCTION_ROOMS, ROTA_AKSARAY_URL } from '../src/data/productionCenter';
 import { finishWalkableEntry, setWalkablePosition } from './walkableEntry';
 
 async function enterRoom(page: Page, room: 'production_travel' | 'production_workshop') {
@@ -19,6 +19,10 @@ async function enterRoom(page: Page, room: 'production_travel' | 'production_wor
 }
 
 test('Gezi masaları ayrı kiplerle açılır ve iki geri dönüş yolu kulübe döner', async ({ page }) => {
+  await page.route(ROTA_AKSARAY_URL, (route) => route.fulfill({
+    contentType: 'text/html; charset=utf-8',
+    body: '<main><h1>Rota Aksaray örnek yanıtı</h1></main>',
+  }));
   await enterRoom(page, 'production_travel');
   for (const [index, table] of LIFT_ROOMS.production_travel.tables.entries()) {
     await setWalkablePosition(page, table.lift.approach);
@@ -32,8 +36,17 @@ test('Gezi masaları ayrı kiplerle açılır ve iki geri dönüş yolu kulübe 
     await expect(page).toHaveURL(/\/alan\/gezi-ve-kesif$/);
     const state = await page.evaluate(() => window.history.state?.usr);
     expect(state).toMatchObject({ fromProductionTravelRoom: true, travelMode: index === 0 ? 'planla' : 'yap' });
-    if (index === 0) await page.goBack();
-    else await page.getByRole('link', { name: /Masadan Çık/ }).click();
+    const planner = page.locator('iframe[title="Rota Aksaray"]');
+    if (table.travel?.mode === 'planla') {
+      await expect(planner).toHaveAttribute('src', ROTA_AKSARAY_URL);
+      await expect(planner.contentFrame().getByRole('heading', { name: 'Rota Aksaray örnek yanıtı' })).toBeVisible();
+      await expect(page.getByRole('link', { name: /Kulübe dön/ })).toBeVisible();
+      await page.goBack();
+    } else {
+      await expect(planner).toHaveCount(0);
+      await expect(page.getByRole('heading', { name: 'Aksaray Kültürel Miras Durakları' })).toBeVisible();
+      await page.getByRole('link', { name: /Masadan Çık/ }).click();
+    }
     await expect(page.locator('[data-scene="production_travel"]')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Salona dön', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Koltuğa otur [E]', exact: true })).toHaveCount(0);
