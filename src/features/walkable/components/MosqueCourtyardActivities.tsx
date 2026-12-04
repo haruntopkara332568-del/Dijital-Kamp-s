@@ -61,7 +61,7 @@ export function MosqueCourtyardActivities({
 
   const fountain = kind === 'fountain' ? session : fountainPreview;
   const tap = fountain && fountain.stoppedAt === undefined && (
-    <button ref={(element) => bindAnchor('tap', element)} type="button" className={spotStyle} aria-label={text.fountain.closeTap} onClick={onCloseTap}>
+    <button ref={(element) => bindAnchor('tap', element)} type="button" className={spotStyle + (kind === 'fountain' ? ' max-sm:z-30' : '')} aria-label={text.fountain.closeTap} onClick={onCloseTap}>
       <Droplet aria-hidden="true" className="h-4 w-4" />
     </button>
   );
