@@ -4,6 +4,7 @@ export const PRODUCTION_CENTER_TITLE = 'Keşif ve Üretim Merkezi';
 export const PRODUCTION_CENTER_FRIEZE = 'Keşfet, Öğren, Üret, Paylaş';
 export const PRODUCTION_ROOM_PENDING = 'Bu alan hazırlanıyor.';
 export const PRODUCTION_TRAVEL_ROUTE = '/alan/gezi-ve-kesif';
+export const ROTA_AKSARAY_URL = 'https://okul-disi-ogrenme-ortamlari.vercel.app/';
 export const PRODUCTION_TRAVEL_STATE = { fromProductionTravelRoom: true } as const;
 
 export const PRODUCTION_CENTER = {

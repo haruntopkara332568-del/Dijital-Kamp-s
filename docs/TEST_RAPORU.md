@@ -1,5 +1,16 @@
 # Test ve Kalite Güvence Raporu — 4 Aralık 2026
 
+## Geziyi Planla · Rota Aksaray
+
+- **Canlı HTTP başlıkları.** `curl -sI` ile Rota Aksaray ve kampüs yayın adresleri `200 OK` döndürdü. Rota Aksaray yanıtı `Content-Security-Policy: frame-ancestors 'self' http://localhost:* https://dijital-kamp-s.vercel.app` içeriyor. `X-Frame-Options` başlığı yok.
+- **Canlı tarayıcı.** Kampüsün yerel üretim derlemesi üzerinden masaüstü Chromium (1366 × 900) ve mobil emülasyonda (390 × 844) kulübe girildi, “Geziyi Planla” masasından gerçek Rota Aksaray açıldı, sihirbazda Aksaray Müzesi başlangıç noktası seçildi ve kulübe dönüldü. Çerçeve isteği masa seçilince gönderildi ve `Referer` içermedi.
+- **Hedefli Playwright.** Ayrı masa kipleri, planlama çerçevesinin açılması ve iki geri dönüş yolu masaüstü ve mobil Chromium’da toplam 2/2 geçti. Bu senaryoda dış uygulama yanıtı sabit test verisiyle karşılandı. [Gezi masaları senaryosu](../e2e/production_rooms.spec.ts)
+- **Proje kontrolleri.** `npm run typecheck` ve `npm run build` geçti. `npm run test` kapsamında 17 dosyada 244 test geçti. Genel `npm run lint` 19 hata ve 1 uyarı ile kapandı. Değiştirilen kod ve test dosyalarının lint kontrolü 0 hata ve 0 uyarıyla geçti.
+
+---
+
+# Test ve Kalite Güvence Raporu — 4 Aralık 2026
+
 ## Kızıl Minareli Cami · Adım 7b
 
 - **`npm run typecheck`** geçti. Çıkış kodu 0.
