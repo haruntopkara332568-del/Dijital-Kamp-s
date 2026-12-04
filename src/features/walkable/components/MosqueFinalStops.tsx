@@ -11,7 +11,8 @@ const tileChoices = MOSQUE_TILE_PIECES.map((piece) => ({ piece, image: mosqueTil
 const listeningPoints = ['near', 'far'] as const;
 const messageChoices = ['clear', 'winding'] as const;
 
-function Reflection() {
+function Reflection({ onComplete }: { onComplete?: () => void }) {
+  useEffect(() => { onComplete?.(); }, [onComplete]);
   return <p role="status" className="rounded-xl bg-[var(--stone-cream)] p-3 font-semibold">{MOSQUE_ACTIVITY_TEXT.reflection}</p>;
 }
 
@@ -61,7 +62,7 @@ export function MosqueTileStop({ completed, onComplete }: { completed: boolean; 
   );
 }
 
-export function MosqueInscriptionStop() {
+export function MosqueInscriptionStop({ onComplete }: { onComplete: () => void }) {
   const [draft, setDraft] = useState('');
   const [sentence, setSentence] = useState<string | null>(null);
   const inputId = useId();
@@ -101,7 +102,7 @@ export function MosqueInscriptionStop() {
             <h3 className="font-bold">{text.inscription.personal}</h3>
             <p className="whitespace-pre-wrap break-words">{sentence}</p>
           </section>
-          <Reflection />
+          <Reflection onComplete={onComplete} />
         </>
       )}
     </div>
@@ -195,7 +196,7 @@ function ListeningSchematic({ point }: { point: MosqueListeningPoint }) {
   );
 }
 
-export function MosqueMinaretStop({ speechEnabled }: { speechEnabled: boolean }) {
+export function MosqueMinaretStop({ speechEnabled, onComplete }: { speechEnabled: boolean; onComplete: () => void }) {
   const [point, setPoint] = useState<MosqueListeningPoint>('near');
   const [listened, setListened] = useState<MosqueListeningPoint[]>([]);
   const [message, setMessage] = useState<MosqueMinaretMessage | null>(null);
@@ -240,7 +241,7 @@ export function MosqueMinaretStop({ speechEnabled }: { speechEnabled: boolean })
             <>
               <SignalMeter label={text.minaret.delivery} strength={mosqueSoundStrength('far') * MOSQUE_MINARET.messages[delivery].clarity} />
               <p role="status">{delivery === 'clear' ? text.minaret.clearer : text.minaret.weaker}</p>
-              <Reflection />
+              <Reflection onComplete={onComplete} />
             </>
           )}
         </div>

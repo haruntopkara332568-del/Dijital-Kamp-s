@@ -11,7 +11,10 @@ import { MosqueInscriptionStop, MosqueMinaretStop, MosqueTileStop } from './Mosq
 const buttonClass = 'min-h-11 rounded-xl border border-[var(--campus-border)] bg-[var(--stone-cream)] px-3 py-2 text-sm font-semibold hover:bg-[var(--seljuk-teal-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--seljuk-teal)] aria-pressed:border-[var(--seljuk-teal)] aria-pressed:bg-[var(--seljuk-teal-soft)]';
 const lightPositions = ['high', 'low'] as const;
 
-function Reflection({ children }: { children?: string }) {
+type CompletionProps = { onComplete: () => void };
+
+function Reflection({ children, onComplete }: CompletionProps & { children?: string }) {
+  useEffect(onComplete, [onComplete]);
   return (
     <div role="status" className="space-y-1 rounded-xl bg-[var(--stone-cream)] px-3 py-2">
       {children && <p>{children}</p>}
@@ -20,7 +23,7 @@ function Reflection({ children }: { children?: string }) {
   );
 }
 
-function Listen({ onCalm }: { onCalm: (calm: boolean) => void }) {
+function Listen({ onCalm, onComplete }: CompletionProps & { onCalm: (calm: boolean) => void }) {
   const [deadline, setDeadline] = useState<number | null>(null);
   const [seconds, setSeconds] = useState(MOSQUE_LISTEN_DURATION_MS / 1000);
   const counter = useRef<HTMLSpanElement>(null);
@@ -59,12 +62,12 @@ function Listen({ onCalm }: { onCalm: (calm: boolean) => void }) {
           (seconds > 0 ? ' motion-safe:animate-[pulse_8s_ease-in-out_infinite]' : '')} />
         <span ref={counter} role="timer" aria-label={text.listen.timer} tabIndex={-1}>{clock}</span>
       </div>
-      {seconds === 0 && <Reflection>{text.listen.invitation}</Reflection>}
+      {seconds === 0 && <Reflection onComplete={onComplete}>{text.listen.invitation}</Reflection>}
     </div>
   );
 }
 
-function Direction({ onVisual }: { onVisual: (visual: MosqueHallVisual) => void }) {
+function Direction({ onVisual, onComplete }: CompletionProps & { onVisual: (visual: MosqueHallVisual) => void }) {
   const [heading, setHeading] = useState(MOSQUE_COMPASS.startingHeading);
   const [attempt, setAttempt] = useState<'try' | 'hint' | 'goal'>('try');
   const [goal, setGoal] = useState<string | null>(null);
@@ -97,7 +100,7 @@ function Direction({ onVisual }: { onVisual: (visual: MosqueHallVisual) => void 
     return (
       <div className="space-y-3">
         <h3 ref={goalRef} tabIndex={-1} className="text-base font-bold">{text.compass.goal}</h3>
-        {goal ? <Reflection>{goal}</Reflection> : (
+        {goal ? <Reflection onComplete={onComplete}>{goal}</Reflection> : (
           <div className="grid gap-2">
             {text.compass.goals.map((choice) => (
               <button key={choice} type="button" className={buttonClass + ' text-left'} onClick={() => setGoal(choice)}>{choice}</button>
@@ -150,7 +153,7 @@ function Direction({ onVisual }: { onVisual: (visual: MosqueHallVisual) => void 
   );
 }
 
-function Light({ onVisual }: { onVisual: (visual: MosqueHallVisual) => void }) {
+function Light({ onVisual, onComplete }: CompletionProps & { onVisual: (visual: MosqueHallVisual) => void }) {
   const [position, setPosition] = useState<MosqueLightPosition | null>(null);
   const [observed, setObserved] = useState<MosqueLightPosition[]>([]);
   const label = position === null ? text.light.prediction : text.light.explore;
@@ -189,7 +192,7 @@ function Light({ onVisual }: { onVisual: (visual: MosqueHallVisual) => void }) {
               );
             })}
           </div>
-          {observed.length === lightPositions.length && <Reflection />}
+          {observed.length === lightPositions.length && <Reflection onComplete={onComplete} />}
         </>
       )}
     </div>
@@ -209,7 +212,7 @@ function advanceSpeakingTurn(turn: SpeakingTurn, now: number): SpeakingTurn {
   return { ...turn, index: turn.index + 1, deadline: now + MOSQUE_MINBAR_TURN_MS };
 }
 
-function Minbar() {
+function Minbar({ onComplete }: CompletionProps) {
   const [first, setFirst] = useState<SpeakerId | null>(null);
   const [turn, setTurn] = useState<SpeakingTurn | null>(null);
   const [clock, setClock] = useState<{ deadline: number; seconds: number } | null>(null);
@@ -257,7 +260,7 @@ function Minbar() {
     setTurn({ order: [first, id, last.characterId], index: 0, deadline: now + MOSQUE_MINBAR_TURN_MS });
   }
 
-  if (turn && !active) return <Reflection>{text.minbar.closing}</Reflection>;
+  if (turn && !active) return <Reflection onComplete={onComplete}>{text.minbar.closing}</Reflection>;
 
   const remaining = deadline !== undefined && clock?.deadline === deadline ? clock.seconds : MOSQUE_MINBAR_TURN_MS / 1000;
 
@@ -316,7 +319,7 @@ function Minbar() {
   );
 }
 
-function Lectern() {
+function Lectern({ onComplete }: CompletionProps) {
   const [step, setStep] = useState(0);
   const [choice, setChoice] = useState<(typeof MOSQUE_LECTERN_STORY)[number] | null>(null);
   const prompt = useRef<HTMLHeadingElement>(null);
@@ -331,7 +334,7 @@ function Lectern() {
       <div className="space-y-3">
         <h3 className="font-bold">{text.lectern.selected}</h3>
         <blockquote className="border-l-2 border-[var(--seljuk-teal)] pl-3">{choice}</blockquote>
-        <Reflection />
+        <Reflection onComplete={onComplete} />
       </div>
     );
   }
@@ -363,7 +366,7 @@ function Lectern() {
   );
 }
 
-export function MosqueStopActivities({ activity, onLeave, onVisual, tileCompleted, onTileComplete, speechEnabled }: {
+export function MosqueStopActivities({ activity, onLeave, onVisual, tileCompleted, onTileComplete, onComplete, speechEnabled }: CompletionProps & {
   activity: MosquePanelActivity;
   onLeave: () => void;
   onVisual: (visual: MosqueHallVisual) => void;
@@ -395,14 +398,14 @@ export function MosqueStopActivities({ activity, onLeave, onVisual, tileComplete
         <h2 ref={title} id="mosque-hall-title" tabIndex={-1} className="text-base font-bold">{text[activity].title}</h2>
         <button type="button" className={buttonClass} onClick={onLeave}>{text.leave}</button>
       </header>
-      {activity === 'listen' && <Listen onCalm={setCalm} />}
-      {activity === 'compass' && <Direction onVisual={onVisual} />}
-      {activity === 'minbar' && <Minbar />}
-      {activity === 'lectern' && <Lectern />}
-      {activity === 'light' && <Light onVisual={onVisual} />}
+      {activity === 'listen' && <Listen onCalm={setCalm} onComplete={onComplete} />}
+      {activity === 'compass' && <Direction onVisual={onVisual} onComplete={onComplete} />}
+      {activity === 'minbar' && <Minbar onComplete={onComplete} />}
+      {activity === 'lectern' && <Lectern onComplete={onComplete} />}
+      {activity === 'light' && <Light onVisual={onVisual} onComplete={onComplete} />}
       {activity === 'tile' && <MosqueTileStop completed={tileCompleted} onComplete={onTileComplete} />}
-      {activity === 'inscription' && <MosqueInscriptionStop />}
-      {activity === 'minaret' && <MosqueMinaretStop speechEnabled={speechEnabled} />}
+      {activity === 'inscription' && <MosqueInscriptionStop onComplete={onComplete} />}
+      {activity === 'minaret' && <MosqueMinaretStop speechEnabled={speechEnabled} onComplete={onComplete} />}
     </dialog>
   );
 }

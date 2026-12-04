@@ -12,9 +12,11 @@ export const MOSQUE_TEXT = {
   enteringHall: 'Harime geçiliyor…',
   returningToCourtyard: 'Cami avlusuna dönülüyor…',
   returningToCampus: 'Kampüse dönülüyor…',
+  stopMarkers: 'Parlayan halkalar etkinlik yerleridir.',
 } as const;
 
 export type MosqueScene = 'cami_avlusu' | 'harim';
+export type MosqueStopIcon = 'gate' | 'drop' | 'columns' | 'ear' | 'compass' | 'speech' | 'book' | 'light' | 'tile' | 'pen' | 'sound';
 
 const FEET_OFFSET = 18;
 type PhotoPoint = readonly [x: number, y: number];
@@ -111,26 +113,26 @@ function approach(room: typeof courtyard, point: PhotoPoint, radius: number, exi
 
 function stop(
   id: number, name: string, room: typeof courtyard,
-  object: PhotoPoint, location: PhotoPoint, radius = 25, exitRadius = 32,
+  object: PhotoPoint, location: PhotoPoint, icon: MosqueStopIcon, radius = 25, exitRadius = 32,
 ) {
   return {
-    id: 'cami-durak-' + id, name, scene: room.scene, object: photoPoint(room.scale, object),
+    id: 'cami-durak-' + id, name, scene: room.scene, icon, object: photoPoint(room.scale, object),
     approach: approach(room, location, radius, exitRadius), buttonLabel: name,
   };
 }
 
 export const MOSQUE_STOPS = [
-  stop(1, 'Eşik ve taç kapı', courtyard, [719, 760], [718, 896]),
-  stop(2, 'Şadırvan', courtyard, [901, 401], [1032, 538], 32, 40),
-  stop(3, 'Revak', courtyard, [317, 429], [325, 521]),
-  stop(4, 'Sessizlik ve dinleme', hall, [612, 1430], [612, 1430]),
-  stop(5, 'Mihrap', hall, [1254, 850], [1254, 1156]),
-  stop(6, 'Minber', hall, [1703, 914], [1710, 1166]),
-  stop(7, 'Vaaz kürsüsü', hall, [758, 970], [758, 1169]),
-  stop(8, 'Mihrap önü kubbesi', hall, [1240, 52], [1240, 1280], 23, 29),
-  stop(9, 'Çini panolar', hall, [444, 814], [451, 1186]),
-  stop(10, 'Kitabe ve hat', courtyard, [1171, 854], [1171, 1071], 29, 36),
-  stop(11, 'Minare', courtyard, [104, 757], [237, 737], 29, 36),
+  stop(1, 'Eşik ve taç kapı', courtyard, [719, 760], [718, 896], 'gate'),
+  stop(2, 'Şadırvan', courtyard, [901, 401], [1032, 538], 'drop', 32, 40),
+  stop(3, 'Revak', courtyard, [317, 429], [325, 521], 'columns'),
+  stop(4, 'Sessizlik ve dinleme', hall, [612, 1430], [612, 1430], 'ear'),
+  stop(5, 'Mihrap', hall, [1254, 850], [1254, 1156], 'compass'),
+  stop(6, 'Minber', hall, [1703, 914], [1710, 1166], 'speech'),
+  stop(7, 'Vaaz kürsüsü', hall, [758, 970], [758, 1169], 'book'),
+  stop(8, 'Mihrap önü kubbesi', hall, [1240, 52], [1240, 1280], 'light', 23, 29),
+  stop(9, 'Çini panolar', hall, [444, 814], [451, 1186], 'tile'),
+  stop(10, 'Kitabe ve hat', courtyard, [1171, 854], [1171, 1071], 'pen', 29, 36),
+  stop(11, 'Minare', courtyard, [104, 757], [237, 737], 'sound', 29, 36),
 ];
 
 export const MOSQUE_DOORS = {

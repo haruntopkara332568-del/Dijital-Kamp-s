@@ -1,6 +1,6 @@
 import {
-  MOSQUE_ARCADE_COLUMNS, MOSQUE_ARCADE_STRIP, MOSQUE_DROP_INTERVAL_MS, MOSQUE_HALL_LIGHT, MOSQUE_ROOMS, MOSQUE_TAP, MOSQUE_TILE,
-  mosqueShadowDivisions, type MosqueLightPosition, type MosqueScene,
+  MOSQUE_ARCADE_COLUMNS, MOSQUE_ARCADE_STRIP, MOSQUE_DROP_INTERVAL_MS, MOSQUE_HALL_LIGHT, MOSQUE_ROOMS, MOSQUE_STOPS, MOSQUE_TAP, MOSQUE_TILE,
+  mosqueShadowDivisions, type MosqueLightPosition, type MosqueScene, type MosqueStopIcon,
 } from '@/src/data/mosque';
 import type { PlayerCharacter } from '../types';
 import { getLoadedAsset, isWalkableImageReady, loadWalkableImage } from './assetLoader';
@@ -21,6 +21,75 @@ export function renderMosqueBackground(ctx: CanvasRenderingContext2D, scene: Mos
   const room = MOSQUE_ROOMS[scene];
   const image = getLoadedAsset(room.image);
   if (image) ctx.drawImage(image, 0, 0, room.width, room.height);
+}
+
+const stopsByScene = {
+  cami_avlusu: MOSQUE_STOPS.filter(({ scene }) => scene === 'cami_avlusu'),
+  harim: MOSQUE_STOPS.filter(({ scene }) => scene === 'harim'),
+};
+
+const iconOutlines: Record<MosqueStopIcon, string> = {
+  gate: 'M5 21V10L12 3L19 10V21ZM9 21V13L12 10L15 13V21',
+  drop: 'M12 3C10 7 6 11 6 15A6 6 0 0 0 18 15C18 11 14 7 12 3Z',
+  columns: 'M3 5H21M3 19H21M5 8H19M6 8V19M12 8V19M18 8V19',
+  ear: 'M7 10A5 5 0 1 1 17 10C17 14 13 14 13 18A3 3 0 0 1 7 18M10 10A2 2 0 1 1 14 10C14 12 11 12 11 15',
+  compass: 'M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3ZM16 8L13.5 13.5L8 16L10.5 10.5Z',
+  speech: 'M4 5H20V16H12L7 20V16H4ZM8 9H16M8 12H13',
+  book: 'M12 7C9 5 6 5 3 6V18C6 17 9 17 12 19C15 17 18 17 21 18V6C18 5 15 5 12 7ZM12 7V19',
+  light: 'M12 8A4 4 0 1 0 12 16A4 4 0 1 0 12 8ZM12 2V5M12 19V22M2 12H5M19 12H22M5 5L7 7M17 17L19 19M5 19L7 17M17 7L19 5',
+  tile: 'M12 2L15 8L22 12L15 15L12 22L8 15L2 12L8 8ZM12 7L17 12L12 17L7 12Z',
+  pen: 'M4 19L5 14L15 4L20 9L10 19ZM13 6L18 11M4 21H20',
+  sound: 'M4 10H7L11 6V18L7 14H4ZM14 9Q18 12 14 15M17 6Q23 12 17 18',
+};
+
+const stopIcons = new Map<MosqueStopIcon, Path2D>();
+const STOP_PULSE_MS = 3200;
+
+export function renderMosqueStops(
+  ctx: CanvasRenderingContext2D, scene: MosqueScene, activeId: string | undefined,
+  settledStops: ReadonlySet<string>, reducedMotion: boolean, now: number,
+) {
+  const { feetOffset } = MOSQUE_ROOMS[scene];
+  const wave = (1 + Math.cos(now * 2 * Math.PI / STOP_PULSE_MS)) / 2;
+  for (const { id, approach: { x, y, radius }, icon } of stopsByScene[scene]) {
+    const active = id === activeId;
+    const pulse = reducedMotion || settledStops.has(id) ? 0 : wave;
+    ctx.save();
+    ctx.translate(x, y + feetOffset);
+
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, 0, Math.PI * 2);
+    ctx.fillStyle = active ? 'rgba(10, 81, 88, 0.30)' : 'rgba(10, 62, 70, 0.18)';
+    ctx.fill();
+    ctx.lineWidth = active ? 5 : 3.5;
+    ctx.strokeStyle = 'rgba(12, 51, 60, 0.65)';
+    ctx.stroke();
+    ctx.lineWidth = active ? 3 : 2;
+    ctx.strokeStyle = `rgba(198, 255, 241, ${active ? 0.9 + pulse * 0.1 : 0.56 + pulse * 0.29})`;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, radius * 0.77, 0, Math.PI * 2);
+    ctx.lineWidth = active ? 2 : 1.5;
+    ctx.strokeStyle = `rgba(235, 255, 247, ${active ? 0.75 + pulse * 0.18 : 0.43 + pulse * 0.25})`;
+    ctx.stroke();
+
+    let path = stopIcons.get(icon);
+    if (!path) {
+      path = new Path2D(iconOutlines[icon]);
+      stopIcons.set(icon, path);
+    }
+    ctx.translate(-12, -12);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = '#13393f';
+    ctx.stroke(path);
+    ctx.lineWidth = 1.65;
+    ctx.strokeStyle = '#effff7';
+    ctx.stroke(path);
+    ctx.restore();
+  }
 }
 
 // The portal and fountain are part of the photograph. Their silhouettes hide the
