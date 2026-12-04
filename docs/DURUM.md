@@ -1,3 +1,15 @@
+# Proje Durum Raporu — 4 Aralık 2026
+
+## Kızıl Minareli Cami · Adım 7b
+
+- Kampüs avlusundan cami avlusuna ve harime giriliyor. Dönüş aynı kapılardan yapılıyor ve öğrenci önceki sahnede ilgili kapının önünde beliriyor.
+- 11 durağın verisi, yürünebilir yaklaşma noktaları ve kapılardan ayrımı Vitest ile denetlendi. Revakta aynı sütun ikinci kez sayılmıyor ve hedef sayı sütun verisinden geliyor.
+- Masaüstü ve mobil Chromium’da her etkinlik açıldı ve kapandığında öğrenci bulunduğu durakta kaldı. Minare ve harim dinleme senaryolarında ödül arayüzü, mikrofon kullanımı veya yerel kayıt değişikliği görülmedi.
+- TypeScript ve üretim derlemesi geçti. Vitest 258/258, camiye özel Playwright 6/6. Lint çalışma başlangıcındaki 21 hata ve 3 uyarıyı bildirdi. Yeni test dosyalarında lint bulgusu yok. [Test ayrıntıları](TEST_RAPORU.md)
+- Cami uygulama dosyaları önceki adımlardan yerel çalışma ağacında duruyor. Bu adımın test ve belge commit’i, çalıştırılabilmek için o dosyalara ihtiyaç duyuyor.
+
+---
+
 # Proje Durum Raporu — 3 Aralık 2026
 
 ## Güncel davranış ve test kapsamı

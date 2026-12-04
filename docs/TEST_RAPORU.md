@@ -1,3 +1,17 @@
+# Test ve Kalite Güvence Raporu — 4 Aralık 2026
+
+## Kızıl Minareli Cami · Adım 7b
+
+- **`npm run typecheck`** geçti. Çıkış kodu 0.
+- **`npm run test`** geçti. 18 dosyada 258 testin tamamı geçti. Yeni cami dosyasındaki 14 test, 11 benzersiz kimliği, durak ve kapı yarıçaplarının ayrımını, karakterin ayak hizasına göre yürünebilir yaklaşma noktalarını, üç nokta sınırını ve revak sayımını denetliyor. Sütun hedefi, testte sütun sayısı değiştirilerek de doğrulandı. [Vitest dosyası](../src/test/mosque.test.tsx)
+- **`npm run test:e2e -- e2e/mosque.spec.ts --workers=2`** geçti. 3 senaryo masaüstü Chromium’da, 3 senaryo Pixel 5 emülasyonunda geçti. Normal kampüs girişinden camiye gidildi, harime geçildi ve aynı kapılardan dönüldü. 11 etkinlik ayrı ayrı açılıp kapatıldı ve karakterin konumu kapanışta korundu. Minare ve harim dinleme akışlarında puan veya ödül rozeti görünmedi, tarayıcının mikrofon API’leri çağrılmadı ve yerel kayıtlar değişmedi. Bu adımda Playwright’ın cami senaryoları çalıştırıldı. [Playwright dosyası](../e2e/mosque.spec.ts)
+- **`npm run build`** geçti. Çıkış kodu 0.
+- **`npm run lint`** mevcut 21 hata ve 3 uyarıyla kapandı. Önceki rapordaki 19 hata ve 3 uyarıya ek olarak, çalışma başlamadan önce [avlu etkinliklerinde](../src/features/walkable/components/MosqueCourtyardActivities.tsx#L56) `react-hooks/immutability`, [minber etkinliğinde](../src/features/walkable/components/MosqueHallActivities.tsx#L257) `react-hooks/purity` bulundu. İki yeni test dosyasına özel lint kontrolü 0 hata ve 0 uyarıyla geçti.
+
+Yerel `main`, test ve belgeleri güncelleyen üç yayımlanmış commit’e ileri sarıldı. Uygulama dosyaları ve cami görselleri önceki çalışmadan yerel çalışma ağacında bulunuyor. Yeni cami testleri bu dosyaları gerektiriyor.
+
+---
+
 # Test ve Kalite Güvence Raporu — 3 Aralık 2026
 
 ## Sultanhanı tanışma senaryosu
