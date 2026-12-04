@@ -31,7 +31,7 @@ import { createCourtyardLavenderLayer } from './engine/courtyardLavender';
 import { CLASSROOM_EXIT_FRAME, defineIndoorDoor, drawIndoorDoorMarkers, type IndoorDoorMarker } from './engine/indoorDoors';
 import { COURTYARD_DOORS, courtyardDoorZone } from '@/src/data/courtyardDoors';
 import {
-  getMosqueActivity, getMosquePanelActivity, isMosqueScene, MOSQUE_ACTIVITY_TEXT, MOSQUE_ARCADE_COLUMNS, MOSQUE_COMPASS, MOSQUE_DOORS,
+  getMosqueActivity, getMosquePanelActivity, isMosqueScene, MOSQUE_ACTIVITY_TEXT, MOSQUE_ARCADE_COLUMNS, MOSQUE_DOORS,
   MOSQUE_HALL_RETURN, MOSQUE_PANEL_TEXT, MOSQUE_ROOMS, MOSQUE_STOPS, MOSQUE_TEXT,
   type MosqueActivity, type MosquePanelActivity, type MosqueHallVisual, type MosqueScene,
 } from '@/src/data/mosque';
@@ -1323,7 +1323,7 @@ function WalkableCampusScene({
     const engine = engineRef.current;
     if (!engine || engine.getInputDisabled() || sceneTransitionTimer.current !== null || campusRef.current?.isProfileModalOpen) return;
     engine.setInputDisabled(true);
-    mosqueHallVisual.current = activity === 'compass' ? { kind: 'compass', heading: MOSQUE_COMPASS.startingHeading } : null;
+    mosqueHallVisual.current = null;
     setMosquePanelActivity(activity);
   }, []);
 

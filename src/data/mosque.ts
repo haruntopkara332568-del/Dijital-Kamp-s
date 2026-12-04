@@ -214,18 +214,31 @@ export const MOSQUE_PANEL_TEXT = {
   },
   compass: {
     title: 'Yönü bul',
-    instruction: 'Yön okunu mihrabın bulunduğu duvara çevir.',
-    north: 'K = Kuzey',
+    instruction: 'Oku güneye çevir.',
+    dial: 'Pusula. K: Kuzey, G: Güney, D: Doğu, B: Batı.',
+    letters: ['K', 'D', 'G', 'B'],
+    headings: ['Kuzey', 'Kuzeydoğu', 'Doğu', 'Güneydoğu', 'Güney', 'Güneybatı', 'Batı', 'Kuzeybatı'],
+    headingStatus: 'Okun yönü',
     left: 'Sola çevir',
     right: 'Sağa çevir',
     check: 'Yönü dene',
-    hint: 'Okun ucu mihraba bakana kadar biraz daha çevir.',
+    hint: 'Pusuladaki G harfine bakıp tekrar dene.',
+    question: 'Neden güneye döndük?',
+    answers: [
+      { id: 'mihrab', label: "Namaz kılanlar Kâbe'ye doğru yöneldiği için; mihrap bu yönü gösterir." },
+      { id: 'weather', label: 'Güney her zaman daha sıcak olduğu için.' },
+      { id: 'sunset', label: 'Güneş orada battığı için.' },
+    ],
+    answerHint: 'Mihrabın ne işe yaradığını düşün.',
+    explanation: "Camilerde mihrap, namaz kılanların yöneldiği Kâbe yönünü gösterir. Türkiye'den bakınca bu yön yaklaşık güneydir.",
     goal: 'Hedefim',
     goals: [
       'Bugün dikkatle dinleyeceğim.',
       'Bir işi bitirene kadar ona odaklanacağım.',
       'Bir şey öğrenirken acele etmeyeceğim.',
     ],
+    visit: "Kâbe'ye git",
+    comingSoon: 'Yakında',
   },
   minbar: {
     title: 'Söz hakkını paylaş',
@@ -314,12 +327,11 @@ export function getMosquePanelActivity(stopId: string): MosquePanelActivity | un
 
 export const MOSQUE_LISTEN_DURATION_MS = 60_000;
 
-// Heading angles describe the illustrated canvas only. Zero points to its back wall.
+// Scene angles are clockwise from the top of the canvas. The far wall is south.
 export const MOSQUE_COMPASS = {
-  sceneNorthAngle: -45,
+  sceneNorthAngle: 180,
   mihrabWallAngle: 0,
-  tolerance: 10,
-  startingHeading: 90,
+  tolerance: 20,
   step: 15,
 };
 

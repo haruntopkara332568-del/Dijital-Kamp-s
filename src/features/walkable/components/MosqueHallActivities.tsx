@@ -67,21 +67,42 @@ function Listen({ onCalm, onComplete }: CompletionProps & { onCalm: (calm: boole
   );
 }
 
+const compassLabelPositions = [
+  'left-1/2 top-1 -translate-x-1/2', 'right-2 top-1/2 -translate-y-1/2',
+  'bottom-1 left-1/2 -translate-x-1/2', 'left-2 top-1/2 -translate-y-1/2',
+];
+
+function normalizeHeading(angle: number) {
+  return (angle % 360 + 360) % 360;
+}
+
+const mihrabBearing = normalizeHeading(MOSQUE_COMPASS.mihrabWallAngle - MOSQUE_COMPASS.sceneNorthAngle);
+
 function Direction({ onVisual, onComplete }: CompletionProps & { onVisual: (visual: MosqueHallVisual) => void }) {
-  const [heading, setHeading] = useState(MOSQUE_COMPASS.startingHeading);
-  const [attempt, setAttempt] = useState<'try' | 'hint' | 'goal'>('try');
+  const [heading, setHeading] = useState(() => {
+    const margin = MOSQUE_COMPASS.tolerance + 1;
+    return normalizeHeading(mihrabBearing + margin + Math.random() * (360 - 2 * margin));
+  });
+  const [attempt, setAttempt] = useState<'aim' | 'direction-hint' | 'question' | 'answer-hint' | 'goal'>('aim');
   const [goal, setGoal] = useState<string | null>(null);
   const pointer = useRef<number | null>(null);
-  const goalRef = useRef<HTMLHeadingElement>(null);
+  const question = useRef<HTMLHeadingElement>(null);
+  const explanation = useRef<HTMLParagraphElement>(null);
+  const asking = attempt === 'question' || attempt === 'answer-hint';
+  const choosingGoal = attempt === 'goal';
+
   useEffect(() => {
-    if (attempt === 'goal') goalRef.current?.focus();
-  }, [attempt]);
+    onVisual({ kind: 'compass', heading: normalizeHeading(MOSQUE_COMPASS.sceneNorthAngle + heading) });
+  }, [heading, onVisual]);
+
+  useEffect(() => {
+    if (asking) question.current?.focus({ preventScroll: true });
+    if (choosingGoal) explanation.current?.focus({ preventScroll: true });
+  }, [asking, choosingGoal]);
 
   function turn(angle: number) {
-    const normalized = (angle % 360 + 360) % 360;
-    setHeading(normalized);
-    setAttempt('try');
-    onVisual({ kind: 'compass', heading: normalized });
+    setHeading(normalizeHeading(angle));
+    setAttempt('aim');
   }
 
   function pointArrow(event: PointerEvent<HTMLDivElement>) {
@@ -92,15 +113,41 @@ function Direction({ onVisual, onComplete }: CompletionProps & { onVisual: (visu
   }
 
   function check() {
-    const difference = (heading - MOSQUE_COMPASS.mihrabWallAngle + 540) % 360 - 180;
-    setAttempt(Math.abs(difference) <= MOSQUE_COMPASS.tolerance ? 'goal' : 'hint');
+    const difference = normalizeHeading(heading - mihrabBearing + 180) - 180;
+    setAttempt(Math.abs(difference) <= MOSQUE_COMPASS.tolerance ? 'question' : 'direction-hint');
   }
 
-  if (attempt === 'goal') {
+  if (asking) {
     return (
       <div className="space-y-3">
-        <h3 ref={goalRef} tabIndex={-1} className="text-base font-bold">{text.compass.goal}</h3>
-        {goal ? <Reflection onComplete={onComplete}>{goal}</Reflection> : (
+        <h3 ref={question} tabIndex={-1} className="font-bold">{text.compass.question}</h3>
+        <div className="grid gap-2">
+          {text.compass.answers.map(({ id, label }) => (
+            <button key={id} type="button" className={buttonClass + ' text-left'}
+              onClick={() => setAttempt(id === 'mihrab' ? 'goal' : 'answer-hint')}>{label}</button>
+          ))}
+        </div>
+        {attempt === 'answer-hint' && <p role="status">{text.compass.answerHint}</p>}
+      </div>
+    );
+  }
+
+  if (choosingGoal) {
+    return (
+      <div className="space-y-3">
+        <p ref={explanation} tabIndex={-1} className="rounded-xl bg-[var(--stone-cream)] p-3">{text.compass.explanation}</p>
+        <h3 className="text-base font-bold">{text.compass.goal}</h3>
+        {goal ? (
+          <>
+            <Reflection onComplete={onComplete}>{goal}</Reflection>
+            <div className="flex flex-wrap items-center gap-2">
+              <button type="button" className={buttonClass + ' disabled:opacity-60'} disabled aria-describedby="mosque-visit-status">
+                {text.compass.visit}
+              </button>
+              <span id="mosque-visit-status" className="text-xs font-semibold">{text.compass.comingSoon}</span>
+            </div>
+          </>
+        ) : (
           <div className="grid gap-2">
             {text.compass.goals.map((choice) => (
               <button key={choice} type="button" className={buttonClass + ' text-left'} onClick={() => setGoal(choice)}>{choice}</button>
@@ -119,7 +166,7 @@ function Direction({ onVisual, onComplete }: CompletionProps & { onVisual: (visu
           <ChevronLeft aria-hidden="true" className="h-5 w-5" />
         </button>
         <div
-          aria-hidden="true" className="relative h-28 w-28 shrink-0 touch-none rounded-full border-2 border-[var(--seljuk-teal)] bg-[var(--stone-cream)]"
+          role="img" aria-label={text.compass.dial} className="relative h-28 w-28 shrink-0 touch-none rounded-full border-2 border-[var(--seljuk-teal)] bg-[var(--stone-cream)]"
           onPointerDown={(event) => {
             if (pointer.current !== null || event.button !== 0) return;
             pointer.current = event.pointerId;
@@ -131,24 +178,24 @@ function Direction({ onVisual, onComplete }: CompletionProps & { onVisual: (visu
           }}
           onLostPointerCapture={() => { pointer.current = null; }}
         >
-          <div className="absolute inset-0 grid justify-items-center pt-1 font-bold" style={{ transform: 'rotate(' + MOSQUE_COMPASS.sceneNorthAngle + 'deg)' }}>
-            <span className="self-start text-xs" style={{ transform: 'rotate(' + -MOSQUE_COMPASS.sceneNorthAngle + 'deg)' }}>K</span>
-            <span className="absolute top-4 h-7 w-0.5 bg-[var(--seljuk-navy)]" />
-          </div>
-          <div className="absolute inset-0 grid justify-items-center pt-5 text-[var(--seljuk-teal)]" style={{ transform: 'rotate(' + heading + 'deg)' }}>
+          {text.compass.letters.map((letter, index) => (
+            <span key={letter} aria-hidden="true" className={'absolute text-xs font-bold ' + compassLabelPositions[index]}>{letter}</span>
+          ))}
+          <div aria-hidden="true" className="absolute inset-0 grid place-items-center text-[var(--seljuk-teal)]" style={{ transform: 'rotate(' + heading + 'deg)' }}>
             <ArrowUp className="h-9 w-9 stroke-[3]" />
           </div>
-          <span className="absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--seljuk-navy)]" />
         </div>
         <button type="button" className={buttonClass} aria-label={text.compass.right} onClick={() => turn(heading + MOSQUE_COMPASS.step)}>
           <ChevronRight aria-hidden="true" className="h-5 w-5" />
         </button>
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs">{text.compass.north} · {text.illustrative}</span>
+      <span role="status" className="sr-only">
+        {text.compass.headingStatus} · {text.compass.headings[Math.round(heading / 45) % text.compass.headings.length]}
+      </span>
+      <div className="flex justify-end">
         <button type="button" className={buttonClass} onClick={check}>{text.compass.check}</button>
       </div>
-      {attempt === 'hint' && <p role="status">{text.compass.hint}</p>}
+      {attempt === 'direction-hint' && <p role="status">{text.compass.hint}</p>}
     </div>
   );
 }
