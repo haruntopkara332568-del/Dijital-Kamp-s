@@ -36,6 +36,7 @@ import {
   type MosqueActivity, type MosquePanelActivity, type MosqueHallVisual, type MosqueScene,
 } from '@/src/data/mosque';
 import { useMosqueCourtyardActivities } from './useMosqueCourtyardActivities';
+import { useMosqueNarration } from './useMosqueNarration';
 import { MosqueCourtyardActivities } from './components/MosqueCourtyardActivities';
 import { MosqueStopActivities } from './components/MosqueHallActivities';
 import {
@@ -494,6 +495,12 @@ function WalkableCampusScene({
     currentScene === 'cami_avlusu' && !isTeleporting && !campus?.isProfileModalOpen,
     isMosqueScene(currentScene),
   );
+  const mosqueNarration = useMosqueNarration(
+    !isTeleporting && isMosqueScene(currentScene) ? currentScene : null,
+    mosqueAudio.setNarrationBlocked,
+  );
+  const { play: narrateMosque, stop: stopMosqueNarration } = mosqueNarration;
+  const stopMosqueTone = mosqueAudio.stopTone;
   const doctorVisit = useDoctorVisit(
     currentScene === 'discovery_doctor' && !isTeleporting && !campus?.isProfileModalOpen,
     doctorSpeechEnabled,
@@ -1309,18 +1316,26 @@ function WalkableCampusScene({
     const stop = MOSQUE_STOPS.find(({ id }) => getMosqueActivity(id) === finished);
     if (stop) {
       settledMosqueStops.current.add(stop.id);
+      const result = finished === 'threshold' ? MOSQUE_ACTIVITY_TEXT.threshold.next
+        : finished === 'fountain' ? MOSQUE_ACTIVITY_TEXT.fountain.stopped : MOSQUE_ACTIVITY_TEXT.arcade.rhythm;
+      narrateMosque([result, MOSQUE_ACTIVITY_TEXT.reflection], { owner: 'courtyard' });
       playMosqueCompletion();
     }
-  }, [mosqueActivity, playMosqueCompletion]);
+  }, [mosqueActivity, narrateMosque, playMosqueCompletion]);
 
   const settleMosquePanelStop = useCallback(() => {
     if (!mosquePanelActivity) return;
     const stop = MOSQUE_STOPS.find(({ id }) => getMosquePanelActivity(id) === mosquePanelActivity);
     if (stop) {
       settledMosqueStops.current.add(stop.id);
+      if (mosquePanelActivity !== 'inscription' && mosquePanelActivity !== 'listen') {
+        const result = mosquePanelActivity === 'minbar' ? [MOSQUE_PANEL_TEXT.minbar.closing]
+          : mosquePanelActivity === 'tile' ? [MOSQUE_PANEL_TEXT.tile.done] : [];
+        narrateMosque([...result, MOSQUE_ACTIVITY_TEXT.reflection], { owner: 'panel' });
+      }
       playMosqueCompletion();
     }
-  }, [mosquePanelActivity, playMosqueCompletion]);
+  }, [mosquePanelActivity, narrateMosque, playMosqueCompletion]);
 
   const completeMosqueTile = useCallback(() => {
     mosqueTileCompletedRef.current = true;
@@ -1341,10 +1356,12 @@ function WalkableCampusScene({
   }, []);
 
   const closeMosquePanelActivity = useCallback(() => {
+    stopMosqueTone();
+    stopMosqueNarration();
     mosqueHallVisual.current = null;
     setMosquePanelActivity(null);
     if (sceneTransitionTimer.current === null) engineRef.current?.setInputDisabled(false);
-  }, []);
+  }, [stopMosqueNarration, stopMosqueTone]);
   const enterMosqueScene = useCallback((scene: MosqueScene, fromHarim = false) => {
     if (campusRef.current?.isProfileModalOpen) return;
     const message = fromHarim ? MOSQUE_TEXT.returningToCourtyard
@@ -3502,6 +3519,7 @@ function WalkableCampusScene({
       {/* Ekran Üstü Kontroller ve İpuçları */}
       <WalkableControlsOverlay
         mosqueAudio={isMosqueScene(currentScene) ? mosqueAudio : undefined}
+        mosqueNarration={isMosqueScene(currentScene) ? mosqueNarration : undefined}
         activeZone={activeZone?.id === 'doctor-stethoscope' ||
           (activeZone && mosqueActivity && getMosqueActivity(activeZone.id) === mosqueActivity.kind) ? null : activeZone}
         courtyardDoorHintRef={courtyardDoorHintRef}
@@ -3564,6 +3582,7 @@ function WalkableCampusScene({
           tileCompleted={mosqueTileCompleted} onTileComplete={completeMosqueTile}
           onComplete={settleMosquePanelStop}
           audio={mosqueAudio}
+          narration={mosqueNarration}
         />
       )}
 
@@ -3572,6 +3591,7 @@ function WalkableCampusScene({
           session={mosqueActivity} fountainPreview={mosqueFountainPreview} anchors={mosqueActivityAnchors} onClose={closeMosqueActivity}
           onThresholdChoice={finishMosqueThreshold} onCloseTap={closeMosqueTap}
           onReplay={replayMosqueFountain} onCount={countMosqueColumn}
+          narration={mosqueNarration}
         />
       )}
 

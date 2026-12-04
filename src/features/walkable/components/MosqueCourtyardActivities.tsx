@@ -1,9 +1,11 @@
-import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
+import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from 'react';
 import { Check, Droplet, X } from 'lucide-react';
 import {
-  MOSQUE_ACTIVITY_TEXT as text, MOSQUE_ARCADE_COLUMNS, MOSQUE_DROP_INTERVAL_MS, MOSQUE_TAPS,
+  MOSQUE_ACTIVITY_TEXT as text, MOSQUE_ARCADE_COLUMNS, MOSQUE_DROP_INTERVAL_MS,
+  MOSQUE_NARRATION_LINES, MOSQUE_NARRATION_TEXT, MOSQUE_TAPS,
 } from '@/src/data/mosque';
 import { mosqueDropCount, type MosqueActivitySession, type MosqueFountainSession } from '../useMosqueCourtyardActivities';
+import type { MosqueNarration } from '../useMosqueNarration';
 
 const buttonStyle = 'min-h-11 rounded-xl border border-[var(--campus-border)] bg-[var(--stone-cream)] px-3 py-2 font-semibold hover:bg-[var(--seljuk-teal-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--seljuk-teal)]';
 const spotStyle = 'pointer-events-auto invisible absolute left-0 top-0 grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-white bg-[var(--seljuk-navy)] text-base font-bold text-white shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
@@ -17,6 +19,7 @@ interface Props {
   onReplay: () => void;
   onCount: (id: string) => void;
   anchors: Ref<Readonly<Record<string, HTMLButtonElement>>>;
+  narration?: MosqueNarration;
 }
 
 function DropCounter({ startedAt, stoppedAt }: { startedAt: number; stoppedAt?: number }) {
@@ -36,15 +39,21 @@ function DropCounter({ startedAt, stoppedAt }: { startedAt: number; stoppedAt?: 
 }
 
 export function MosqueCourtyardActivities({
-  session, fountainPreview, onClose, onThresholdChoice, onCloseTap, onReplay, onCount, anchors,
+  session, fountainPreview, onClose, onThresholdChoice, onCloseTap, onReplay, onCount, anchors, narration,
 }: Props) {
   const panel = useRef<HTMLElement>(null);
   const replay = useRef<HTMLButtonElement>(null);
   const activityAnchors = useRef<Record<string, HTMLButtonElement>>({});
   useImperativeHandle(anchors, () => activityAnchors.current, []);
   const kind = session?.kind;
+  const activeActivity = kind === 'threshold-finished' ? 'threshold' : kind;
+  const stopNarration = narration?.stop;
   const fountainStopped = session?.kind === 'fountain' && session.stoppedAt !== undefined;
   const arcadeDone = session?.kind === 'arcade' && session.counted.length === MOSQUE_ARCADE_COLUMNS.length;
+
+  useLayoutEffect(() => {
+    if (activeActivity) return () => stopNarration?.('courtyard');
+  }, [activeActivity, stopNarration]);
 
   useEffect(() => {
     if (kind !== 'threshold-finished') panel.current?.focus({ preventScroll: true });
@@ -88,6 +97,7 @@ export function MosqueCourtyardActivities({
     );
   }
 
+  const narrationLines = MOSQUE_NARRATION_LINES[session.kind];
   return (
     <>
       {taps}
@@ -109,7 +119,7 @@ export function MosqueCourtyardActivities({
       >
         <div className="mb-2 flex items-center justify-between gap-3">
           <h2 id="mosque-activity-title" className="text-base font-bold">{text[session.kind].title}</h2>
-          <button type="button" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-[var(--campus-border)] hover:bg-[var(--campus-surface-muted)]" aria-label={text.close} onClick={onClose}>
+          <button type="button" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-[var(--campus-border)] hover:bg-[var(--campus-surface-muted)]" aria-label={text.close} onClick={() => { stopNarration?.('courtyard'); onClose(); }}>
             <X aria-hidden="true" className="h-5 w-5" />
           </button>
         </div>
@@ -145,6 +155,17 @@ export function MosqueCourtyardActivities({
               <div role="status"><p className="font-bold">{text.arcade.rhythm}</p><p>{text.reflection}</p></div>
             )}
           </div>
+        )}
+        {narration?.enabled && narration.hasVoice && (
+          <button
+            type="button" className={buttonStyle + ' mt-3'}
+            onClick={() => narration.play(
+              fountainStopped || arcadeDone
+                ? [...narrationLines, text.reflection]
+                : narrationLines,
+              { owner: 'courtyard' },
+            )}
+          >{MOSQUE_NARRATION_TEXT.listen}</button>
         )}
       </section>
     </>

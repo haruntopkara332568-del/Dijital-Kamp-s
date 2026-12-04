@@ -67,17 +67,37 @@ function resumeAfterGesture(context: AudioContext) {
 export function useMosqueAudio(active: boolean, fountainFlowing: boolean, dropInterval: number) {
   const [enabled, setEnabled] = useState(() => mosqueSoundEnabled);
   const [running, setRunning] = useState(false);
+  const [blocked, setBlocked] = useState(false);
   const output = useRef<MosqueOutput | null>(null);
+  const narrationBlocked = useRef(false);
   const pendingResume = useRef<Promise<boolean> | null>(null);
   const activeTone = useRef<OscillatorNode | null>(null);
   const toneRequest = useRef(0);
+  const deferredTone = useRef<{ play: () => void; cancel?: () => void } | null>(null);
 
   const stopTone = useCallback(() => {
     toneRequest.current++;
+    deferredTone.current?.cancel?.();
+    deferredTone.current = null;
     const tone = activeTone.current;
     activeTone.current = null;
     if (tone && tone.context.state !== 'closed') tone.stop();
   }, []);
+
+  const setNarrationBlocked = useCallback((value: boolean) => {
+    if (narrationBlocked.current === value) return;
+    narrationBlocked.current = value;
+    setBlocked(value);
+    const current = output.current;
+    if (current) current.gain.gain.setValueAtTime(value || !mosqueSoundEnabled ? 0 : OUTPUT_LEVEL, current.context.currentTime);
+    if (value) {
+      stopTone();
+    } else {
+      const pending = deferredTone.current;
+      deferredTone.current = null;
+      pending?.play();
+    }
+  }, [stopTone]);
 
   const unlock = useCallback(async () => {
     if (!mosqueSoundEnabled || typeof AudioContext === 'undefined') return null;
@@ -85,7 +105,7 @@ export function useMosqueAudio(active: boolean, fountainFlowing: boolean, dropIn
       if (!output.current) {
         const context = new AudioContext();
         const gain = context.createGain();
-        gain.gain.value = OUTPUT_LEVEL;
+        gain.gain.value = narrationBlocked.current ? 0 : OUTPUT_LEVEL;
         gain.connect(context.destination);
         output.current = { context, gain };
         context.onstatechange = () => {
@@ -135,15 +155,15 @@ export function useMosqueAudio(active: boolean, fountainFlowing: boolean, dropIn
 
   useEffect(() => {
     const current = output.current;
-    if (!active || !enabled || !running || !fountainFlowing || !current || current.context.state !== 'running') return;
+    if (!active || !enabled || blocked || !running || !fountainFlowing || !current || current.context.state !== 'running') return;
     return startFountain(current, dropInterval);
-  }, [active, dropInterval, enabled, fountainFlowing, running]);
+  }, [active, blocked, dropInterval, enabled, fountainFlowing, running]);
 
   const toggle = useCallback(() => {
     mosqueSoundEnabled = !mosqueSoundEnabled;
     setEnabled(mosqueSoundEnabled);
     const current = output.current;
-    if (current) current.gain.gain.setValueAtTime(mosqueSoundEnabled ? OUTPUT_LEVEL : 0, current.context.currentTime);
+    if (current) current.gain.gain.setValueAtTime(mosqueSoundEnabled && !narrationBlocked.current ? OUTPUT_LEVEL : 0, current.context.currentTime);
     if (mosqueSoundEnabled) void unlock();
     else stopTone();
   }, [stopTone, unlock]);
@@ -154,12 +174,20 @@ export function useMosqueAudio(active: boolean, fountainFlowing: boolean, dropIn
     const current = await unlock();
     if (toneRequest.current !== request) return undefined;
     if (!current || current.context.state !== 'running') return false;
-    try {
-      activeTone.current = playPulse(current, 440, 0.11 * strength, 0.28);
-      return true;
-    } catch {
-      return false;
-    }
+    const play = () => {
+      if (output.current !== current || !mosqueSoundEnabled || current.context.state !== 'running') return false;
+      try {
+        activeTone.current = playPulse(current, 440, 0.11 * strength, 0.28);
+        return true;
+      } catch {
+        return false;
+      }
+    };
+    return narrationBlocked.current
+      ? new Promise<boolean | undefined>((resolve) => {
+        deferredTone.current = { play: () => resolve(play()), cancel: () => resolve(undefined) };
+      })
+      : play();
   }, [stopTone, unlock]);
 
   const complete = useCallback(() => {
@@ -168,7 +196,10 @@ export function useMosqueAudio(active: boolean, fountainFlowing: boolean, dropIn
     stopTone();
     const request = toneRequest.current;
     const play = () => {
-      if (toneRequest.current === request && output.current === current && current.context.state === 'running' && mosqueSoundEnabled) {
+      if (toneRequest.current !== request || output.current !== current || current.context.state !== 'running' || !mosqueSoundEnabled) return;
+      if (narrationBlocked.current) {
+        deferredTone.current = { play };
+      } else {
         activeTone.current = playPulse(current, 570, 0.036, 0.28);
       }
     };
@@ -176,7 +207,7 @@ export function useMosqueAudio(active: boolean, fountainFlowing: boolean, dropIn
     else void pendingResume.current?.then(play);
   }, [stopTone]);
 
-  return { enabled, toggle, listen, stopTone, complete };
+  return { enabled, toggle, listen, stopTone, complete, setNarrationBlocked };
 }
 
 export type MosqueAudio = ReturnType<typeof useMosqueAudio>;

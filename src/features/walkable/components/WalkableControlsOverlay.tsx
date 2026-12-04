@@ -16,7 +16,7 @@ import {
 import { useOptionalCampus } from '@/src/app/CampusProviders';
 import { FullscreenButton } from '@/src/components/FullscreenButton';
 import { CAMPUS_BUILDING_NAMES } from '@/src/data/brandConfig';
-import { isMosqueScene, MOSQUE_ROOMS, MOSQUE_TEXT, type MosqueScene } from '@/src/data/mosque';
+import { isMosqueScene, MOSQUE_NARRATION_TEXT, MOSQUE_ROOMS, MOSQUE_TEXT, type MosqueScene } from '@/src/data/mosque';
 import { SINIF_SECIMI_ACIK } from '@/src/data/gradeSelectionConfig';
 import { getLiftRoom, type RoomLiftState } from '@/src/data/liftRooms';
 import {
@@ -28,6 +28,7 @@ import {
 import { STUDENT_AVATARS } from '@/src/types/campus';
 import type { InteractiveZone } from '../types';
 import type { MosqueAudio } from '../useMosqueAudio';
+import type { MosqueNarration } from '../useMosqueNarration';
 
 interface WalkableControlsOverlayProps {
   activeZone: InteractiveZone | null;
@@ -58,6 +59,7 @@ interface WalkableControlsOverlayProps {
     | MosqueScene;
   isEncounterLocked?: boolean;
   mosqueAudio?: Pick<MosqueAudio, 'enabled' | 'toggle'>;
+  mosqueNarration?: Pick<MosqueNarration, 'enabled' | 'hasVoice' | 'toggle'>;
   roomLift?: {
     phase: RoomLiftState['phase'];
     tableName: string;
@@ -87,6 +89,7 @@ export function WalkableControlsOverlay({
   currentScene,
   isEncounterLocked = false,
   mosqueAudio,
+  mosqueNarration,
   roomLift,
 }: WalkableControlsOverlayProps) {
   const campus = useOptionalCampus();
@@ -161,6 +164,18 @@ export function WalkableControlsOverlay({
                             : 'Aksaray Sultanhanı Kervansarayı — İç Avlu'}
           </span>
         </div>
+
+        {mosqueNarration?.hasVoice && (
+          <button
+            type="button"
+            onClick={mosqueNarration.toggle}
+            aria-label={MOSQUE_NARRATION_TEXT.control}
+            aria-pressed={mosqueNarration.enabled}
+            className="pointer-events-auto ml-auto min-h-11 rounded-lg border border-[var(--campus-border)] bg-[var(--stone-cream)] px-2 py-1.5 text-xs font-semibold text-[var(--seljuk-navy)] shadow-xs hover:bg-[var(--campus-surface-muted)] md:mr-0"
+          >
+            {mosqueNarration.enabled ? MOSQUE_NARRATION_TEXT.on : MOSQUE_NARRATION_TEXT.off}
+          </button>
+        )}
 
         <div className={'pointer-events-auto ml-auto flex max-w-full flex-wrap items-center justify-end gap-2' +
           (roomLift

@@ -1,5 +1,6 @@
 import type { Position, SceneObstacle } from '@/src/features/walkable/types';
 import type { StudentCharacterId } from './studentCharacters';
+import { CAMPUS_BUILDING_NAMES } from './brandConfig';
 
 export const MOSQUE_TEXT = {
   enter: 'Camiye Gir',
@@ -269,6 +270,7 @@ export const MOSQUE_PANEL_TEXT = {
   },
   lectern: {
     title: 'Dinlediğin hikâyeden bir cümle seç',
+    instruction: 'Hikâyeyi dinle. Sonra aklında kalan bir cümleyi seç.',
     previous: 'Önceki',
     next: 'Sonraki',
     question: 'Aklında hangi cümle kaldı?',
@@ -372,10 +374,10 @@ export function mosqueShadowDivisions(position: MosqueLightPosition) {
 export const MOSQUE_MINBAR_TURN_MS = 30_000;
 
 export const MOSQUE_MINBAR_SPEAKERS = [
-  { characterId: 'ece', line: 'Bir arkadaşım konuşurken onu dinlerim. Bitirince ben de fikrimi söylerim.' },
-  { characterId: 'deniz', line: 'Bir fikri anlamak için sonuna kadar dinlerim. Sonra merak ettiğim şeyi sorarım.' },
-  { characterId: 'mert', line: 'Herkese aynı süre verilince hepimiz bir şey söyleyebiliriz.' },
-] as const satisfies readonly { characterId: StudentCharacterId; line: string }[];
+  { characterId: 'ece', line: 'Bir arkadaşım konuşurken onu dinlerim. Bitirince ben de fikrimi söylerim.', pitch: 1.18, rate: 0.93 },
+  { characterId: 'deniz', line: 'Bir fikri anlamak için sonuna kadar dinlerim. Sonra merak ettiğim şeyi sorarım.', pitch: 1.03, rate: 0.86 },
+  { characterId: 'mert', line: 'Herkese aynı süre verilince hepimiz bir şey söyleyebiliriz.', pitch: 0.88, rate: 0.97 },
+] as const satisfies readonly { characterId: StudentCharacterId; line: string; pitch: number; rate: number }[];
 
 export const MOSQUE_LECTERN_STORY = [
   'Bir taş ustası, çırağına küçük keskisini emanet etti.',
@@ -385,6 +387,47 @@ export const MOSQUE_LECTERN_STORY = [
   'Keskiyi aldığı yere geri bıraktı.',
   'Ustası ertesi sabah aletini yerinde buldu.',
 ] as const;
+
+export const MOSQUE_NARRATION_TEXT = {
+  control: 'Sesli anlatım',
+  on: 'Sesli anlatım: Açık',
+  off: 'Sesli anlatım: Kapalı',
+  listen: 'Dinle',
+  slow: 'Yavaş',
+  normal: 'Normal',
+  pause: 'Duraklat',
+  resume: 'Sürdür',
+  replay: 'Yeniden dinle',
+  welcome: {
+    cami_avlusu: [
+      CAMPUS_BUILDING_NAMES.missions + "'nin avlusuna hoş geldin.",
+      'Acele etmeden gezebilirsin.',
+      MOSQUE_TEXT.stopMarkers,
+    ],
+    harim: [
+      'Harime girdin.',
+      'Burada sesini alçaltmak güzel olur.',
+      'Halkalara yaklaşınca etkinlikler açılır.',
+    ],
+  },
+} as const;
+
+const courtyardText = MOSQUE_ACTIVITY_TEXT;
+const panelText = MOSQUE_PANEL_TEXT;
+
+export const MOSQUE_NARRATION_LINES = {
+  threshold: [courtyardText.threshold.title, courtyardText.threshold.invitation, courtyardText.threshold.guestNote],
+  fountain: [courtyardText.fountain.title, courtyardText.fountain.closeTap],
+  arcade: [courtyardText.arcade.title, courtyardText.arcade.invitation],
+  listen: [panelText.listen.title, panelText.listen.instruction],
+  compass: [panelText.compass.title, panelText.compass.instruction],
+  minbar: [panelText.minbar.title, panelText.minbar.first],
+  lectern: [panelText.lectern.title, panelText.lectern.instruction],
+  light: [panelText.light.title, panelText.light.prediction, panelText.light.explore],
+  tile: [panelText.tile.title, panelText.tile.directions],
+  inscription: [panelText.inscription.notice, panelText.inscription.question, panelText.inscription.privacy],
+  minaret: [panelText.minaret.title, panelText.minaret.instruction],
+} as const satisfies Record<MosqueActivity | MosquePanelActivity, readonly string[]>;
 
 
 export const MOSQUE_TILE = {
