@@ -1,11 +1,12 @@
 import { useRef } from 'react';
-import { fireEvent, render, screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { act, fireEvent, render, renderHook, screen, within } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import {
   MOSQUE_ACTIVITY_TEXT, MOSQUE_ARCADE_COLUMNS, MOSQUE_DOORS, MOSQUE_MINARET,
-  MOSQUE_ROOMS, MOSQUE_STOPS, getMosqueActivity, getMosquePanelActivity, type MosqueScene,
+  MOSQUE_ROOMS, MOSQUE_STOPS, MOSQUE_STOP_POINTS, MOSQUE_TAPS, getMosqueActivity, getMosquePanelActivity, type MosqueScene,
 } from '../data/mosque';
 import { MosqueCourtyardActivities } from '../features/walkable/components/MosqueCourtyardActivities';
+import { renderMosqueStops } from '../features/walkable/engine/mosqueSceneRenderer';
 import { DEFAULT_HITBOX, isPositionBlocked } from '../features/walkable/engine/pathfinding';
 import type { Position } from '../features/walkable/types';
 import { useMosqueCourtyardActivities } from '../features/walkable/useMosqueCourtyardActivities';
@@ -43,22 +44,26 @@ describe('Kızıl Minareli Cami durak verisi', () => {
   });
 
   it.each(MOSQUE_STOPS)('$name durağının konumu, geçiş ayrımı ve etkileşim sınırı geçerlidir', (stop) => {
-    const { id, approach, scene } = stop;
+    const { id, scene } = stop;
     const courtyardActivity = getMosqueActivity(id);
     const panelActivity = getMosquePanelActivity(id);
     expect([courtyardActivity, panelActivity].filter(Boolean)).toHaveLength(1);
-    expectWalkable(approach, scene);
-    expect(approach.radius).toBeGreaterThan(0);
-    expect(approach.exitRadius).toBeGreaterThanOrEqual(approach.radius);
-
-    for (const door of doorsByScene[scene]) {
-      const distance = Math.hypot(approach.x - door.x, approach.y - door.y);
-      expect(distance).toBeGreaterThan(approach.exitRadius + door.exitRadius);
+    const points = MOSQUE_STOP_POINTS.filter(({ stopId }) => stopId === id);
+    expect(points.some((point) => point.id === id && point.approach === stop.approach)).toBe(true);
+    for (const point of points) {
+      const { approach } = point;
+      expectWalkable(approach, scene);
+      expect(approach.radius).toBeGreaterThan(0);
+      expect(approach.exitRadius).toBeGreaterThanOrEqual(approach.radius);
+      for (const door of doorsByScene[scene]) {
+        const distance = Math.hypot(approach.x - door.x, approach.y - door.y);
+        expect(distance).toBeGreaterThan(approach.exitRadius + door.exitRadius);
+      }
     }
 
     // Eylemin açıldığı nokta, revaktaki orta sütun veya minaredeki yakın konumla aynıdır.
     // Yönerge, seçim ve kapatma düğmeleri ayrı sahne noktaları değildir.
-    const positions: Position[] = [approach];
+    const positions: Position[] = points.map(({ approach }) => approach);
     if (courtyardActivity === 'arcade') {
       positions.push(...MOSQUE_ARCADE_COLUMNS.map((column) => column.approach));
       expect(new Set(MOSQUE_ARCADE_COLUMNS.map((column) => column.id)).size).toBe(MOSQUE_ARCADE_COLUMNS.length);
@@ -69,6 +74,59 @@ describe('Kızıl Minareli Cami durak verisi', () => {
     }
     for (const position of positions) expectWalkable(position, scene);
     expect(new Set(positions.map(({ x, y }) => x + ',' + y)).size).toBeLessThanOrEqual(3);
+  });
+
+  it('şadırvanın iki simetrik yaklaşma noktası aynı etkinliği kullanır', () => {
+    const fountain = MOSQUE_STOPS.find(({ id }) => getMosqueActivity(id) === 'fountain')!;
+    const points = MOSQUE_STOP_POINTS.filter(({ stopId }) => stopId === fountain.id);
+    expect(points).toHaveLength(2);
+    expect(new Set(points.map(({ id }) => id)).size).toBe(2);
+    const [right, left] = points.map(({ approach }) => approach);
+    expect(right.x - fountain.object.x).toBeCloseTo(fountain.object.x - left.x);
+    expect(right.y).toBe(left.y);
+    expect(right.radius).toBe(left.radius);
+    expect(points.map(({ id }) => getMosqueActivity(id))).toEqual(['fountain', 'fountain']);
+    expect(new Set(MOSQUE_TAPS.map(({ id }) => id)).size).toBe(2);
+    expect(MOSQUE_TAPS[0].spout.x).toBeLessThan(fountain.object.x);
+    expect(MOSQUE_TAPS[1].spout.x).toBeGreaterThan(fountain.object.x);
+  });
+
+  it('taç kapı paneli eşikteki konum güncellemeleri sırasında açık kalır', () => {
+    const { result } = renderHook(() => useMosqueCourtyardActivities(true, false));
+    const threshold = MOSQUE_STOPS.find(({ id }) => getMosqueActivity(id) === 'threshold')!;
+    const fountain = MOSQUE_STOPS.find(({ id }) => getMosqueActivity(id) === 'fountain')!;
+    act(() => result.current.open('threshold'));
+    act(() => result.current.onPosition(threshold.approach));
+    expect(result.current.session?.kind).toBe('threshold');
+    act(() => result.current.onPosition(fountain.approach));
+    expect(result.current.session).toBeNull();
+  });
+
+  it.each(['cami_avlusu', 'harim'] as const)('%s halkalarını durakların ayak hizası ve yarıçapı ile çizer', (scene) => {
+    const arcs: { x: number; y: number; radius: number }[] = [];
+    let offset = { x: 0, y: 0 };
+    const ctx = {
+      save: vi.fn(), restore: () => { offset = { x: 0, y: 0 }; },
+      translate: (x: number, y: number) => { offset = { x: offset.x + x, y: offset.y + y }; },
+      beginPath: vi.fn(), fill: vi.fn(), stroke: vi.fn(),
+      arc: (x: number, y: number, radius: number) => arcs.push({ x: offset.x + x, y: offset.y + y, radius }),
+    };
+    vi.stubGlobal('Path2D', class {});
+    try {
+      renderMosqueStops(ctx as unknown as CanvasRenderingContext2D, scene, undefined, new Set(), true, 0);
+      const points = MOSQUE_STOP_POINTS.filter((point) => point.scene === scene);
+      expect(arcs.filter((_, index) => index % 2 === 0)).toEqual(points.map(({ approach }) => ({
+        x: approach.x, y: approach.y + MOSQUE_ROOMS[scene].feetOffset, radius: approach.radius,
+      })));
+      expect(arcs).toHaveLength(points.length * 2);
+      for (let index = 0; index < arcs.length; index += 2) {
+        const [outer, inner] = arcs.slice(index, index + 2);
+        expect(inner).toMatchObject({ x: outer.x, y: outer.y });
+        expect(inner.radius).toBeLessThan(outer.radius);
+      }
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
 

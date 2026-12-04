@@ -117,16 +117,19 @@ function approach(room: typeof courtyard, point: PhotoPoint, radius: number, exi
 function stop(
   id: number, name: string, room: typeof courtyard,
   object: PhotoPoint, location: PhotoPoint, icon: MosqueStopIcon, radius = 25, exitRadius = 32,
+  secondLocation?: PhotoPoint,
 ) {
   return {
     id: 'cami-durak-' + id, name, scene: room.scene, icon, object: photoPoint(room.scale, object),
-    approach: approach(room, location, radius, exitRadius), buttonLabel: name,
+    approach: approach(room, location, radius, exitRadius),
+    secondApproach: secondLocation && approach(room, secondLocation, radius, exitRadius),
+    buttonLabel: name,
   };
 }
 
 export const MOSQUE_STOPS = [
   stop(1, 'Eşik ve taç kapı', courtyard, [719, 760], [718, 896], 'gate'),
-  stop(2, 'Şadırvan', courtyard, [901, 401], [1032, 538], 'drop', 32, 40),
+  stop(2, 'Şadırvan', courtyard, [901, 401], [1082, 444], 'drop', 32, 40, [720, 444]),
   stop(3, 'Revak', courtyard, [317, 429], [325, 521], 'columns'),
   stop(4, 'Sessizlik ve dinleme', hall, [612, 1430], [612, 1430], 'ear'),
   stop(5, 'Mihrap', hall, [1254, 850], [1254, 1156], 'compass'),
@@ -138,10 +141,17 @@ export const MOSQUE_STOPS = [
   stop(11, 'Minare', courtyard, [104, 757], [237, 737], 'sound', 29, 36),
 ];
 
+export const MOSQUE_STOP_POINTS = MOSQUE_STOPS.flatMap((stop) => {
+  const primary = { ...stop, stopId: stop.id };
+  return stop.secondApproach
+    ? [primary, { ...primary, id: stop.id + '-left', approach: stop.secondApproach }]
+    : [primary];
+});
+
 export const MOSQUE_DOORS = {
-  campus: approach(courtyard, [718, 1021], 34, 42),
-  hall: approach(courtyard, [910, 263], 31, 39),
-  courtyard: approach(hall, [1220, 1661], 32, 40),
+  campus: approach(courtyard, [718, 1015], 38, 46),
+  hall: approach(courtyard, [910, 257], 40, 48),
+  courtyard: approach(hall, [1220, 1600], 46, 55),
 };
 
 export const MOSQUE_HALL_RETURN = walkPoint(courtyard.scale, [910, 322]);
@@ -160,6 +170,8 @@ export const MOSQUE_ACTIVITY_TEXT = {
   fountain: {
     title: 'Suyu fark et',
     closeTap: 'Musluğu kapat',
+    closeLeftTap: 'Sol musluğu kapat',
+    closeRightTap: 'Sağ musluğu kapat',
     restart: 'Tekrar izle',
     counter: 'boşa damlayan damlalar',
     stopped: 'Su durdu.',
@@ -180,16 +192,19 @@ const mosqueActivitiesByStop: Partial<Record<string, MosqueActivity>> = {
   'cami-durak-2': 'fountain',
   'cami-durak-3': 'arcade',
 };
+const stopIdByPoint = new Map(MOSQUE_STOP_POINTS.map(({ id, stopId }) => [id, stopId]));
 
-export function getMosqueActivity(stopId: string): MosqueActivity | undefined {
-  return mosqueActivitiesByStop[stopId];
+export function getMosqueActivity(pointId: string): MosqueActivity | undefined {
+  return mosqueActivitiesByStop[stopIdByPoint.get(pointId) ?? pointId];
 }
 
 export const MOSQUE_DROP_INTERVAL_MS = 580;
-export const MOSQUE_TAP = {
-  spout: photoPoint(courtyard.scale, [954, 323]),
-  surface: photoPoint(courtyard.scale, [962, 353]),
-};
+export const MOSQUE_TAPS = ([
+  { id: 'tap-left', spout: [850, 323], surface: [846, 353], side: -1, label: MOSQUE_ACTIVITY_TEXT.fountain.closeLeftTap },
+  { id: 'tap-right', spout: [954, 323], surface: [958, 353], side: 1, label: MOSQUE_ACTIVITY_TEXT.fountain.closeRightTap },
+] as const).map(({ spout, surface, ...tap }) => ({
+  ...tap, spout: photoPoint(courtyard.scale, spout), surface: photoPoint(courtyard.scale, surface),
+}));
 
 export const MOSQUE_ARCADE_COLUMNS = ([
   { id: 'cami-revak-2', object: [252, 552], approach: [290, 603] },

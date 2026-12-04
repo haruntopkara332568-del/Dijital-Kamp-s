@@ -393,9 +393,9 @@ export function WalkableControlsOverlay({
             {!zone.hintOnly && (
               <button
                 type="button"
-                aria-describedby={(hasLiftRoom || inMosque) && zone.interactionKey === 'e'
+                aria-describedby={(hasLiftRoom || inMosque || zone.id === 'enter-kiosk') && zone.interactionKey === 'e'
                   ? `walkable-zone-prompt-${zone.id}` : undefined}
-                aria-keyshortcuts={(hasLiftRoom || inMosque) && zone.interactionKey === 'e' ? 'E' : undefined}
+                aria-keyshortcuts={(hasLiftRoom || inMosque || zone.id === 'enter-kiosk') && zone.interactionKey === 'e' ? 'E' : undefined}
                 disabled={Boolean(zone.walkTarget && (courtyardDoorStatus === 'pending' || courtyardDoorStatus === 'loading'))}
                 onClick={zone === spaceZone ? onTriggerSpace : onTriggerInteraction}
                 onKeyDown={zone.interactionKey === 'e' ? (event) => {

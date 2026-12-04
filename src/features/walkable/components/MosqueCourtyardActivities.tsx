@@ -1,7 +1,7 @@
 import { useEffect, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { Check, Droplet, X } from 'lucide-react';
 import {
-  MOSQUE_ACTIVITY_TEXT as text, MOSQUE_ARCADE_COLUMNS, MOSQUE_DROP_INTERVAL_MS,
+  MOSQUE_ACTIVITY_TEXT as text, MOSQUE_ARCADE_COLUMNS, MOSQUE_DROP_INTERVAL_MS, MOSQUE_TAPS,
 } from '@/src/data/mosque';
 import { mosqueDropCount, type MosqueActivitySession, type MosqueFountainSession } from '../useMosqueCourtyardActivities';
 
@@ -60,16 +60,16 @@ export function MosqueCourtyardActivities({
   };
 
   const fountain = kind === 'fountain' ? session : fountainPreview;
-  const tap = fountain && fountain.stoppedAt === undefined && (
-    <button ref={(element) => bindAnchor('tap', element)} type="button" className={spotStyle + (kind === 'fountain' ? ' max-sm:z-30' : '')} aria-label={text.fountain.closeTap} onClick={onCloseTap}>
+  const taps = fountain && fountain.stoppedAt === undefined && MOSQUE_TAPS.map(({ id, label }) => (
+    <button key={id} ref={(element) => bindAnchor(id, element)} type="button" className={spotStyle + ' z-30'} aria-label={label} onClick={onCloseTap}>
       <Droplet aria-hidden="true" className="h-4 w-4" />
     </button>
-  );
+  ));
 
   if (!session) {
     return fountainPreview && (
       <>
-        {tap}
+        {taps}
         <aside className="pointer-events-none absolute right-3 top-24 z-20 w-56 rounded-xl bg-[var(--campus-surface)] text-sm text-[var(--seljuk-navy)] shadow-lg sm:right-5 sm:top-20">
           <DropCounter startedAt={fountainPreview.startedAt} stoppedAt={fountainPreview.stoppedAt} />
         </aside>
@@ -90,7 +90,7 @@ export function MosqueCourtyardActivities({
 
   return (
     <>
-      {tap}
+      {taps}
       {session.kind === 'arcade' && MOSQUE_ARCADE_COLUMNS.map((column, index) => {
         const counted = session.counted.includes(column.id);
         return (

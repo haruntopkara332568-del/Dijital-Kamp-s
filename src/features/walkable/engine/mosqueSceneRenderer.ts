@@ -1,8 +1,8 @@
 import {
-  MOSQUE_ARCADE_COLUMNS, MOSQUE_ARCADE_STRIP, MOSQUE_DROP_INTERVAL_MS, MOSQUE_HALL_LIGHT, MOSQUE_ROOMS, MOSQUE_STOPS, MOSQUE_TAP, MOSQUE_TILE,
+  MOSQUE_ARCADE_COLUMNS, MOSQUE_ARCADE_STRIP, MOSQUE_DROP_INTERVAL_MS, MOSQUE_HALL_LIGHT, MOSQUE_ROOMS, MOSQUE_STOP_POINTS, MOSQUE_TAPS, MOSQUE_TILE,
   mosqueShadowDivisions, type MosqueLightPosition, type MosqueScene, type MosqueStopIcon,
 } from '@/src/data/mosque';
-import type { PlayerCharacter } from '../types';
+import type { PlayerCharacter, Position } from '../types';
 import { getLoadedAsset, isWalkableImageReady, loadWalkableImage } from './assetLoader';
 import { drawCharacter } from './characterRenderer';
 import { mosqueTileBoardImage } from './mosqueTilePattern';
@@ -24,8 +24,8 @@ export function renderMosqueBackground(ctx: CanvasRenderingContext2D, scene: Mos
 }
 
 const stopsByScene = {
-  cami_avlusu: MOSQUE_STOPS.filter(({ scene }) => scene === 'cami_avlusu'),
-  harim: MOSQUE_STOPS.filter(({ scene }) => scene === 'harim'),
+  cami_avlusu: MOSQUE_STOP_POINTS.filter(({ scene }) => scene === 'cami_avlusu'),
+  harim: MOSQUE_STOP_POINTS.filter(({ scene }) => scene === 'harim'),
 };
 
 const iconOutlines: Record<MosqueStopIcon, string> = {
@@ -51,9 +51,9 @@ export function renderMosqueStops(
 ) {
   const { feetOffset } = MOSQUE_ROOMS[scene];
   const wave = (1 + Math.cos(now * 2 * Math.PI / STOP_PULSE_MS)) / 2;
-  for (const { id, approach: { x, y, radius }, icon } of stopsByScene[scene]) {
+  for (const { id, stopId, approach: { x, y, radius }, icon } of stopsByScene[scene]) {
     const active = id === activeId;
-    const pulse = reducedMotion || settledStops.has(id) ? 0 : wave;
+    const pulse = reducedMotion || settledStops.has(stopId) ? 0 : wave;
     ctx.save();
     ctx.translate(x, y + feetOffset);
 
@@ -154,25 +154,34 @@ export function renderMosqueArcadeStrip(ctx: CanvasRenderingContext2D) {
   ctx.restore();
 }
 
-export function renderMosqueTap(
+export function renderMosqueFountain(
   ctx: CanvasRenderingContext2D, elapsed: number, stillFlowing: boolean,
   timeSinceClose: number, reducedMotion: boolean,
 ) {
-  const { spout, surface } = MOSQUE_TAP;
-  const cycle = (elapsed % MOSQUE_DROP_INTERVAL_MS) / MOSQUE_DROP_INTERVAL_MS;
+  for (const tap of MOSQUE_TAPS) {
+    const cycle = ((elapsed / MOSQUE_DROP_INTERVAL_MS) + (tap.side === -1 ? 0.5 : 0)) % 1;
+    const ripple = stillFlowing ? (reducedMotion ? 0.55 : cycle)
+      : reducedMotion ? 1 : Math.min(1, timeSinceClose / 660);
+    renderMosqueTap(ctx, tap, stillFlowing, reducedMotion ? 0.62 : cycle, ripple);
+  }
+}
 
+function renderMosqueTap(
+  ctx: CanvasRenderingContext2D, { spout, surface, side }: (typeof MOSQUE_TAPS)[number],
+  stillFlowing: boolean, drop: number, ripple: number,
+) {
   ctx.save();
   if (stillFlowing) {
     // Match the existing brass spout and the waterline in the courtyard photograph.
     ctx.beginPath();
-    ctx.arc(spout.x - 3, spout.y - 7, 13, 0, Math.PI * 2);
+    ctx.arc(spout.x - 3 * side, spout.y - 7, 13, 0, Math.PI * 2);
     ctx.strokeStyle = '#fff1cc';
     ctx.lineWidth = 2;
     ctx.stroke();
 
     ctx.beginPath();
     ctx.moveTo(spout.x, spout.y);
-    ctx.quadraticCurveTo(spout.x + 4, spout.y + 9, surface.x, surface.y);
+    ctx.quadraticCurveTo(spout.x + 2 * side, spout.y + 9, surface.x, surface.y);
     ctx.lineWidth = 4;
     ctx.lineCap = 'round';
     ctx.strokeStyle = 'rgba(14, 83, 99, 0.88)';
@@ -181,15 +190,12 @@ export function renderMosqueTap(
     ctx.strokeStyle = '#c7f4ff';
     ctx.stroke();
 
-    const drop = reducedMotion ? 0.62 : cycle;
     ctx.beginPath();
     ctx.ellipse(spout.x + (surface.x - spout.x) * drop, spout.y + (surface.y - spout.y) * drop, 2, 3.6, 0, 0, Math.PI * 2);
     ctx.fillStyle = '#eefcff';
     ctx.fill();
   }
 
-  const ripple = stillFlowing ? (reducedMotion ? 0.55 : cycle)
-    : reducedMotion ? 1 : Math.min(1, timeSinceClose / 660);
   if (ripple < 1) {
     ctx.beginPath();
     ctx.ellipse(surface.x, surface.y, 6 + ripple * 13, 2 + ripple * 6, 0, 0, Math.PI * 2);
@@ -200,8 +206,8 @@ export function renderMosqueTap(
   ctx.restore();
 }
 
-const mosqueTargets = new Map([
-  ['tap', { x: MOSQUE_TAP.spout.x + 2, y: MOSQUE_TAP.spout.y - 17 }],
+const mosqueTargets = new Map<string, Position>([
+  ...MOSQUE_TAPS.map(({ id, spout, side }) => [id, { x: spout.x + 9 * side, y: spout.y - 27 }] as const),
   ...MOSQUE_ARCADE_COLUMNS.map(({ id, object }) => [id, object] as const),
 ]);
 

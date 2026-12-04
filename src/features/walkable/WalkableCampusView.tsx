@@ -32,7 +32,7 @@ import { CLASSROOM_EXIT_FRAME, defineIndoorDoor, drawIndoorDoorMarkers, type Ind
 import { COURTYARD_DOORS, courtyardDoorZone } from '@/src/data/courtyardDoors';
 import {
   getMosqueActivity, getMosquePanelActivity, isMosqueScene, MOSQUE_ACTIVITY_TEXT, MOSQUE_ARCADE_COLUMNS, MOSQUE_DOORS,
-  MOSQUE_HALL_RETURN, MOSQUE_PANEL_TEXT, MOSQUE_ROOMS, MOSQUE_STOPS, MOSQUE_TEXT,
+  MOSQUE_HALL_RETURN, MOSQUE_PANEL_TEXT, MOSQUE_ROOMS, MOSQUE_STOPS, MOSQUE_STOP_POINTS, MOSQUE_TEXT,
   type MosqueActivity, type MosquePanelActivity, type MosqueHallVisual, type MosqueScene,
 } from '@/src/data/mosque';
 import { useMosqueCourtyardActivities } from './useMosqueCourtyardActivities';
@@ -1926,7 +1926,7 @@ function WalkableCampusScene({
             ...doors.map(({ id, name, position, action }): InteractiveZone => ({
               ...position, id, name, prompt: name, buttonLabel: name + ' [E]', interactionKey: 'e', action,
             })),
-            ...MOSQUE_STOPS.filter((stop) => stop.scene === scene).map(({ id, name, approach, buttonLabel }): InteractiveZone => {
+            ...MOSQUE_STOP_POINTS.filter((stop) => stop.scene === scene).map(({ id, name, approach, buttonLabel }): InteractiveZone => {
               const panelActivity = getMosquePanelActivity(id);
               if (panelActivity) {
                 return {
@@ -3096,7 +3096,7 @@ function WalkableCampusScene({
             if (session?.kind === 'fountain' || nearbyMosqueActivity === 'fountain') {
               const now = performance.now();
               const fountain = session?.kind === 'fountain' ? session : readStoppedMosqueFountain();
-              interiorRenderers.mosque?.renderMosqueTap(
+              interiorRenderers.mosque?.renderMosqueFountain(
                 ctx, now - (fountain?.startedAt ?? mosquePreviewStartedAt),
                 fountain?.stoppedAt === undefined, now - (fountain?.stoppedAt ?? now), mosqueMotion?.matches ?? false,
               );

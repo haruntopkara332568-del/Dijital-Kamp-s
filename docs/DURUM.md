@@ -1,5 +1,16 @@
 # Proje Durum Raporu — 4 Aralık 2026
 
+## Kızıl Minareli Cami · Adım 1–4
+
+- Avlu ve harimdeki 11 durağın yaklaşma alanları simgeli halkalarla gösteriliyor. Şadırvanın sağ ve sol halkaları aynı durağa bağlı.
+- Kampüs, cami avlusu ve harim geçişleri klavyede E ile, mobilde dokunmatik düğmeyle çalışıyor. Harim çıkışı üst basamaktan erişiliyor. İki musluktan biri kapatılınca ortak akış duruyor.
+- Mihrap durağında dört yönlü pusula, güneyi bulma, mihrap sorusu ve hedef seçimi var. “Kâbe'ye git” düğmesi “Yakında” etiketiyle pasif.
+- Cami ses düğmesi tercihinin etkisi avlu ve harimde sürüyor. Ses kapalıyken su, minare ve etkinlik sonu geri bildirimleri görsel olarak kullanılabiliyor.
+- Taç kapı panelinin son yürüme adımında kapanmasına neden olan mesafe kontrolü düzeltildi. Eşik kendi yaklaşma alanını kullanıyor.
+- TypeScript ve üretim derlemesi geçti. Vitest 262/262, camiye özel Playwright 12/12 geçti. Genel lint 19 hata ve 1 uyarı bildirdi. [Test ayrıntıları](TEST_RAPORU.md#kızıl-minareli-cami--adım-14)
+
+---
+
 ## Geziyi Planla · Rota Aksaray
 
 - Gezi ve Keşif Kulübündeki “Geziyi Planla” masası, canlı Rota Aksaray uygulamasını kampüs içinde açar. “Kulübe dön” ile kulübe dönülür. Gerekirse Rota Aksaray ayrı sekmede açılabilir.

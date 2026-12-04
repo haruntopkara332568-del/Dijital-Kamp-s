@@ -1,5 +1,16 @@
 # Test ve Kalite Güvence Raporu — 4 Aralık 2026
 
+## Kızıl Minareli Cami · Adım 1–4
+
+- **`npm run typecheck` ve `npm run build`** geçti. Her iki komutun çıkış kodu 0.
+- **`npm run test`** geçti. 18 dosyada 262 testin tamamı geçti. Cami dosyası, avlu ve harimde Canvas'a çizilen halkaların merkez ve yarıçapını, iki şadırvan noktasının ortak durak kimliğini ve eşik panelinin son adımda açık kalmasını denetliyor. [Vitest dosyası](../src/test/mosque.test.tsx)
+- **`npm run lint`** 19 hata ve 1 uyarıyla kapandı. Genel bulgular Ay, Dünya ve Güneş görünümleri, Pilot ve Veteriner deneyimlerinin Hook kullanımı ve yürünebilir sahnedeki mevcut bağımlılık uyarısı. Güncellenen iki test dosyasına özel lint kontrolü 0 hata ve 0 uyarıyla geçti.
+- **`npm run test:e2e -- e2e/mosque.spec.ts --workers=2`** geçti. 6 senaryo masaüstü Chromium’da ve 6 senaryo Pixel 5 emülasyonunda geçti. Kapılarda E ve dokunma, harimin görünen basamağından dönüş, iki musluğun kapatılması, güney görevi ve pasif Kâbe düğmesi ile avlu ve harim arasındaki ses tercihi doğrulandı. Ses düğmesi testi arayüz durumunu doğruluyor. Fiziksel hoparlör çıkışı ölçülmedi. [Playwright dosyası](../e2e/mosque.spec.ts)
+- İlk turda eşik paneli şadırvanın mesafe sınırı uygulanınca kapanıyordu. Taç kapıya kendi mesafe sınırı geri verildi. Bir mobil senaryoda yeni sahnenin etiketi değiştikten sonra hareket komutu eski motora gidebiliyordu. Giriş yardımcıları artık yeni sahnenin başlangıç konumunu bekliyor.
+- Şadırvanın sağından Revak’a tek hedef verilen hareket iki tarayıcı profilinde de sona ulaşmadı. 11 duraklık senaryo bu bölümde mevcut açık zemindeki iki ara noktayı kullanıyor.
+
+---
+
 ## Geziyi Planla · Rota Aksaray
 
 - **Canlı HTTP başlıkları.** `curl -sI` ile Rota Aksaray ve kampüs yayın adresleri `200 OK` döndürdü. Rota Aksaray yanıtı `Content-Security-Policy: frame-ancestors 'self' http://localhost:* https://dijital-kamp-s.vercel.app` içeriyor. `X-Frame-Options` başlığı yok.

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  getMosqueActivity, MOSQUE_ARCADE_COLUMNS, MOSQUE_DROP_INTERVAL_MS, MOSQUE_STOPS,
+  getMosqueActivity, MOSQUE_ARCADE_COLUMNS, MOSQUE_DROP_INTERVAL_MS, MOSQUE_STOP_POINTS, MOSQUE_TAPS,
   type MosqueActivity,
 } from '@/src/data/mosque';
 import type { Position } from './types';
@@ -14,12 +14,19 @@ export type MosqueActivitySession =
 
 const REFLECTION_NOTICE_MS = 7500;
 const COUNT_RADIUS = 25;
+const FOUNTAIN_DROP_INTERVAL_MS = MOSQUE_DROP_INTERVAL_MS / MOSQUE_TAPS.length;
 
 export function mosqueDropCount(startedAt: number, now: number) {
-  return Math.max(0, Math.floor((now - startedAt) / MOSQUE_DROP_INTERVAL_MS));
+  return Math.max(0, Math.floor((now - startedAt) / FOUNTAIN_DROP_INTERVAL_MS));
 }
 
-const stopsByActivity = new Map(MOSQUE_STOPS.map((stop) => [getMosqueActivity(stop.id), stop.approach]));
+const fountainApproaches = MOSQUE_STOP_POINTS
+  .filter(({ id }) => getMosqueActivity(id) === 'fountain')
+  .map(({ approach }) => approach);
+const fountainLeftEdge = Math.min(...fountainApproaches.map(({ x }) => x));
+const fountainRightEdge = Math.max(...fountainApproaches.map(({ x }) => x));
+const fountainApproach = fountainApproaches[0];
+const thresholdApproach = MOSQUE_STOP_POINTS.find(({ id }) => getMosqueActivity(id) === 'threshold')!.approach;
 
 function distance(a: Position, b: Position) {
   return Math.hypot(a.x - b.x, a.y - b.y);
@@ -33,7 +40,7 @@ export function useMosqueCourtyardActivities(enabled: boolean, mosqueAudioActive
   const [fountainPreview, setFountainPreview] = useState<MosqueFountainSession | null>(null);
   const reflectionTimer = useRef<number | undefined>(undefined);
   const flowingFountain = session?.kind === 'fountain' ? session : session === null ? fountainPreview : null;
-  const audio = useMosqueAudio(mosqueAudioActive, enabled && flowingFountain !== null && flowingFountain.stoppedAt === undefined, MOSQUE_DROP_INTERVAL_MS);
+  const audio = useMosqueAudio(mosqueAudioActive, enabled && flowingFountain !== null && flowingFountain.stoppedAt === undefined, FOUNTAIN_DROP_INTERVAL_MS);
 
   const update = useCallback((next: MosqueActivitySession | null) => {
     sessionRef.current = next;
@@ -124,8 +131,10 @@ export function useMosqueCourtyardActivities(enabled: boolean, mosqueAudioActive
       else if (MOSQUE_ARCADE_COLUMNS.every((column) => distance(position, column.approach) > 132)) close();
       return;
     }
-    const approach = stopsByActivity.get(active.kind);
-    if (approach && distance(position, approach) > approach.exitRadius + 48) close();
+    const atFountain = active.kind === 'fountain';
+    const approach = atFountain ? fountainApproach : thresholdApproach;
+    const nearestX = atFountain ? Math.min(fountainRightEdge, Math.max(fountainLeftEdge, position.x)) : approach.x;
+    if (distance(position, { x: nearestX, y: approach.y }) > approach.exitRadius + 48) close();
   }, [close, count]);
 
   const read = useCallback(() => sessionRef.current, []);
