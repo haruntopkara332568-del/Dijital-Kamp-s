@@ -1,14 +1,20 @@
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from 'react';
-import { Check, Droplet, X } from 'lucide-react';
+import { Check, Droplet } from 'lucide-react';
 import {
   MOSQUE_ACTIVITY_TEXT as text, MOSQUE_ARCADE_COLUMNS, MOSQUE_DROP_INTERVAL_MS,
-  MOSQUE_NARRATION_LINES, MOSQUE_NARRATION_TEXT, MOSQUE_TAPS,
+  MOSQUE_NARRATION_LINES, MOSQUE_TAPS,
 } from '@/src/data/mosque';
+import { MOSQUE_TEACHER, type MosqueQuestion } from '@/src/data/mosqueContent';
 import { mosqueDropCount, type MosqueActivitySession, type MosqueFountainSession } from '../useMosqueCourtyardActivities';
 import type { MosqueNarration } from '../useMosqueNarration';
+import { CevapKartlari, MosqueTeachingHeader } from './MosqueTeachingPanel';
 
 const buttonStyle = 'min-h-11 rounded-xl border border-[var(--campus-border)] bg-[var(--stone-cream)] px-3 py-2 font-semibold hover:bg-[var(--seljuk-teal-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--seljuk-teal)]';
 const spotStyle = 'pointer-events-auto invisible absolute left-0 top-0 grid h-11 w-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-white bg-[var(--seljuk-navy)] text-base font-bold text-white shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
+const thresholdQuestion: MosqueQuestion = {
+  kind: 'reflection', prompt: text.threshold.invitation,
+  cards: text.threshold.choices.map((label) => ({ id: label, label })),
+};
 
 interface Props {
   session: MosqueActivitySession | null;
@@ -90,6 +96,7 @@ export function MosqueCourtyardActivities({
     return (
       <aside className="pointer-events-none absolute inset-x-3 bottom-44 z-30 flex justify-center sm:bottom-20">
         <div role="status" className="rounded-2xl border border-[var(--campus-border)] bg-[var(--campus-surface)] px-5 py-3 text-center text-sm text-[var(--seljuk-navy)] shadow-xl">
+          <p>{MOSQUE_TEACHER.speaker} {MOSQUE_TEACHER.response}</p>
           <p className="font-bold">{text.threshold.next}</p>
           <p>{text.reflection}</p>
         </div>
@@ -117,21 +124,23 @@ export function MosqueCourtyardActivities({
         ref={panel} tabIndex={-1} aria-labelledby="mosque-activity-title"
         className="pointer-events-auto absolute right-3 top-24 z-20 max-h-[calc(100dvh-7rem)] w-[min(21rem,calc(100%-1.5rem))] overflow-auto rounded-2xl border border-[var(--campus-border)] bg-[var(--campus-surface)] p-4 text-sm text-[var(--seljuk-navy)] shadow-xl outline-none sm:right-5 sm:top-20"
       >
-        <div className="mb-2 flex items-center justify-between gap-3">
-          <h2 id="mosque-activity-title" className="text-base font-bold">{text[session.kind].title}</h2>
-          <button type="button" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-[var(--campus-border)] hover:bg-[var(--campus-surface-muted)]" aria-label={text.close} onClick={() => { stopNarration?.('courtyard'); onClose(); }}>
-            <X aria-hidden="true" className="h-5 w-5" />
-          </button>
-        </div>
+        <MosqueTeachingHeader
+          title={text[session.kind].title} titleId="mosque-activity-title" narration={narration}
+          owners={['courtyard', 'answer']} onClose={() => {
+            stopNarration?.('answer');
+            stopNarration?.('courtyard');
+            onClose();
+          }}
+          listenDisabled={narration?.status?.owner === 'answer'}
+          onListen={() => narration?.play(
+            fountainStopped || arcadeDone ? [...narrationLines, text.reflection] : narrationLines,
+            { owner: 'courtyard' },
+          )}
+        />
         {session.kind === 'threshold' && (
           <div className="space-y-3">
-            <p className="font-semibold">{text.threshold.invitation}</p>
             <p>{text.threshold.guestNote}</p>
-            <div className="grid grid-cols-2 gap-2">
-              {text.threshold.choices.map((choice) => (
-                <button key={choice} type="button" className={buttonStyle} onClick={onThresholdChoice}>{choice}</button>
-              ))}
-            </div>
+            <CevapKartlari question={thresholdQuestion} narration={narration} onAccept={onThresholdChoice} />
           </div>
         )}
         {session.kind === 'fountain' && (
@@ -155,17 +164,6 @@ export function MosqueCourtyardActivities({
               <div role="status"><p className="font-bold">{text.arcade.rhythm}</p><p>{text.reflection}</p></div>
             )}
           </div>
-        )}
-        {narration?.enabled && narration.hasVoice && (
-          <button
-            type="button" className={buttonStyle + ' mt-3'}
-            onClick={() => narration.play(
-              fountainStopped || arcadeDone
-                ? [...narrationLines, text.reflection]
-                : narrationLines,
-              { owner: 'courtyard' },
-            )}
-          >{MOSQUE_NARRATION_TEXT.listen}</button>
         )}
       </section>
     </>

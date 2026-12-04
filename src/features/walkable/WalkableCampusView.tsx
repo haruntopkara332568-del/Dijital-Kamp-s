@@ -35,9 +35,11 @@ import {
   MOSQUE_HALL_RETURN, MOSQUE_PANEL_TEXT, MOSQUE_ROOMS, MOSQUE_STOPS, MOSQUE_STOP_POINTS, MOSQUE_TEXT,
   type MosqueActivity, type MosquePanelActivity, type MosqueHallVisual, type MosqueScene,
 } from '@/src/data/mosque';
+import { MOSQUE_TEACHER, MOSQUE_VALUE_AREAS } from '@/src/data/mosqueContent';
 import { useMosqueCourtyardActivities } from './useMosqueCourtyardActivities';
 import { useMosqueNarration } from './useMosqueNarration';
 import { MosqueCourtyardActivities } from './components/MosqueCourtyardActivities';
+import { MosqueCourtyardInformation } from './components/MosqueCourtyardInformation';
 import { MosqueStopActivities } from './components/MosqueHallActivities';
 import {
   canPreloadCourtyardInterior, courtyardInteriorByZone, DOOR_ENTRY_TIMEOUT_MS, interiorRenderers,
@@ -1362,6 +1364,9 @@ function WalkableCampusScene({
     setMosquePanelActivity(null);
     if (sceneTransitionTimer.current === null) engineRef.current?.setInputDisabled(false);
   }, [stopMosqueNarration, stopMosqueTone]);
+  const lockMosqueNotesInput = useCallback((locked: boolean) => {
+    if (locked || sceneTransitionTimer.current === null) engineRef.current?.setInputDisabled(locked);
+  }, []);
   const enterMosqueScene = useCallback((scene: MosqueScene, fromHarim = false) => {
     if (campusRef.current?.isProfileModalOpen) return;
     const message = fromHarim ? MOSQUE_TEXT.returningToCourtyard
@@ -1943,20 +1948,21 @@ function WalkableCampusScene({
             ...doors.map(({ id, name, position, action }): InteractiveZone => ({
               ...position, id, name, prompt: name, buttonLabel: name + ' [E]', interactionKey: 'e', action,
             })),
-            ...MOSQUE_STOP_POINTS.filter((stop) => stop.scene === scene).map(({ id, name, approach, buttonLabel }): InteractiveZone => {
+            ...MOSQUE_STOP_POINTS.filter((stop) => stop.scene === scene).map(({ id, name, approach, buttonLabel, valueArea }): InteractiveZone => {
+              const prompt = name + ' · ' + MOSQUE_VALUE_AREAS[valueArea].label;
               const panelActivity = getMosquePanelActivity(id);
               if (panelActivity) {
                 return {
-                  ...approach, id, name, prompt: name,
+                  ...approach, id, name, prompt,
                   buttonLabel: MOSQUE_PANEL_TEXT[panelActivity].title + ' [E]', interactionKey: 'e',
                   action: () => openMosquePanelActivity(panelActivity),
                 };
               }
               const activity = getMosqueActivity(id);
-              if (!activity) return { ...approach, id, name, prompt: name, buttonLabel, hintOnly: true, action: () => {} };
+              if (!activity) return { ...approach, id, name, prompt, buttonLabel, hintOnly: true, action: () => {} };
               const title = MOSQUE_ACTIVITY_TEXT[activity].title;
               return {
-                ...approach, id, name, prompt: name, buttonLabel: title + ' [E]', interactionKey: 'e',
+                ...approach, id, name, prompt, buttonLabel: title + ' [E]', interactionKey: 'e',
                 action: () => {
                   if (!campusRef.current?.isProfileModalOpen && sceneTransitionTimer.current === null) openMosqueActivity(activity);
                 },
@@ -3572,8 +3578,13 @@ function WalkableCampusScene({
 
       {mosqueMarkerHint === currentScene && !isTeleporting && (
         <p role="status" className="pointer-events-none absolute inset-x-3 top-[max(6.5rem,env(safe-area-inset-top))] z-20 mx-auto w-fit max-w-[calc(100%-1.5rem)] rounded-xl border border-[var(--campus-border)] bg-[var(--campus-surface)] px-4 py-2 text-center text-sm font-semibold text-[var(--seljuk-navy)] shadow-sm md:top-20">
-          {MOSQUE_TEXT.stopMarkers}
+          <span className="font-bold text-[var(--seljuk-teal)]">{MOSQUE_TEACHER.speaker}</span>{' '}
+          <span>{MOSQUE_TEACHER.welcome[mosqueMarkerHint]}</span>
         </p>
+      )}
+
+      {currentScene === 'cami_avlusu' && !isTeleporting && !campus?.isProfileModalOpen && !mosquePanelActivity && !mosqueActivity && (
+        <MosqueCourtyardInformation narration={mosqueNarration} setInputLocked={lockMosqueNotesInput} />
       )}
 
       {isMosqueScene(currentScene) && mosquePanelActivity && !isTeleporting && (

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
 import { ArrowUp, ChevronLeft, ChevronRight } from 'lucide-react';
 import {
   MOSQUE_ACTIVITY_TEXT, MOSQUE_COMPASS, MOSQUE_PANEL_TEXT as text, MOSQUE_LECTERN_STORY, MOSQUE_LISTEN_DURATION_MS,
@@ -10,11 +10,16 @@ import { STUDENT_ATLAS_FRAME, STUDENT_CHARACTERS } from '@/src/data/studentChara
 import { MosqueInscriptionStop, MosqueMinaretStop, MosqueTileStop } from './MosqueFinalStops';
 import type { MosqueAudio } from '../useMosqueAudio';
 import type { MosqueNarration } from '../useMosqueNarration';
+import { MosqueTeachingHeader } from './MosqueTeachingPanel';
 
 const buttonClass = 'min-h-11 rounded-xl border border-[var(--campus-border)] bg-[var(--stone-cream)] px-3 py-2 text-sm font-semibold hover:bg-[var(--seljuk-teal-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--seljuk-teal)] aria-pressed:border-[var(--seljuk-teal)] aria-pressed:bg-[var(--seljuk-teal-soft)]';
 const lightPositions = ['high', 'low'] as const;
 
 type CompletionProps = { onComplete: () => void };
+type NarratedStopProps = CompletionProps & {
+  narration?: MosqueNarration;
+  renderHeader: (onListen?: () => void) => ReactNode;
+};
 
 function Reflection({ children, onComplete }: CompletionProps & { children?: string }) {
   useEffect(onComplete, [onComplete]);
@@ -26,7 +31,7 @@ function Reflection({ children, onComplete }: CompletionProps & { children?: str
   );
 }
 
-function Listen({ onCalm, onComplete, narration }: CompletionProps & { onCalm: (calm: boolean) => void; narration?: MosqueNarration }) {
+function Listen({ onCalm, onComplete, narration, renderHeader }: NarratedStopProps & { onCalm: (calm: boolean) => void }) {
   const [starting, setStarting] = useState(false);
   const [deadline, setDeadline] = useState<number | null>(null);
   const [seconds, setSeconds] = useState(MOSQUE_LISTEN_DURATION_MS / 1000);
@@ -67,15 +72,9 @@ function Listen({ onCalm, onComplete, narration }: CompletionProps & { onCalm: (
   if (deadline === null) {
     return (
       <div className="space-y-3">
+        {renderHeader(starting ? undefined : () => play?.(MOSQUE_NARRATION_LINES.listen, { owner: 'listening' }))}
         <p>{text.listen.instruction}</p>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" className={buttonClass} disabled={starting} onClick={startListening}>{text.listen.start}</button>
-          {!starting && narration?.enabled && narration.hasVoice && (
-            <button type="button" className={buttonClass} onClick={() => play?.(MOSQUE_NARRATION_LINES.listen, { owner: 'listening' })}>
-              {narrationText.listen}
-            </button>
-          )}
-        </div>
+        <button type="button" className={buttonClass} disabled={starting} onClick={startListening}>{text.listen.start}</button>
       </div>
     );
   }
@@ -83,17 +82,15 @@ function Listen({ onCalm, onComplete, narration }: CompletionProps & { onCalm: (
   const clock = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
   return (
     <div className="space-y-3">
+      {renderHeader(seconds === 0 ? () => play?.(
+        [text.listen.invitation, MOSQUE_ACTIVITY_TEXT.reflection], { owner: 'listening' },
+      ) : undefined)}
       <div className="relative isolate mx-auto grid h-28 w-28 place-items-center text-3xl font-semibold tabular-nums">
         <span aria-hidden="true" className={'absolute inset-0 -z-10 rounded-full bg-[var(--seljuk-teal-soft)]' +
           (seconds > 0 ? ' motion-safe:animate-[pulse_8s_ease-in-out_infinite]' : '')} />
         <span ref={counter} role="timer" aria-label={text.listen.timer} tabIndex={-1}>{clock}</span>
       </div>
       {seconds === 0 && <Reflection onComplete={onComplete}>{text.listen.invitation}</Reflection>}
-      {seconds === 0 && narration?.enabled && narration.hasVoice && (
-        <button type="button" className={buttonClass} onClick={() => play?.(
-          [text.listen.invitation, MOSQUE_ACTIVITY_TEXT.reflection], { owner: 'listening' },
-        )}>{narrationText.listen}</button>
-      )}
     </div>
   );
 }
@@ -290,7 +287,7 @@ function advanceSpeakingTurn(turn: SpeakingTurn, now: number): SpeakingTurn {
   return { ...turn, index: turn.index + 1, deadline: now + MOSQUE_MINBAR_TURN_MS };
 }
 
-function Minbar({ onComplete, narration }: CompletionProps & { narration?: MosqueNarration }) {
+function Minbar({ onComplete, narration, renderHeader }: NarratedStopProps) {
   const [first, setFirst] = useState<SpeakerId | null>(null);
   const [turn, setTurn] = useState<SpeakingTurn | null>(null);
   const [clock, setClock] = useState<{ deadline: number; seconds: number } | null>(null);
@@ -353,12 +350,8 @@ function Minbar({ onComplete, narration }: CompletionProps & { narration?: Mosqu
 
   if (turn && !active) return (
     <div className="space-y-3">
+      {renderHeader(() => play?.([text.minbar.closing, MOSQUE_ACTIVITY_TEXT.reflection], { owner: 'panel' }))}
       <Reflection onComplete={onComplete}>{text.minbar.closing}</Reflection>
-      {narration?.enabled && narration.hasVoice && (
-        <button type="button" className={buttonClass} onClick={() => play?.(
-          [text.minbar.closing, MOSQUE_ACTIVITY_TEXT.reflection], { owner: 'panel' },
-        )}>{narrationText.listen}</button>
-      )}
     </div>
   );
 
@@ -366,6 +359,9 @@ function Minbar({ onComplete, narration }: CompletionProps & { narration?: Mosqu
 
   return (
     <div className="space-y-3">
+      {renderHeader(active ? speakTurn : () => play?.(
+        [text.minbar.title, first ? text.minbar.next : text.minbar.first], { owner: 'minbar' },
+      ))}
       {!turn && <p className="font-semibold" role="status">{first ? text.minbar.next : text.minbar.first}</p>}
       <div className="grid grid-cols-3 gap-2">
         {minbarSpeakers.map(({ avatarIndex, characterId, name }) => {
@@ -415,16 +411,11 @@ function Minbar({ onComplete, narration }: CompletionProps & { narration?: Mosqu
           </div>
         </>
       )}
-      {narration?.enabled && narration.hasVoice && (
-        <button type="button" className={buttonClass} onClick={active ? speakTurn : () => play?.(
-          [text.minbar.title, first ? text.minbar.next : text.minbar.first], { owner: 'minbar' },
-        )}>{narrationText.listen}</button>
-      )}
     </div>
   );
 }
 
-function Lectern({ onComplete, narration }: CompletionProps & { narration?: MosqueNarration }) {
+function Lectern({ onComplete, narration, renderHeader }: NarratedStopProps) {
   const [step, setStep] = useState(0);
   const [choice, setChoice] = useState<(typeof MOSQUE_LECTERN_STORY)[number] | null>(null);
   const prompt = useRef<HTMLHeadingElement>(null);
@@ -463,20 +454,19 @@ function Lectern({ onComplete, narration }: CompletionProps & { narration?: Mosq
   if (choice) {
     return (
       <div className="space-y-3">
+        {renderHeader(() => narration?.play([text.lectern.selected, choice, MOSQUE_ACTIVITY_TEXT.reflection], { owner: 'panel' }))}
         <h3 className="font-bold">{text.lectern.selected}</h3>
         <blockquote className="border-l-2 border-[var(--seljuk-teal)] pl-3">{choice}</blockquote>
         <Reflection onComplete={onComplete} />
-        {narration?.enabled && narration.hasVoice && (
-          <button type="button" className={buttonClass} onClick={() => narration.play(
-            [text.lectern.selected, choice, MOSQUE_ACTIVITY_TEXT.reflection], { owner: 'panel' },
-          )}>{narrationText.listen}</button>
-        )}
       </div>
     );
   }
 
   return (
     <div className="space-y-3">
+      {renderHeader(() => choosing
+        ? narration?.play([text.lectern.question, ...MOSQUE_LECTERN_STORY], { owner: 'panel', rate: () => rate.current })
+        : readStory(true))}
       {choosing ? (
         <>
           <h3 ref={prompt} tabIndex={-1} className="font-semibold">{text.lectern.question}</h3>
@@ -497,9 +487,6 @@ function Lectern({ onComplete, narration }: CompletionProps & { narration?: Mosq
       )}
       {narration?.enabled && narration.hasVoice && (
         <div className="flex flex-wrap gap-2">
-          <button type="button" className={buttonClass} onClick={() => choosing
-            ? narration.play([text.lectern.question, ...MOSQUE_LECTERN_STORY], { owner: 'panel', rate: () => rate.current })
-            : readStory(true)}>{narrationText.listen}</button>
           <button type="button" className={buttonClass} onClick={() => {
             rate.current = slow ? 0.92 : 0.72;
             setSlow(!slow);
@@ -542,13 +529,24 @@ export function MosqueStopActivities({ activity, onLeave, onVisual, tileComplete
     setCompleted(true);
     onTileComplete();
   };
+  const stopNarration = narration?.stop;
+  const renderHeader = (onListen?: () => void) => (
+    <MosqueTeachingHeader
+      title={text[activity].title} titleId="mosque-hall-title" titleRef={title}
+      narration={narration} onClose={onLeave} onListen={onListen}
+      owners={['panel', 'minbar', 'story', 'listening', 'answer']}
+    />
+  );
   useEffect(() => {
     const element = dialog.current;
     if (!element) return;
     element.showModal();
     title.current?.focus({ preventScroll: true });
-    return () => element.close();
-  }, []);
+    return () => {
+      stopNarration?.();
+      element.close();
+    };
+  }, [stopNarration]);
 
   return (
     <dialog
@@ -558,26 +556,20 @@ export function MosqueStopActivities({ activity, onLeave, onVisual, tileComplete
         (calm ? ' backdrop:bg-[#0d2528]/45' : ' backdrop:bg-transparent') +
         (centered ? ' inset-0 m-auto max-h-[calc(100dvh-2rem)]' : ' inset-auto right-3 top-[max(3.75rem,env(safe-area-inset-top))] m-0 max-h-[calc(100dvh-max(3.75rem,env(safe-area-inset-top))-1rem)] sm:right-5')}
     >
-      <header className="mb-3 flex items-center justify-between gap-3">
-        <h2 ref={title} id="mosque-hall-title" tabIndex={-1} className="text-base font-bold">{text[activity].title}</h2>
-        <button type="button" className={buttonClass} onClick={onLeave}>{text.leave}</button>
-      </header>
-      {activity === 'listen' && <Listen onCalm={setCalm} onComplete={onComplete} narration={narration} />}
+      {activity !== 'listen' && activity !== 'lectern' && activity !== 'minbar' && renderHeader(() => narration?.play(
+        activity !== 'inscription' && (completed || (activity === 'tile' && tileCompleted))
+          ? [...MOSQUE_NARRATION_LINES[activity], MOSQUE_ACTIVITY_TEXT.reflection]
+          : MOSQUE_NARRATION_LINES[activity],
+        { owner: 'panel' },
+      ))}
+      {activity === 'listen' && <Listen onCalm={setCalm} onComplete={onComplete} narration={narration} renderHeader={renderHeader} />}
       {activity === 'compass' && <Direction onVisual={onVisual} onComplete={finish} />}
-      {activity === 'minbar' && <Minbar onComplete={onComplete} narration={narration} />}
-      {activity === 'lectern' && <Lectern onComplete={onComplete} narration={narration} />}
+      {activity === 'minbar' && <Minbar onComplete={onComplete} narration={narration} renderHeader={renderHeader} />}
+      {activity === 'lectern' && <Lectern onComplete={onComplete} narration={narration} renderHeader={renderHeader} />}
       {activity === 'light' && <Light onVisual={onVisual} onComplete={finish} />}
       {activity === 'tile' && <MosqueTileStop completed={tileCompleted} onComplete={finishTile} />}
-      {activity === 'inscription' && <MosqueInscriptionStop onComplete={onComplete} />}
+      {activity === 'inscription' && <MosqueInscriptionStop />}
       {activity === 'minaret' && <MosqueMinaretStop audio={audio} onComplete={finish} />}
-      {activity !== 'listen' && activity !== 'lectern' && activity !== 'minbar' && narration?.enabled && narration.hasVoice && (
-        <button type="button" className={buttonClass + ' mt-3'} onClick={() => narration.play(
-          activity !== 'inscription' && (completed || (activity === 'tile' && tileCompleted))
-            ? [...MOSQUE_NARRATION_LINES[activity], MOSQUE_ACTIVITY_TEXT.reflection]
-            : MOSQUE_NARRATION_LINES[activity],
-          { owner: 'panel' },
-        )}>{narrationText.listen}</button>
-      )}
     </dialog>
   );
 }

@@ -2,6 +2,7 @@ import {
   MOSQUE_ARCADE_COLUMNS, MOSQUE_ARCADE_STRIP, MOSQUE_DROP_INTERVAL_MS, MOSQUE_HALL_LIGHT, MOSQUE_ROOMS, MOSQUE_STOP_POINTS, MOSQUE_TAPS, MOSQUE_TILE,
   mosqueShadowDivisions, type MosqueLightPosition, type MosqueScene, type MosqueStopIcon,
 } from '@/src/data/mosque';
+import { MOSQUE_VALUE_AREAS } from '@/src/data/mosqueContent';
 import type { PlayerCharacter, Position } from '../types';
 import { getLoadedAsset, isWalkableImageReady, loadWalkableImage } from './assetLoader';
 import { drawCharacter } from './characterRenderer';
@@ -49,30 +50,46 @@ export function renderMosqueStops(
   ctx: CanvasRenderingContext2D, scene: MosqueScene, activeId: string | undefined,
   settledStops: ReadonlySet<string>, reducedMotion: boolean, now: number,
 ) {
-  const { feetOffset } = MOSQUE_ROOMS[scene];
+  const { feetOffset, height } = MOSQUE_ROOMS[scene];
   const wave = (1 + Math.cos(now * 2 * Math.PI / STOP_PULSE_MS)) / 2;
-  for (const { id, stopId, approach: { x, y, radius }, icon } of stopsByScene[scene]) {
+  for (const { id, stopId, approach: { x, y, radius }, icon, valueArea } of stopsByScene[scene]) {
     const active = id === activeId;
     const pulse = reducedMotion || settledStops.has(stopId) ? 0 : wave;
+    const { label, color, light } = MOSQUE_VALUE_AREAS[valueArea];
     ctx.save();
     ctx.translate(x, y + feetOffset);
 
     ctx.beginPath();
     ctx.arc(0, 0, radius, 0, Math.PI * 2);
-    ctx.fillStyle = active ? 'rgba(10, 81, 88, 0.30)' : 'rgba(10, 62, 70, 0.18)';
+    ctx.fillStyle = color;
+    ctx.globalAlpha = active ? 0.44 : 0.28;
     ctx.fill();
+    ctx.globalAlpha = 1;
     ctx.lineWidth = active ? 5 : 3.5;
-    ctx.strokeStyle = 'rgba(12, 51, 60, 0.65)';
+    ctx.strokeStyle = color;
     ctx.stroke();
     ctx.lineWidth = active ? 3 : 2;
-    ctx.strokeStyle = `rgba(198, 255, 241, ${active ? 0.9 + pulse * 0.1 : 0.56 + pulse * 0.29})`;
+    ctx.strokeStyle = light;
+    ctx.globalAlpha = active ? 0.9 + pulse * 0.1 : 0.62 + pulse * 0.29;
     ctx.stroke();
 
     ctx.beginPath();
     ctx.arc(0, 0, radius * 0.77, 0, Math.PI * 2);
     ctx.lineWidth = active ? 2 : 1.5;
-    ctx.strokeStyle = `rgba(235, 255, 247, ${active ? 0.75 + pulse * 0.18 : 0.43 + pulse * 0.25})`;
+    ctx.globalAlpha = active ? 0.75 + pulse * 0.18 : 0.48 + pulse * 0.25;
     ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    const labelY = y + feetOffset + radius + 26 < height ? radius + 14 : -radius - 14;
+    ctx.font = '600 14px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const labelWidth = ctx.measureText(label).width + 14;
+    ctx.beginPath();
+    ctx.roundRect(-labelWidth / 2, labelY - 10, labelWidth, 20, 7);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.fillText(label, 0, labelY);
 
     let path = stopIcons.get(icon);
     if (!path) {
@@ -83,10 +100,10 @@ export function renderMosqueStops(
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.lineWidth = 4;
-    ctx.strokeStyle = '#13393f';
+    ctx.strokeStyle = color;
     ctx.stroke(path);
     ctx.lineWidth = 1.65;
-    ctx.strokeStyle = '#effff7';
+    ctx.strokeStyle = light;
     ctx.stroke(path);
     ctx.restore();
   }

@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type FormEvent } from 'react';
+import { useEffect, useState } from 'react';
 import { RotateCw } from 'lucide-react';
 import {
   MOSQUE_ACTIVITY_TEXT, MOSQUE_INSCRIPTION, MOSQUE_MINARET, MOSQUE_PANEL_TEXT as text, MOSQUE_TILE,
@@ -63,50 +63,17 @@ export function MosqueTileStop({ completed, onComplete }: { completed: boolean; 
   );
 }
 
-export function MosqueInscriptionStop({ onComplete }: { onComplete: () => void }) {
-  const [draft, setDraft] = useState('');
-  const [sentence, setSentence] = useState<string | null>(null);
-  const inputId = useId();
-  const { image, width, height, crop, maxLength } = MOSQUE_INSCRIPTION;
-
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const trimmed = draft.trim();
-    if (trimmed) setSentence(trimmed);
-  }
+export function MosqueInscriptionStop() {
+  const { image, width, height, crop } = MOSQUE_INSCRIPTION;
 
   return (
-    <div className="space-y-3">
-      <figure className="overflow-hidden rounded-xl border border-[var(--campus-border)] bg-[var(--stone-cream)]">
-        <svg role="img" aria-label={text.inscription.detail} viewBox={crop.x + ' ' + crop.y + ' ' + crop.width + ' ' + crop.height}
-          className="block w-full" style={{ aspectRatio: crop.width / crop.height }}>
-          <image href={image} width={width} height={height} />
-        </svg>
-        <figcaption className="px-3 py-2">{text.inscription.notice}</figcaption>
-      </figure>
-
-      {sentence === null ? (
-        <form className="space-y-2 border-t border-[var(--campus-border)] pt-3" onSubmit={submit}>
-          <label htmlFor={inputId} className="block font-semibold">{text.inscription.question}</label>
-          <textarea id={inputId} aria-describedby={inputId + '-privacy'} rows={2} maxLength={maxLength}
-            value={draft} onChange={(event) => setDraft(event.target.value)}
-            className="w-full resize-y rounded-lg border border-[var(--campus-border)] px-3 py-2 text-base" />
-          <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1 text-xs">
-            <p id={inputId + '-privacy'}>{text.inscription.privacy}</p>
-            <span className="tabular-nums">{draft.length} / {maxLength}</span>
-          </div>
-          <button type="submit" className={buttonStyle} disabled={!draft.trim()}>{text.inscription.show}</button>
-        </form>
-      ) : (
-        <>
-          <section aria-label={text.inscription.personal} className="space-y-1 rounded-xl border-2 border-[var(--seljuk-teal)] bg-[var(--seljuk-teal-soft)] p-3">
-            <h3 className="font-bold">{text.inscription.personal}</h3>
-            <p className="whitespace-pre-wrap break-words">{sentence}</p>
-          </section>
-          <Reflection onComplete={onComplete} />
-        </>
-      )}
-    </div>
+    <figure className="overflow-hidden rounded-xl border border-[var(--campus-border)] bg-[var(--stone-cream)]">
+      <svg role="img" aria-label={text.inscription.detail} viewBox={crop.x + ' ' + crop.y + ' ' + crop.width + ' ' + crop.height}
+        className="block w-full" style={{ aspectRatio: crop.width / crop.height }}>
+        <image href={image} width={width} height={height} />
+      </svg>
+      <figcaption className="px-3 py-2">{text.inscription.notice}</figcaption>
+    </figure>
   );
 }
 

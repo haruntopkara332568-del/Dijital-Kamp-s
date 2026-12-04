@@ -1,9 +1,10 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
-import { MOSQUE_NARRATION_TEXT, type MosqueScene } from '@/src/data/mosque';
+import type { MosqueScene } from '@/src/data/mosque';
+import { MOSQUE_TEACHER } from '@/src/data/mosqueContent';
 
-type NarrationOwner = 'welcome' | 'courtyard' | 'panel' | 'minbar' | 'story' | 'listening';
+export type MosqueNarrationOwner = 'welcome' | 'courtyard' | 'panel' | 'minbar' | 'story' | 'listening' | 'teacher-notes' | 'answer';
 type NarrationOptions = {
-  owner: NarrationOwner;
+  owner: MosqueNarrationOwner;
   pitch?: number;
   rate?: number | (() => number);
   voiceIndex?: number;
@@ -11,7 +12,7 @@ type NarrationOptions = {
   onDone?: () => void;
 };
 type Reading = {
-  owner: NarrationOwner;
+  owner: MosqueNarrationOwner;
   synth: SpeechSynthesis;
   timer?: number;
   utterance?: SpeechSynthesisUtterance;
@@ -30,7 +31,7 @@ function turkishVoices(synth: SpeechSynthesis) {
 export function useMosqueNarration(scene: MosqueScene | null, blockEffects: (blocked: boolean) => void) {
   const [enabled, setEnabled] = useState(() => narrationEnabled);
   const [hasVoice, setHasVoice] = useState(false);
-  const [status, setStatus] = useState<{ owner: NarrationOwner; paused: boolean } | null>(null);
+  const [status, setStatus] = useState<{ owner: MosqueNarrationOwner; paused: boolean; sentence: string } | null>(null);
   const activated = useRef(false);
   const voices = useRef<SpeechSynthesisVoice[]>([]);
   const reading = useRef<Reading | null>(null);
@@ -46,7 +47,7 @@ export function useMosqueNarration(scene: MosqueScene | null, blockEffects: (blo
     setStatus(null);
   }, []);
 
-  const stop = useCallback((owner?: NarrationOwner) => {
+  const stop = useCallback((owner?: MosqueNarrationOwner) => {
     if (owner && reading.current?.owner !== owner) return;
     cancelReading();
     blockEffects(quiet.current);
@@ -87,6 +88,7 @@ export function useMosqueNarration(scene: MosqueScene | null, blockEffects: (blo
         utterance.pitch = options.pitch ?? 1;
         utterance.rate = typeof options.rate === 'function' ? options.rate() : options.rate ?? 0.92;
         current.utterance = utterance;
+        setStatus({ owner: options.owner, paused: false, sentence: sentence.text });
         options.onLine?.(sentence.index);
         const advance = () => {
           if (reading.current !== current || current.utterance !== utterance) return;
@@ -112,7 +114,6 @@ export function useMosqueNarration(scene: MosqueScene | null, blockEffects: (blo
       },
     };
     reading.current = current;
-    setStatus({ owner: options.owner, paused: false });
     current.continueLine();
     return true;
   }, [blockEffects, cancelReading]);
@@ -126,10 +127,10 @@ export function useMosqueNarration(scene: MosqueScene | null, blockEffects: (blo
       window.clearTimeout(current.timer);
       current.utterance = undefined;
       current.synth.cancel();
+      setStatus((previous) => previous ? { ...previous, paused: true } : previous);
     } else {
       current.continueLine();
     }
-    if (reading.current === current) setStatus({ owner: current.owner, paused: current.paused });
   }, []);
 
   const toggle = useCallback(() => {
@@ -140,7 +141,7 @@ export function useMosqueNarration(scene: MosqueScene | null, blockEffects: (blo
 
   const welcome = useCallback(() => {
     if (scene && !introduced.current.has(scene)
-      && play(MOSQUE_NARRATION_TEXT.welcome[scene], { owner: 'welcome' })) {
+      && play([MOSQUE_TEACHER.welcome[scene]], { owner: 'welcome' })) {
       introduced.current.add(scene);
     }
   }, [play, scene]);

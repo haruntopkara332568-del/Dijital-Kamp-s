@@ -1,6 +1,6 @@
 import type { Position, SceneObstacle } from '@/src/features/walkable/types';
 import type { StudentCharacterId } from './studentCharacters';
-import { CAMPUS_BUILDING_NAMES } from './brandConfig';
+import { MOSQUE_VALUE_AREA_BY_STOP } from './mosqueContent';
 
 export const MOSQUE_TEXT = {
   enter: 'Camiye Gir',
@@ -116,12 +116,13 @@ function approach(room: typeof courtyard, point: PhotoPoint, radius: number, exi
 }
 
 function stop(
-  id: number, name: string, room: typeof courtyard,
+  id: keyof typeof MOSQUE_VALUE_AREA_BY_STOP, name: string, room: typeof courtyard,
   object: PhotoPoint, location: PhotoPoint, icon: MosqueStopIcon, radius = 25, exitRadius = 32,
   secondLocation?: PhotoPoint,
 ) {
   return {
-    id: 'cami-durak-' + id, name, scene: room.scene, icon, object: photoPoint(room.scale, object),
+    id: 'cami-durak-' + id, name, scene: room.scene, icon, valueArea: MOSQUE_VALUE_AREA_BY_STOP[id],
+    object: photoPoint(room.scale, object),
     approach: approach(room, location, radius, exitRadius),
     secondApproach: secondLocation && approach(room, secondLocation, radius, exitRadius),
     buttonLabel: name,
@@ -222,7 +223,7 @@ export const MOSQUE_ARCADE_STRIP = ([
 ] as const).map((point) => photoPoint(courtyard.scale, point));
 
 export const MOSQUE_PANEL_TEXT = {
-  leave: 'Ayrıl',
+  leave: MOSQUE_ACTIVITY_TEXT.close,
   illustrative: 'Temsilî gösterim',
   listen: {
     title: 'Bir dakika dinle',
@@ -288,13 +289,9 @@ export const MOSQUE_PANEL_TEXT = {
     done: 'Desen tamamlandı. Panoya bak.',
   },
   inscription: {
-    title: 'Kendi cümleni oluştur',
+    title: 'Kitabe ve hat',
     detail: 'Taş panonun yakın görünümü',
     notice: 'Bu panodaki yazı süs amaçlıdır; gerçek bir kitabenin okuması değildir.',
-    question: 'Bu mekândan neyi hatırlamak istersin?',
-    privacy: 'Adını, okulunu veya kişisel bilgi yazma',
-    show: 'Cümlemi göster',
-    personal: 'Benim cümlem',
   },
   minaret: {
     title: 'Ses nasıl ulaşır?',
@@ -398,18 +395,6 @@ export const MOSQUE_NARRATION_TEXT = {
   pause: 'Duraklat',
   resume: 'Sürdür',
   replay: 'Yeniden dinle',
-  welcome: {
-    cami_avlusu: [
-      CAMPUS_BUILDING_NAMES.missions + "'nin avlusuna hoş geldin.",
-      'Acele etmeden gezebilirsin.',
-      MOSQUE_TEXT.stopMarkers,
-    ],
-    harim: [
-      'Harime girdin.',
-      'Burada sesini alçaltmak güzel olur.',
-      'Halkalara yaklaşınca etkinlikler açılır.',
-    ],
-  },
 } as const;
 
 const courtyardText = MOSQUE_ACTIVITY_TEXT;
@@ -425,7 +410,7 @@ export const MOSQUE_NARRATION_LINES = {
   lectern: [panelText.lectern.title, panelText.lectern.instruction],
   light: [panelText.light.title, panelText.light.prediction, panelText.light.explore],
   tile: [panelText.tile.title, panelText.tile.directions],
-  inscription: [panelText.inscription.notice, panelText.inscription.question, panelText.inscription.privacy],
+  inscription: [panelText.inscription.title, panelText.inscription.notice],
   minaret: [panelText.minaret.title, panelText.minaret.instruction],
 } as const satisfies Record<MosqueActivity | MosquePanelActivity, readonly string[]>;
 
@@ -443,7 +428,6 @@ export const MOSQUE_INSCRIPTION = {
   width: 1452,
   height: 1083,
   crop: { x: 991, y: 744, width: 357, height: 213 },
-  maxLength: 80,
 };
 
 export const MOSQUE_MINARET = {
