@@ -7,6 +7,7 @@ import {
 } from '@/src/data/mosque';
 import { STUDENT_ATLAS_FRAME, STUDENT_CHARACTERS } from '@/src/data/studentCharacters';
 import { MosqueInscriptionStop, MosqueMinaretStop, MosqueTileStop } from './MosqueFinalStops';
+import type { MosqueAudio } from '../useMosqueAudio';
 
 const buttonClass = 'min-h-11 rounded-xl border border-[var(--campus-border)] bg-[var(--stone-cream)] px-3 py-2 text-sm font-semibold hover:bg-[var(--seljuk-teal-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--seljuk-teal)] aria-pressed:border-[var(--seljuk-teal)] aria-pressed:bg-[var(--seljuk-teal-soft)]';
 const lightPositions = ['high', 'low'] as const;
@@ -413,13 +414,13 @@ function Lectern({ onComplete }: CompletionProps) {
   );
 }
 
-export function MosqueStopActivities({ activity, onLeave, onVisual, tileCompleted, onTileComplete, onComplete, speechEnabled }: CompletionProps & {
+export function MosqueStopActivities({ activity, onLeave, onVisual, tileCompleted, onTileComplete, onComplete, audio }: CompletionProps & {
   activity: MosquePanelActivity;
   onLeave: () => void;
   onVisual: (visual: MosqueHallVisual) => void;
   tileCompleted: boolean;
   onTileComplete: () => void;
-  speechEnabled: boolean;
+  audio: Pick<MosqueAudio, 'enabled' | 'listen' | 'stopTone'>;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
@@ -452,7 +453,7 @@ export function MosqueStopActivities({ activity, onLeave, onVisual, tileComplete
       {activity === 'light' && <Light onVisual={onVisual} onComplete={onComplete} />}
       {activity === 'tile' && <MosqueTileStop completed={tileCompleted} onComplete={onTileComplete} />}
       {activity === 'inscription' && <MosqueInscriptionStop onComplete={onComplete} />}
-      {activity === 'minaret' && <MosqueMinaretStop speechEnabled={speechEnabled} onComplete={onComplete} />}
+      {activity === 'minaret' && <MosqueMinaretStop audio={audio} onComplete={onComplete} />}
     </dialog>
   );
 }

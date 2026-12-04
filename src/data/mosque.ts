@@ -13,6 +13,9 @@ export const MOSQUE_TEXT = {
   returningToCourtyard: 'Cami avlusuna dönülüyor…',
   returningToCampus: 'Kampüse dönülüyor…',
   stopMarkers: 'Parlayan halkalar etkinlik yerleridir.',
+  soundOn: 'Ses: Açık',
+  soundOff: 'Ses: Kapalı',
+  soundControl: 'Cami sesleri',
 } as const;
 
 export type MosqueScene = 'cami_avlusu' | 'harim';

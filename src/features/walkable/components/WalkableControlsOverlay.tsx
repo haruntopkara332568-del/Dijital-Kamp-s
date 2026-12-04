@@ -27,6 +27,7 @@ import {
 } from '@/src/data/productionCenter';
 import { STUDENT_AVATARS } from '@/src/types/campus';
 import type { InteractiveZone } from '../types';
+import type { MosqueAudio } from '../useMosqueAudio';
 
 interface WalkableControlsOverlayProps {
   activeZone: InteractiveZone | null;
@@ -56,6 +57,7 @@ interface WalkableControlsOverlayProps {
     | ProductionCenterScene
     | MosqueScene;
   isEncounterLocked?: boolean;
+  mosqueAudio?: Pick<MosqueAudio, 'enabled' | 'toggle'>;
   roomLift?: {
     phase: RoomLiftState['phase'];
     tableName: string;
@@ -84,11 +86,13 @@ export function WalkableControlsOverlay({
   unreachableMessage,
   currentScene,
   isEncounterLocked = false,
+  mosqueAudio,
   roomLift,
 }: WalkableControlsOverlayProps) {
   const campus = useOptionalCampus();
   const selectedGrade = campus?.state.selectedGrade ?? null;
   const speechEnabled = campus?.state.speechEnabled ?? false;
+  const soundEnabled = mosqueAudio?.enabled ?? speechEnabled;
   const activeProfile = campus?.activeProfile ?? null;
   const currentAvatar =
     STUDENT_AVATARS.find((a) => a.id === activeProfile?.avatarId) ?? STUDENT_AVATARS[0];
@@ -274,19 +278,20 @@ export function WalkableControlsOverlay({
           {/* Sesli Anlatım Açma / Kapatma */}
           <button
             type="button"
-            onClick={() => campus?.setSpeechEnabled(!speechEnabled)}
+            onClick={mosqueAudio?.toggle ?? (() => campus?.setSpeechEnabled(!speechEnabled))}
             className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--campus-border)] bg-[var(--stone-cream)] hover:bg-[var(--campus-surface-muted)] text-xs font-semibold text-[var(--seljuk-navy)] inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
-            aria-label={speechEnabled ? 'Sesli anlatımı kapat' : 'Sesli anlatımı aç'}
+            aria-label={mosqueAudio ? MOSQUE_TEXT.soundControl : (speechEnabled ? 'Sesli anlatımı kapat' : 'Sesli anlatımı aç')}
+            aria-pressed={mosqueAudio ? soundEnabled : undefined}
           >
-            {speechEnabled ? (
+            {soundEnabled ? (
               <>
-                <Volume2 className="w-4 h-4 text-[var(--seljuk-teal)]" />
-                <span className="hidden md:inline">Ses Açık</span>
+                <Volume2 className="w-4 h-4 text-[var(--seljuk-teal)]" aria-hidden="true" />
+                <span className={mosqueAudio ? undefined : 'hidden md:inline'}>{mosqueAudio ? MOSQUE_TEXT.soundOn : 'Ses Açık'}</span>
               </>
             ) : (
               <>
-                <VolumeX className="w-4 h-4 text-[var(--alert-rose)]" />
-                <span className="hidden md:inline">Ses Kapalı</span>
+                <VolumeX className="w-4 h-4 text-[var(--alert-rose)]" aria-hidden="true" />
+                <span className={mosqueAudio ? undefined : 'hidden md:inline'}>{mosqueAudio ? MOSQUE_TEXT.soundOff : 'Ses Kapalı'}</span>
               </>
             )}
           </button>

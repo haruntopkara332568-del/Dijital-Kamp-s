@@ -4,6 +4,7 @@ import {
   type MosqueActivity,
 } from '@/src/data/mosque';
 import type { Position } from './types';
+import { useMosqueAudio } from './useMosqueAudio';
 
 export type MosqueFountainSession = { kind: 'fountain'; startedAt: number; stoppedAt?: number };
 export type MosqueActivitySession =
@@ -24,54 +25,25 @@ function distance(a: Position, b: Position) {
   return Math.hypot(a.x - b.x, a.y - b.y);
 }
 
-function soundDrop(context: AudioContext, output: GainNode) {
-  if (context.state !== 'running') return;
-  const now = context.currentTime;
-  const tone = context.createOscillator();
-  const envelope = context.createGain();
-  tone.frequency.setValueAtTime(780, now);
-  tone.frequency.exponentialRampToValueAtTime(380, now + 0.08);
-  envelope.gain.setValueAtTime(0.001, now);
-  envelope.gain.exponentialRampToValueAtTime(0.095, now + 0.012);
-  envelope.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
-  tone.connect(envelope).connect(output);
-  tone.start(now);
-  tone.stop(now + 0.16);
-}
-
-export function useMosqueCourtyardActivities(enabled: boolean, speechEnabled: boolean) {
+export function useMosqueCourtyardActivities(enabled: boolean, mosqueAudioActive: boolean) {
   const [session, setSession] = useState<MosqueActivitySession | null>(null);
   const sessionRef = useRef<MosqueActivitySession | null>(null);
-  const audio = useRef<{ context: AudioContext; timer: number } | null>(null);
   const stoppedFountain = useRef<MosqueFountainSession | null>(null);
   const previewStart = useRef<number | null>(null);
   const [fountainPreview, setFountainPreview] = useState<MosqueFountainSession | null>(null);
-  const speech = useRef(speechEnabled);
   const reflectionTimer = useRef<number | undefined>(undefined);
+  const flowingFountain = session?.kind === 'fountain' ? session : session === null ? fountainPreview : null;
+  const audio = useMosqueAudio(mosqueAudioActive, enabled && flowingFountain !== null && flowingFountain.stoppedAt === undefined, MOSQUE_DROP_INTERVAL_MS);
 
   const update = useCallback((next: MosqueActivitySession | null) => {
     sessionRef.current = next;
     setSession(next);
   }, []);
 
-  const stopAudio = useCallback(() => {
-    const playing = audio.current;
-    if (!playing) return;
-    audio.current = null;
-    window.clearInterval(playing.timer);
-    void playing.context.close().catch(() => {});
-  }, []);
-
   const close = useCallback(() => {
-    stopAudio();
     window.clearTimeout(reflectionTimer.current);
     if (sessionRef.current) update(null);
-  }, [stopAudio, update]);
-
-  useEffect(() => {
-    speech.current = speechEnabled;
-    if (!speechEnabled) stopAudio();
-  }, [speechEnabled, stopAudio]);
+  }, [update]);
 
   const observeTap = useCallback((nearby: boolean) => {
     if (nearby === (previewStart.current !== null)) return;
@@ -95,25 +67,11 @@ export function useMosqueCourtyardActivities(enabled: boolean, speechEnabled: bo
   }, [enabled, close, observeTap]);
 
   const runFountain = useCallback((startedAt: number) => {
-    stopAudio();
     stoppedFountain.current = null;
     const running: MosqueFountainSession = { kind: 'fountain', startedAt };
     if (previewStart.current !== null) setFountainPreview(running);
     update(running);
-    if (!speech.current || typeof AudioContext === 'undefined') return;
-    try {
-      const context = new AudioContext();
-      const output = context.createGain();
-      output.connect(context.destination);
-      const timer = window.setInterval(() => soundDrop(context, output), MOSQUE_DROP_INTERVAL_MS);
-      audio.current = { context, timer };
-      void context.resume().catch(() => {
-        if (audio.current?.context === context) stopAudio();
-      });
-    } catch {
-      // The visual activity is available without browser audio.
-    }
-  }, [stopAudio, update]);
+  }, [update]);
 
   const startFountain = useCallback(() => runFountain(performance.now()), [runFountain]);
 
@@ -123,12 +81,11 @@ export function useMosqueCourtyardActivities(enabled: boolean, speechEnabled: bo
     if (stoppedFountain.current) return;
     const startedAt = active?.startedAt ?? previewStart.current;
     if (startedAt === null) return;
-    stopAudio();
     const stopped: MosqueFountainSession = { kind: 'fountain', startedAt, stoppedAt: performance.now() };
     stoppedFountain.current = stopped;
     if (previewStart.current !== null) setFountainPreview(stopped);
     update(stopped);
-  }, [stopAudio, update]);
+  }, [update]);
 
   const open = useCallback((activity: MosqueActivity) => {
     const active = sessionRef.current;
@@ -174,5 +131,5 @@ export function useMosqueCourtyardActivities(enabled: boolean, speechEnabled: bo
   const read = useCallback(() => sessionRef.current, []);
   const readStoppedFountain = useCallback(() => stoppedFountain.current, []);
 
-  return { session, fountainPreview: session ? null : fountainPreview, observeTap, open, close, closeTap, startFountain, finishThreshold, count, onPosition, read, readStoppedFountain };
+  return { session, fountainPreview: session ? null : fountainPreview, observeTap, open, close, closeTap, startFountain, finishThreshold, count, onPosition, read, readStoppedFountain, audio };
 }

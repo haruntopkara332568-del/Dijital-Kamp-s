@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useState, type FormEvent } from 'react';
 import { RotateCw } from 'lucide-react';
 import {
   MOSQUE_ACTIVITY_TEXT, MOSQUE_INSCRIPTION, MOSQUE_MINARET, MOSQUE_PANEL_TEXT as text, MOSQUE_TILE,
   mosqueSoundStrength, type MosqueListeningPoint, type MosqueMinaretMessage,
 } from '@/src/data/mosque';
 import { MOSQUE_TILE_PIECES, mosqueTileBoardImage, mosqueTilePieceImage, type MosqueTilePiece } from '../engine/mosqueTilePattern';
+import type { MosqueAudio } from '../useMosqueAudio';
 
 const buttonStyle = 'min-h-11 rounded-xl border border-[var(--campus-border)] bg-[var(--stone-cream)] px-3 py-2 text-sm font-semibold hover:bg-[var(--seljuk-teal-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--seljuk-teal)] aria-pressed:border-[var(--seljuk-teal)] aria-pressed:ring-2 aria-pressed:ring-[var(--seljuk-teal)] disabled:opacity-50';
 const tileChoices = MOSQUE_TILE_PIECES.map((piece) => ({ piece, image: mosqueTilePieceImage(piece) }));
@@ -118,65 +119,6 @@ function SignalMeter({ label, strength }: { label: string; strength: number }) {
   );
 }
 
-function useMinaretTone(speechEnabled: boolean) {
-  const sound = useRef<AudioContext | null>(null);
-  const [unavailable, setUnavailable] = useState(false);
-
-  const stopTone = useCallback(() => {
-    const active = sound.current;
-    sound.current = null;
-    if (active) void active.close().catch(() => {});
-  }, []);
-
-  useEffect(() => {
-    if (!speechEnabled) stopTone();
-    return stopTone;
-  }, [speechEnabled, stopTone]);
-
-  function playTone(strength: number) {
-    stopTone();
-    if (!speechEnabled) return;
-    if (typeof AudioContext === 'undefined') { setUnavailable(true); return; }
-
-    let context: AudioContext;
-    try {
-      context = new AudioContext();
-    } catch {
-      setUnavailable(true);
-      return;
-    }
-    sound.current = context;
-    const fail = () => {
-      if (sound.current !== context) return;
-      stopTone();
-      setUnavailable(true);
-    };
-
-    try {
-      const tone = context.createOscillator();
-      const distance = context.createGain();
-      distance.gain.value = strength;
-      const envelope = context.createGain();
-      const now = context.currentTime;
-      tone.type = 'sine';
-      tone.frequency.value = 440;
-      envelope.gain.setValueAtTime(0.001, now);
-      envelope.gain.exponentialRampToValueAtTime(0.12, now + 0.035);
-      envelope.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
-      tone.connect(distance).connect(envelope).connect(context.destination);
-      tone.onended = () => { if (sound.current === context) stopTone(); };
-      tone.start(now);
-      tone.stop(now + 0.28);
-      setUnavailable(false);
-      void context.resume().catch(fail);
-    } catch {
-      fail();
-    }
-  }
-
-  return { playTone, stopTone, unavailable };
-}
-
 function ListeningSchematic({ point }: { point: MosqueListeningPoint }) {
   const { source, points } = MOSQUE_MINARET;
   const x = (value: number) => 10 + (value - source.x) * 113 / (points.far.x - source.x);
@@ -196,17 +138,22 @@ function ListeningSchematic({ point }: { point: MosqueListeningPoint }) {
   );
 }
 
-export function MosqueMinaretStop({ speechEnabled, onComplete }: { speechEnabled: boolean; onComplete: () => void }) {
+export function MosqueMinaretStop({ audio, onComplete }: { audio: Pick<MosqueAudio, 'enabled' | 'listen' | 'stopTone'>; onComplete: () => void }) {
   const [point, setPoint] = useState<MosqueListeningPoint>('near');
   const [listened, setListened] = useState<MosqueListeningPoint[]>([]);
   const [message, setMessage] = useState<MosqueMinaretMessage | null>(null);
   const [delivery, setDelivery] = useState<MosqueMinaretMessage | null>(null);
-  const { playTone, stopTone, unavailable } = useMinaretTone(speechEnabled);
+  const { enabled, listen: playTone, stopTone } = audio;
+  const [unavailable, setUnavailable] = useState(false);
   const strength = mosqueSoundStrength(point);
+
+  useEffect(() => stopTone, [stopTone]);
 
   function listen() {
     setListened((previous) => previous.includes(point) ? previous : [...previous, point]);
-    playTone(strength);
+    if (enabled) void playTone(strength).then((played) => {
+      if (played !== undefined) setUnavailable(!played);
+    });
   }
 
   return (
@@ -216,7 +163,7 @@ export function MosqueMinaretStop({ speechEnabled, onComplete }: { speechEnabled
       <div className="grid grid-cols-2 gap-2">
         {listeningPoints.map((target) => (
           <button key={target} type="button" className={buttonStyle} aria-pressed={point === target}
-            onClick={() => { stopTone(); setPoint(target); }}>{text.minaret[target]}</button>
+            onClick={() => { stopTone(); setUnavailable(false); setPoint(target); }}>{text.minaret[target]}</button>
         ))}
       </div>
       <SignalMeter label={text.minaret.meter} strength={strength} />
@@ -224,8 +171,8 @@ export function MosqueMinaretStop({ speechEnabled, onComplete }: { speechEnabled
         <button type="button" className={buttonStyle} onClick={listen}>{text.minaret.listen}</button>
         <span className="text-xs">{text.illustrative}</span>
       </div>
-      {!speechEnabled && <p>{text.minaret.muted}</p>}
-      {speechEnabled && unavailable && <p role="status">{text.minaret.unavailable}</p>}
+      {!enabled && <p>{text.minaret.muted}</p>}
+      {enabled && unavailable && <p role="status">{text.minaret.unavailable}</p>}
 
       {listened.length === listeningPoints.length && (
         <div className="space-y-2 border-t border-[var(--campus-border)] pt-3">
