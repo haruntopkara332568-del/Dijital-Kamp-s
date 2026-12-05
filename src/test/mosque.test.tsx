@@ -5,6 +5,9 @@ import {
   MOSQUE_ACTIVITY_TEXT, MOSQUE_ARCADE_COLUMNS, MOSQUE_DOORS, MOSQUE_MINARET,
   MOSQUE_ROOMS, MOSQUE_STOPS, MOSQUE_STOP_POINTS, MOSQUE_TAPS, getMosqueActivity, getMosquePanelActivity, type MosqueScene,
 } from '../data/mosque';
+import {
+  MOSQUE_COURTYARD_LESSONS, MOSQUE_COURTYARD_TEXT, MOSQUE_TEACHER, MOSQUE_VALUE_AREAS, MOSQUE_VALUE_AREA_BY_STOP,
+} from '../data/mosqueContent';
 import { MosqueCourtyardActivities } from '../features/walkable/components/MosqueCourtyardActivities';
 import { renderMosqueStops } from '../features/walkable/engine/mosqueSceneRenderer';
 import { DEFAULT_HITBOX, isPositionBlocked } from '../features/walkable/engine/pathfinding';
@@ -41,6 +44,12 @@ describe('Kızıl Minareli Cami durak verisi', () => {
     const ids = MOSQUE_STOPS.map(({ id }) => id);
     expect(ids).toHaveLength(11);
     expect(new Set(ids)).toEqual(new Set(Array.from({ length: 11 }, (_, index) => 'cami-durak-' + (index + 1))));
+  });
+
+  it('11 durağı onaylı üç değer alanına bağlar', () => {
+    expect(MOSQUE_STOPS.filter(({ valueArea }) => valueArea === 'person').map(({ number }) => number)).toEqual([4, 8]);
+    expect(MOSQUE_STOPS.filter(({ valueArea }) => valueArea === 'social').map(({ number }) => number)).toEqual([1, 3, 5, 6, 7]);
+    expect(MOSQUE_STOPS.filter(({ valueArea }) => valueArea === 'environment').map(({ number }) => number)).toEqual([2, 9, 10, 11]);
   });
 
   it.each(MOSQUE_STOPS)('$name durağının konumu, geçiş ayrımı ve etkileşim sınırı geçerlidir', (stop) => {
@@ -102,13 +111,17 @@ describe('Kızıl Minareli Cami durak verisi', () => {
     expect(result.current.session).toBeNull();
   });
 
-  it.each(['cami_avlusu', 'harim'] as const)('%s halkalarını durakların ayak hizası ve yarıçapı ile çizer', (scene) => {
+  it.each(['cami_avlusu', 'harim'] as const)('%s halkalarını durak hizası, yarıçapı ve değer rengi ile çizer', (scene) => {
     const arcs: { x: number; y: number; radius: number }[] = [];
+    const colorStrokes: string[] = [];
     let offset = { x: 0, y: 0 };
     const ctx = {
       save: vi.fn(), restore: () => { offset = { x: 0, y: 0 }; },
       translate: (x: number, y: number) => { offset = { x: offset.x + x, y: offset.y + y }; },
-      beginPath: vi.fn(), fill: vi.fn(), stroke: vi.fn(),
+      beginPath: vi.fn(), fill: vi.fn(), roundRect: vi.fn(), fillText: vi.fn<(label: string, x: number, y: number) => void>(),
+      measureText: vi.fn(() => ({ width: 120 })),
+      strokeStyle: '',
+      stroke(path?: Path2D) { if (path === undefined) colorStrokes.push(this.strokeStyle); },
       arc: (x: number, y: number, radius: number) => arcs.push({ x: offset.x + x, y: offset.y + y, radius }),
     };
     vi.stubGlobal('Path2D', class {});
@@ -119,6 +132,13 @@ describe('Kızıl Minareli Cami durak verisi', () => {
         x: approach.x, y: approach.y + MOSQUE_ROOMS[scene].feetOffset, radius: approach.radius,
       })));
       expect(arcs).toHaveLength(points.length * 2);
+      expect(colorStrokes).toEqual(points.flatMap(({ number }) => {
+        const { color, light } = MOSQUE_VALUE_AREAS[MOSQUE_VALUE_AREA_BY_STOP[number]];
+        return [color, light, light];
+      }));
+      expect(ctx.fillText.mock.calls.map(([label]) => label)).toEqual(points.map(({ number }) =>
+        MOSQUE_VALUE_AREAS[MOSQUE_VALUE_AREA_BY_STOP[number]].label,
+      ));
       for (let index = 0; index < arcs.length; index += 2) {
         const [outer, inner] = arcs.slice(index, index + 2);
         expect(inner).toMatchObject({ x: outer.x, y: outer.y });
@@ -131,7 +151,7 @@ describe('Kızıl Minareli Cami durak verisi', () => {
 });
 
 describe('Revak sütun sayımı', () => {
-  const { arcade, reflection } = MOSQUE_ACTIVITY_TEXT;
+  const { arcade } = MOSQUE_ACTIVITY_TEXT;
 
   function openArcade() {
     render(<ArcadeForTest />);
@@ -146,8 +166,8 @@ describe('Revak sütun sayımı', () => {
     fireEvent.click(first);
     fireEvent.click(first);
     expect(first).toHaveAttribute('aria-pressed', 'true');
-    expect(panel.getByRole('status')).toHaveTextContent('1 / ' + MOSQUE_ARCADE_COLUMNS.length);
-    expect(panel.queryByText(reflection)).not.toBeInTheDocument();
+    expect(panel.getByText('1 / ' + MOSQUE_ARCADE_COLUMNS.length, { exact: true })).toBeInTheDocument();
+    expect(panel.queryByRole('button', { name: MOSQUE_COURTYARD_TEXT.next })).not.toBeInTheDocument();
   });
 
   it('hedef ve bitiş koşulunu sütun verisinden türetir', () => {
@@ -161,7 +181,17 @@ describe('Revak sütun sayımı', () => {
         fireEvent.click(screen.getByRole('button', { name: arcade.column + ' ' + (index + 1), hidden: true }));
       });
       expect(panel.getByText(target + ' / ' + target)).toBeInTheDocument();
-      expect(panel.getByText(reflection)).toBeInTheDocument();
+      expect(panel.getByText(arcade.rhythm)).toBeInTheDocument();
+      fireEvent.click(panel.getByRole('button', { name: MOSQUE_COURTYARD_TEXT.next }));
+      for (const observation of MOSQUE_COURTYARD_TEXT.observations) {
+        fireEvent.click(panel.getByRole('button', { name: observation.label }));
+      }
+      fireEvent.click(panel.getByRole('button', { name: MOSQUE_COURTYARD_TEXT.next }));
+      const lesson = MOSQUE_COURTYARD_LESSONS.arcade;
+      const question = panel.getByRole('region', { name: lesson.shortQuestion.prompt });
+      fireEvent.click(within(question).getByRole('button', { name: lesson.shortQuestion.cards[0].label }));
+      expect(panel.getByRole('heading', { name: MOSQUE_TEACHER.repeat })).toBeInTheDocument();
+      expect(panel.getByText(lesson.repeat)).toBeInTheDocument();
     } finally {
       MOSQUE_ARCADE_COLUMNS.push(last);
     }

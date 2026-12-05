@@ -1,3 +1,15 @@
+# Test ve Kalite Güvence Raporu — 5 Aralık 2026
+
+## Kızıl Minareli Cami · Ö1–Ö5
+
+- **`npm run typecheck` ve `npm run build`** geçti. İki komut da 0 çıkış koduyla tamamlandı.
+- **`npm run test`** geçti. 19 dosyada 267 testin tamamı geçti. Cami testleri durak başına üç etkinlik adımı sınırını, hazır kart sayısını ve seçimi geri almayı, hikâyeyi yeniden dinlemeyi, Kısa Soru ve Birlikte Tekrar akışını, ayrıca her halkanın değer rengini ve yazısını denetliyor. [Durak testleri](../src/test/mosque.test.tsx) · [Öğretim testleri](../src/test/mosqueTeaching.test.tsx)
+- **`npm run test:e2e -- e2e/mosque.spec.ts --workers=2`** geçti. Masaüstü Chromium ve Pixel 5 emülasyonunda 10'ar senaryo, toplam 20 test geçti. On bir durağın giriş ve çıkışı, serbest yazı alanının bulunmaması, mihrap hedefleri ve pasif Kâbe düğmesi, üç minare mesafesi, kitabe kartları ve puansız, kilitsiz harita akışı doğrulandı. Harita kontrolü sıra değiştirmeyi ve kapanışta konum ile yerel kayıtların korunmasını da kapsıyor. [Playwright senaryoları](../e2e/mosque.spec.ts)
+- Anlatım kontrolünde `speechSynthesis` taklit edildi. Türkçe sesin seçildiği, cümlelerin sıralı iletildiği, panel kapanınca kuyruğun iptal edildiği ve eski bitiş olayının yeni konuşma başlatmadığı doğrulandı. Denetimli tarayıcı saatiyle harim sayacı boyunca yeni konuşma başlamadığı ve bitiş davetinin sayaçtan sonra okunduğu görüldü. Fiziksel hoparlör çıkışı ölçülmedi.
+- **`npm run lint`** değiştirilmeyen uygulama dosyalarında 20 hata ve 2 uyarı bildirdi. Bunlar Ay, Dünya ve Güneş görünümleri, Pilot ve Veteriner kancaları, yürünebilir sahne ile kürsü ve ortak harim bileşenlerindeki mevcut bulgulardır. **`npx --no-install eslint e2e/mosque.spec.ts src/test/mosque.test.tsx src/test/mosqueTeaching.test.tsx`** 0 hata ve 0 uyarıyla geçti.
+
+---
+
 # Test ve Kalite Güvence Raporu — 4 Aralık 2026
 
 ## Kızıl Minareli Cami · Adım 1–4

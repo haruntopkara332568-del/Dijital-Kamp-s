@@ -1,10 +1,14 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { finishWalkableEntry } from './walkableEntry';
 import { COURTYARD_DOORS, courtyardDoorZone } from '../src/data/courtyardDoors';
 import {
-  MOSQUE_ACTIVITY_TEXT, MOSQUE_DOORS, MOSQUE_HALL_RETURN, MOSQUE_PANEL_TEXT, MOSQUE_ROOMS,
+  MOSQUE_ACTIVITY_TEXT, MOSQUE_DOORS, MOSQUE_HALL_RETURN, MOSQUE_NARRATION_TEXT, MOSQUE_PANEL_TEXT, MOSQUE_ROOMS,
   MOSQUE_STOPS, MOSQUE_STOP_POINTS, MOSQUE_TEXT, getMosqueActivity, getMosquePanelActivity, type MosqueScene,
 } from '../src/data/mosque';
+import {
+  MOSQUE_COURTYARD_FINISH_LESSONS, MOSQUE_COURTYARD_TEXT, MOSQUE_HALL_LESSONS, MOSQUE_INSCRIPTION_CONTENT,
+  MOSQUE_MAP_CONTENT, MOSQUE_MINARET_LEARNING, MOSQUE_TEACHER, MOSQUE_VALUE_AREAS,
+} from '../src/data/mosqueContent';
 import type { WalkableCanvasEngine } from '../src/features/walkable/engine/WalkableCanvasEngine';
 import type { Position } from '../src/features/walkable/types';
 
@@ -15,10 +19,77 @@ interface EngineWindow {
 declare global {
   interface Window {
     mosqueMicrophoneRequests: string[];
+    mosqueSpeech: {
+      spoken: { text: string; lang: string; voiceLang: string | undefined }[];
+      pending: boolean;
+      cancellations: number;
+      finish: () => void;
+      finishCanceled: () => void;
+    };
   }
 }
 
 const scene = (page: Page, name: MosqueScene | 'courtyard') => page.locator('[data-scene="' + name + '"]');
+const nextLabel = MOSQUE_COURTYARD_TEXT.next;
+const reward = /\bpuan\b|\brozet\b|\bdamga\b|liderlik tablosu/i;
+
+async function activate(button: Locator, isMobile: boolean) {
+  if (isMobile) await button.tap();
+  else await button.click();
+}
+
+async function expectNoFreeText(panel: Locator) {
+  await expect(panel.getByRole('textbox')).toHaveCount(0);
+  await expect(panel.getByRole('searchbox')).toHaveCount(0);
+  await expect(panel.locator('[contenteditable]:not([contenteditable="false"])')).toHaveCount(0);
+}
+
+async function expectNoReward(panel: Locator) {
+  await expect(panel.getByText(reward)).toHaveCount(0);
+  await expect(panel.getByRole('button', { name: reward })).toHaveCount(0);
+  await expect(panel.getByRole('progressbar')).toHaveCount(0);
+}
+
+async function mockSpeech(page: Page, turkishVoice = true) {
+  await page.addInitScript((hasTurkishVoice) => {
+    let current: SpeechSynthesisUtterance | undefined;
+    let canceled: SpeechSynthesisUtterance | undefined;
+    const finish = (utterance?: SpeechSynthesisUtterance) => {
+      utterance?.onend?.(new Event('end') as SpeechSynthesisEvent);
+    };
+    const probe: Window['mosqueSpeech'] = {
+      spoken: [], pending: false, cancellations: 0,
+      finish() {
+        const utterance = current;
+        current = undefined;
+        this.pending = false;
+        finish(utterance);
+      },
+      finishCanceled: () => finish(canceled),
+    };
+    Object.assign(window, { SpeechSynthesisUtterance: class {
+      constructor(readonly text: string) {}
+    } });
+    Object.assign(window.speechSynthesis, {
+      getVoices: () => [
+        { lang: 'en-US', localService: true },
+        ...(hasTurkishVoice ? [{ lang: 'tr-TR', localService: true }] : []),
+      ],
+      speak(utterance: SpeechSynthesisUtterance) {
+        current = utterance;
+        probe.pending = true;
+        probe.spoken.push({ text: utterance.text, lang: utterance.lang, voiceLang: utterance.voice?.lang });
+      },
+      cancel() {
+        canceled = current;
+        current = undefined;
+        probe.pending = false;
+        probe.cancellations++;
+      },
+    });
+    window.mosqueSpeech = probe;
+  }, turkishVoice);
+}
 
 async function position(page: Page) {
   return page.evaluate(() => {
@@ -107,16 +178,16 @@ test.describe('Kızıl Minareli Cami', () => {
   test('avludan harime girer ve aynı kapılardan kampüse döner', async ({ page, isMobile }) => {
     test.setTimeout(60_000);
     await enterMosque(page, isMobile);
-    const hint = page.getByText(MOSQUE_TEXT.stopMarkers, { exact: true });
-    await expect(hint).toBeVisible();
+    const courtyardWelcome = page.getByText(MOSQUE_TEACHER.welcome.cami_avlusu, { exact: true });
+    await expect(courtyardWelcome).toBeVisible();
     await enterHall(page, isMobile);
-    await expect(hint).toBeVisible();
+    await expect(page.getByText(MOSQUE_TEACHER.welcome.harim, { exact: true })).toBeVisible();
     await expect(zoneAction(page, 'harim-avlu-cikis')).toBeHidden();
     await approachHallExit(page, isMobile);
     await interact(page, 'harim-avlu-cikis', isMobile);
     await expect(scene(page, 'cami_avlusu')).toBeVisible();
     await expect.poll(() => position(page)).toEqual(MOSQUE_HALL_RETURN);
-    await expect(hint).toBeHidden();
+    await expect(courtyardWelcome).toBeHidden();
 
     await walkTo(page, MOSQUE_DOORS.campus);
     await interact(page, 'cami-kampus-cikis', isMobile);
@@ -146,7 +217,8 @@ test.describe('Kızıl Minareli Cami', () => {
     }
   });
 
-  test('mihrapta güneyi bulur, soruyu yanıtlar ve pasif Kâbe düğmesini görür', async ({ page, isMobile }) => {
+  test('mihrapta güneyi bulunca şıklı soru olmadan hedef seçer ve pasif Kâbe düğmesini görür', async ({ page, isMobile }) => {
+    await mockSpeech(page, false);
     await enterMosque(page, isMobile);
     await enterHall(page, isMobile);
     const compass = MOSQUE_PANEL_TEXT.compass;
@@ -174,18 +246,20 @@ test.describe('Kızıl Minareli Cami', () => {
       await control(compass.check).press('Enter');
     }
 
-    await expect(panel.getByRole('heading', { name: compass.question, exact: true })).toBeFocused();
+    await expect(panel.getByText(compass.explanation, { exact: true })).toBeFocused();
     await expect(control(compass.visit)).toHaveCount(0);
-    for (const answer of compass.answers) await expect(control(answer.label)).toBeVisible();
-    await control(compass.answers[1].label).click();
-    await expect(panel.getByText(compass.answerHint, { exact: true })).toBeVisible();
-    await control(compass.answers[0].label).click();
-    await expect(panel.getByText(compass.explanation, { exact: true })).toBeVisible();
+    await expect(panel.getByText(compass.question, { exact: true })).toHaveCount(0);
+    for (const answer of compass.answers) await expect(control(answer.label)).toHaveCount(0);
+    const lesson = MOSQUE_HALL_LESSONS.compass;
+    await expect(panel.getByRole('heading', { name: lesson.steps[1].instruction, exact: true })).toBeVisible();
+    await activate(control(compass.goals[0]), isMobile);
     await expect(panel.getByRole('heading', { name: compass.goal, exact: true })).toBeVisible();
-    await control(compass.goals[0]).click();
+    await expect(panel.getByRole('status')).toHaveText(compass.goals[0]);
     await expect(control(compass.visit)).toBeDisabled();
     await expect(control(compass.visit)).toHaveAccessibleDescription(compass.comingSoon);
     await expect(scene(page, 'harim')).toBeVisible();
+    await activate(control(nextLabel), isMobile);
+    await expect(panel.getByRole('heading', { name: lesson.shortQuestion.prompt, exact: true })).toBeVisible();
   });
 
   test('cami ses düğmesi avlu ve harimde aynı oturum tercihini kullanır', async ({ page, isMobile }) => {
@@ -212,6 +286,7 @@ test.describe('Kızıl Minareli Cami', () => {
       for (const stop of MOSQUE_STOPS.filter(({ scene }) => scene === room)) {
         await test.step(stop.name, async () => {
           const { panel, before, close } = await openStop(page, stop, isMobile);
+          await expectNoFreeText(panel);
           const leave = panel.getByRole('button', { name: close, exact: true });
           if (isMobile) await leave.tap();
           else await leave.click();
@@ -232,6 +307,7 @@ test.describe('Kızıl Minareli Cami', () => {
 
   test('puan veya ödül rozeti sunmaz ve sesi kullanırken mikrofon istemez', async ({ page, isMobile }) => {
     test.setTimeout(60_000);
+    await mockSpeech(page, false);
     await page.addInitScript(() => {
       window.mosqueMicrophoneRequests = [];
       navigator.mediaDevices.getUserMedia = (constraints) => {
@@ -244,36 +320,180 @@ test.describe('Kızıl Minareli Cami', () => {
       Object.assign(window, { SpeechRecognition: SpeechRecognitionProbe, webkitSpeechRecognition: SpeechRecognitionProbe });
     });
 
-    const reward = /\bpuan\b|\brozet\b|liderlik tablosu/i;
-    const assertNoReward = async (room: MosqueScene) => {
-      const root = scene(page, room);
-      await expect(root.getByText(reward)).toHaveCount(0);
-      await expect(root.getByRole('button', { name: reward })).toHaveCount(0);
-    };
-
     await enterMosque(page, isMobile);
     await expect(page.getByRole('button', { name: MOSQUE_TEXT.soundControl, exact: true })).toHaveAttribute('aria-pressed', 'true');
     const progressBefore = await page.evaluate(() => Object.entries(localStorage).sort());
     const minaret = MOSQUE_STOPS.find(({ id }) => getMosquePanelActivity(id) === 'minaret')!;
     const { panel } = await openStop(page, minaret, isMobile);
     const { minaret: text } = MOSQUE_PANEL_TEXT;
-    await panel.getByRole('button', { name: text.listen, exact: true }).click();
-    await panel.getByRole('button', { name: text.far, exact: true }).click();
-    await panel.getByRole('button', { name: text.listen, exact: true }).click();
-    await panel.getByRole('button', { name: text.clear, exact: true }).click();
-    await panel.getByRole('button', { name: text.send, exact: true }).click();
-    await expect(panel.getByText(MOSQUE_ACTIVITY_TEXT.reflection, { exact: true })).toBeVisible();
-    await assertNoReward('cami_avlusu');
-    await panel.getByRole('button', { name: MOSQUE_PANEL_TEXT.leave, exact: true }).click();
+    const press = (name: string) => activate(panel.getByRole('button', { name, exact: true }), isMobile);
+    const levels: number[] = [];
+    for (const point of ['near', 'middle', 'far'] as const) {
+      await press(text[point]);
+      levels.push(await panel.getByRole('meter', { name: text.meter }).evaluate((meter: HTMLMeterElement) => meter.value));
+      await press(text.listen);
+    }
+    expect(levels[0]).toBeGreaterThan(levels[1]);
+    expect(levels[1]).toBeGreaterThan(levels[2]);
+    await press(nextLabel);
+    await press(text.winding);
+    await press(text.send);
+    await expect(panel.getByText(text.weaker, { exact: true })).toBeVisible();
+    const weak = await panel.getByRole('meter', { name: text.delivery }).evaluate((meter: HTMLMeterElement) => meter.value);
+    await press(text.clear);
+    await press(text.send);
+    expect(await panel.getByRole('meter', { name: text.delivery }).evaluate((meter: HTMLMeterElement) => meter.value)).toBeGreaterThan(weak);
+    await press(nextLabel);
+    const lesson = MOSQUE_COURTYARD_FINISH_LESSONS.minaret;
+    for (const card of lesson.steps[2].question!.cards.slice(0, 3)) await press(card.label);
+    await press(MOSQUE_TEACHER.submitCards);
+    await press(lesson.shortQuestion.cards[0].label);
+    await press(MOSQUE_MINARET_LEARNING.followUp.cards[0].label);
+    await expect(panel.getByText(lesson.repeat, { exact: true })).toBeVisible();
+    await expectNoReward(panel);
+    await expectNoReward(scene(page, 'cami_avlusu'));
+    await press(MOSQUE_PANEL_TEXT.leave);
 
     await enterHall(page, isMobile);
     const listen = MOSQUE_STOPS.find(({ id }) => getMosquePanelActivity(id) === 'listen')!;
     const listening = await openStop(page, listen, isMobile);
     await listening.panel.getByRole('button', { name: MOSQUE_PANEL_TEXT.listen.start, exact: true }).click();
     await expect(listening.panel.getByRole('timer')).toBeVisible();
-    await assertNoReward('harim');
+    await expectNoReward(listening.panel);
+    await expectNoReward(scene(page, 'harim'));
 
     expect(await page.evaluate(() => window.mosqueMicrophoneRequests)).toEqual([]);
     expect(await page.evaluate(() => Object.entries(localStorage).sort())).toEqual(progressBefore);
+  });
+
+  test('Cami Türkçe cümleleri sırayla okur ve panel kapanınca kuyruğu keser', async ({ page, isMobile }) => {
+    await mockSpeech(page);
+    await enterMosque(page, isMobile);
+    const firstWelcome = MOSQUE_TEACHER.welcome.cami_avlusu.split('. ')[0] + '.';
+    await expect.poll(() => page.evaluate(() => window.mosqueSpeech.spoken[0])).toEqual({
+      text: firstWelcome, lang: 'tr-TR', voiceLang: 'tr-TR',
+    });
+    await page.evaluate(() => window.mosqueSpeech.finish());
+    const secondWelcome = MOSQUE_TEACHER.welcome.cami_avlusu.split('. ')[1] + '.';
+    await expect.poll(() => page.evaluate(() => window.mosqueSpeech.spoken[1]?.text)).toBe(secondWelcome);
+
+    const stop = MOSQUE_STOPS.find(({ number }) => number === 1)!;
+    const { panel, close } = await openStop(page, stop, isMobile);
+    await expect(panel.getByText(MOSQUE_TEACHER.speaker, { exact: true })).toBeVisible();
+    await activate(panel.getByRole('button', { name: MOSQUE_NARRATION_TEXT.listen, exact: true }), isMobile);
+    await expect.poll(() => page.evaluate(() => window.mosqueSpeech.pending)).toBe(true);
+    const beforeClose = await page.evaluate(() => ({ length: window.mosqueSpeech.spoken.length, canceled: window.mosqueSpeech.cancellations }));
+    await activate(panel.getByRole('button', { name: close, exact: true }), isMobile);
+    await expect(panel).toBeHidden();
+    expect(await page.evaluate(() => window.mosqueSpeech.pending)).toBe(false);
+    expect(await page.evaluate(() => window.mosqueSpeech.cancellations)).toBeGreaterThan(beforeClose.canceled);
+    await page.evaluate(() => window.mosqueSpeech.finishCanceled());
+    expect(await page.evaluate(() => window.mosqueSpeech.spoken.length)).toBe(beforeClose.length);
+  });
+
+  test('harimde yönerge bitince başlayan bir dakika boyunca Cami konuşmaz', async ({ page, isMobile }) => {
+    test.setTimeout(60_000);
+    await mockSpeech(page);
+    await page.clock.install();
+    await enterMosque(page, isMobile);
+    await enterHall(page, isMobile);
+    const stop = MOSQUE_STOPS.find(({ number }) => number === 4)!;
+    const { panel } = await openStop(page, stop, isMobile);
+    const listen = MOSQUE_PANEL_TEXT.listen;
+    await activate(panel.getByRole('button', { name: listen.start, exact: true }), isMobile);
+    await expect.poll(() => page.evaluate(() => window.mosqueSpeech.spoken.at(-1)?.text)).toBe(listen.instruction);
+    const timer = panel.getByRole('timer', { name: listen.timer });
+    await expect(timer).toHaveCount(0);
+    await page.evaluate(() => window.mosqueSpeech.finish());
+    await expect(timer).toHaveText('1:00');
+    const length = await page.evaluate(() => window.mosqueSpeech.spoken.length);
+    await page.clock.fastForward(30_000);
+    await expect(timer).toHaveText('0:30');
+    await expect(panel.getByRole('button', { name: MOSQUE_NARRATION_TEXT.listen, exact: true })).toHaveCount(0);
+    expect(await page.evaluate(() => window.mosqueSpeech.pending)).toBe(false);
+    expect(await page.evaluate(() => window.mosqueSpeech.spoken.length)).toBe(length);
+    await page.clock.fastForward(31_000);
+    await expect(timer).toHaveText('0:00');
+    await expect.poll(() => page.evaluate(() => window.mosqueSpeech.spoken.slice(-1)[0]?.text)).toBe(listen.invitation);
+    expect(await page.evaluate(() => window.mosqueSpeech.spoken.length)).toBe(length + 1);
+  });
+
+  test('değer alanı açıklamasını gösterir ve kilitsiz cami haritasını puansız tamamlar', async ({ page, isMobile }) => {
+    await mockSpeech(page, false);
+    await enterMosque(page, isMobile);
+    const legend = page.locator('details').filter({ has: page.getByText(MOSQUE_TEACHER.valueAreas, { exact: true }) });
+    await activate(legend.locator('summary'), isMobile);
+    for (const { label, color } of Object.values(MOSQUE_VALUE_AREAS)) {
+      const item = legend.getByRole('listitem').filter({ hasText: label });
+      await expect(item).toBeVisible();
+      const icon = item.locator('svg');
+      await expect(icon).toBeVisible();
+      const channels = color.slice(1).match(/../g)!.map((value) => Number.parseInt(value, 16));
+      await expect(icon).toHaveCSS('color', 'rgb(' + channels.join(', ') + ')');
+    }
+    await activate(legend.locator('summary'), isMobile);
+
+    const copy = MOSQUE_MAP_CONTENT;
+    const before = await position(page);
+    const saved = await page.evaluate(() => Object.entries(localStorage).sort());
+    await activate(page.getByRole('button', { name: copy.title, exact: true }), isMobile);
+    const panel = page.getByRole('dialog', { name: copy.title, exact: true });
+    await expect(panel).toBeVisible();
+    const control = (name: string) => panel.getByRole('button', { name, exact: true });
+    await expect(control(MOSQUE_NARRATION_TEXT.listen)).toHaveCount(0);
+    await expectNoFreeText(panel);
+    await expectNoReward(panel);
+    const palette = panel.getByRole('region', { name: copy.symbols });
+    const route = panel.getByRole('region', { name: copy.route });
+    // Ters sırayı da koşulsuz kabul etmeli.
+    const symbols = Object.values(copy.symbolLabels).reverse();
+    await expect(palette.getByRole('button')).toHaveCount(11);
+    for (const name of symbols) await activate(palette.getByRole('button', { name, exact: true }), isMobile);
+    await expect(route.getByRole('listitem')).toHaveText(symbols);
+    await activate(control(copy.earlier), isMobile);
+    await expect(route.getByRole('listitem').nth(9)).toHaveText(copy.symbolLabels[1]);
+    await activate(control(copy.later), isMobile);
+    await expect(route.getByRole('listitem')).toHaveText(symbols);
+    await expectNoReward(panel);
+    await activate(control(nextLabel), isMobile);
+    await expectNoFreeText(panel);
+    const choice = copy.sentences[2];
+    await activate(control(choice.start + '…'), isMobile);
+    await activate(control(choice.endings[1]), isMobile);
+    await expect(panel.getByText(choice.start + ' ' + choice.endings[1] + '.', { exact: true })).toBeVisible();
+    await expect(panel.getByText(copy.farewell, { exact: true })).toBeVisible();
+    await expectNoFreeText(panel);
+    await expectNoReward(panel);
+    await activate(control(MOSQUE_ACTIVITY_TEXT.close), isMobile);
+    await expect(panel).toBeHidden();
+    expect(await position(page)).toEqual(before);
+    expect(await page.evaluate(() => Object.entries(localStorage).sort())).toEqual(saved);
+  });
+
+  test('kitabede harf, hazır kelime ve çerçeve seçilir, serbest yazı alanı açılmaz', async ({ page, isMobile }) => {
+    await mockSpeech(page, false);
+    await enterMosque(page, isMobile);
+    const stop = MOSQUE_STOPS.find(({ number }) => number === 10)!;
+    const { panel } = await openStop(page, stop, isMobile);
+    const copy = MOSQUE_INSCRIPTION_CONTENT;
+    const control = (name: string) => panel.getByRole('button', { name, exact: true });
+    expect(await panel.getByText(copy.notice, { exact: true }).isVisible()).toBe(true);
+    await expectNoFreeText(panel);
+    const { letter, word } = copy.letters[4];
+    await activate(control(letter), isMobile);
+    await activate(control(copy.addWord + ' · ' + word), isMobile);
+    await activate(control(nextLabel), isMobile);
+    await expectNoFreeText(panel);
+    for (const { label } of copy.frames) {
+      await activate(control(label), isMobile);
+      await expect(control(label)).toHaveAttribute('aria-pressed', 'true');
+    }
+    await expect(panel.getByText(word, { exact: true })).toBeVisible();
+    await activate(control(nextLabel), isMobile);
+    await expectNoFreeText(panel);
+    const lesson = MOSQUE_COURTYARD_FINISH_LESSONS.inscription;
+    await activate(control(lesson.shortQuestion.cards[0].label), isMobile);
+    await expect(panel.getByText(lesson.repeat, { exact: true })).toBeVisible();
+    await expectNoFreeText(panel);
   });
 });

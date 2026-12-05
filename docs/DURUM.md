@@ -1,3 +1,14 @@
+# Proje Durum Raporu — 5 Aralık 2026
+
+## Kızıl Minareli Cami · Ö1–Ö5
+
+- Ö1–Ö5 için testler güncellendi ve genişletildi. Türkçe anlatım kuyruğu, panel kapanışında iptal ve harim dinlemesindeki sessizlik tarayıcıda taklit edilen konuşma senteziyle denetlendi.
+- On bir durağın içerik adımları, cevap kartları ve birlikte tekrar ile üç değer alanının renkleri, simgeleri ve açıklaması doğrulandı.
+- Mihrapta güneyi bulduktan sonra hedef seçimine geçiliyor. Eski şıklı soru gösterilmiyor ve “Kâbe'ye git” pasif. Kitabe hazır harf, kelime ve çerçeve seçtiriyor. Avlu haritası durak tamamlama koşulu veya puanlama olmadan kullanılabiliyor.
+- TypeScript ve üretim derlemesi geçti. Vitest 267/267, cami Playwright 20/20 geçti. Genel lint uygulama dosyalarında 20 hata ve 2 uyarı bildirdi. Değiştirilen test dosyalarına özel lint geçti. [Test ayrıntıları](TEST_RAPORU.md#kızıl-minareli-cami--ö1ö5)
+
+---
+
 # Proje Durum Raporu — 4 Aralık 2026
 
 ## Kızıl Minareli Cami · Adım 1–4
