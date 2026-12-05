@@ -33,10 +33,7 @@ export function MosqueTileStop({ completed, onComplete }: { completed: boolean; 
       {!completed && <p>{text.tile.directions}</p>}
       <img alt={text.tile.board} src={board} width={200} height={200} className="mx-auto block w-full max-w-48 rounded-md" />
       {completed ? (
-        <>
-          <p className="font-semibold">{text.tile.done}</p>
-          <Reflection />
-        </>
+        <p className="font-semibold">{text.tile.done}</p>
       ) : (
         <>
           <div className="grid grid-cols-3 gap-2">

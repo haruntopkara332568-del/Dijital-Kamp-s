@@ -115,7 +115,93 @@ export const MOSQUE_HALL_LESSONS = {
     shortQuestion: reflection('Sözümüz nasıl olmalı?', ['Doğru.', 'Nazik.', 'Adil.']),
     repeat: 'Sözüm doğru, nazik ve adil olsun.',
   },
-} as const satisfies Record<'listen' | 'compass' | 'minbar', MosqueStopLesson>;
+  lectern: {
+    opening: ['Sana kısa bir hikâye anlatayım. Dinlerken söz kesmeyelim, sonra birlikte düşünelim.'],
+    steps: [
+      { id: 'story', instruction: '' },
+      { id: 'story-questions', instruction: '' },
+      { id: 'story-symbol', instruction: 'Hikâyeden bir kelimeyi simgeyle eşleştir.' },
+    ],
+    shortQuestion: reflection('İyi dinlemek, öğrenmemize nasıl yardım eder?', [
+      'Neyin önemli olduğunu fark ederiz.', 'Arkadaşımızı anlarız.', 'Daha çok hatırlarız.',
+    ]),
+    repeat: 'İyi dinleyici dikkat eder ve söz kesmez.',
+  },
+  light: {
+    opening: ['Yukarı bak. Kubbede hangi şekilleri görüyorsun?'],
+    steps: [
+      { id: 'dome-shapes', instruction: 'Şekilleri bul' },
+      { id: 'dome-rhythm', instruction: 'Ritme katıl' },
+      { id: 'dome-shadow', instruction: 'Işığın izini sür' },
+    ],
+    shortQuestion: reflection('Kubbe mekânı daha yüksek ve geniş hissettiriyor mu? Neden?', [
+      'Yukarıya doğru açıldığı için.', 'Işık içeriyi genişletiyor.', 'Sakin hissettiriyor.',
+    ]),
+    repeat: 'Şekil, düzen, ışık, güzellik.',
+  },
+  tile: {
+    opening: ['Duvardaki çinilere bak. Hangi renkleri görüyorsun?'],
+    steps: [
+      { id: 'tile-colors', instruction: 'Panoda gördüğün renklerden üçünü seç.' },
+      { id: 'tile-pattern', instruction: 'Deseni tamamla' },
+    ],
+    shortQuestion: reflection('Bir desen tekrar edince nasıl bir düzen ve güzellik oluşuyor?', [
+      'Gözümüz ritmi fark eder.', 'Parçalar birbirine uyar.', 'Emek ve düzen görünür.',
+    ]),
+    repeat: 'Renkleri görürüm, deseni fark ederim, emeğe saygı duyarım.',
+  },
+} as const satisfies Record<'listen' | 'compass' | 'minbar' | 'lectern' | 'light' | 'tile', MosqueStopLesson>;
+
+function storyQuestion(prompt: string, correct: string, other: string, correctFirst: boolean): MosqueQuestion {
+  const answer = { id: 'answer', label: correct };
+  const alternative = { id: 'alternative', label: other };
+  return { kind: 'story', prompt, cards: correctFirst ? [answer, alternative] : [alternative, answer], answerId: answer.id };
+}
+
+export const MOSQUE_LECTERN_CONTENT = {
+  story: [
+    'Bir köyde yeni bir cami yapılıyormuş.',
+    'Taş ustası, genç çırağına küçük bir iş vermiş: temelin yanındaki taşları düzgün dizmek.',
+    'Çırak taşları tek tek temizlemiş, yan yana özenle koymuş.',
+    'Akşam usta gelmiş, işi görünce gülümsemiş.',
+    "'Bu cami uzun yıllar ayakta kalacak,' demiş, 'çünkü küçük işleri de güzel yapıyoruz.'",
+  ],
+  questions: [
+    storyQuestion('Kim vardı?', 'Bir usta ve bir çırak', 'Bir çoban ve koyunları', true),
+    storyQuestion('Ne oldu?', 'Çırak taşları özenle dizdi', 'Çırak işi yarım bıraktı', false),
+    storyQuestion('Hangi güzel davranışı duyduk?', 'Küçük işleri de güzel yapmak', 'Acele edip bırakmak', true),
+  ],
+  words: [
+    { id: 'stone', label: 'taş', symbol: 'Kaya simgesi' },
+    { id: 'mosque', label: 'cami', symbol: 'Kubbeli yapı simgesi' },
+    { id: 'craft', label: 'usta', symbol: 'Çekiç simgesi' },
+    { id: 'effort', label: 'emek', symbol: 'Kalp tutan el simgesi' },
+  ],
+  retryMatch: 'Bu simgenin hangi kelimeyi anlattığına yeniden bak.',
+} as const;
+
+export const MOSQUE_DOME_CONTENT = {
+  // Original positions in the 2400 × 1792 harim photograph.
+  observations: [
+    { id: 'dome-round', label: 'Yuvarlak', photo: [1125, 399] },
+    { id: 'dome-arch', label: 'Kemer', photo: [1252, 630] },
+    { id: 'dome-repeat', label: 'Tekrar', photo: [1083, 290] },
+    { id: 'dome-center', label: 'Merkez', photo: [1253, 365] },
+    { id: 'dome-light', label: 'Işık', photo: [954, 748] },
+  ],
+  rhythm: [
+    { cue: 'Şekil!', reply: 'Düzen!' },
+    { cue: 'Işık!', reply: 'Güzellik!' },
+  ],
+} as const;
+
+// Color samples from the tile and its border in the harim photograph.
+export const MOSQUE_TILE_COLORS = [
+  { label: 'Turkuaz', color: '#2d585e' },
+  { label: 'Koyu mavi', color: '#1f373f' },
+  { label: 'Altın sarısı', color: '#a4885f' },
+  { label: 'Kahverengi', color: '#573e2d' },
+] as const;
 
 export const MOSQUE_HALL_LEARNING = {
   observeHint: 'Sahnedeki işaretlere dokun veya aşağıdan bir ayrıntı seç.',

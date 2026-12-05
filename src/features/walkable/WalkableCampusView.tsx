@@ -1327,9 +1327,8 @@ function WalkableCampusScene({
     const stop = MOSQUE_STOPS.find(({ id }) => getMosquePanelActivity(id) === mosquePanelActivity);
     if (stop) {
       settledMosqueStops.current.add(stop.id);
-      if (mosquePanelActivity === 'lectern' || mosquePanelActivity === 'light' || mosquePanelActivity === 'tile' || mosquePanelActivity === 'minaret') {
-        const result = mosquePanelActivity === 'tile' ? [MOSQUE_PANEL_TEXT.tile.done] : [];
-        narrateMosque([...result, MOSQUE_ACTIVITY_TEXT.reflection], { owner: 'panel' });
+      if (mosquePanelActivity === 'minaret') {
+        narrateMosque([MOSQUE_ACTIVITY_TEXT.reflection], { owner: 'panel' });
       }
       playMosqueCompletion();
     }
@@ -1338,10 +1337,9 @@ function WalkableCampusScene({
   const completeMosqueTile = useCallback(() => {
     mosqueTileCompletedRef.current = true;
     setMosqueTileCompleted(true);
-    settleMosquePanelStop();
-  }, [settleMosquePanelStop]);
+  }, []);
 
-  const updateMosqueHallVisual = useCallback((visual: MosqueHallVisual) => {
+  const updateMosqueHallVisual = useCallback((visual: MosqueHallVisual | null) => {
     mosqueHallVisual.current = visual;
   }, []);
 

@@ -1,6 +1,6 @@
 import type { Position, SceneObstacle } from '@/src/features/walkable/types';
 import type { StudentCharacterId } from './studentCharacters';
-import { MOSQUE_COURTYARD_TEXT, MOSQUE_HALL_LEARNING, MOSQUE_HALL_LESSONS, MOSQUE_VALUE_AREA_BY_STOP } from './mosqueContent';
+import { MOSQUE_COURTYARD_TEXT, MOSQUE_DOME_CONTENT, MOSQUE_HALL_LEARNING, MOSQUE_HALL_LESSONS, MOSQUE_VALUE_AREA_BY_STOP } from './mosqueContent';
 
 export const MOSQUE_TEXT = {
   enter: 'Camiye Gir',
@@ -271,12 +271,9 @@ export const MOSQUE_PANEL_TEXT = {
     closing: 'Herkes sırasıyla söz aldı ve birbirini dinledi.',
   },
   lectern: {
-    title: 'Dinlediğin hikâyeden bir cümle seç',
-    instruction: 'Hikâyeyi dinle. Sonra aklında kalan bir cümleyi seç.',
+    title: 'Vaaz kürsüsü',
     previous: 'Önceki',
     next: 'Sonraki',
-    question: 'Aklında hangi cümle kaldı?',
-    selected: 'Aklımda kalan cümle',
   },
   tile: {
     title: 'Deseni tamamla',
@@ -349,6 +346,10 @@ export const MOSQUE_HALL_OBSERVATIONS = MOSQUE_HALL_LEARNING.observations.map(({
   ...observation, object: photoPoint(hall.scale, photo),
 }));
 
+export const MOSQUE_DOME_OBSERVATIONS = MOSQUE_DOME_CONTENT.observations.map(({ photo, ...observation }) => ({
+  ...observation, object: photoPoint(hall.scale, photo),
+}));
+
 // Scene angles are clockwise from the top of the canvas. The far wall is south.
 export const MOSQUE_COMPASS = {
   sceneNorthAngle: 180,
@@ -381,15 +382,6 @@ export const MOSQUE_MINBAR_SPEAKERS = [
   { characterId: 'mert', line: 'Herkese aynı süre verilince hepimiz bir şey söyleyebiliriz.', pitch: 0.88, rate: 0.97 },
 ] as const satisfies readonly { characterId: StudentCharacterId; line: string; pitch: number; rate: number }[];
 
-export const MOSQUE_LECTERN_STORY = [
-  'Bir taş ustası, çırağına küçük keskisini emanet etti.',
-  'Çırak, keskiyi kullanmadan önce ustasının eline dikkatle baktı.',
-  'Sonra bir taş parçasına küçük bir yaprak çizdi.',
-  'İşi bitince keskinin üzerindeki tozu yumuşak bir bezle sildi.',
-  'Keskiyi aldığı yere geri bıraktı.',
-  'Ustası ertesi sabah aletini yerinde buldu.',
-] as const;
-
 export const MOSQUE_NARRATION_TEXT = {
   control: 'Sesli anlatım',
   on: 'Sesli anlatım: Açık',
@@ -412,7 +404,7 @@ export const MOSQUE_NARRATION_LINES = {
   listen: [panelText.listen.title, panelText.listen.instruction],
   compass: [panelText.compass.title, panelText.compass.instruction],
   minbar: [panelText.minbar.title, panelText.minbar.first],
-  lectern: [panelText.lectern.title, panelText.lectern.instruction],
+  lectern: [panelText.lectern.title, ...MOSQUE_HALL_LESSONS.lectern.opening],
   light: [panelText.light.title, panelText.light.prediction, panelText.light.explore],
   tile: [panelText.tile.title, panelText.tile.directions],
   inscription: [panelText.inscription.title, panelText.inscription.notice],
@@ -426,6 +418,13 @@ export const MOSQUE_TILE = {
   // Corners of the blue tile field inside the carved frame, in clockwise order.
   corners: ([[353, 558], [517, 635], [513, 973], [349, 947]] as const)
     .map((point) => photoPoint(hall.scale, point)),
+} as const;
+
+export const MOSQUE_TILE_PHOTO = {
+  image: hall.image,
+  width: 2400,
+  height: 1792,
+  viewBox: '346 500 199 529',
 } as const;
 
 export const MOSQUE_INSCRIPTION = {

@@ -5,6 +5,14 @@ import type { MosqueNarration, MosqueNarrationOwner } from '../useMosqueNarratio
 
 export const mosquePanelButton = 'min-h-11 rounded-xl border border-[var(--campus-border)] bg-[var(--stone-cream)] px-3 py-2 text-sm font-semibold hover:bg-[var(--seljuk-teal-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--seljuk-teal)] disabled:opacity-50';
 
+export function MosqueDomeIcon({ className }: { className?: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 20h18M5 20v-6h14v6M5 14C5 9 8 8 12 4c4 4 7 5 7 10M12 2v2" />
+    </svg>
+  );
+}
+
 export function MosqueTeachingHeader({ title, titleId, titleRef, onClose, onListen, listenDisabled, narration, owners }: {
   title: string;
   titleId: string;
@@ -22,9 +30,7 @@ export function MosqueTeachingHeader({ title, titleId, titleRef, onClose, onList
     <header className="mb-3 space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="flex items-center gap-1.5 text-sm font-bold text-[var(--seljuk-teal)]">
-          <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M3 20h18M5 20v-6h14v6M5 14C5 9 8 8 12 4c4 4 7 5 7 10M12 2v2" />
-          </svg>
+          <MosqueDomeIcon className="h-5 w-5" />
           {MOSQUE_TEACHER.speaker}
         </p>
         <div className="flex gap-2">

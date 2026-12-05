@@ -1,5 +1,5 @@
 import {
-  MOSQUE_ARCADE_COLUMNS, MOSQUE_ARCADE_OBSERVATIONS, MOSQUE_ARCADE_STRIP, MOSQUE_DROP_INTERVAL_MS, MOSQUE_HALL_LIGHT, MOSQUE_HALL_OBSERVATIONS, MOSQUE_ROOMS, MOSQUE_STOP_POINTS, MOSQUE_TAPS, MOSQUE_TILE,
+  MOSQUE_ARCADE_COLUMNS, MOSQUE_ARCADE_OBSERVATIONS, MOSQUE_ARCADE_STRIP, MOSQUE_DOME_OBSERVATIONS, MOSQUE_DROP_INTERVAL_MS, MOSQUE_HALL_LIGHT, MOSQUE_HALL_OBSERVATIONS, MOSQUE_ROOMS, MOSQUE_STOP_POINTS, MOSQUE_TAPS, MOSQUE_TILE,
   mosqueShadowDivisions, type MosqueLightPosition, type MosqueScene, type MosqueStopIcon,
 } from '@/src/data/mosque';
 import { MOSQUE_VALUE_AREAS } from '@/src/data/mosqueContent';
@@ -228,6 +228,7 @@ const mosqueTargets = new Map<string, Position>([
   ...MOSQUE_ARCADE_COLUMNS.map(({ id, object }) => [id, object] as const),
   ...MOSQUE_ARCADE_OBSERVATIONS.map(({ id, object }) => [id, object] as const),
   ...MOSQUE_HALL_OBSERVATIONS.map(({ id, object }) => [id, object] as const),
+  ...MOSQUE_DOME_OBSERVATIONS.map(({ id, object }) => [id, object] as const),
 ]);
 
 export function positionMosqueActivityControls(
