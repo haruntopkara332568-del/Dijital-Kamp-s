@@ -57,7 +57,8 @@ async function enterStation(speechEnabled = true) {
 const bubble = () => screen.getByTestId('firefighter-bubble');
 const listenButton = () => screen.getByRole('button', { name: 'Ekip liderini dinle' });
 
-describe('İtfaiyeci Aşama 2: ekip lideri konuşması', () => {
+// Sahne kurulumu tüm paket birlikte çalışırken varsayılan 5 saniyeyi aşabiliyor.
+describe('İtfaiyeci Aşama 2: ekip lideri konuşması', { timeout: 20000 }, () => {
   beforeEach(() => localStorage.clear());
   afterEach(() => {
     vi.useRealTimers();

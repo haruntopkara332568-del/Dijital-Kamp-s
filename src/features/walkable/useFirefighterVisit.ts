@@ -13,7 +13,9 @@ export function useFirefighterVisit(active: boolean, speechEnabled: boolean) {
   const playback = useRef<AbortController | null>(null);
   const speaking = useRef(false);
   const enabledRef = useRef(speechEnabled);
-  enabledRef.current = speechEnabled;
+  useEffect(() => {
+    enabledRef.current = speechEnabled;
+  }, [speechEnabled]);
 
   const cancel = useCallback(() => {
     const controller = playback.current;
