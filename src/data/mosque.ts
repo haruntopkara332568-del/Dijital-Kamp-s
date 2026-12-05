@@ -1,6 +1,6 @@
 import type { Position, SceneObstacle } from '@/src/features/walkable/types';
 import type { StudentCharacterId } from './studentCharacters';
-import { MOSQUE_COURTYARD_TEXT, MOSQUE_VALUE_AREA_BY_STOP } from './mosqueContent';
+import { MOSQUE_COURTYARD_TEXT, MOSQUE_HALL_LEARNING, MOSQUE_HALL_LESSONS, MOSQUE_VALUE_AREA_BY_STOP } from './mosqueContent';
 
 export const MOSQUE_TEXT = {
   enter: 'Camiye Gir',
@@ -231,14 +231,14 @@ export const MOSQUE_PANEL_TEXT = {
   illustrative: 'Temsilî gösterim',
   listen: {
     title: 'Bir dakika dinle',
-    instruction: 'Bir dakika boyunca çevrende duyduklarına dikkat et.',
+    instruction: MOSQUE_HALL_LESSONS.listen.steps[0].instruction,
     start: 'Başla',
     timer: 'Kalan süre',
     invitation: 'Birkaç adım sonra neler duyduğuna yeniden kulak ver.',
   },
   compass: {
     title: 'Yönü bul',
-    instruction: 'Oku güneye çevir.',
+    instruction: MOSQUE_HALL_LESSONS.compass.steps[0].instruction,
     dial: 'Pusula. K: Kuzey, G: Güney, D: Doğu, B: Batı.',
     letters: ['K', 'D', 'G', 'B'],
     headings: ['Kuzey', 'Kuzeydoğu', 'Doğu', 'Güneydoğu', 'Güney', 'Güneybatı', 'Batı', 'Kuzeybatı'],
@@ -247,6 +247,7 @@ export const MOSQUE_PANEL_TEXT = {
     right: 'Sağa çevir',
     check: 'Yönü dene',
     hint: 'Pusuladaki G harfine bakıp tekrar dene.',
+    // Kept for the earlier e2e scenario; the compass activity no longer reads these choices.
     question: 'Neden güneye döndük?',
     answers: [
       { id: 'mihrab', label: "Namaz kılanlar Kâbe'ye doğru yöneldiği için; mihrap bu yönü gösterir." },
@@ -254,13 +255,9 @@ export const MOSQUE_PANEL_TEXT = {
       { id: 'sunset', label: 'Güneş orada battığı için.' },
     ],
     answerHint: 'Mihrabın ne işe yaradığını düşün.',
-    explanation: "Camilerde mihrap, namaz kılanların yöneldiği Kâbe yönünü gösterir. Türkiye'den bakınca bu yön yaklaşık güneydir.",
+    explanation: MOSQUE_HALL_LEARNING.explanation,
     goal: 'Hedefim',
-    goals: [
-      'Bugün dikkatle dinleyeceğim.',
-      'Bir işi bitirene kadar ona odaklanacağım.',
-      'Bir şey öğrenirken acele etmeyeceğim.',
-    ],
+    goals: MOSQUE_HALL_LEARNING.goals,
     visit: "Kâbe'ye git",
     comingSoon: 'Yakında',
   },
@@ -347,6 +344,10 @@ export function getMosquePanelActivity(stopId: string): MosquePanelActivity | un
 }
 
 export const MOSQUE_LISTEN_DURATION_MS = 60_000;
+
+export const MOSQUE_HALL_OBSERVATIONS = MOSQUE_HALL_LEARNING.observations.map(({ photo, ...observation }) => ({
+  ...observation, object: photoPoint(hall.scale, photo),
+}));
 
 // Scene angles are clockwise from the top of the canvas. The far wall is south.
 export const MOSQUE_COMPASS = {

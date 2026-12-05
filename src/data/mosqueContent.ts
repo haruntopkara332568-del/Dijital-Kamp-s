@@ -79,6 +79,67 @@ export const MOSQUE_COURTYARD_LESSONS = {
   },
 } as const satisfies Record<'threshold' | 'fountain' | 'arcade', MosqueStopLesson>;
 
+export const MOSQUE_HALL_LESSONS = {
+  listen: {
+    opening: ['Burası harim, caminin ana mekânı. Bir dakika boyunca sadece dinleyelim.'],
+    steps: [
+      { id: 'quiet', instruction: 'Bir dakika boyunca çevrende duyduklarına dikkat et.' },
+      { id: 'observe', instruction: 'Beş şeyi bul' },
+      { id: 'heard', instruction: 'Neler duydun?', question: reflection('Neler duydun?', ['Sessizlik', 'Adım', 'Kuş', 'Rüzgâr', 'Uzak ses']) },
+    ],
+    shortQuestion: reflection('Harimde neden koşmuyor, yüksek sesle konuşmuyoruz?', [
+      'Burada ibadet edenler var.', 'Sessizlikte daha iyi dinleriz.', 'Mekâna saygı gösteririz.',
+    ]),
+    repeat: 'Harimde sakin ve alçak sesle konuşurum.',
+  },
+  compass: {
+    opening: ['Bu duvarda mihrap var. Yönünü bulabilir misin?'],
+    steps: [
+      { id: 'south', instruction: 'Oku güneye çevir.' },
+      { id: 'goal', instruction: 'İyi bir hedef seç' },
+    ],
+    shortQuestion: reflection('Mihrap bize yönümüzü ve hedefimizi nasıl hatırlatıyor?', [
+      'Bir yöne yönelmek, hedefe kararlı yürümeyi hatırlatır.', 'Doğru yönü bulunca yolumuza devam ederiz.',
+    ]),
+    repeat: 'Yönümü bilirim, hedefime sabırla yürürüm.',
+  },
+  minbar: {
+    opening: ['Minber, güzel sözlerin paylaşıldığı yer. Sırayla konuşalım.'],
+    steps: [
+      { id: 'turns', instruction: 'Söz hakkını paylaş' },
+      { id: 'bridge', instruction: 'Söz köprüsü' },
+      { id: 'kind-word', instruction: 'İyi söz seç', question: reflection('İyi söz seç', [
+        'Arkadaşımı dinlerim.', 'Sıraya uyarım.', 'Emanetimi korurum.', 'Adil davranırım.',
+      ]) },
+    ],
+    shortQuestion: reflection('Sözümüz nasıl olmalı?', ['Doğru.', 'Nazik.', 'Adil.']),
+    repeat: 'Sözüm doğru, nazik ve adil olsun.',
+  },
+} as const satisfies Record<'listen' | 'compass' | 'minbar', MosqueStopLesson>;
+
+export const MOSQUE_HALL_LEARNING = {
+  observeHint: 'Sahnedeki işaretlere dokun veya aşağıdan bir ayrıntı seç.',
+  ambience: 'Çok hafif rüzgâr ve uzaktan kuş sesi',
+  explanation: "Mihrap, namaz kılanların yöneldiği Kâbe yönünü gösterir. Türkiye'den bakınca bu yön yaklaşık güneydir.",
+  goals: ['Kitap okumak', 'Yardım etmek', 'Düzenli olmak', 'Doğayı korumak', 'Arkadaşını dinlemek'],
+  bridgeHint: 'Bir söz seç, ardından ona uyan davranışı bul.',
+  bridgeRetry: 'Bu sözün hangi davranışı anlattığını yeniden düşün.',
+  bridge: [
+    { word: 'Adalet', action: 'Sıraya uymak' },
+    { word: 'Paylaşmak', action: 'Eşyalarımızı paylaşmak' },
+    { word: 'Dinlemek', action: 'Arkadaşını sonuna kadar dinlemek' },
+    { word: 'Nezaket', action: 'Güzel konuşmak' },
+  ],
+  // Details on the left side of the original 2400 × 1792 harim photograph.
+  observations: [
+    { id: 'hall-arch', label: 'Kemer', photo: [807, 309] },
+    { id: 'hall-window', label: 'Pencere', photo: [505, 374] },
+    { id: 'hall-carpet', label: 'Halı', photo: [823, 1170] },
+    { id: 'hall-column', label: 'Sütun', photo: [634, 744] },
+    { id: 'hall-detail', label: 'Yukarıdaki bir ayrıntı', photo: [824, 575] },
+  ],
+} as const;
+
 export const MOSQUE_COURTYARD_TEXT = {
   next: 'Devam et',
   observe: 'Gözlemle',

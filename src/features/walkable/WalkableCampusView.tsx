@@ -486,6 +486,7 @@ function WalkableCampusScene({
   const [isSmartBoardActive, setIsSmartBoardActive] = useState(false);
   const [isTeleporting, setIsTeleporting] = useState(false);
   const mosqueActivityAnchors = useRef<Record<string, HTMLButtonElement>>({});
+  const mosqueHallAnchors = useRef<Record<string, HTMLButtonElement>>({});
   const {
     session: mosqueActivity, open: openMosqueActivity, close: closeMosqueActivity,
     closeTap: closeMosqueTap, startFountain: replayMosqueFountain, finishThreshold: finishMosqueThreshold,
@@ -1326,9 +1327,8 @@ function WalkableCampusScene({
     const stop = MOSQUE_STOPS.find(({ id }) => getMosquePanelActivity(id) === mosquePanelActivity);
     if (stop) {
       settledMosqueStops.current.add(stop.id);
-      if (mosquePanelActivity !== 'inscription' && mosquePanelActivity !== 'listen') {
-        const result = mosquePanelActivity === 'minbar' ? [MOSQUE_PANEL_TEXT.minbar.closing]
-          : mosquePanelActivity === 'tile' ? [MOSQUE_PANEL_TEXT.tile.done] : [];
+      if (mosquePanelActivity === 'lectern' || mosquePanelActivity === 'light' || mosquePanelActivity === 'tile' || mosquePanelActivity === 'minaret') {
+        const result = mosquePanelActivity === 'tile' ? [MOSQUE_PANEL_TEXT.tile.done] : [];
         narrateMosque([...result, MOSQUE_ACTIVITY_TEXT.reflection], { owner: 'panel' });
       }
       playMosqueCompletion();
@@ -3110,6 +3110,12 @@ function WalkableCampusScene({
           })();
         },
         onRenderForeground: (ctx) => {
+          if (isMosqueScene(currentScene)) {
+            interiorRenderers.mosque?.positionMosqueActivityControls(
+              ctx, currentScene === 'harim' ? mosqueHallAnchors.current : mosqueActivityAnchors.current,
+              careerOverlayScaleX, careerOverlayScaleY,
+            );
+          }
           if (currentScene === 'cami_avlusu') {
             const session = readMosqueActivity();
             if (session?.kind === 'fountain' || nearbyMosqueActivity === 'fountain') {
@@ -3120,9 +3126,6 @@ function WalkableCampusScene({
                 fountain?.stoppedAt === undefined, now - (fountain?.stoppedAt ?? now), mosqueMotion?.matches ?? false,
               );
             }
-            interiorRenderers.mosque?.positionMosqueActivityControls(
-              ctx, mosqueActivityAnchors.current, careerOverlayScaleX, careerOverlayScaleY,
-            );
           } else if (currentScene === 'classroom') {
             interiorRenderers.classroom?.renderClassroomForeground(ctx, config.width, config.height);
           } else if (currentScene === 'courtyard') {
@@ -3590,6 +3593,7 @@ function WalkableCampusScene({
           onComplete={settleMosquePanelStop}
           audio={mosqueAudio}
           narration={mosqueNarration}
+          anchors={mosqueHallAnchors}
         />
       )}
 

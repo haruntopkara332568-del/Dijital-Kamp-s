@@ -1,19 +1,21 @@
-import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
-import { ArrowUp, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useCallback, useEffect, useImperativeHandle, useRef, useState, type PointerEvent, type ReactNode, type Ref } from 'react';
+import { ArrowUp, Check, ChevronLeft, ChevronRight, Eye } from 'lucide-react';
 import {
-  MOSQUE_ACTIVITY_TEXT, MOSQUE_COMPASS, MOSQUE_PANEL_TEXT as text, MOSQUE_LECTERN_STORY, MOSQUE_LISTEN_DURATION_MS,
+  MOSQUE_ACTIVITY_TEXT, MOSQUE_COMPASS, MOSQUE_HALL_OBSERVATIONS, MOSQUE_PANEL_TEXT as text, MOSQUE_LECTERN_STORY, MOSQUE_LISTEN_DURATION_MS,
   MOSQUE_MINBAR_SPEAKERS, MOSQUE_MINBAR_TURN_MS, MOSQUE_NARRATION_LINES, MOSQUE_NARRATION_TEXT as narrationText,
   mosqueShadowDivisions,
   type MosquePanelActivity, type MosqueHallVisual, type MosqueLightPosition,
 } from '@/src/data/mosque';
+import { MOSQUE_COURTYARD_TEXT, MOSQUE_HALL_LEARNING as hallCopy, MOSQUE_HALL_LESSONS as hallLessons, MOSQUE_TEACHER, type MosqueStopLesson } from '@/src/data/mosqueContent';
 import { STUDENT_ATLAS_FRAME, STUDENT_CHARACTERS } from '@/src/data/studentCharacters';
 import { MosqueInscriptionStop, MosqueMinaretStop, MosqueTileStop } from './MosqueFinalStops';
 import type { MosqueAudio } from '../useMosqueAudio';
 import type { MosqueNarration } from '../useMosqueNarration';
-import { MosqueTeachingHeader } from './MosqueTeachingPanel';
+import { CevapKartlari, KisaSoru, MosqueTeachingHeader } from './MosqueTeachingPanel';
 
 const buttonClass = 'min-h-11 rounded-xl border border-[var(--campus-border)] bg-[var(--stone-cream)] px-3 py-2 text-sm font-semibold hover:bg-[var(--seljuk-teal-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--seljuk-teal)] aria-pressed:border-[var(--seljuk-teal)] aria-pressed:bg-[var(--seljuk-teal-soft)]';
 const lightPositions = ['high', 'low'] as const;
+const nextLabel = MOSQUE_COURTYARD_TEXT.next;
 
 type CompletionProps = { onComplete: () => void };
 type NarratedStopProps = CompletionProps & {
@@ -31,17 +33,52 @@ function Reflection({ children, onComplete }: CompletionProps & { children?: str
   );
 }
 
-function Listen({ onCalm, onComplete, narration, renderHeader }: NarratedStopProps & { onCalm: (calm: boolean) => void }) {
+function HallClosing({ lesson, narration, renderHeader, onComplete }: NarratedStopProps & { lesson: MosqueStopLesson }) {
+  const [answered, setAnswered] = useState(false);
+  return (
+    <div className="space-y-3">
+      {renderHeader(() => narration?.play([answered ? lesson.repeat : lesson.shortQuestion.prompt], { owner: 'panel' }))}
+      <KisaSoru lesson={lesson} narration={narration} onAnswer={() => {
+        setAnswered(true);
+        onComplete();
+      }} />
+    </div>
+  );
+}
+
+type BindAnchor = (id: string, element: HTMLButtonElement | null) => void;
+
+function Listen({ onCalm, onComplete, narration, renderHeader, audio, bindAnchor, onObserveMode }: NarratedStopProps & {
+  onCalm: (calm: boolean) => void;
+  onObserveMode: (active: boolean) => void;
+  bindAnchor: BindAnchor;
+  audio: Pick<MosqueAudio, 'enabled' | 'startListeningAmbience'>;
+}) {
+  const lesson = hallLessons.listen;
+  const [stage, setStage] = useState<'listen' | 'observe' | 'heard' | 'closing'>('listen');
   const [starting, setStarting] = useState(false);
   const [deadline, setDeadline] = useState<number | null>(null);
   const [seconds, setSeconds] = useState(MOSQUE_LISTEN_DURATION_MS / 1000);
+  const [observed, setObserved] = useState<readonly string[]>([]);
   const counter = useRef<HTMLSpanElement>(null);
+  const observeHeading = useRef<HTMLHeadingElement>(null);
+  const stopAmbience = useRef<(() => void) | undefined>(undefined);
   const { play, stop, setQuiet } = narration ?? {};
+
+  useEffect(() => {
+    play?.(lesson.opening, { owner: 'listening' });
+  }, [lesson, play]);
+
+  const releaseSilence = useCallback(() => {
+    stopAmbience.current?.();
+    stopAmbience.current = undefined;
+    setQuiet?.(false);
+  }, [setQuiet]);
 
   useEffect(() => () => {
     stop?.('listening');
-    setQuiet?.(false);
-  }, [setQuiet, stop]);
+    releaseSilence();
+  }, [releaseSilence, stop]);
 
   useEffect(() => {
     if (deadline === null) return;
@@ -51,17 +88,22 @@ function Listen({ onCalm, onComplete, narration, renderHeader }: NarratedStopPro
       setSeconds(remaining);
       if (remaining === 0) {
         window.clearInterval(timer);
-        setQuiet?.(false);
-        play?.([text.listen.invitation, MOSQUE_ACTIVITY_TEXT.reflection], { owner: 'listening' });
+        releaseSilence();
         onCalm(false);
+        play?.([text.listen.invitation], { owner: 'listening' });
       }
     }, 200);
     return () => window.clearInterval(timer);
-  }, [deadline, onCalm, play, setQuiet]);
+  }, [deadline, onCalm, play, releaseSilence]);
+
+  useEffect(() => {
+    if (stage === 'observe') observeHeading.current?.focus({ preventScroll: true });
+  }, [stage]);
 
   function startListening() {
     const startClock = () => {
       setQuiet?.(true);
+      stopAmbience.current = audio.startListeningAmbience();
       setDeadline(performance.now() + MOSQUE_LISTEN_DURATION_MS);
       onCalm(true);
     };
@@ -69,28 +111,89 @@ function Listen({ onCalm, onComplete, narration, renderHeader }: NarratedStopPro
     if (!play?.([text.listen.instruction], { owner: 'listening', onDone: startClock })) startClock();
   }
 
-  if (deadline === null) {
-    return (
-      <div className="space-y-3">
-        {renderHeader(starting ? undefined : () => play?.(MOSQUE_NARRATION_LINES.listen, { owner: 'listening' }))}
-        <p>{text.listen.instruction}</p>
-        <button type="button" className={buttonClass} disabled={starting} onClick={startListening}>{text.listen.start}</button>
-      </div>
-    );
+  function observe(id: string, label: string) {
+    setObserved((current) => current.includes(id) ? current : [...current, id]);
+    play?.([label], { owner: 'listening' });
   }
+
+  if (stage === 'closing') return (
+    <HallClosing lesson={lesson} narration={narration} renderHeader={renderHeader} onComplete={onComplete} />
+  );
+
+  if (stage === 'heard') return (
+    <div className="space-y-3">
+      {renderHeader(() => play?.([lesson.steps[2].instruction], { owner: 'listening' }))}
+      <CevapKartlari question={lesson.steps[2].question} narration={narration} onAccept={() => setStage('closing')} />
+    </div>
+  );
+
+  if (stage === 'observe') return (
+    <>
+      {MOSQUE_HALL_OBSERVATIONS.map(({ id, label }) => (
+        <button
+          key={id} ref={(element) => bindAnchor(id, element)} type="button" aria-label={label}
+          aria-pressed={observed.includes(id)} onClick={() => observe(id, label)}
+          className="invisible absolute left-0 top-0 z-10 grid h-12 w-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-white bg-[var(--seljuk-navy)] text-white shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        >
+          {observed.includes(id) ? <Check aria-hidden="true" className="h-5 w-5" /> : <Eye aria-hidden="true" className="h-5 w-5" />}
+        </button>
+      ))}
+      <section
+        aria-labelledby="mosque-hall-observe" className="absolute inset-x-3 bottom-3 max-h-[30dvh] space-y-3 overflow-auto rounded-2xl border border-[var(--campus-border)] bg-[var(--campus-surface)] p-4 shadow-xl md:inset-x-auto md:bottom-auto md:right-5 md:top-20 md:max-h-[calc(100dvh-7rem)] md:w-[min(22rem,calc(100%-1.5rem))]"
+      >
+        {renderHeader(() => play?.([lesson.steps[1].instruction, hallCopy.observeHint], { owner: 'listening' }))}
+        <h3 id="mosque-hall-observe" ref={observeHeading} tabIndex={-1} className="font-bold">{lesson.steps[1].instruction}</h3>
+        <p>{hallCopy.observeHint}</p>
+        <div className="flex flex-wrap gap-2">
+          {MOSQUE_HALL_OBSERVATIONS.map(({ id, label }) => (
+            <button
+              key={id} type="button" aria-pressed={observed.includes(id)} onClick={() => observe(id, label)}
+              className={buttonClass + ' inline-flex items-center gap-1'}
+            >
+              {observed.includes(id) && <Check aria-hidden="true" className="h-4 w-4" />}
+              {label}
+            </button>
+          ))}
+        </div>
+        {observed.length === MOSQUE_HALL_OBSERVATIONS.length && (
+          <button type="button" className={buttonClass} onClick={() => {
+            setStage('heard');
+            onObserveMode(false);
+          }}>{nextLabel}</button>
+        )}
+      </section>
+    </>
+  );
+
+  if (deadline === null) return (
+    <div className="space-y-3">
+      {renderHeader(starting ? undefined : () => play?.([...lesson.opening, text.listen.instruction], { owner: 'listening' }))}
+      <p>{lesson.opening[0]}</p>
+      <p>{text.listen.instruction}</p>
+      <button type="button" className={buttonClass} disabled={starting} onClick={startListening}>{text.listen.start}</button>
+    </div>
+  );
 
   const clock = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
   return (
     <div className="space-y-3">
-      {renderHeader(seconds === 0 ? () => play?.(
-        [text.listen.invitation, MOSQUE_ACTIVITY_TEXT.reflection], { owner: 'listening' },
-      ) : undefined)}
+      {renderHeader(seconds === 0 ? () => play?.([text.listen.invitation], { owner: 'listening' }) : undefined)}
       <div className="relative isolate mx-auto grid h-28 w-28 place-items-center text-3xl font-semibold tabular-nums">
         <span aria-hidden="true" className={'absolute inset-0 -z-10 rounded-full bg-[var(--seljuk-teal-soft)]' +
           (seconds > 0 ? ' motion-safe:animate-[pulse_8s_ease-in-out_infinite]' : '')} />
         <span ref={counter} role="timer" aria-label={text.listen.timer} tabIndex={-1}>{clock}</span>
       </div>
-      {seconds === 0 && <Reflection onComplete={onComplete}>{text.listen.invitation}</Reflection>}
+      {seconds > 0 && audio.enabled && <p className="text-center text-xs">{hallCopy.ambience}</p>}
+      {seconds === 0 && (
+        <>
+          <p>{text.listen.invitation}</p>
+          <button type="button" className={buttonClass} onClick={() => {
+            setStage('observe');
+            onObserveMode(true);
+            play?.([lesson.steps[1].instruction, hallCopy.observeHint], { owner: 'listening' });
+          }}>{nextLabel}</button>
+        </>
+      )}
     </div>
   );
 }
@@ -106,27 +209,30 @@ function normalizeHeading(angle: number) {
 
 const mihrabBearing = normalizeHeading(MOSQUE_COMPASS.mihrabWallAngle - MOSQUE_COMPASS.sceneNorthAngle);
 
-function Direction({ onVisual, onComplete }: CompletionProps & { onVisual: (visual: MosqueHallVisual) => void }) {
+function Direction({ onVisual, onComplete, narration, renderHeader }: NarratedStopProps & { onVisual: (visual: MosqueHallVisual) => void }) {
+  const lesson = hallLessons.compass;
   const [heading, setHeading] = useState(() => {
     const margin = MOSQUE_COMPASS.tolerance + 1;
     return normalizeHeading(mihrabBearing + margin + Math.random() * (360 - 2 * margin));
   });
-  const [attempt, setAttempt] = useState<'aim' | 'direction-hint' | 'question' | 'answer-hint' | 'goal'>('aim');
+  const [attempt, setAttempt] = useState<'aim' | 'direction-hint' | 'goal' | 'closing'>('aim');
   const [goal, setGoal] = useState<string | null>(null);
   const pointer = useRef<number | null>(null);
-  const question = useRef<HTMLHeadingElement>(null);
   const explanation = useRef<HTMLParagraphElement>(null);
-  const asking = attempt === 'question' || attempt === 'answer-hint';
   const choosingGoal = attempt === 'goal';
+  const play = narration?.play;
+
+  useEffect(() => {
+    play?.([...lesson.opening, text.compass.instruction], { owner: 'panel' });
+  }, [lesson, play]);
 
   useEffect(() => {
     onVisual({ kind: 'compass', heading: normalizeHeading(MOSQUE_COMPASS.sceneNorthAngle + heading) });
   }, [heading, onVisual]);
 
   useEffect(() => {
-    if (asking) question.current?.focus({ preventScroll: true });
     if (choosingGoal) explanation.current?.focus({ preventScroll: true });
-  }, [asking, choosingGoal]);
+  }, [choosingGoal]);
 
   function turn(angle: number) {
     setHeading(normalizeHeading(angle));
@@ -142,43 +248,48 @@ function Direction({ onVisual, onComplete }: CompletionProps & { onVisual: (visu
 
   function check() {
     const difference = normalizeHeading(heading - mihrabBearing + 180) - 180;
-    setAttempt(Math.abs(difference) <= MOSQUE_COMPASS.tolerance ? 'question' : 'direction-hint');
+    if (Math.abs(difference) <= MOSQUE_COMPASS.tolerance) {
+      setAttempt('goal');
+      play?.([text.compass.explanation, lesson.steps[1].instruction], { owner: 'panel' });
+    } else {
+      setAttempt('direction-hint');
+      play?.([text.compass.hint], { owner: 'panel' });
+    }
   }
 
-  if (asking) {
-    return (
-      <div className="space-y-3">
-        <h3 ref={question} tabIndex={-1} className="font-bold">{text.compass.question}</h3>
-        <div className="grid gap-2">
-          {text.compass.answers.map(({ id, label }) => (
-            <button key={id} type="button" className={buttonClass + ' text-left'}
-              onClick={() => setAttempt(id === 'mihrab' ? 'goal' : 'answer-hint')}>{label}</button>
-          ))}
-        </div>
-        {attempt === 'answer-hint' && <p role="status">{text.compass.answerHint}</p>}
-      </div>
-    );
-  }
+  if (attempt === 'closing') return (
+    <HallClosing lesson={lesson} narration={narration} renderHeader={renderHeader} onComplete={onComplete} />
+  );
 
   if (choosingGoal) {
     return (
       <div className="space-y-3">
+        {renderHeader(() => play?.(
+          goal ? [text.compass.explanation, text.compass.goal, goal] : [text.compass.explanation, lesson.steps[1].instruction], { owner: 'panel' },
+        ))}
         <p ref={explanation} tabIndex={-1} className="rounded-xl bg-[var(--stone-cream)] p-3">{text.compass.explanation}</p>
-        <h3 className="text-base font-bold">{text.compass.goal}</h3>
         {goal ? (
           <>
-            <Reflection onComplete={onComplete}>{goal}</Reflection>
+            <section className="rounded-xl bg-[var(--stone-cream)] p-3">
+              <h3 className="text-base font-bold">{text.compass.goal}</h3>
+              <p role="status">{goal}</p>
+            </section>
             <div className="flex flex-wrap items-center gap-2">
               <button type="button" className={buttonClass + ' disabled:opacity-60'} disabled aria-describedby="mosque-visit-status">
                 {text.compass.visit}
               </button>
               <span id="mosque-visit-status" className="text-xs font-semibold">{text.compass.comingSoon}</span>
             </div>
+            <button type="button" className={buttonClass} onClick={() => setAttempt('closing')}>{nextLabel}</button>
           </>
         ) : (
           <div className="grid gap-2">
+            <h3 className="text-base font-bold">{lesson.steps[1].instruction}</h3>
             {text.compass.goals.map((choice) => (
-              <button key={choice} type="button" className={buttonClass + ' text-left'} onClick={() => setGoal(choice)}>{choice}</button>
+              <button key={choice} type="button" className={buttonClass + ' text-left'} onClick={() => {
+                setGoal(choice);
+                play?.([choice, MOSQUE_TEACHER.response], { owner: 'panel', append: true });
+              }}>{choice}</button>
             ))}
           </div>
         )}
@@ -188,6 +299,8 @@ function Direction({ onVisual, onComplete }: CompletionProps & { onVisual: (visu
 
   return (
     <div className="space-y-3">
+      {renderHeader(() => play?.([...lesson.opening, text.compass.instruction], { owner: 'panel' }))}
+      <p>{lesson.opening[0]}</p>
       <p>{text.compass.instruction}</p>
       <div className="flex items-center justify-center gap-3">
         <button type="button" className={buttonClass} aria-label={text.compass.left} onClick={() => turn(heading - MOSQUE_COMPASS.step)}>
@@ -287,7 +400,76 @@ function advanceSpeakingTurn(turn: SpeakingTurn, now: number): SpeakingTurn {
   return { ...turn, index: turn.index + 1, deadline: now + MOSQUE_MINBAR_TURN_MS };
 }
 
+type BridgeWord = (typeof hallCopy.bridge)[number]['word'];
+type BridgeAction = (typeof hallCopy.bridge)[number]['action'];
+const bridgeActions = [hallCopy.bridge[2], hallCopy.bridge[0], hallCopy.bridge[3], hallCopy.bridge[1]];
+
+function WordBridge({ narration, onNext }: { narration?: MosqueNarration; onNext: () => void }) {
+  const [word, setWord] = useState<BridgeWord | null>(null);
+  const [matched, setMatched] = useState<readonly BridgeWord[]>([]);
+  const [retry, setRetry] = useState(false);
+  const complete = matched.length === hallCopy.bridge.length;
+
+  function chooseAction(action: BridgeAction) {
+    if (!word) return;
+    const pair = hallCopy.bridge.find((entry) => entry.word === word && entry.action === action);
+    if (!pair) {
+      setRetry(true);
+      narration?.play([hallCopy.bridgeRetry], { owner: 'panel' });
+      return;
+    }
+    setMatched((current) => [...current, pair.word]);
+    setWord(null);
+    setRetry(false);
+    narration?.play([pair.word, pair.action], { owner: 'panel' });
+  }
+
+  return (
+    <>
+      <h3 className="font-bold">{hallLessons.minbar.steps[1].instruction}</h3>
+      <p>{hallCopy.bridgeHint}</p>
+      <div className="grid grid-cols-2 gap-2">
+        <div className="grid content-start gap-2">
+          {hallCopy.bridge.map((entry) => (
+            <button
+              key={entry.word} type="button" className={buttonClass + ' disabled:opacity-50'}
+              disabled={matched.includes(entry.word)} aria-pressed={entry.word === word}
+              onClick={() => {
+                setWord(entry.word);
+                setRetry(false);
+                narration?.play([entry.word], { owner: 'panel' });
+              }}
+            >{entry.word}</button>
+          ))}
+        </div>
+        <div className="grid content-start gap-2">
+          {bridgeActions.map((entry) => (
+            <button
+              key={entry.word} type="button" className={buttonClass + ' disabled:opacity-50'}
+              disabled={!word || matched.includes(entry.word)} onClick={() => chooseAction(entry.action)}
+            >{entry.action}</button>
+          ))}
+        </div>
+      </div>
+      {retry && <p role="status">{hallCopy.bridgeRetry}</p>}
+      {matched.length > 0 && (
+        <ul className="space-y-1 rounded-xl bg-[var(--stone-cream)] px-3 py-2">
+          {hallCopy.bridge.filter((entry) => matched.includes(entry.word)).map((entry) => (
+            <li key={entry.word} className="flex items-start gap-1.5">
+              <Check aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+              <span><strong>{entry.word}</strong>{' · '}{entry.action}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {complete && <button type="button" className={buttonClass} onClick={onNext}>{nextLabel}</button>}
+    </>
+  );
+}
+
 function Minbar({ onComplete, narration, renderHeader }: NarratedStopProps) {
+  const lesson = hallLessons.minbar;
+  const [stage, setStage] = useState<'turns' | 'bridge' | 'kind-word' | 'closing'>('turns');
   const [first, setFirst] = useState<SpeakerId | null>(null);
   const [turn, setTurn] = useState<SpeakingTurn | null>(null);
   const [clock, setClock] = useState<{ deadline: number; seconds: number } | null>(null);
@@ -300,6 +482,10 @@ function Minbar({ onComplete, narration, renderHeader }: NarratedStopProps) {
   const choosingSecond = first !== null && turn === null;
   const speaking = runningTurn !== null;
   const { play, stop } = narration ?? {};
+
+  useEffect(() => {
+    play?.([...lesson.opening, text.minbar.first], { owner: 'minbar' });
+  }, [lesson, play]);
 
   const speakTurn = useCallback(() => {
     if (active) play?.([active.line], {
@@ -348,10 +534,32 @@ function Minbar({ onComplete, narration, renderHeader }: NarratedStopProps) {
     setTurn({ order: [first, id, last.characterId], index: 0, deadline: now + MOSQUE_MINBAR_TURN_MS });
   }
 
+  if (stage === 'closing') return (
+    <HallClosing lesson={lesson} narration={narration} renderHeader={renderHeader} onComplete={onComplete} />
+  );
+
+  if (stage === 'kind-word') return (
+    <div className="space-y-3">
+      {renderHeader(() => play?.([lesson.steps[2].instruction], { owner: 'panel' }))}
+      <CevapKartlari question={lesson.steps[2].question} narration={narration} onAccept={() => setStage('closing')} />
+    </div>
+  );
+
+  if (stage === 'bridge') return (
+    <div className="space-y-3">
+      {renderHeader(() => play?.([lesson.steps[1].instruction, hallCopy.bridgeHint], { owner: 'panel' }))}
+      <WordBridge narration={narration} onNext={() => setStage('kind-word')} />
+    </div>
+  );
+
   if (turn && !active) return (
     <div className="space-y-3">
-      {renderHeader(() => play?.([text.minbar.closing, MOSQUE_ACTIVITY_TEXT.reflection], { owner: 'panel' }))}
-      <Reflection onComplete={onComplete}>{text.minbar.closing}</Reflection>
+      {renderHeader(() => play?.([text.minbar.closing], { owner: 'panel' }))}
+      <p role="status">{text.minbar.closing}</p>
+      <button type="button" className={buttonClass} onClick={() => {
+        setStage('bridge');
+        play?.([lesson.steps[1].instruction, hallCopy.bridgeHint], { owner: 'panel' });
+      }}>{nextLabel}</button>
     </div>
   );
 
@@ -360,8 +568,9 @@ function Minbar({ onComplete, narration, renderHeader }: NarratedStopProps) {
   return (
     <div className="space-y-3">
       {renderHeader(active ? speakTurn : () => play?.(
-        [text.minbar.title, first ? text.minbar.next : text.minbar.first], { owner: 'minbar' },
+        [...lesson.opening, first ? text.minbar.next : text.minbar.first], { owner: 'minbar' },
       ))}
+      {!turn && <p>{lesson.opening[0]}</p>}
       {!turn && <p className="font-semibold" role="status">{first ? text.minbar.next : text.minbar.first}</p>}
       <div className="grid grid-cols-3 gap-2">
         {minbarSpeakers.map(({ avatarIndex, characterId, name }) => {
@@ -507,20 +716,28 @@ function Lectern({ onComplete, narration, renderHeader }: NarratedStopProps) {
   );
 }
 
-export function MosqueStopActivities({ activity, onLeave, onVisual, tileCompleted, onTileComplete, onComplete, audio, narration }: CompletionProps & {
+export function MosqueStopActivities({ activity, onLeave, onVisual, tileCompleted, onTileComplete, onComplete, audio, narration, anchors }: CompletionProps & {
   activity: MosquePanelActivity;
   onLeave: () => void;
   onVisual: (visual: MosqueHallVisual) => void;
   tileCompleted: boolean;
   onTileComplete: () => void;
-  audio: Pick<MosqueAudio, 'enabled' | 'listen' | 'stopTone'>;
+  audio: Pick<MosqueAudio, 'enabled' | 'listen' | 'stopTone' | 'startListeningAmbience'>;
   narration?: MosqueNarration;
+  anchors: Ref<Readonly<Record<string, HTMLButtonElement>>>;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const [calm, setCalm] = useState(false);
+  const [observing, setObserving] = useState(false);
   const [completed, setCompleted] = useState(false);
+  const sceneAnchors = useRef<Record<string, HTMLButtonElement>>({});
+  useImperativeHandle(anchors, () => sceneAnchors.current, []);
   const centered = activity === 'listen';
+  const bindAnchor: BindAnchor = (id, element) => {
+    if (element) sceneAnchors.current[id] = element;
+    else delete sceneAnchors.current[id];
+  };
   const finish = useCallback(() => {
     setCompleted(true);
     onComplete();
@@ -534,6 +751,7 @@ export function MosqueStopActivities({ activity, onLeave, onVisual, tileComplete
     <MosqueTeachingHeader
       title={text[activity].title} titleId="mosque-hall-title" titleRef={title}
       narration={narration} onClose={onLeave} onListen={onListen}
+      listenDisabled={narration?.status?.owner === 'answer'}
       owners={['panel', 'minbar', 'story', 'listening', 'answer']}
     />
   );
@@ -552,18 +770,23 @@ export function MosqueStopActivities({ activity, onLeave, onVisual, tileComplete
     <dialog
       ref={dialog} aria-labelledby="mosque-hall-title"
       onCancel={(event) => { event.preventDefault(); onLeave(); }}
-      className={'fixed w-[min(22rem,calc(100%-1.5rem))] max-w-none overflow-y-auto rounded-2xl border border-[var(--campus-border)] bg-[var(--campus-surface)] p-4 text-sm text-[var(--seljuk-navy)] shadow-xl motion-safe:backdrop:transition-colors motion-safe:backdrop:duration-1000' +
+      className={'fixed max-w-none text-sm text-[var(--seljuk-navy)] motion-safe:backdrop:transition-colors motion-safe:backdrop:duration-1000' +
         (calm ? ' backdrop:bg-[#0d2528]/45' : ' backdrop:bg-transparent') +
-        (centered ? ' inset-0 m-auto max-h-[calc(100dvh-2rem)]' : ' inset-auto right-3 top-[max(3.75rem,env(safe-area-inset-top))] m-0 max-h-[calc(100dvh-max(3.75rem,env(safe-area-inset-top))-1rem)] sm:right-5')}
+        (observing ? ' inset-0 m-0 h-dvh max-h-none w-screen overflow-hidden border-0 bg-transparent p-0'
+          : ' w-[min(22rem,calc(100%-1.5rem))] overflow-y-auto rounded-2xl border border-[var(--campus-border)] bg-[var(--campus-surface)] p-4 shadow-xl' +
+            (centered ? ' inset-0 m-auto max-h-[calc(100dvh-2rem)]' : ' inset-auto right-3 top-[max(3.75rem,env(safe-area-inset-top))] m-0 max-h-[calc(100dvh-max(3.75rem,env(safe-area-inset-top))-1rem)] sm:right-5'))}
     >
-      {activity !== 'listen' && activity !== 'lectern' && activity !== 'minbar' && renderHeader(() => narration?.play(
+      {activity !== 'listen' && activity !== 'compass' && activity !== 'lectern' && activity !== 'minbar' && renderHeader(() => narration?.play(
         activity !== 'inscription' && (completed || (activity === 'tile' && tileCompleted))
           ? [...MOSQUE_NARRATION_LINES[activity], MOSQUE_ACTIVITY_TEXT.reflection]
           : MOSQUE_NARRATION_LINES[activity],
         { owner: 'panel' },
       ))}
-      {activity === 'listen' && <Listen onCalm={setCalm} onComplete={onComplete} narration={narration} renderHeader={renderHeader} />}
-      {activity === 'compass' && <Direction onVisual={onVisual} onComplete={finish} />}
+      {activity === 'listen' && <Listen
+        onCalm={setCalm} onObserveMode={setObserving} bindAnchor={bindAnchor}
+        onComplete={onComplete} narration={narration} renderHeader={renderHeader} audio={audio}
+      />}
+      {activity === 'compass' && <Direction onVisual={onVisual} onComplete={onComplete} narration={narration} renderHeader={renderHeader} />}
       {activity === 'minbar' && <Minbar onComplete={onComplete} narration={narration} renderHeader={renderHeader} />}
       {activity === 'lectern' && <Lectern onComplete={onComplete} narration={narration} renderHeader={renderHeader} />}
       {activity === 'light' && <Light onVisual={onVisual} onComplete={finish} />}

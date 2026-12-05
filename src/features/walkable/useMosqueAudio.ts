@@ -56,6 +56,40 @@ function startFountain(output: MosqueOutput, dropInterval: number) {
   };
 }
 
+function startHallAmbience(context: AudioContext) {
+  // This quiet bed stays independent of the effects bus, which is muted while listening.
+  const gain = context.createGain();
+  gain.gain.value = 0.15;
+  gain.connect(context.destination);
+  const buffer = context.createBuffer(1, context.sampleRate * 3, context.sampleRate);
+  const samples = buffer.getChannelData(0);
+  for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+
+  const wind = context.createBufferSource();
+  wind.buffer = buffer;
+  wind.loop = true;
+  const filter = context.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.frequency.value = 310;
+  filter.Q.value = 0.55;
+  const level = context.createGain();
+  level.gain.value = 0.025;
+  wind.connect(filter).connect(level).connect(gain);
+  wind.start();
+
+  const birds = window.setInterval(() => {
+    if (context.state !== 'running') return;
+    const pitch = 1580 + Math.random() * 190;
+    playPulse({ context, gain }, pitch, 0.013, 0.18, pitch * 0.8);
+  }, 8100);
+
+  return () => {
+    window.clearInterval(birds);
+    gain.disconnect();
+    if (context.state !== 'closed') wind.stop();
+  };
+}
+
 function resumeAfterGesture(context: AudioContext) {
   return new Promise<boolean>((resolve) => {
     const timer = window.setTimeout(() => resolve(false), 1200);
@@ -207,7 +241,21 @@ export function useMosqueAudio(active: boolean, fountainFlowing: boolean, dropIn
     else void pendingResume.current?.then(play);
   }, [stopTone]);
 
-  return { enabled, toggle, listen, stopTone, complete, setNarrationBlocked };
+  const startListeningAmbience = useCallback(() => {
+    let canceled = false;
+    let cleanup: (() => void) | undefined;
+    void unlock().then((current) => {
+      if (!canceled && current?.context.state === 'running' && narrationBlocked.current) {
+        cleanup = startHallAmbience(current.context);
+      }
+    }).catch(() => {});
+    return () => {
+      canceled = true;
+      cleanup?.();
+    };
+  }, [unlock]);
+
+  return { enabled, toggle, listen, stopTone, complete, setNarrationBlocked, startListeningAmbience };
 }
 
 export type MosqueAudio = ReturnType<typeof useMosqueAudio>;
