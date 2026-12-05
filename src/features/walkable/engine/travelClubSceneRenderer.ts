@@ -1,6 +1,7 @@
 import { LIFT_ROOMS, type LiftRoom, type LiftRoomTable, type RoomLiftState } from '@/src/data/liftRooms';
+import { getStudentCharacter } from '@/src/data/studentCharacters';
 import { getLoadedAsset, preloadWalkableImages } from './assetLoader';
-import { drawCharacter } from './characterRenderer';
+import { CHARACTER_SCALES, drawCharacter } from './characterRenderer';
 import type { CharacterDirection, PlayerCharacter, Position } from '../types';
 
 const tableMasks = new WeakMap<HTMLImageElement, HTMLCanvasElement>();
@@ -120,16 +121,22 @@ function drawSteelColumn(
 let riderCanvas: HTMLCanvasElement | undefined;
 
 function drawRider(ctx: CanvasRenderingContext2D, player: PlayerCharacter, direction: CharacterDirection) {
+  // Büyük ölçekli karakterde başın kırpılmaması için ara canvas yalnızca yukarı doğru uzar.
+  const characterScale = getStudentCharacter(player.characterId)?.scale ?? 1;
+  const extra = Math.round(CHARACTER_SCALES.scale15.height * (characterScale - 1));
+  const height = 46 + extra;
   if (!riderCanvas) {
     riderCanvas = document.createElement('canvas');
     riderCanvas.width = 72;
-    riderCanvas.height = 46;
+    riderCanvas.height = height;
+  } else if (riderCanvas.height !== height) {
+    riderCanvas.height = height;
   }
   const riderCtx = riderCanvas.getContext('2d');
   if (!riderCtx) return;
   riderCtx.clearRect(0, 0, riderCanvas.width, riderCanvas.height);
-  drawCharacter(riderCtx, { ...player, x: 36, y: 46, direction, state: 'idle' }, 'idle');
-  ctx.drawImage(riderCanvas, -34, -41, 68, 43);
+  drawCharacter(riderCtx, { ...player, x: 36, y: height, direction, state: 'idle' }, 'idle');
+  ctx.drawImage(riderCanvas, -34, -41 - (extra * 43) / 46, 68, (height * 43) / 46);
 }
 
 function drawLift(
