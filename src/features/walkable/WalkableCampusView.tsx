@@ -84,6 +84,8 @@ import {
   renderFirefighterStationActors,
   renderFirefighterStationBackground,
 } from './engine/firefighterStationSceneRenderer';
+import { useFirefighterVisit } from './useFirefighterVisit';
+import { FirefighterVisitOverlay } from './components/FirefighterVisitOverlay';
 import {
   VETERINARY_ADULTS_ATLAS,
   VETERINARY_CLINIC_OBSTACLES,
@@ -527,6 +529,11 @@ function WalkableCampusScene({
   );
   const { begin: beginPilot, boarding: startPilotBoarding, enterCockpit: enterPilotCockpit } = pilotVisit;
   const pilotSeated = pilotVisit.state.milestone > 0;
+  const firefighterVisit = useFirefighterVisit(
+    currentScene === 'discovery_firefighter' && !isTeleporting && !campus?.isProfileModalOpen,
+    doctorSpeechEnabled,
+  );
+  const { begin: beginFirefighterVisit, cancel: cancelFirefighterVoice, listen: listenFirefighter } = firefighterVisit;
   const [teleportMessage, setTeleportMessage] = useState("Sultanhanı Kervansarayı Meydanı'na Işınlanıyorsun... 🏛️✨");
 
   // Sultanhanı Dış Meydan ve İç Mekân karşılaşma durum makineleri
@@ -1471,6 +1478,7 @@ function WalkableCampusScene({
     if (!entering) {
       cancelDoctorSpeech();
       cancelVetVoice();
+      cancelFirefighterVoice();
       stopSpeaking();
       if (pilotBoardTimer.current !== null) {
         window.clearTimeout(pilotBoardTimer.current);
@@ -1513,6 +1521,7 @@ function WalkableCampusScene({
         const profile = campusRef.current?.activeProfile;
         beginPilot(profile?.id ?? null, profile?.selectedGrade ?? 3);
       }
+      if (target === 'discovery_firefighter') beginFirefighterVisit();
       if (target === 'discovery_architect') {
         setArchitectSessionKey((k) => k + 1);
       }
@@ -1522,7 +1531,7 @@ function WalkableCampusScene({
       setIsTeleporting(false);
       vrTransitionLockRef.current = false;
     }, reducedMotion ? 140 : DISCOVERY_VR_CONFIG.fadeTransitionMs);
-  }, [beginDoctorVisit, beginPilot, beginVetVisit, cancelDoctorSpeech, cancelVetVoice, prepareVetVoice]);
+  }, [beginDoctorVisit, beginFirefighterVisit, beginPilot, beginVetVisit, cancelDoctorSpeech, cancelFirefighterVoice, cancelVetVoice, prepareVetVoice]);
 
   const handleExitClinic = useCallback(() => transitionClinicVisit('discovery_classroom'), [transitionClinicVisit]);
 
@@ -1989,7 +1998,12 @@ function WalkableCampusScene({
           height: FIREFIGHTER_STATION.height,
           playerSpawn: FIREFIGHTER_STATION.spawn,
           obstacles: FIREFIGHTER_STATION_OBSTACLES,
-          interactiveZones: [],
+          interactiveZones: [{
+            id: 'firefighter-leader', name: FIREFIGHTER_STATION.speakerName,
+            prompt: FIREFIGHTER_STATION.listenButtonLabel,
+            ...FIREFIGHTER_STATION.leaderTalkZone,
+            interactionKey: 'e' as const, buttonLabel: 'Yeniden dinle [E]', action: listenFirefighter,
+          }],
         };
       }
       if (scene === 'discovery_architect') {
@@ -2626,6 +2640,7 @@ function WalkableCampusScene({
       handleExitClinic,
       handleDoctorPickup,
       readDoctorVisit,
+      listenFirefighter,
       handleEnterObservatoryClassroom,
       handleExitObservatoryClassroom,
       handleExitInnerCourtyard,
@@ -3670,6 +3685,8 @@ function WalkableCampusScene({
       ) : (
         <PilotApronOverlay />
       ))}
+
+      {currentScene === 'discovery_firefighter' && <FirefighterVisitOverlay visit={firefighterVisit} />}
 
       {currentScene === 'discovery_vet' && (
         <VeterinaryClinicOverlay

@@ -15,4 +15,22 @@ export const FIREFIGHTER_STATION = {
     y: 394,
     height: 108,
   },
+  /** Ekip liderinin önündeki açık zeminde [E] ile yeniden dinleme alanı */
+  leaderTalkZone: { x: 868, y: 438, radius: 62 },
+  speakerName: 'Ekip lideri',
+  listenButtonLabel: 'Ekip liderini dinle',
 } as const;
+
+export type FirefighterLine = { text: string; kaynakDogrulandi: boolean };
+
+export const FIREFIGHTER_LINES: readonly FirefighterLine[] = [
+  { text: 'Merhaba, itfaiye istasyonuna hoş geldin. Ben ekip liderinim.', kaynakDogrulandi: true },
+  { text: 'Biz itfaiyeciler yangın çıkınca yardıma gideriz. İnsanları ve evleri korumaya çalışırız.', kaynakDogrulandi: true },
+  { text: 'Bu kırmızı araca itfaiye aracı diyoruz. Siren çalarak yolda ilerler, diğer araçlar da ona yol verir.', kaynakDogrulandi: true },
+  { text: "Yangın görürsen büyüklerine haber verir ve 110'u aratırsın. Telefondaki görevli sorular sorar, sonra itfaiye ekiplerine haber verir.", kaynakDogrulandi: true },
+  { text: 'Yangında panik yapmak yerine sakin kalmaya çalışırız.', kaynakDogrulandi: true },
+  { text: 'Okulda alarm çalarsa öğretmenimizin söylediği gibi toplanma alanına gideriz.', kaynakDogrulandi: true },
+  // TODO: kaynak doğrulanacak (içerik sahibi onayı bekleniyor)
+  { text: 'Duman yukarı doğru yükselir. Bu yüzden büyüklerin göstereceği yoldan alçakta kalarak dışarı çıkılır.', kaynakDogrulandi: false },
+  { text: 'İtfaiyecilik takım işidir. Ben görevime dönüyorum, sen de gözlüğünü çıkarabilirsin.', kaynakDogrulandi: true },
+];
