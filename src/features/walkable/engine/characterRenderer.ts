@@ -26,6 +26,7 @@ function drawAtlasSprite(
   character: AtlasSpriteState,
   targetWidth?: number,
   targetHeight?: number,
+  backWalkFrames = true,
 ) {
   const { x, y, direction, state, walkFrame } = character;
 
@@ -74,14 +75,23 @@ function drawAtlasSprite(
       break;
   }
 
+  // Arka yürüyüş kareleri yandan çizilmiş atlaslarda arka bekleme karesi sekerek kullanılır.
+  const useBackIdle = isWalking && direction === 'up' && !backWalkFrames;
+
   let col = 0; // 0: idle
-  if (isWalking) {
+  if (isWalking && !useBackIdle) {
     const walkCycle = [1, 2, 3, 2];
     const cycleIndex = Math.floor(walkFrame) % walkCycle.length;
     col = walkCycle[cycleIndex];
   }
 
-  const bobY = isWalking ? 0 : isReducedMotion ? 0 : Math.sin(now / 520) * 0.7;
+  const bobY = isReducedMotion
+    ? 0
+    : useBackIdle
+      ? -Math.abs(Math.sin((walkFrame * Math.PI) / 2)) * 1.3
+      : isWalking
+        ? 0
+        : Math.sin(now / 520) * 0.7;
   const swayX = 0;
 
   const overrideScale =
@@ -158,6 +168,7 @@ export function drawCharacter(
       player,
       Math.round(CHARACTER_SCALES.scale15.width * scale),
       Math.round(CHARACTER_SCALES.scale15.height * scale),
+      character?.backWalkFrames,
     );
     return;
   }
