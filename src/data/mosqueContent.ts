@@ -203,6 +203,87 @@ export const MOSQUE_TILE_COLORS = [
   { label: 'Kahverengi', color: '#573e2d' },
 ] as const;
 
+export const MOSQUE_INSCRIPTION_CONTENT = {
+  notice: 'Bu panodaki yazı süs amaçlıdır; gerçek bir kitabenin okuması değildir.',
+  design: 'Harf tasarımım',
+  addWord: 'Kelimeyi ekle',
+  letters: [
+    { letter: 'A', word: 'adalet' },
+    { letter: 'S', word: 'sabır' },
+    { letter: 'M', word: 'merhamet' },
+    { letter: 'E', word: 'emek' },
+    { letter: 'H', word: 'hoşgörü' },
+    { letter: 'Y', word: 'yardım' },
+  ],
+  frames: [
+    { id: 'stone', label: 'Taş çerçeve' },
+    { id: 'tile', label: 'Çini çerçeve' },
+    { id: 'arch', label: 'Kemerli çerçeve' },
+  ],
+} as const;
+
+export const MOSQUE_MINARET_LEARNING = {
+  followUp: reflection('Ezanı duyduğumuzda nasıl davranırız?', ['Dinler, saygılı oluruz.']),
+} as const;
+
+export const MOSQUE_COURTYARD_FINISH_LESSONS = {
+  inscription: {
+    opening: ['Bu taş panoda yazı var. Yazı hem söz hem süs olabilir.'],
+    steps: [
+      { id: 'letter-and-word', instruction: 'Harf seç, ona güzel bir kelime ekle.' },
+      { id: 'letter-frame', instruction: 'Bir harf çerçevesi seç.' },
+    ],
+    shortQuestion: reflection('Bir yazı neden taş üzerine yazılıp uzun süre korunmak istenir?', [
+      'Bilgi ve hatıra gelecek nesillere ulaşsın diye.', 'Taş uzun yıllar dayanır.',
+    ]),
+    repeat: 'Güzel sözler hatıra olur.',
+  },
+  minaret: {
+    opening: ['Minare, caminin uzaktan görünen bölümü.', 'Ezan çağrısıyla ilişkilidir.', 'Sesin uzağa nasıl gittiğine bak.'],
+    steps: [
+      { id: 'listen-at-three-distances', instruction: 'Üç noktada da aynı sesi dinle.' },
+      { id: 'send-message', instruction: 'Uzak noktaya hangi mesajı gönderirsin?' },
+      cardStep('kind-communication', 'Üç nazik iletişim yöntemi seç.', [
+        'Güler yüzle selam vermek', 'Sakin sesle konuşmak', 'Not bırakmak', 'Karşıdakini dinlemek',
+      ]),
+    ],
+    shortQuestion: reflection('Minare, camiyi uzaktan tanımamıza ve bir çağrıyı duymamıza nasıl yardımcı olur?', [
+      'Yüksekte olduğu için uzaktan görünür.', 'Çağrı daha uzağa ulaşır.',
+    ]),
+    repeat: 'Yakın, biraz uzak, uzak; sesim nazik olsun.',
+  },
+} as const satisfies Record<'inscription' | 'minaret', MosqueStopLesson>;
+
+export const MOSQUE_MAP_CONTENT = {
+  title: 'Cami haritası',
+  opening: 'Beni gezdin. Şimdi bildiklerini haritaya yerleştirelim.',
+  arrangement: 'Sembolleri durak sırasına diz.',
+  route: 'Haritadaki sıra',
+  symbols: 'Semboller',
+  reference: 'Durak sırasına bak',
+  earlier: 'Öne al',
+  later: 'Arkaya al',
+  remove: 'Haritadan çıkar',
+  reflection: 'Bugün beni gezerken en çok neyi fark ettin?',
+  selectEnding: 'Cümleyi tamamla.',
+  sentence: 'Cümlem',
+  farewell: 'Cami; öğrenme, ibadet, huzur ve güzel davranış yeridir.',
+  sentences: [
+    { start: 'Camiye girerken', endings: ['sessiz olurum', 'saygılı davranırım', 'çevremi fark ederim'] },
+    { start: 'Şadırvanda', endings: ['suyu boşa akıtmam', 'suyu temiz tutarım', 'gerektiği kadar kullanırım'] },
+    { start: 'Harimde', endings: ['sakin konuşurum', 'dikkatle dinlerim', 'koşmam'] },
+    { start: 'Mihrabın gösterdiği yön', endings: ['hedefimi hatırlatır', 'kıble yönüdür', 'kararlılığı düşündürür'] },
+    { start: 'Minberde güzel söz', endings: ['doğru olur', 'nazik olur', 'adil olur'] },
+    { start: 'Çinilerde gördüğüm', endings: ['renkler ve desenlerdir', 'tekrar eden şekillerdir', 'emeğin güzelliğidir'] },
+    { start: 'Minare bana', endings: ['sesin uzağa gittiğini hatırlatır', 'camiyi uzaktan tanıtır', 'nazik iletişimi düşündürür'] },
+  ],
+  // The keyed symbols follow the existing stop numbers.
+  symbolLabels: {
+    1: 'Kapı', 2: 'Su damlası', 3: 'Revak kemeri', 4: 'Halı', 5: 'Mihrap nişi',
+    6: 'Minber', 7: 'Kulak', 8: 'Kubbe', 9: 'Çini deseni', 10: 'Yazı', 11: 'Minare',
+  } satisfies Record<MosqueStopNumber, string>,
+} as const;
+
 export const MOSQUE_HALL_LEARNING = {
   observeHint: 'Sahnedeki işaretlere dokun veya aşağıdan bir ayrıntı seç.',
   ambience: 'Çok hafif rüzgâr ve uzaktan kuş sesi',

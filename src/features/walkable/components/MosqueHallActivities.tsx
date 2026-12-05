@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useImperativeHandle, useRef, useState, type PointerEvent, type Ref } from 'react';
 import { ArrowUp, Check, ChevronLeft, ChevronRight } from 'lucide-react';
 import {
-  MOSQUE_ACTIVITY_TEXT, MOSQUE_COMPASS, MOSQUE_HALL_OBSERVATIONS, MOSQUE_PANEL_TEXT as text, MOSQUE_LISTEN_DURATION_MS,
-  MOSQUE_MINBAR_SPEAKERS, MOSQUE_MINBAR_TURN_MS, MOSQUE_NARRATION_LINES,
+  MOSQUE_COMPASS, MOSQUE_HALL_OBSERVATIONS, MOSQUE_PANEL_TEXT as text, MOSQUE_LISTEN_DURATION_MS,
+  MOSQUE_MINBAR_SPEAKERS, MOSQUE_MINBAR_TURN_MS,
   type MosquePanelActivity, type MosqueHallVisual,
 } from '@/src/data/mosque';
 import { MOSQUE_HALL_LEARNING as hallCopy, MOSQUE_HALL_LESSONS as hallLessons, MOSQUE_TEACHER } from '@/src/data/mosqueContent';
@@ -518,7 +518,6 @@ export function MosqueStopActivities({ activity, onLeave, onVisual, tileComplete
   const title = useRef<HTMLHeadingElement>(null);
   const [calm, setCalm] = useState(false);
   const [observing, setObserving] = useState(activity === 'light');
-  const [completed, setCompleted] = useState(false);
   const sceneAnchors = useRef<Record<string, HTMLButtonElement>>({});
   useImperativeHandle(anchors, () => sceneAnchors.current, []);
   const centered = activity === 'listen';
@@ -526,10 +525,6 @@ export function MosqueStopActivities({ activity, onLeave, onVisual, tileComplete
     if (element) sceneAnchors.current[id] = element;
     else delete sceneAnchors.current[id];
   };
-  const finish = useCallback(() => {
-    setCompleted(true);
-    onComplete();
-  }, [onComplete]);
   const stopNarration = narration?.stop;
   const renderHeader = (onListen?: () => void) => (
     <MosqueTeachingHeader
@@ -560,12 +555,6 @@ export function MosqueStopActivities({ activity, onLeave, onVisual, tileComplete
           : ' w-[min(22rem,calc(100%-1.5rem))] overflow-y-auto rounded-2xl border border-[var(--campus-border)] bg-[var(--campus-surface)] p-4 shadow-xl' +
             (centered ? ' inset-0 m-auto max-h-[calc(100dvh-2rem)]' : ' inset-auto right-3 top-[max(3.75rem,env(safe-area-inset-top))] m-0 max-h-[calc(100dvh-max(3.75rem,env(safe-area-inset-top))-1rem)] sm:right-5'))}
     >
-      {(activity === 'inscription' || activity === 'minaret') && renderHeader(() => narration?.play(
-        activity === 'minaret' && completed
-          ? [...MOSQUE_NARRATION_LINES[activity], MOSQUE_ACTIVITY_TEXT.reflection]
-          : MOSQUE_NARRATION_LINES[activity],
-        { owner: 'panel' },
-      ))}
       {activity === 'listen' && <Listen
         onCalm={setCalm} onObserveMode={setObserving} bindAnchor={bindAnchor}
         onComplete={onComplete} narration={narration} renderHeader={renderHeader} audio={audio}
@@ -577,8 +566,8 @@ export function MosqueStopActivities({ activity, onLeave, onVisual, tileComplete
         bindAnchor={bindAnchor} onObserveMode={setObserving} />}
       {activity === 'tile' && <Tile completed={tileCompleted} onTileComplete={onTileComplete} onComplete={onComplete}
         narration={narration} renderHeader={renderHeader} />}
-      {activity === 'inscription' && <MosqueInscriptionStop />}
-      {activity === 'minaret' && <MosqueMinaretStop audio={audio} onComplete={finish} />}
+      {activity === 'inscription' && <MosqueInscriptionStop onComplete={onComplete} narration={narration} renderHeader={renderHeader} />}
+      {activity === 'minaret' && <MosqueMinaretStop audio={audio} onComplete={onComplete} narration={narration} renderHeader={renderHeader} />}
     </dialog>
   );
 }

@@ -2,7 +2,7 @@ import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import type { MosqueScene } from '@/src/data/mosque';
 import { MOSQUE_TEACHER } from '@/src/data/mosqueContent';
 
-export type MosqueNarrationOwner = 'welcome' | 'courtyard' | 'panel' | 'minbar' | 'story' | 'listening' | 'teacher-notes' | 'answer';
+export type MosqueNarrationOwner = 'welcome' | 'courtyard' | 'panel' | 'minbar' | 'story' | 'listening' | 'teacher-notes' | 'courtyard-map' | 'answer';
 type NarrationOptions = {
   owner: MosqueNarrationOwner;
   pitch?: number;

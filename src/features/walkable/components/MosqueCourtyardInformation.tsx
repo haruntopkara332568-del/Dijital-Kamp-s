@@ -1,48 +1,46 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 import { Leaf, UserRound, UsersRound } from 'lucide-react';
-import { MOSQUE_TEACHER as text, MOSQUE_VALUE_AREAS } from '@/src/data/mosqueContent';
+import { MOSQUE_MAP_CONTENT, MOSQUE_TEACHER as text, MOSQUE_VALUE_AREAS } from '@/src/data/mosqueContent';
 import type { MosqueNarration } from '../useMosqueNarration';
+import { MosqueMap } from './MosqueMap';
 import { MosqueTeachingHeader, mosquePanelButton } from './MosqueTeachingPanel';
 
 const valueIcons = { person: UserRound, social: UsersRound, environment: Leaf } as const;
 const valueAreas = ['person', 'social', 'environment'] as const;
+type CourtyardDialog = 'teacher-notes' | 'courtyard-map';
 
 export function MosqueCourtyardInformation({ narration, setInputLocked }: {
   narration: MosqueNarration;
   setInputLocked: (locked: boolean) => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const title = useRef<HTMLHeadingElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-  const opened = useRef(false);
+  const [panel, setPanel] = useState<CourtyardDialog | null>(null);
   const stop = narration.stop;
 
-  useLayoutEffect(() => () => {
-    if (!opened.current) return;
+  useLayoutEffect(() => {
     const element = dialog.current;
-    opened.current = false;
-    stop('teacher-notes');
-    element?.close();
-    setInputLocked(false);
-  }, [setInputLocked, stop]);
-
-  function openNotes() {
-    if (!dialog.current || opened.current) return;
-    dialog.current.showModal();
-    opened.current = true;
-    stop('welcome');
+    if (!panel || !element) return;
+    element.showModal();
     setInputLocked(true);
-    title.current?.focus({ preventScroll: true });
+    element.querySelector<HTMLHeadingElement>('#mosque-courtyard-dialog-title')?.focus({ preventScroll: true });
+    return () => {
+      stop(panel);
+      element.close();
+      setInputLocked(false);
+      trigger.current?.focus({ preventScroll: true });
+    };
+  }, [panel, setInputLocked, stop]);
+
+  function openPanel(event: MouseEvent<HTMLButtonElement>, next: CourtyardDialog) {
+    if (panel) return;
+    trigger.current = event.currentTarget;
+    stop('welcome');
+    setPanel(next);
+    if (next === 'courtyard-map') narration.play([MOSQUE_MAP_CONTENT.opening, MOSQUE_MAP_CONTENT.arrangement], { owner: next });
   }
 
-  function closeNotes() {
-    opened.current = false;
-    stop('teacher-notes');
-    dialog.current?.close();
-    setInputLocked(false);
-    trigger.current?.focus({ preventScroll: true });
-  }
-
+  const closePanel = () => setPanel(null);
   return (
     <aside className="absolute left-3 top-[8.5rem] z-20 flex max-w-[calc(100%-1.5rem)] flex-col items-start gap-2 text-sm text-[var(--seljuk-navy)] sm:left-5 md:top-20">
       <details className="rounded-xl border border-[var(--campus-border)] bg-[var(--campus-surface)] shadow-sm">
@@ -62,20 +60,31 @@ export function MosqueCourtyardInformation({ narration, setInputLocked }: {
           })}
         </ul>
       </details>
-      <button ref={trigger} type="button" className={mosquePanelButton + ' shadow-sm'} onClick={openNotes} aria-haspopup="dialog">
-        {text.notesTitle}
-      </button>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className={mosquePanelButton + ' shadow-sm'} onClick={(event) => openPanel(event, 'courtyard-map')} aria-haspopup="dialog">
+          {MOSQUE_MAP_CONTENT.title}
+        </button>
+        <button type="button" className={mosquePanelButton + ' shadow-sm'} onClick={(event) => openPanel(event, 'teacher-notes')} aria-haspopup="dialog">
+          {text.notesTitle}
+        </button>
+      </div>
       <dialog
-        ref={dialog} aria-labelledby="mosque-teacher-notes-title"
-        onCancel={(event) => { event.preventDefault(); closeNotes(); }}
-        className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[min(28rem,calc(100%-1.5rem))] overflow-y-auto rounded-2xl border border-[var(--campus-border)] bg-[var(--campus-surface)] p-4 text-sm leading-relaxed text-[var(--seljuk-navy)] shadow-xl backdrop:bg-[#0d2528]/45"
+        ref={dialog} aria-labelledby="mosque-courtyard-dialog-title"
+        onCancel={(event) => { event.preventDefault(); closePanel(); }}
+        className={'fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl border border-[var(--campus-border)] bg-[var(--campus-surface)] p-4 text-sm leading-relaxed text-[var(--seljuk-navy)] shadow-xl backdrop:bg-[#0d2528]/45 ' +
+          (panel === 'courtyard-map' ? 'w-[min(44rem,calc(100%-1.5rem))]' : 'w-[min(28rem,calc(100%-1.5rem))]')}
       >
-        <MosqueTeachingHeader
-          title={text.notesTitle} titleId="mosque-teacher-notes-title" titleRef={title}
-          onClose={closeNotes} onListen={() => narration.play([text.notes], { owner: 'teacher-notes' })}
-          narration={narration} owners={['teacher-notes']}
-        />
-        <p>{text.notes}</p>
+        {panel === 'courtyard-map' && <MosqueMap narration={narration} onClose={closePanel} />}
+        {panel === 'teacher-notes' && (
+          <>
+            <MosqueTeachingHeader
+              title={text.notesTitle} titleId="mosque-courtyard-dialog-title"
+              onClose={closePanel} onListen={() => narration.play([text.notes], { owner: 'teacher-notes' })}
+              narration={narration} owners={['teacher-notes']}
+            />
+            <p>{text.notes}</p>
+          </>
+        )}
       </dialog>
     </aside>
   );

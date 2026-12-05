@@ -502,7 +502,7 @@ function WalkableCampusScene({
     !isTeleporting && isMosqueScene(currentScene) ? currentScene : null,
     mosqueAudio.setNarrationBlocked,
   );
-  const { play: narrateMosque, stop: stopMosqueNarration } = mosqueNarration;
+  const stopMosqueNarration = mosqueNarration.stop;
   const stopMosqueTone = mosqueAudio.stopTone;
   const doctorVisit = useDoctorVisit(
     currentScene === 'discovery_doctor' && !isTeleporting && !campus?.isProfileModalOpen,
@@ -1327,12 +1327,9 @@ function WalkableCampusScene({
     const stop = MOSQUE_STOPS.find(({ id }) => getMosquePanelActivity(id) === mosquePanelActivity);
     if (stop) {
       settledMosqueStops.current.add(stop.id);
-      if (mosquePanelActivity === 'minaret') {
-        narrateMosque([MOSQUE_ACTIVITY_TEXT.reflection], { owner: 'panel' });
-      }
       playMosqueCompletion();
     }
-  }, [mosquePanelActivity, narrateMosque, playMosqueCompletion]);
+  }, [mosquePanelActivity, playMosqueCompletion]);
 
   const completeMosqueTile = useCallback(() => {
     mosqueTileCompletedRef.current = true;
@@ -1358,7 +1355,7 @@ function WalkableCampusScene({
     setMosquePanelActivity(null);
     if (sceneTransitionTimer.current === null) engineRef.current?.setInputDisabled(false);
   }, [stopMosqueNarration, stopMosqueTone]);
-  const lockMosqueNotesInput = useCallback((locked: boolean) => {
+  const lockMosqueCourtyardInput = useCallback((locked: boolean) => {
     if (locked || sceneTransitionTimer.current === null) engineRef.current?.setInputDisabled(locked);
   }, []);
   const enterMosqueScene = useCallback((scene: MosqueScene, fromHarim = false) => {
@@ -3581,7 +3578,7 @@ function WalkableCampusScene({
       )}
 
       {currentScene === 'cami_avlusu' && !isTeleporting && !campus?.isProfileModalOpen && !mosquePanelActivity && !mosqueActivity && (
-        <MosqueCourtyardInformation narration={mosqueNarration} setInputLocked={lockMosqueNotesInput} />
+        <MosqueCourtyardInformation narration={mosqueNarration} setInputLocked={lockMosqueCourtyardInput} />
       )}
 
       {isMosqueScene(currentScene) && mosquePanelActivity && !isTeleporting && (

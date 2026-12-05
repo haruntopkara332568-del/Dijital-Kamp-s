@@ -1,6 +1,6 @@
 import type { Position, SceneObstacle } from '@/src/features/walkable/types';
 import type { StudentCharacterId } from './studentCharacters';
-import { MOSQUE_COURTYARD_TEXT, MOSQUE_DOME_CONTENT, MOSQUE_HALL_LEARNING, MOSQUE_HALL_LESSONS, MOSQUE_VALUE_AREA_BY_STOP } from './mosqueContent';
+import { MOSQUE_COURTYARD_FINISH_LESSONS, MOSQUE_COURTYARD_TEXT, MOSQUE_DOME_CONTENT, MOSQUE_HALL_LEARNING, MOSQUE_HALL_LESSONS, MOSQUE_INSCRIPTION_CONTENT, MOSQUE_VALUE_AREA_BY_STOP } from './mosqueContent';
 
 export const MOSQUE_TEXT = {
   enter: 'Camiye Gir',
@@ -121,7 +121,7 @@ function stop(
   secondLocation?: PhotoPoint,
 ) {
   return {
-    id: 'cami-durak-' + id, name, scene: room.scene, icon, valueArea: MOSQUE_VALUE_AREA_BY_STOP[id],
+    id: 'cami-durak-' + id, number: id, name, scene: room.scene, icon, valueArea: MOSQUE_VALUE_AREA_BY_STOP[id],
     object: photoPoint(room.scale, object),
     approach: approach(room, location, radius, exitRadius),
     secondApproach: secondLocation && approach(room, secondLocation, radius, exitRadius),
@@ -289,18 +289,19 @@ export const MOSQUE_PANEL_TEXT = {
   inscription: {
     title: 'Kitabe ve hat',
     detail: 'Taş panonun yakın görünümü',
-    notice: 'Bu panodaki yazı süs amaçlıdır; gerçek bir kitabenin okuması değildir.',
+    notice: MOSQUE_INSCRIPTION_CONTENT.notice,
   },
   minaret: {
     title: 'Ses nasıl ulaşır?',
-    instruction: 'Yakın ve uzak noktalarda aynı sesi dinle.',
+    instruction: MOSQUE_COURTYARD_FINISH_LESSONS.minaret.steps[0].instruction,
     near: 'Yakın · Minare kaidesi',
+    middle: 'Biraz uzak · Avlu ortası',
     far: 'Uzak · Taç kapı tarafı',
     listen: 'Sesi dinle',
     meter: 'Sesin ulaşma düzeyi',
     muted: 'Ses kapalı. Gösterge sesin ne kadar ulaşacağını gösterir.',
     unavailable: 'Ses bu cihazda çalınamadı. Göstergeyi izleyebilirsin.',
-    choose: 'Uzak noktaya hangi mesajı gönderirsin?',
+    choose: MOSQUE_COURTYARD_FINISH_LESSONS.minaret.steps[1].instruction,
     clear: 'Taç kapıda buluşalım.',
     winding: 'Hani en başta içeri girdiğimiz bir yer vardı ya, belki biraz sonra yine oraya doğru gideriz.',
     send: 'Gönder',
@@ -394,24 +395,6 @@ export const MOSQUE_NARRATION_TEXT = {
   replay: 'Yeniden dinle',
 } as const;
 
-const courtyardText = MOSQUE_ACTIVITY_TEXT;
-const panelText = MOSQUE_PANEL_TEXT;
-
-export const MOSQUE_NARRATION_LINES = {
-  threshold: [courtyardText.threshold.title, courtyardText.threshold.invitation, courtyardText.threshold.guestNote],
-  fountain: [courtyardText.fountain.title, courtyardText.fountain.closeTap],
-  arcade: [courtyardText.arcade.title, courtyardText.arcade.invitation],
-  listen: [panelText.listen.title, panelText.listen.instruction],
-  compass: [panelText.compass.title, panelText.compass.instruction],
-  minbar: [panelText.minbar.title, panelText.minbar.first],
-  lectern: [panelText.lectern.title, ...MOSQUE_HALL_LESSONS.lectern.opening],
-  light: [panelText.light.title, panelText.light.prediction, panelText.light.explore],
-  tile: [panelText.tile.title, panelText.tile.directions],
-  inscription: [panelText.inscription.title, panelText.inscription.notice],
-  minaret: [panelText.minaret.title, panelText.minaret.instruction],
-} as const satisfies Record<MosqueActivity | MosquePanelActivity, readonly string[]>;
-
-
 export const MOSQUE_TILE = {
   correctPiece: 'star',
   quarterTurns: 1,
@@ -438,6 +421,7 @@ export const MOSQUE_MINARET = {
   source: photoPoint(courtyard.scale, [104, 757]),
   points: {
     near: photoPoint(courtyard.scale, [237, 737]),
+    middle: photoPoint(courtyard.scale, [487, 658]),
     far: photoPoint(courtyard.scale, [718, 950]),
   },
   falloffDistance: 245,
