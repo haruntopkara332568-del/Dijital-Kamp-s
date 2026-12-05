@@ -1,6 +1,6 @@
 import type { Position, SceneObstacle } from '@/src/features/walkable/types';
 import type { StudentCharacterId } from './studentCharacters';
-import { MOSQUE_VALUE_AREA_BY_STOP } from './mosqueContent';
+import { MOSQUE_COURTYARD_TEXT, MOSQUE_VALUE_AREA_BY_STOP } from './mosqueContent';
 
 export const MOSQUE_TEXT = {
   enter: 'Camiye Gir',
@@ -216,6 +216,10 @@ export const MOSQUE_ARCADE_COLUMNS = ([
   id,
   object: photoPoint(courtyard.scale, object),
   approach: walkPoint(courtyard.scale, location),
+}));
+
+export const MOSQUE_ARCADE_OBSERVATIONS = MOSQUE_COURTYARD_TEXT.observations.map(({ photo, ...observation }) => ({
+  ...observation, object: photoPoint(courtyard.scale, photo),
 }));
 
 export const MOSQUE_ARCADE_STRIP = ([

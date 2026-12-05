@@ -1307,8 +1307,7 @@ function WalkableCampusScene({
   useEffect(() => {
     if (!mosqueActivity) return;
     let finished: MosqueActivity;
-    if (mosqueActivity.kind === 'threshold-finished') finished = 'threshold';
-    else if (mosqueActivity.kind === 'fountain' && mosqueActivity.stoppedAt !== undefined) {
+    if (mosqueActivity.kind === 'fountain' && mosqueActivity.stoppedAt !== undefined) {
       if (lastFountainCompletion.current === mosqueActivity.stoppedAt) return;
       lastFountainCompletion.current = mosqueActivity.stoppedAt;
       finished = 'fountain';
@@ -1318,12 +1317,9 @@ function WalkableCampusScene({
     const stop = MOSQUE_STOPS.find(({ id }) => getMosqueActivity(id) === finished);
     if (stop) {
       settledMosqueStops.current.add(stop.id);
-      const result = finished === 'threshold' ? MOSQUE_ACTIVITY_TEXT.threshold.next
-        : finished === 'fountain' ? MOSQUE_ACTIVITY_TEXT.fountain.stopped : MOSQUE_ACTIVITY_TEXT.arcade.rhythm;
-      narrateMosque([result, MOSQUE_ACTIVITY_TEXT.reflection], { owner: 'courtyard' });
       playMosqueCompletion();
     }
-  }, [mosqueActivity, narrateMosque, playMosqueCompletion]);
+  }, [mosqueActivity, playMosqueCompletion]);
 
   const settleMosquePanelStop = useCallback(() => {
     if (!mosquePanelActivity) return;

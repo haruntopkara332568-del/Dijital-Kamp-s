@@ -30,6 +30,76 @@ export type MosqueStopLesson = Readonly<{
   repeat: string;
 }>;
 
+function reflection(prompt: string, labels: readonly string[], selectionCount = 1): MosqueReflectionQuestion {
+  return { kind: 'reflection', prompt, cards: labels.map((label) => ({ id: label, label })), selectionCount };
+}
+
+function cardStep(id: string, instruction: string, labels: readonly string[]): MosqueLessonStep {
+  return { id, instruction, question: reflection(instruction, labels, 3) };
+}
+
+export const MOSQUE_COURTYARD_LESSONS = {
+  threshold: {
+    opening: ['Dışarıda sesin nasıldı? Eşikten geçerken sesini nasıl yapmak istersin?'],
+    steps: [
+      { id: 'threshold-choice', instruction: '' },
+      { id: 'sound-rings', instruction: 'Ses halkalarına dışarıdan içeriye doğru sırayla dokun.' },
+      cardStep('first-notices', 'İçeride fark ettiğin ilk üç şeyi seç.', ['Kapı', 'Şadırvan', 'Sütunlar', 'Minare', 'Işık', 'Taş işlemesi']),
+    ],
+    shortQuestion: reflection('Kapıdan içeri girince neden daha dikkatli ve sakin oluruz?', [
+      'Burası herkesin huzur bulduğu bir yer.', 'Burada ibadet eden insanlar var.', 'Dikkatli olunca daha çok şey fark ederim.',
+    ]),
+    repeat: 'Camiye girerken saygılı olurum, sessiz ve dikkatli davranırım.',
+  },
+  fountain: {
+    opening: ['Şadırvandaki su sana bir şey hatırlatıyor. Önce musluğa bak.'],
+    steps: [
+      { id: 'close-tap', instruction: 'Musluğu kapat.' },
+      { id: 'drop-journey', instruction: 'Su damlasının yolculuğunu sıraya diz.' },
+      cardStep('water-tips', 'Suyu boşa harcamamak için üç öneri seç.', [
+        'Musluğu açık bırakmamak', 'Gerektiği kadar su kullanmak', 'Temiz suyu kirletmemek',
+        'Damlayan musluğu kapatmak', 'Suyu temiz tutmak', 'Suyu arkadaşımla paylaşmak',
+      ]),
+    ],
+    shortQuestion: reflection('Şadırvan bize suyu kullanırken hangi sorumluluğu hatırlatır?', [
+      'Suyu boşa akıtmamayı.', 'Temiz tutmayı.', 'Gerektiği kadar kullanmayı.',
+    ]),
+    repeat: 'Suyu boşa akıtmam, temiz tutarım, gerektiği kadar kullanırım. Su değerlidir.',
+  },
+  arcade: {
+    opening: ['Revak, dışarıyla içeri arasında bir geçit. Yavaş yürü ve sütunlara yaklaş.'],
+    steps: [
+      { id: 'count-columns', instruction: '' },
+      { id: 'observations', instruction: 'Üst örtüye, sütunla kemere ve zemindeki gölgeye bak.' },
+    ],
+    shortQuestion: reflection('Revak, dışarı ile iç mekân arasında nasıl bir geçiş alanı oluşturuyor?', [
+      'Gölge ve koruma sağlar.', 'Bekleme ve dinlenme yeri olur.', 'Dışarıdan içeriye yavaşça geçmemizi sağlar.',
+    ]),
+    repeat: 'Sabır, dikkat, emanet, saygı.',
+  },
+} as const satisfies Record<'threshold' | 'fountain' | 'arcade', MosqueStopLesson>;
+
+export const MOSQUE_COURTYARD_TEXT = {
+  next: 'Devam et',
+  observe: 'Gözlemle',
+  journeyHint: 'Bulutla başla. Sonra suyun nerelere gittiğini düşün.',
+  resetOrder: 'Sırayı yeniden kur',
+  soundLevel: 'Ses göstergesi',
+  soundRings: [
+    { label: 'Dışarı', description: 'Yüksek ses', level: 3 },
+    { label: 'Eşik', description: 'Fısıltı', level: 1 },
+    { label: 'İçeri', description: 'Sessiz gözlem', level: 0 },
+  ],
+  journey: ['Bulut', 'Yağmur', 'Şadırvan', 'Temizlik'],
+  columnWords: ['Sabır', 'Dikkat', 'Emanet', 'Saygı'],
+  // Parts measured against the original 1452 × 1083 courtyard photograph.
+  observations: [
+    { id: 'arcade-roof', label: 'Üst örtü', line: 'Seni yağmurdan ve güneşten korur.', photo: [208, 187] },
+    { id: 'arcade-arch', label: 'Sütun ve kemer', line: 'Örtüyü taşır.', photo: [320, 277] },
+    { id: 'arcade-shadow', label: 'Gölge', line: 'Sıcakta dinlenme yeri olur.', photo: [268, 590] },
+  ],
+} as const;
+
 export const MOSQUE_TEACHER = {
   speaker: 'Cami:',
   response: 'Bunu fark etmen güzel.',

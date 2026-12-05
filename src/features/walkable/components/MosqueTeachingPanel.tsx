@@ -44,11 +44,12 @@ export function MosqueTeachingHeader({ title, titleId, titleRef, onClose, onList
   );
 }
 
-export function CevapKartlari({ question, narration, onAccept, onReplayStory }: {
+export function CevapKartlari({ question, narration, onAccept, onReplayStory, readQuestion = true }: {
   question: MosqueQuestion;
   narration?: MosqueNarration;
   onAccept?: () => void;
   onReplayStory?: () => void;
+  readQuestion?: boolean;
 }) {
   const id = useId();
   const [selected, setSelected] = useState<readonly string[]>([]);
@@ -57,8 +58,8 @@ export function CevapKartlari({ question, narration, onAccept, onReplayStory }: 
   const { play, stop } = narration ?? {};
 
   useEffect(() => {
-    play?.([question.prompt], { owner: 'answer' });
-  }, [play, question.prompt]);
+    if (readQuestion) play?.([question.prompt], { owner: 'answer' });
+  }, [play, question.prompt, readQuestion]);
 
   useLayoutEffect(() => () => stop?.('answer'), [stop]);
 
@@ -114,7 +115,7 @@ export function CevapKartlari({ question, narration, onAccept, onReplayStory }: 
   );
 }
 
-export function BirlikteTekrar({ sentence, narration }: { sentence: string; narration?: MosqueNarration }) {
+export function BirlikteTekrar({ sentence, narration, showListen = true }: { sentence: string; narration?: MosqueNarration; showListen?: boolean }) {
   const { play, stop } = narration ?? {};
   useEffect(() => {
     play?.([sentence], { owner: 'panel' });
@@ -125,7 +126,7 @@ export function BirlikteTekrar({ sentence, narration }: { sentence: string; narr
     <section className="space-y-2 rounded-xl bg-[var(--stone-cream)] p-3">
       <h3 className="font-semibold">{MOSQUE_TEACHER.repeat}</h3>
       <p>{sentence}</p>
-      {narration?.enabled && narration.hasVoice && (
+      {showListen && narration?.enabled && narration.hasVoice && (
         <button type="button" className={mosquePanelButton} onClick={() => play?.([sentence], { owner: 'panel' })}>
           {MOSQUE_NARRATION_TEXT.listen}
         </button>
@@ -134,15 +135,19 @@ export function BirlikteTekrar({ sentence, narration }: { sentence: string; narr
   );
 }
 
-export function KisaSoru({ lesson, narration }: {
+export function KisaSoru({ lesson, narration, onAnswer }: {
   lesson: Pick<MosqueStopLesson, 'shortQuestion' | 'repeat'>;
   narration?: MosqueNarration;
+  onAnswer?: () => void;
 }) {
   const [answered, setAnswered] = useState(false);
   return answered
     ? <div className="space-y-2">
         <p role="status">{MOSQUE_TEACHER.response}</p>
-        <BirlikteTekrar sentence={lesson.repeat} narration={narration} />
+        <BirlikteTekrar sentence={lesson.repeat} narration={narration} showListen={!onAnswer} />
       </div>
-    : <CevapKartlari question={lesson.shortQuestion} narration={narration} onAccept={() => setAnswered(true)} />;
+    : <CevapKartlari question={lesson.shortQuestion} narration={narration} onAccept={() => {
+        setAnswered(true);
+        onAnswer?.();
+      }} />;
 }

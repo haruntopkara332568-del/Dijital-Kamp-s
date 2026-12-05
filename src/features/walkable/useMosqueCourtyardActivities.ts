@@ -8,11 +8,10 @@ import { useMosqueAudio } from './useMosqueAudio';
 
 export type MosqueFountainSession = { kind: 'fountain'; startedAt: number; stoppedAt?: number };
 export type MosqueActivitySession =
-  | { kind: 'threshold' | 'threshold-finished' }
+  | { kind: 'threshold'; answered?: true }
   | MosqueFountainSession
   | { kind: 'arcade'; counted: readonly string[] };
 
-const REFLECTION_NOTICE_MS = 7500;
 const COUNT_RADIUS = 25;
 const FOUNTAIN_DROP_INTERVAL_MS = MOSQUE_DROP_INTERVAL_MS / MOSQUE_TAPS.length;
 
@@ -38,7 +37,6 @@ export function useMosqueCourtyardActivities(enabled: boolean, mosqueAudioActive
   const stoppedFountain = useRef<MosqueFountainSession | null>(null);
   const previewStart = useRef<number | null>(null);
   const [fountainPreview, setFountainPreview] = useState<MosqueFountainSession | null>(null);
-  const reflectionTimer = useRef<number | undefined>(undefined);
   const flowingFountain = session?.kind === 'fountain' ? session : session === null ? fountainPreview : null;
   const audio = useMosqueAudio(mosqueAudioActive, enabled && flowingFountain !== null && flowingFountain.stoppedAt === undefined, FOUNTAIN_DROP_INTERVAL_MS);
 
@@ -48,7 +46,6 @@ export function useMosqueCourtyardActivities(enabled: boolean, mosqueAudioActive
   }, []);
 
   const close = useCallback(() => {
-    window.clearTimeout(reflectionTimer.current);
     if (sessionRef.current) update(null);
   }, [update]);
 
@@ -111,9 +108,8 @@ export function useMosqueCourtyardActivities(enabled: boolean, mosqueAudioActive
 
   const finishThreshold = useCallback(() => {
     if (sessionRef.current?.kind !== 'threshold') return;
-    update({ kind: 'threshold-finished' });
-    reflectionTimer.current = window.setTimeout(close, REFLECTION_NOTICE_MS);
-  }, [close, update]);
+    update({ kind: 'threshold', answered: true });
+  }, [update]);
 
   const count = useCallback((id: string) => {
     const active = sessionRef.current;
@@ -124,7 +120,7 @@ export function useMosqueCourtyardActivities(enabled: boolean, mosqueAudioActive
 
   const onPosition = useCallback((position: Position) => {
     const active = sessionRef.current;
-    if (!active || active.kind === 'threshold-finished') return;
+    if (!active) return;
     if (active.kind === 'arcade') {
       const column = MOSQUE_ARCADE_COLUMNS.find((column) => distance(position, column.approach) <= COUNT_RADIUS);
       if (column) count(column.id);

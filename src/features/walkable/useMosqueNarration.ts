@@ -10,6 +10,7 @@ type NarrationOptions = {
   voiceIndex?: number;
   onLine?: (index: number) => void;
   onDone?: () => void;
+  append?: boolean;
 };
 type Reading = {
   owner: MosqueNarrationOwner;
@@ -17,6 +18,7 @@ type Reading = {
   timer?: number;
   utterance?: SpeechSynthesisUtterance;
   continueLine: () => void;
+  append: (lines: { text: string; index: number }[]) => void;
   paused: boolean;
 };
 
@@ -67,11 +69,16 @@ export function useMosqueNarration(scene: MosqueScene | null, blockEffects: (blo
     const sentences = lines.flatMap((line, index) =>
       line.trim().split(/(?<=[.!?…])\s+/u).filter(Boolean).map((text) => ({ text, index })));
     if (!sentences.length) return false;
+    if (options.append && reading.current?.owner === options.owner) {
+      reading.current.append(sentences);
+      return true;
+    }
     blockEffects(true);
     cancelReading();
     let nextSentence = 0;
     const current: Reading = {
       owner: options.owner, synth, paused: false,
+      append: (additional) => { sentences.push(...additional); },
       continueLine: () => {
         if (reading.current !== current || current.paused) return;
         const sentence = sentences[nextSentence];
