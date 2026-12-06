@@ -7,13 +7,27 @@ export const TRAFFIC_OFFICER = {
   wait: 'Bekle',
   stop: 'Dur',
   cross: 'Yaya',
-  lines: { opening: 'Önce ben.', dress: 'Şimdi sen.', finish: 'Aferin!' },
+  lines: {
+    opening: [
+      'Merhaba! Ben trafik polisiyim.',
+      'Şimdi sana, yayaların karşıdan karşıya güvenle geçmesine nasıl yardımcı olduğumu göstereceğim.',
+      'Sonra sen de yardımcı trafik polisi olarak bu görevi benimle birlikte yapacaksın.',
+    ],
+    dress: 'Şimdi sen.',
+    finish: 'Aferin!',
+  },
+  voice: {
+    opening: '/assets/walkable/traffic-voice/selin-opening.wav',
+    dress: '/assets/walkable/traffic-voice/selin-dress.wav',
+    finish: '/assets/walkable/traffic-voice/selin-finish.wav',
+  },
+  openingReadingMs: 14000,
   equipment: [{ id: 'cap', label: 'Polis şapkası' }, { id: 'vest', label: 'Reflektörlü yelek' }],
   street: '/assets/walkable/traffic-street.webp',
   poses: '/assets/walkable/traffic-police-poses.webp',
   backPoses: '/assets/walkable/traffic-police-back-poses.webp',
   timing: {
-    opening: 3200, approach: 8000, brake: 2100, cross: 11200, depart: 7500, walk: 5800, finish: 2400,
+    approach: 8000, brake: 2100, cross: 11200, depart: 7500, walk: 5800, finish: 2400,
   },
 } as const;
 

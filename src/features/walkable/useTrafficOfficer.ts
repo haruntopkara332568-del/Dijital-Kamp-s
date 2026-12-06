@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { useReducedMotion } from 'motion/react';
 import { TRAFFIC_OFFICER as content, type TrafficEquipment } from '@/src/data/trafficOfficerContent';
-import { getSpeechVoices, speakSegments, stopSpeaking } from '@/src/services/speech';
 
 type Round = 0 | 1 | 2;
 type Phase = 'opening' | 'approach' | 'hold' | 'brake' | 'stopped' | 'cross' | 'depart' | 'dress' | 'walk' | 'finish' | 'done';
@@ -66,12 +65,13 @@ export function useTrafficOfficer(active: boolean, speechEnabled: boolean) {
   const [waiting, setWaiting] = useState(false);
   const context = useRef<AudioContext | null>(null);
   const demoWhistle = useRef(false);
-  const spoken = useRef(new Set<string>());
+  const playedNarration = useRef(new Set<keyof typeof content.voice>());
   const reduced = Boolean(useReducedMotion());
   const { phase, round, stopRequested } = state;
   const duration = durationByPhase[phase];
   const durationMs = duration && (reduced ? Math.min(duration, 1250) : duration);
-  const cue = phase === 'opening' || phase === 'dress' || phase === 'finish' ? content.lines[phase] : '';
+  const narration = phase === 'opening' || phase === 'dress' || phase === 'finish' ? phase : null;
+  const cue = narration === 'opening' ? content.lines.opening.join(' ') : narration ? content.lines[narration] : '';
 
   const unlock = useCallback(async () => {
     if (!speechEnabled || !active || typeof AudioContext !== 'function') return null;
@@ -109,28 +109,51 @@ export function useTrafficOfficer(active: boolean, speechEnabled: boolean) {
   }, [phase, round, unlock]);
 
   useEffect(() => {
-    if (!active || !speechEnabled || !cue || spoken.current.has(cue)) return;
-    const controller = new AbortController();
-    const { signal } = controller;
-    let speaking = false;
-    void (async () => {
-      const voices = await getSpeechVoices(signal);
-      if (!voices?.['tr-TR'] || signal.aborted) return;
-      spoken.current.add(cue);
-      speaking = true;
-      try {
-        await speakSegments([{ lang: 'tr-TR', text: cue }], {
-          queued: { voices, signal, rates: { 'tr-TR': 0.92, 'en-US': 1 }, timeoutMs: () => 1500, onTimeoutFallback: stopSpeaking },
-        });
-      } finally {
-        speaking = false;
-      }
-    })().catch(() => {});
+    if (!active || !narration) return;
+    const shownAt = performance.now();
+    let recording: HTMLAudioElement | undefined;
+    let timeout: number | undefined;
+    let readingTimer: number | undefined;
+    let current = true;
+    let settled = false;
+
+    function settle(played: boolean) {
+      if (!current || settled) return;
+      settled = true;
+      window.clearTimeout(timeout);
+      recording?.pause();
+
+      if (played && narration) playedNarration.current.add(narration);
+      if (narration !== 'opening') return;
+      const remaining = played ? 0 : Math.max(0, content.openingReadingMs - (performance.now() - shownAt));
+      readingTimer = window.setTimeout(() => dispatch({ type: 'advance' }), remaining);
+    }
+
+    if (speechEnabled && !playedNarration.current.has(narration)) {
+      recording = new Audio(content.voice[narration]);
+      recording.onended = () => settle(true);
+      recording.onerror = () => settle(false);
+      timeout = window.setTimeout(() => settle(false), 4000);
+      void recording.play().then(() => {
+        if (!current || settled) return;
+        window.clearTimeout(timeout);
+        timeout = window.setTimeout(() => settle(false), 30000);
+      }, () => settle(false));
+    } else {
+      settle(playedNarration.current.has(narration));
+    }
+
     return () => {
-      controller.abort();
-      if (speaking) stopSpeaking();
+      current = false;
+      window.clearTimeout(timeout);
+      window.clearTimeout(readingTimer);
+      if (recording) {
+        recording.onended = null;
+        recording.onerror = null;
+        recording.pause();
+      }
     };
-  }, [active, cue, speechEnabled]);
+  }, [active, narration, speechEnabled]);
 
   useEffect(() => {
     if (!waiting) return;

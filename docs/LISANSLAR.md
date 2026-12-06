@@ -16,6 +16,8 @@ Uygulama çalışma zamanında Google Fonts veya başka bir harici yazı tipi se
 - Doktorun üç Türkçe repliği, [Seslen TTS](https://huggingface.co/seslen-tr/seslen-tts/tree/1fcd865) 0.3.16 modelinin Ayşe kadın sesiyle üretilmiş sentetik kayıtlardır. Kayıtlara seviye ayarı ve hafif filtre uygulanmıştır. 24 kHz mono WAV dosyaları [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) ile sunulur ve uygulamanın kendi alan adından yüklenir.
 - Veterinerin replikleri aynı modelin Selin sesiyle, babanın replikleri Ege sesiyle üretilmiştir. Seviye ayarı ve hafif filtre uygulanan 24 kHz mono WAV kayıtları [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) ile sunulur.
 
+- Trafik polisinin üç repliği, veterinerle aynı [Seslen TTS Selin sesiyle](https://huggingface.co/seslen-tr/seslen-tts/tree/1fcd8654817378f99ebcb79ca79e6187ea06404f) üretilmiş ve hafifçe filtrelenmiş 24 kHz mono WAV kayıtlarıdır. Dosyalar [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) ile sunulur.
+
 ## 5. Dünya Keşfi
 
 - Yüzey, bulut ve gece dokuları sırasıyla [NASA SVS Blue Marble](https://svs.gsfc.nasa.gov/2915/), [NASA Earth Observatory Blue Marble bulut birleşimi](https://science.nasa.gov/earth/earth-observatory/the-blue-marble-true-color-global-imagery-at-1km-resolution/) ve [NASA Earth Observatory Black Marble 2016](https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/) verilerinden yerel WebP olarak hazırlanmıştır.
