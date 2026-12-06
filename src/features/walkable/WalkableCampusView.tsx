@@ -78,6 +78,7 @@ import {
 } from './engine/pilotApronSceneRenderer';
 import { preloadArchitectAssets } from './engine/architectPavilionRenderer';
 import { FIREFIGHTER_STATION } from '@/src/data/firefighterStationContent';
+import { TRAFFIC_OFFICER } from '@/src/data/trafficOfficerContent';
 import {
   FIREFIGHTER_STATION_OBSTACLES,
   preloadFirefighterStation,
@@ -158,6 +159,12 @@ const DiscoveryCareerLayer = lazy(() => import('./components/DiscoveryCareerModa
 const DiscoveryCareerModal = lazy(() => import('./components/DiscoveryCareerModal').then((module) => ({ default: module.DiscoveryCareerModal })));
 const PilotApronOverlay = lazy(() => import('./components/PilotApronOverlay').then((module) => ({ default: module.PilotApronOverlay })));
 const PilotCockpit = lazy(() => import('./components/PilotCockpit').then((module) => ({ default: module.PilotCockpit })));
+const loadTrafficOfficer = () => import('./components/TrafficOfficerExperience');
+const TrafficOfficerExperience = lazy(() => loadTrafficOfficer().then((module) => ({ default: module.TrafficOfficerExperience })));
+
+function preloadTrafficOfficer() {
+  void loadTrafficOfficer().then((module) => module.preloadTrafficOfficer()).catch(() => {});
+}
 const ArchitectExperienceView = lazy(() => import('./components/ArchitectExperienceView').then((module) => ({ default: module.ArchitectExperienceView })));
 const VeterinaryClinicOverlay = lazy(() => import('./components/VeterinaryClinicOverlay').then((module) => ({ default: module.VeterinaryClinicOverlay })));
 const loadDoctorVisitOverlay = () => import('./components/DoctorVisitOverlay');
@@ -239,6 +246,7 @@ export interface WalkableCampusViewProps {
     | 'discovery_pilot'
     | 'discovery_architect'
     | 'discovery_firefighter'
+    | 'discovery_traffic_officer'
     | 'observatory_classroom'
     | 'sultanhani_square'
     | 'sultanhani_inner'
@@ -1449,6 +1457,7 @@ function WalkableCampusScene({
       case 'discovery_pilot': preloadPilotExperience(); break;
       case 'discovery_architect': preloadArchitectAssets(); break;
       case 'discovery_firefighter': preloadFirefighterStation(); break;
+      case 'discovery_traffic_officer': preloadTrafficOfficer(); break;
     }
   }, []);
 
@@ -1457,7 +1466,7 @@ function WalkableCampusScene({
     setVrState('CLASS_IDLE');
   }, []);
 
-  const transitionClinicVisit = useCallback((target: 'discovery_doctor' | 'discovery_vet' | 'discovery_pilot' | 'discovery_architect' | 'discovery_firefighter' | 'discovery_classroom') => {
+  const transitionClinicVisit = useCallback((target: Exclude<CareerDefinition['sceneId'], 'discovery_moon' | undefined> | 'discovery_classroom') => {
     if (vrTransitionLockRef.current) return;
     vrTransitionLockRef.current = true;
     const entering = target !== 'discovery_classroom';
@@ -1475,6 +1484,7 @@ function WalkableCampusScene({
     if (target === 'discovery_pilot') preloadPilotExperience();
     if (target === 'discovery_architect') preloadArchitectAssets();
     if (target === 'discovery_firefighter') preloadFirefighterStation();
+    if (target === 'discovery_traffic_officer') preloadTrafficOfficer();
     if (!entering) {
       cancelDoctorSpeech();
       cancelVetVoice();
@@ -1501,13 +1511,15 @@ function WalkableCampusScene({
               ? 'Köşk tasarım alanına gidiyorsun…'
               : target === 'discovery_firefighter'
                 ? FIREFIGHTER_STATION.transitionMessage
-                : 'Gözlüğünü çıkarıp sınıfa dönüyorsun…',
+                : target === 'discovery_traffic_officer' ? TRAFFIC_OFFICER.goToStreet
+                  : 'Gözlüğünü çıkarıp sınıfa dönüyorsun…',
     );
     setVrState(target === 'discovery_doctor' ? 'DOCTOR_VISIT'
       : target === 'discovery_vet' ? 'VETERINARY_VISIT'
         : target === 'discovery_pilot' ? 'PILOT_VISIT'
           : target === 'discovery_architect' ? 'ARCHITECT_VISIT'
-            : target === 'discovery_firefighter' ? 'FIREFIGHTER_VISIT' : 'CLASS_RETURN');
+            : target === 'discovery_firefighter' ? 'FIREFIGHTER_VISIT'
+              : target === 'discovery_traffic_officer' ? 'TRAFFIC_OFFICER_VISIT' : 'CLASS_RETURN');
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (target === 'discovery_vet') vetReducedMotionRef.current = Boolean(reducedMotion);
     if (target === 'discovery_pilot') pilotReducedMotion.current = Boolean(reducedMotion);
@@ -1590,7 +1602,8 @@ function WalkableCampusScene({
       career?.sceneId === 'discovery_vet' ||
       career?.sceneId === 'discovery_pilot' ||
       career?.sceneId === 'discovery_architect' ||
-      career?.sceneId === 'discovery_firefighter'
+      career?.sceneId === 'discovery_firefighter' ||
+      career?.sceneId === 'discovery_traffic_officer'
     ) {
       transitionClinicVisit(career.sceneId);
       return;
@@ -2680,6 +2693,7 @@ function WalkableCampusScene({
 
   // Motor başlatma ve sahne yükleme (Yalnızca sahne değiştiğinde çalışır, React durum güncellemelerinde motor sıfırlanmaz)
   useEffect(() => {
+    if (currentScene === 'discovery_traffic_officer') return;
     const canvas = canvasRef.current;
     const container = containerRef.current;
     if (!canvas || !container) return;
@@ -3490,6 +3504,7 @@ function WalkableCampusScene({
     (currentScene === 'discovery_doctor' && doctorVisit.isDialogOpen) ||
     (currentScene === 'discovery_vet' && isVetVisitLocked) ||
     currentScene === 'discovery_pilot' ||
+    currentScene === 'discovery_traffic_officer' ||
     currentScene === 'discovery_architect';
 
   const activeBubbleAnchor =
@@ -3550,7 +3565,8 @@ function WalkableCampusScene({
           currentScene === 'discovery_vet' ||
           currentScene === 'discovery_pilot' ||
           currentScene === 'discovery_architect' ||
-          currentScene === 'discovery_firefighter'
+          currentScene === 'discovery_firefighter' ||
+          currentScene === 'discovery_traffic_officer'
             ? handleExitClinic
             : currentScene === 'discovery_moon'
               ? handleRemoveGlasses
@@ -3687,6 +3703,17 @@ function WalkableCampusScene({
       ))}
 
       {currentScene === 'discovery_firefighter' && <FirefighterVisitOverlay visit={firefighterVisit} />}
+
+      {currentScene === 'discovery_traffic_officer' && (
+        <Suspense fallback={<p role="status" className="absolute inset-0 grid place-items-center">{TRAFFIC_OFFICER.loading}</p>}>
+          <TrafficOfficerExperience
+            characterId={characterId ?? campus?.activeProfile?.characterId}
+            speechEnabled={doctorSpeechEnabled}
+            suspended={isTeleporting || Boolean(campus?.isProfileModalOpen)}
+            onExit={handleExitClinic}
+          />
+        </Suspense>
+      )}
 
       {currentScene === 'discovery_vet' && (
         <VeterinaryClinicOverlay

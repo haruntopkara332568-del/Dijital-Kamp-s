@@ -1,0 +1,135 @@
+.traffic-experience {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: linear-gradient(155deg, #edf7fa, #d7eaf0 65%, #eff6f8);
+  color: #15344c;
+  padding: max(4.875rem, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+
+.traffic-content { width: min(100%, max(36rem, (100dvh - 8.5rem) * 16 / 9)); margin-inline: auto; }
+.traffic-line {
+  min-height: 34px;
+  margin: 0 0 8px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font-weight: 750;
+  font-size: clamp(1rem, 2vw, 1.45rem);
+}
+
+.traffic-world { position: relative; border-radius: clamp(12px, 2vw, 25px); }
+.traffic-scene {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: inherit;
+  background: url('/assets/walkable/traffic-street.webp') center / cover no-repeat,
+    linear-gradient(#c4e9f5 51%, #d5d9c6 51% 62%, #748499 62% 91%, #c5d9c0 91%);
+  box-shadow: 0 10px 32px #25445626;
+}
+.traffic-actors { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+.traffic-actions {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 clamp(.45rem, 1vw, .85rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(.6rem, 2vw, 1.4rem);
+  pointer-events: none;
+}
+.traffic-dress { left: 45%; justify-content: flex-start; bottom: 19%; }
+.traffic-action {
+  position: relative;
+  pointer-events: auto;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45rem;
+  min-width: 72px;
+  min-height: 72px;
+  border-radius: 18px;
+  border: 2px solid #fff;
+  color: #18364d;
+  background: #fff7dc;
+  box-shadow: 0 4px 12px #17364f55;
+  font-weight: 750;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.traffic-action > svg { width: 34px; height: 34px; }
+.traffic-dress .traffic-action > svg { fill: #f9a13f; stroke: #61351d; }
+.traffic-dress .traffic-action:disabled > svg { fill: transparent; stroke: currentColor; }
+.traffic-action:focus-visible { outline: 3px solid #18364d; outline-offset: 4px; }
+.traffic-action:disabled { opacity: .62; cursor: default; }
+.traffic-action[data-highlight="true"] { box-shadow: 0 0 0 3px #fff3ac, 0 0 19px #f6e272b3; }
+.traffic-stop { background: #9f273c; color: #fff4e6; }
+.traffic-cross { background: #176747; color: #f1fff4; }
+.traffic-action .traffic-arrow {
+  position: absolute;
+  top: -23px;
+  right: -8px;
+  width: 32px;
+  height: 32px;
+  padding: 3px;
+  border-radius: 50%;
+  color: #18364d;
+  background: #ffefad;
+  animation: traffic-attention 1s ease-in-out infinite alternate;
+}
+.traffic-cap { width: 35px; height: 20px; border-radius: 55% 55% 22% 23%; border-bottom: 5px solid #0d2039; background: #284765; transform: skewX(-9deg); }
+
+.traffic-world-mark, .traffic-badge {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  translate: -50% -50%;
+  width: clamp(20px, 4.2%, 49px);
+  aspect-ratio: 1;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.traffic-world-mark svg, .traffic-badge svg { width: 70%; height: 70%; }
+.traffic-stop-mark { left: 30.8%; top: 60%; background: #9f273c; color: #fff; }
+.traffic-wait-mark { left: 85%; top: 52%; background: #fff3c8; color: #243d56; }
+.traffic-wait-mark[data-eastbound="true"] { left: 16.6%; }
+.traffic-badge {
+  left: 30.8%;
+  top: 72%;
+  width: clamp(13px, 2.4%, 27px);
+  border-width: 1px;
+  background: #ffeabc;
+  color: #835315;
+  animation: traffic-pin .8s ease-out both;
+}
+.traffic-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .8rem;
+  border-radius: 15px;
+  background: #fff9e8;
+  color: #23425e;
+}
+.traffic-exit { background: #174e63; color: #fff; padding-inline: 1rem; font-size: 1rem; }
+.traffic-exit > svg { width: 23px; height: 23px; }
+
+@keyframes traffic-attention { from { transform: translateY(-2px); } to { transform: translateY(3px); } }
+@keyframes traffic-pin { from { transform: translate(-290%, -90%) scale(2.2); } to { transform: none; } }
+
+@media (max-width: 700px) and (orientation: portrait) {
+  .traffic-experience { padding-top: max(8rem, env(safe-area-inset-top)); }
+  .traffic-actions { position: static; margin-top: 12px; }
+  .traffic-dress { justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .traffic-action .traffic-arrow, .traffic-badge { animation: none; }
+}
