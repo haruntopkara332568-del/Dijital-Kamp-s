@@ -14,6 +14,8 @@ type Pose = { x: number; y: number; width: number; height: number; footX: number
 
 const width = 896;
 const height = 504;
+const roadExtensionStart = 391;
+const roadExtensionHeight = (height - roadExtensionStart) * 2;
 const crossingY = 350;
 const stopLineY = 312;
 const laneVanishingPoint = { x: width / 2 + 11, y: 240 };
@@ -96,6 +98,27 @@ function ellipse(ctx: Context, x: number, y: number, w: number, h: number, color
 function lerp(from: number, to: number, t: number) { return from + (to - from) * t; }
 function smooth(t: number) { return t * t * (3 - 2 * t); }
 function depth(y: number) { return Math.max(0.18, (y - 223) / 170); }
+
+function drawRoadContinuation(canvas: HTMLCanvasElement, street: HTMLImageElement) {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const horizonY = 244;
+  const blendLength = 16;
+  const textureWidth = street.naturalWidth;
+  const textureScale = street.naturalHeight / height;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Sample the existing road before the foreground curb and extend its perspective to the lower edge.
+  for (let row = 0; row < canvas.height; row++) {
+    const distance = row / 2;
+    const blend = Math.min(distance, blendLength);
+    const sourceY = roadExtensionStart + .34 * distance + .66 * (blend - blend ** 2 / (2 * blendLength));
+    const perspective = (roadExtensionStart + distance - horizonY) / (sourceY - horizonY);
+    const rowWidth = canvas.width * perspective;
+    ctx.drawImage(street, 0, sourceY * textureScale, textureWidth, textureScale / 2,
+      (canvas.width - rowWidth) / 2, row, rowWidth, 1);
+  }
+}
 
 function laneCenter(y: number) {
   return laneVanishingPoint.x + (y - laneVanishingPoint.y) * laneSlope;
@@ -248,8 +271,15 @@ export function TrafficOfficerScene({ session, player, pedestrians, assetsReady,
   active: boolean;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const road = useRef<HTMLCanvasElement>(null);
   const phaseClock = useRef({ key: '', elapsed: 0 });
   const { state: { phase, round, cap, vest }, durationMs, reduced } = session;
+
+  useEffect(() => {
+    if (!assetsReady || !road.current) return;
+    const street = getLoadedAsset(content.street);
+    if (street) drawRoadContinuation(road.current, street);
+  }, [assetsReady]);
 
   useEffect(() => {
     const ctx = canvas.current?.getContext('2d');
@@ -315,7 +345,19 @@ export function TrafficOfficerScene({ session, player, pedestrians, assetsReady,
     return () => window.cancelAnimationFrame(request);
   }, [active, assetsReady, cap, durationMs, pedestrians, phase, player, reduced, round, vest]);
 
-  return <canvas className="traffic-actors" width={width * 2} height={height * 2} ref={canvas} aria-hidden="true" />;
+  return (
+    <>
+      <canvas
+        className="traffic-road-surface"
+        width={width * 2}
+        height={roadExtensionHeight}
+        style={{ top: (roadExtensionStart / height * 100) + '%' }}
+        ref={road}
+        aria-hidden="true"
+      />
+      <canvas className="traffic-actors" width={width * 2} height={height * 2} ref={canvas} aria-hidden="true" />
+    </>
+  );
 }
 
 export type { Character };
