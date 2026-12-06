@@ -6,6 +6,7 @@ import {
   preloadBodyTextures,
   subscribeBodyTextures,
 } from '../engine/celestialBodyTextures';
+import { drawStarfield } from '../engine/starfield';
 import { projectSurfacePoint } from '@/src/data/earthSunMoonExperiments';
 
 const TEX_W = 512;
@@ -441,13 +442,6 @@ function drawPlaceholderGlobe(
   ctx.fill();
 }
 
-const BACKGROUND_STARS = Array.from({ length: 46 }, (_, i) => ({
-  x: ((i * 73 + 19) % 100) / 100,
-  y: ((i * 41 + 31) % 100) / 100,
-  r: 0.7 + ((i * 17) % 10) * 0.11,
-  a: 0.35 + ((i * 29) % 10) * 0.06,
-}));
-
 export interface Vec3 {
   x: number;
   y: number;
@@ -495,6 +489,10 @@ export interface CelestialGlobeCanvasProps {
   onSurfaceClick?: (hit: SurfaceClickHit) => void;
   ariaLabel?: string;
   className?: string;
+  /** false: küre çizilmez, yalnızca etkileşim, eksen çizgisi ve işaretçiler (EarthGlobe'un WebGL katmanı üstünde kullanılır). */
+  drawBody?: boolean;
+  /** Tuval çizim çözünürlüğü çarpanı; mantıksal ölçü (size) değişmez. */
+  pixelRatio?: number;
 }
 
 export function CelestialGlobeCanvas({
@@ -517,6 +515,8 @@ export function CelestialGlobeCanvas({
   onSurfaceClick,
   ariaLabel,
   className = '',
+  drawBody = true,
+  pixelRatio = 1,
 }: CelestialGlobeCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pointersRef = useRef(new Map<number, { x: number; y: number }>());
@@ -539,12 +539,13 @@ export function CelestialGlobeCanvas({
   // Doku hazır olunca (veya yüklenemeyince) küre yeniden çizilir.
   const [textureVersion, setTextureVersion] = useState(0);
   useEffect(() => {
+    if (!drawBody) return;
     const unsubscribe = subscribeBodyTextures((id) => {
       if (id === bodyId) setTextureVersion((version) => version + 1);
     });
     void preloadBodyTextures([bodyId]);
     return unsubscribe;
-  }, [bodyId]);
+  }, [bodyId, drawBody]);
 
   const lightDirX = lightDirection.x;
   const lightDirY = lightDirection.y;
@@ -558,26 +559,16 @@ export function CelestialGlobeCanvas({
 
     const w = size;
     const h = size;
-    if (canvas.width !== w) canvas.width = w;
-    if (canvas.height !== h) canvas.height = h;
+    const backing = Math.max(1, Math.round(size * pixelRatio));
+    if (canvas.width !== backing) canvas.width = backing;
+    if (canvas.height !== backing) canvas.height = backing;
+    ctx.setTransform(backing / w, 0, 0, backing / h, 0, 0);
 
     ctx.clearRect(0, 0, w, h);
 
     // Arka plan derin uzay ve yıldızlar
-    if (showStarfield) {
-      const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.45, w * 0.08, w * 0.5, h * 0.5, w * 0.68);
-      bgGrad.addColorStop(0, '#102247');
-      bgGrad.addColorStop(0.65, '#08132b');
-      bgGrad.addColorStop(1, '#040917');
-      ctx.fillStyle = bgGrad;
-      ctx.fillRect(0, 0, w, h);
-
-      for (const star of BACKGROUND_STARS) {
-        ctx.fillStyle = `rgba(255, 248, 224, ${star.a})`;
-        ctx.beginPath();
-        ctx.arc(star.x * w, star.y * h, star.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
+    if (showStarfield && drawBody) {
+      drawStarfield(ctx, w, h);
     }
 
     const cx = w / 2;
@@ -592,8 +583,16 @@ export function CelestialGlobeCanvas({
       ctx.lineWidth = 2;
       ctx.setLineDash([4, 4]);
       ctx.beginPath();
-      ctx.moveTo(cx, cy - radius * 1.24);
-      ctx.lineTo(cx, cy + radius * 1.24);
+      if (drawBody) {
+        ctx.moveTo(cx, cy - radius * 1.24);
+        ctx.lineTo(cx, cy + radius * 1.24);
+      } else {
+        // Küre ayrı bir katmanda çizildiği için çubuğun yalnızca dışarı taşan uçları çizilir.
+        ctx.moveTo(cx, cy - radius * 1.24);
+        ctx.lineTo(cx, cy - radius);
+        ctx.moveTo(cx, cy + radius);
+        ctx.lineTo(cx, cy + radius * 1.24);
+      }
       ctx.stroke();
       ctx.restore();
     }
@@ -608,7 +607,7 @@ export function CelestialGlobeCanvas({
       ctx.beginPath();
       ctx.arc(cx, cy, radius * 1.42, 0, Math.PI * 2);
       ctx.fill();
-    } else if (bodyId === 'earth') {
+    } else if (bodyId === 'earth' && drawBody) {
       const haloAlpha = lightingMode === 'directional' && !isLightOn ? 0.14 : 0.48;
       const atmo = ctx.createRadialGradient(cx, cy, radius * 0.93, cx, cy, radius * 1.15);
       atmo.addColorStop(0, `rgba(96, 189, 255, ${haloAlpha})`);
@@ -621,12 +620,14 @@ export function CelestialGlobeCanvas({
     }
 
     // 3B Küre Ortografik Doku Eşleme
-    const tex = getSurfaceTexture(bodyId);
+    const tex = drawBody ? getSurfaceTexture(bodyId) : PLACEHOLDER_TEXTURES[bodyId];
     const texData = tex.data;
     const texW = tex.width;
     const texH = tex.height;
 
-    if (tex === PLACEHOLDER_TEXTURES[bodyId]) {
+    if (!drawBody) {
+      // Küre başka katmanda çizilir.
+    } else if (tex === PLACEHOLDER_TEXTURES[bodyId]) {
       // Doku yüklenirken piksel döngüsü yerine ucuz bir gradyan küre çizilir.
       const hint =
         lightingMode === 'directional'
@@ -863,6 +864,8 @@ export function CelestialGlobeCanvas({
     showAxisLine,
     surfacePins,
     textureVersion,
+    drawBody,
+    pixelRatio,
   ]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -986,8 +989,8 @@ export function CelestialGlobeCanvas({
   return (
     <canvas
       ref={canvasRef}
-      width={size}
-      height={size}
+      width={Math.max(1, Math.round(size * pixelRatio))}
+      height={Math.max(1, Math.round(size * pixelRatio))}
       style={displaySize === undefined ? undefined : { width: displaySize, height: displaySize }}
       role="img"
       aria-label={ariaLabel}

@@ -21,9 +21,12 @@ import {
   type SurfaceClickHit,
   type SurfacePin,
 } from './CelestialGlobeCanvas';
+import { EarthGlobe } from './EarthGlobe';
 
 const EARTH_TILT_X = 0.22;
 const INITIAL_DAY_NIGHT_ROT_Y = 0.58;
+/** Türkiye (boylam ≈35°) görünümün ortasında. */
+const TURKEY_CENTER_ROT_Y = 0.61;
 
 function normalizeAngleDeg(deg: number): number {
   return ((deg % 360) + 360) % 360;
@@ -490,9 +493,8 @@ function SunEarthModels({ isLightOn, sunRotation, ...earth }: EarthModelProps & 
               </div>
             ))}
           </div>
-          <CelestialGlobeCanvas
+          <EarthGlobe
             {...earth}
-            bodyId="earth"
             size={Math.max(1, Math.round(Math.min(384, earthSize)))}
             displaySize={earthSize}
             isLightOn={isLightOn}
@@ -549,8 +551,8 @@ function SunlightExperiment({ onObserved }: { onObserved: () => void }) {
       <SunEarthModels
         {...camera}
         sunRotation={0.2}
-        rotY={-0.35 + viewAngle}
-        rotX={0.14}
+        rotY={TURKEY_CENTER_ROT_Y + viewAngle}
+        rotX={0.3}
         interactive
         lightingMode="directional"
         lightDirection={{ x: -Math.cos(viewAngle), y: 0, z: -Math.sin(viewAngle) }}

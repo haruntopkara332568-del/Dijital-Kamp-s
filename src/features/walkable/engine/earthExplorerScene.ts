@@ -14,9 +14,17 @@ type EarthFrame = {
   cutaway: boolean;
   separation: number;
   layer: number;
+  /** Işık yönü (ekran uzayı: x sağ, y yukarı, z izleyiciye). Verilmezse Gök Cisimlerini Tanı ışığı kullanılır. */
+  light?: readonly [number, number, number];
+  /** false: ışık kapalı, Dünya sönük görünür. */
+  lit?: boolean;
+  /** devicePixelRatio üst sınırı (yüzey görünümü için). */
+  maxScale?: number;
 };
 
 type Maps = { surface: HTMLImageElement; clouds: HTMLImageElement | null; night: HTMLImageElement | null };
+export type EarthMaps = Maps;
+export type EarthFrameOptions = EarthFrame;
 type Renderer = { draw: (frame: EarthFrame) => void; dispose: () => void };
 
 const light = [-0.82, 0.24, 0.58] as const;
@@ -59,9 +67,15 @@ function loadMap(name: string): Promise<HTMLImageElement | null> {
   });
 }
 
-export async function loadEarthMaps(): Promise<Maps | null> {
-  const [surface, clouds, night] = await Promise.all([loadMap('surface'), loadMap('clouds'), loadMap('night')]);
-  return surface ? { surface, clouds, night } : null;
+let mapsRequest: Promise<Maps | null> | null = null;
+
+/** Dokular tek kez indirilir; sekmeler arasında geçişte aynı görseller yeniden kullanılır. */
+export function loadEarthMaps(): Promise<Maps | null> {
+  mapsRequest ??= Promise.all([loadMap('surface'), loadMap('clouds'), loadMap('night')]).then(([surface, clouds, night]) => {
+    if (!surface) mapsRequest = null;
+    return surface ? { surface, clouds, night } : null;
+  });
+  return mapsRequest;
 }
 
 const vertex = 'attribute vec2 a_point; void main() { gl_Position = vec4(a_point, 0.0, 1.0); }';
@@ -79,6 +93,7 @@ const fragment = [
   'uniform bool u_cutaway;',
   'uniform int u_selected;',
   'uniform vec3 u_light;',
+  'uniform float u_lit, u_glow;',
   'vec3 modelPoint(vec3 point) {',
   '  float localY = point.y * u_rotation.x + point.z * u_rotation.y;',
   '  float tiltedZ = point.z * u_rotation.x - point.y * u_rotation.y;',
@@ -96,7 +111,7 @@ const fragment = [
   '  if (distance > 1.07) discard;',
   '  vec3 light = normalize(u_light);',
   '  if (distance >= 1.0) {',
-  '    float glow = exp(-60.0 * (distance - 1.0)) * (0.17 + 0.54 * max(dot(normalize(vec3(point, 0.0)), light), 0.0));',
+  '    float glow = exp(-60.0 * (distance - 1.0)) * (0.17 + 0.54 * max(dot(normalize(vec3(point, 0.0)), light), 0.0)) * u_glow;',
   '    gl_FragColor = vec4(0.30, 0.68, 1.0, glow);',
   '    return;',
   '  }',
@@ -107,6 +122,12 @@ const fragment = [
   '    vec2 cloudPoint = point / 1.014;',
   '    vec2 cloudUV = uvAt(vec3(cloudPoint, sqrt(1.0 - dot(cloudPoint, cloudPoint))));',
   '    float cloud = smoothstep(0.09, 0.93, texture2D(u_clouds, cloudUV).r);',
+  '    float edge = smoothstep(0.0, 1.0, (1.0 - distance) * u_radius);',
+  '    if (u_lit < 0.5) {',
+  '      vec3 dim = mix(ground, vec3(0.85, 0.90, 0.96), cloud * 0.70) * (0.25 + 0.08 * normal.z) + vec3(0.0, 0.016, 0.055);',
+  '      gl_FragColor = vec4(dim, edge);',
+  '      return;',
+  '    }',
   '    float solar = dot(normal, light);',
   '    float day = smoothstep(-0.075, 0.11, solar);',
   '    vec3 lit = mix(ground, vec3(0.85, 0.90, 0.96), cloud * 0.70);',
@@ -115,7 +136,7 @@ const fragment = [
   '    vec3 night = ground * vec3(0.09, 0.14, 0.25) + vec3(0.009, 0.016, 0.039) + lamps * vec3(0.92, 0.68, 0.27);',
   '    float atmosphere = pow(1.0 - normal.z, 4.0);',
   '    vec3 color = mix(night, lit, day) + atmosphere * vec3(0.08, 0.28, 0.48) * (0.12 + 0.72 * day);',
-  '  gl_FragColor = vec4(color, smoothstep(0.0, 1.0, (1.0 - distance) * u_radius));',
+  '  gl_FragColor = vec4(color, edge);',
   '}',
 ].join('\n');
 
@@ -170,6 +191,11 @@ export function createWebGlEarth(canvas: HTMLCanvasElement, maps: Maps): Rendere
     shaders.forEach((shader) => gl.deleteShader(shader));
     gl.deleteBuffer(vertices);
     gl.deleteProgram(program);
+    // Tuval sayfadan kalktıysa bağlam da serbest bırakılır; efekt yeniden çalışıyorsa (tuval hâlâ sayfada) bağlam korunur.
+    // Serbest bırakma, sonraki sahnenin ilk çiziminden ayrı bir görevde yapılır.
+    window.setTimeout(() => {
+      if (!canvas.isConnected) gl.getExtension('WEBGL_lose_context')?.loseContext();
+    }, 400);
   };
 
   try {
@@ -199,11 +225,14 @@ export function createWebGlEarth(canvas: HTMLCanvasElement, maps: Maps): Rendere
     const cutaway = uniform('cutaway');
     const selected = uniform('selected');
     const separation = uniform('separation');
+    const lightAt = uniform('light');
+    const lit = uniform('lit');
+    const glow = uniform('glow');
     const axis = uniform('axis');
 
     return {
       draw: (frame) => {
-        const scale = Math.min(window.devicePixelRatio || 1, frame.cutaway ? 1.55 : 1.8);
+        const scale = Math.min(window.devicePixelRatio || 1, frame.cutaway ? 1.55 : frame.maxScale ?? 1.8);
         resizeCanvas(canvas, frame.width, frame.height, scale);
         gl.viewport(0, 0, canvas.width, canvas.height);
         gl.uniform2f(size, canvas.width, canvas.height);
@@ -211,6 +240,9 @@ export function createWebGlEarth(canvas: HTMLCanvasElement, maps: Maps): Rendere
           ? earthInteriorRadius(canvas.width, canvas.height, frame.pose, frame.separation)
           : earthRadius(canvas.width, canvas.height, frame.pose.zoom));
         gl.uniform4fv(rotation, getRotation(frame.pose));
+        gl.uniform3fv(lightAt, new Float32Array(frame.light ?? light));
+        gl.uniform1f(lit, frame.lit === false ? 0 : 1);
+        gl.uniform1f(glow, frame.lit === false ? 0.3 : 1);
         gl.uniform1i(cutaway, Number(frame.cutaway));
         gl.uniform1i(selected, frame.layer);
         if (frame.cutaway) {
