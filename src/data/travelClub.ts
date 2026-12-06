@@ -33,7 +33,7 @@ function ellipse(center: Position, radiusX: number, radiusY: number): Position[]
 const frame: BoundingBox = { ...fromPhoto(650, 283), width: 1350 * PHOTO_SCALE, height: 1509 * PHOTO_SCALE };
 
 export const TRAVEL_CLUB = {
-  image: '/assets/walkable/gezi-kesif-kulubu-referans.webp',
+  image: '/assets/walkable/tasarim-atolyesi-etkinlik-odasi.webp',
   photoWidth: 2400,
   photoHeight: 1792,
   width: 2400 * PHOTO_SCALE,

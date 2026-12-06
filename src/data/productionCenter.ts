@@ -37,7 +37,8 @@ export const PRODUCTION_HALL = {
   image: '/assets/walkable/kesif-ve-uretim-merkezi-salon.webp',
   width: HALL_WIDTH,
   height: HALL_HEIGHT,
-  cameraFrame: { x: 0, y: 0, width: HALL_WIDTH, height: HALL_HEIGHT },
+  // Geniş ekranlarda yan siyah boşluk kalmasın diye kadraj tüm ekranı kaplar.
+  cameraFrame: { x: 0, y: 0, width: HALL_WIDTH, height: HALL_HEIGHT, fit: 'cover', coverAnchorY: 0.65 },
   feetOffset: HALL_FEET_OFFSET,
   rearFloorY: HALL_REAR_FLOOR_Y * HALL_PHOTO_SCALE,
   // Salon geniş görünür ve avlu çıkışı başlangıç noktasından ayrı kalır.
@@ -63,7 +64,7 @@ export const PRODUCTION_ROOMS = {
     returnDirection: 'right',
   },
   production_workshop: {
-    name: 'Öğretmen Etkinlik Tasarım Atölyesi',
+    name: 'Tasarım Atölyesi',
     entrance: { ...hallWalkPosition(1200, 1457), radius: 27 },
     returnPosition: hallWalkPosition(1200, 1605),
     returnDirection: 'down',

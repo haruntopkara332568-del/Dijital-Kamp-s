@@ -151,11 +151,12 @@ export const LIFT_ROOMS: Record<LiftRoom['scene'], LiftRoom> = {
     tableAction: 'activities',
     image: TRAVEL_CLUB.image,
     backdrop: '#332e30',
-    fullBleed: false,
+    fullBleed: true,
     width: TRAVEL_CLUB.width,
     height: TRAVEL_CLUB.height,
     spawn: { x: 847, y: 607 },
-    cameraFrame: TRAVEL_CLUB.cameraFrame,
+    // Yan boşluk kalmasın diye kadraj tüm ekranı kaplar.
+    cameraFrame: { x: 0, y: 0, width: TRAVEL_CLUB.width, height: TRAVEL_CLUB.height, fit: 'cover' },
     floor: TRAVEL_CLUB_FLOOR,
     obstacles: TRAVEL_CLUB_OBSTACLES,
     exits: TRAVEL_CLUB.exits.map(({ id, x }) => ({
