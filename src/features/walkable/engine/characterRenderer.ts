@@ -18,6 +18,25 @@ export const CHARACTER_SCALES = {
 
 export type CharacterScalePreset = keyof typeof CHARACTER_SCALES;
 
+/**
+ * Arka yürüyüş karesi olmayan karakterler için yedek hareket (backWalkFrames: false).
+ * Atlasın 1. satırındaki (yukarı/arka) 1-3. sütun kareleri yarı yandan dönmüş (3/4) pozlar olduğu için
+ * bu karakterler yukarı yürürken 0. (arkadan duruş) kare ile çizilir ve adım hissi şu hareketle verilir:
+ * her adımda bir sıçrama, adımlarda yön değiştiren yatay sallanma ve ayak noktasına göre hafif eğim.
+ *
+ * Arka kareleri gerçek arkadan görünümle yenilenmiş bir atlas gelince yalnızca
+ * src/data/studentCharacters.ts içinde ilgili karakterin backWalkFrames değerini true yapmak yeterlidir;
+ * bu durumda atlasın satır 1, sütun 1-3 hücreleri yürüme karesi olarak kullanılır ve bu yedek devre dışı kalır.
+ */
+export const BACK_WALK_FALLBACK = {
+  /** Adım başına dikey sıçrama (px), |sin(walkFrame·π/2)| ritmiyle */
+  bounce: 2.2,
+  /** Yatay sallanma (px), cos(walkFrame·π/2) ile; temas anlarında uç noktada */
+  sway: 0.9,
+  /** Sallanmayla eşzamanlı eğim (rad); ayak noktasına göre döndürülür */
+  tilt: 0.025,
+} as const;
+
 type AtlasSpriteState = Pick<PlayerCharacter, 'x' | 'y' | 'direction' | 'state' | 'walkFrame'>;
 
 function drawAtlasSprite(
@@ -85,14 +104,18 @@ function drawAtlasSprite(
     col = walkCycle[cycleIndex];
   }
 
+  // Azaltılmış harekette yedek hareket de uygulanmaz: arkadan yürüme durağan kalır.
+  const backFallback = useBackIdle && !isReducedMotion;
+  const stepPhase = (walkFrame * Math.PI) / 2;
   const bobY = isReducedMotion
     ? 0
     : useBackIdle
-      ? -Math.abs(Math.sin((walkFrame * Math.PI) / 2)) * 1.3
+      ? -Math.abs(Math.sin(stepPhase)) * BACK_WALK_FALLBACK.bounce
       : isWalking
         ? 0
         : Math.sin(now / 520) * 0.7;
-  const swayX = 0;
+  const swayX = backFallback ? Math.cos(stepPhase) * BACK_WALK_FALLBACK.sway : 0;
+  const tilt = backFallback ? Math.cos(stepPhase) * BACK_WALK_FALLBACK.tilt : 0;
 
   const overrideScale =
     typeof window !== 'undefined'
@@ -110,6 +133,13 @@ function drawAtlasSprite(
 
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
+
+  if (tilt !== 0) {
+    // Eğim ayak noktasına (zemin gölgesinin merkezi) göre uygulanır; gölge dönmez.
+    ctx.translate(0, 18);
+    ctx.rotate(tilt);
+    ctx.translate(0, -18);
+  }
 
   ctx.drawImage(atlas, srcX, srcY, CELL_W, CELL_H, renderX, renderY, renderW, renderH);
 
