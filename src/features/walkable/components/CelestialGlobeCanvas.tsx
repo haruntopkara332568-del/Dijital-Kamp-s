@@ -1,5 +1,11 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type { CelestialBodyId } from '@/src/data/earthSunMoonActivity';
+import {
+  getBodyTexture,
+  hasBodyTextureFailed,
+  preloadBodyTextures,
+  subscribeBodyTextures,
+} from '../engine/celestialBodyTextures';
 import { projectSurfacePoint } from '@/src/data/earthSunMoonExperiments';
 
 const TEX_W = 512;
@@ -385,7 +391,22 @@ function generateMoonTexture(): SurfaceTexture {
   return { width: TEX_W, height: TEX_H, data };
 }
 
+/** Doku henüz yüklenirken çizilen, ana iş parçacığını bloklamayan sade ışıklı küre (1×1 düz renk). */
+const PLACEHOLDER_TEXTURES: Record<CelestialBodyId, SurfaceTexture> = {
+  sun: { width: 1, height: 1, data: new Uint8ClampedArray([253, 170, 40, 255]) },
+  earth: { width: 1, height: 1, data: new Uint8ClampedArray([40, 110, 190, 255]) },
+  moon: { width: 1, height: 1, data: new Uint8ClampedArray([172, 174, 180, 255]) },
+};
+
+/** Gerçek doku hazırsa onu, yüklenemediyse eski kodla üretilen yedeği, yüklenirken yer tutucuyu döndürür. */
 function getSurfaceTexture(bodyId: CelestialBodyId): SurfaceTexture {
+  const loaded = getBodyTexture(bodyId);
+  if (loaded) return loaded;
+  if (!hasBodyTextureFailed(bodyId)) return PLACEHOLDER_TEXTURES[bodyId];
+  return getGeneratedFallbackTexture(bodyId);
+}
+
+function getGeneratedFallbackTexture(bodyId: CelestialBodyId): SurfaceTexture {
   const existing = textureCache.get(bodyId);
   if (existing) return existing;
   const generated =
@@ -396,6 +417,28 @@ function getSurfaceTexture(bodyId: CelestialBodyId): SurfaceTexture {
         : generateMoonTexture();
   textureCache.set(bodyId, generated);
   return generated;
+}
+
+function drawPlaceholderGlobe(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  radius: number,
+  bodyId: CelestialBodyId,
+  lightX: number,
+  lightY: number,
+) {
+  const [r, g, b] = PLACEHOLDER_TEXTURES[bodyId].data;
+  const shade = (k: number) => `rgb(${Math.min(255, r * k)}, ${Math.min(255, g * k)}, ${Math.min(255, b * k)})`;
+  const gradient = ctx.createRadialGradient(
+    cx + lightX * radius * 0.45, cy + lightY * radius * 0.45, radius * 0.08, cx, cy, radius,
+  );
+  gradient.addColorStop(0, shade(1.15));
+  gradient.addColorStop(1, shade(0.35));
+  ctx.fillStyle = gradient;
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.fill();
 }
 
 const BACKGROUND_STARS = Array.from({ length: 46 }, (_, i) => ({
@@ -493,6 +536,16 @@ export function CelestialGlobeCanvas({
     moved: false,
   });
 
+  // Doku hazır olunca (veya yüklenemeyince) küre yeniden çizilir.
+  const [textureVersion, setTextureVersion] = useState(0);
+  useEffect(() => {
+    const unsubscribe = subscribeBodyTextures((id) => {
+      if (id === bodyId) setTextureVersion((version) => version + 1);
+    });
+    void preloadBodyTextures([bodyId]);
+    return unsubscribe;
+  }, [bodyId]);
+
   const lightDirX = lightDirection.x;
   const lightDirY = lightDirection.y;
   const lightDirZ = lightDirection.z;
@@ -500,7 +553,7 @@ export function CelestialGlobeCanvas({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
     if (!ctx) return;
 
     const w = size;
@@ -573,152 +626,161 @@ export function CelestialGlobeCanvas({
     const texW = tex.width;
     const texH = tex.height;
 
-    const minX = Math.max(0, Math.floor(cx - radius - 1));
-    const maxX = Math.min(w - 1, Math.ceil(cx + radius + 1));
-    const minY = Math.max(0, Math.floor(cy - radius - 1));
-    const maxY = Math.min(h - 1, Math.ceil(cy + radius + 1));
-    const boxW = maxX - minX + 1;
-    const boxH = maxY - minY + 1;
-    if (boxW <= 0 || boxH <= 0) return;
+    if (tex === PLACEHOLDER_TEXTURES[bodyId]) {
+      // Doku yüklenirken piksel döngüsü yerine ucuz bir gradyan küre çizilir.
+      const hint =
+        lightingMode === 'directional'
+          ? normalizeVec3({ x: lightDirX, y: lightDirY, z: lightDirZ })
+          : { x: -0.34, y: -0.28, z: 0.898 };
+      drawPlaceholderGlobe(ctx, cx, cy, radius, bodyId, hint.x, hint.y);
+    } else {
+      const minX = Math.max(0, Math.floor(cx - radius - 1));
+      const maxX = Math.min(w - 1, Math.ceil(cx + radius + 1));
+      const minY = Math.max(0, Math.floor(cy - radius - 1));
+      const maxY = Math.min(h - 1, Math.ceil(cy + radius + 1));
+      const boxW = maxX - minX + 1;
+      const boxH = maxY - minY + 1;
+      if (boxW <= 0 || boxH <= 0) return;
 
-    const imgData = ctx.getImageData(minX, minY, boxW, boxH);
-    const out = imgData.data;
+      const imgData = ctx.getImageData(minX, minY, boxW, boxH);
+      const out = imgData.data;
 
-    const cosY = Math.cos(rotY);
-    const sinY = Math.sin(rotY);
-    const cosX = Math.cos(rotX);
-    const sinX = Math.sin(rotX);
+      const cosY = Math.cos(rotY);
+      const sinY = Math.sin(rotY);
+      const cosX = Math.cos(rotX);
+      const sinX = Math.sin(rotX);
 
-    const normLight =
-      lightingMode === 'directional'
-        ? normalizeVec3({ x: lightDirX, y: lightDirY, z: lightDirZ })
-        : { x: -0.34, y: -0.28, z: 0.898 };
-    const lightX = normLight.x;
-    const lightY = normLight.y;
-    const lightZ = normLight.z;
+      const normLight =
+        lightingMode === 'directional'
+          ? normalizeVec3({ x: lightDirX, y: lightDirY, z: lightDirZ })
+          : { x: -0.34, y: -0.28, z: 0.898 };
+      const lightX = normLight.x;
+      const lightY = normLight.y;
+      const lightZ = normLight.z;
 
-    const invR = 1 / radius;
-    const invTwoPi = 1 / (Math.PI * 2);
-    const invPi = 1 / Math.PI;
+      const invR = 1 / radius;
+      const invTwoPi = 1 / (Math.PI * 2);
+      const invPi = 1 / Math.PI;
 
-    for (let y = minY; y <= maxY; y++) {
-      const ny = (y - cy) * invR;
-      const ny2 = ny * ny;
-      const rowOffset = (y - minY) * boxW;
+      for (let y = minY; y <= maxY; y++) {
+        const ny = (y - cy) * invR;
+        const ny2 = ny * ny;
+        const rowOffset = (y - minY) * boxW;
 
-      for (let x = minX; x <= maxX; x++) {
-        const nx = (x - cx) * invR;
-        const r2 = nx * nx + ny2;
-        if (r2 > 1.0) continue;
+        for (let x = minX; x <= maxX; x++) {
+          const nx = (x - cx) * invR;
+          const r2 = nx * nx + ny2;
+          if (r2 > 1.0) continue;
 
-        const nz = Math.sqrt(Math.max(0, 1 - r2));
+          const nz = Math.sqrt(Math.max(0, 1 - r2));
 
-        // Önce X (eğim), sonra Y (dönüş) rotasyonu
-        const y1 = ny * cosX - nz * sinX;
-        const z1 = ny * sinX + nz * cosX;
-        const lx = nx * cosY + z1 * sinY;
-        const lz = -nx * sinY + z1 * cosY;
-        const ly = -y1;
+          // Önce X (eğim), sonra Y (dönüş) rotasyonu
+          const y1 = ny * cosX - nz * sinX;
+          const z1 = ny * sinX + nz * cosX;
+          const lx = nx * cosY + z1 * sinY;
+          const lz = -nx * sinY + z1 * cosY;
+          const ly = -y1;
 
-        const u = Math.atan2(lx, lz) * invTwoPi + 0.5;
-        const v = 0.5 - Math.asin(Math.max(-1, Math.min(1, ly))) * invPi;
+          const u = Math.atan2(lx, lz) * invTwoPi + 0.5;
+          const v = 0.5 - Math.asin(Math.max(-1, Math.min(1, ly))) * invPi;
 
-        const tx = Math.min(texW - 1, Math.max(0, Math.floor(u * texW)));
-        const ty = Math.min(texH - 1, Math.max(0, Math.floor(v * texH)));
-        const tIdx = (ty * texW + tx) * 4;
+          const tx = Math.min(texW - 1, Math.max(0, Math.floor(u * texW)));
+          const ty = Math.min(texH - 1, Math.max(0, Math.floor(v * texH)));
+          const tIdx = (ty * texW + tx) * 4;
 
-        let r = texData[tIdx];
-        let g = texData[tIdx + 1];
-        let b = texData[tIdx + 2];
+          let r = texData[tIdx];
+          let g = texData[tIdx + 1];
+          let b = texData[tIdx + 2];
 
-        if (bodyId === 'sun') {
-          // Yıldız kenar kararması (limb darkening) — kendi ışığını yayan sıcak küre hacmi
-          const limb = 0.62 + 0.38 * Math.pow(nz, 0.55);
-          r = Math.min(255, r * limb + 10);
-          g = Math.min(255, g * limb);
-          b = Math.min(255, b * limb);
-        } else if (lightingMode === 'directional') {
-          const rawDot = nx * lightX + ny * lightY + nz * lightZ;
-          if (!isLightOn) {
-            const dim = 0.25 + 0.08 * nz;
-            r = Math.min(255, r * dim);
-            g = Math.min(255, g * dim + 4);
-            b = Math.min(255, b * dim + 14);
-          } else if (bodyId === 'earth') {
-            const termT = Math.min(1, Math.max(0, (rawDot + 0.07) / 0.22));
-            const dayFactor = smoothstep(termT);
-            const litShade = 0.3 + 0.85 * Math.max(0, rawDot);
-            const nightShade = 0.13;
-            const shade = lerp(nightShade, litShade, dayFactor);
-            const isLandPixel = g > b * 0.85 && r > 35;
+          if (bodyId === 'sun') {
+            // Yıldız kenar kararması (limb darkening) — kendi ışığını yayan sıcak küre hacmi
+            const limb = 0.62 + 0.38 * Math.pow(nz, 0.55);
+            r = Math.min(255, r * limb + 10);
+            g = Math.min(255, g * limb);
+            b = Math.min(255, b * limb);
+          } else if (lightingMode === 'directional') {
+            const rawDot = nx * lightX + ny * lightY + nz * lightZ;
+            if (!isLightOn) {
+              const dim = 0.25 + 0.08 * nz;
+              r = Math.min(255, r * dim);
+              g = Math.min(255, g * dim + 4);
+              b = Math.min(255, b * dim + 14);
+            } else if (bodyId === 'earth') {
+              const termT = Math.min(1, Math.max(0, (rawDot + 0.07) / 0.22));
+              const dayFactor = smoothstep(termT);
+              const litShade = 0.3 + 0.85 * Math.max(0, rawDot);
+              const nightShade = 0.13;
+              const shade = lerp(nightShade, litShade, dayFactor);
+              const isLandPixel = g > b * 0.85 && r > 35;
 
-            r = Math.min(255, r * shade);
-            g = Math.min(255, g * shade + (1 - dayFactor) * 4);
-            b = Math.min(255, b * shade + (1 - dayFactor) * 16);
+              r = Math.min(255, r * shade);
+              g = Math.min(255, g * shade + (1 - dayFactor) * 4);
+              b = Math.min(255, b * shade + (1 - dayFactor) * 16);
 
-            // Karanlık yarım kürede hafif gece yerleşim parıltısı
-            if (dayFactor < 0.25 && isLandPixel) {
-              const twinkle = ((tx * 37 + ty * 73) % 29 === 0) ? (1 - dayFactor * 4) : 0;
-              if (twinkle > 0) {
-                r = Math.min(255, r + 150 * twinkle);
-                g = Math.min(255, g + 115 * twinkle);
-                b = Math.min(255, b + 45 * twinkle);
+              // Karanlık yarım kürede hafif gece yerleşim parıltısı
+              if (dayFactor < 0.25 && isLandPixel) {
+                const twinkle = ((tx * 37 + ty * 73) % 29 === 0) ? (1 - dayFactor * 4) : 0;
+                if (twinkle > 0) {
+                  r = Math.min(255, r + 150 * twinkle);
+                  g = Math.min(255, g + 115 * twinkle);
+                  b = Math.min(255, b + 45 * twinkle);
+                }
               }
-            }
 
-            // İnce mavi atmosfer kenar parıltısı (aydınlık kenarda belirgin)
-            const fresnel = Math.pow(1 - nz, 3.0) * (0.14 + 0.58 * dayFactor);
-            r = Math.min(255, r + 64 * fresnel);
-            g = Math.min(255, g + 168 * fresnel);
-            b = Math.min(255, b + 255 * fresnel);
+              // İnce mavi atmosfer kenar parıltısı (aydınlık kenarda belirgin)
+              const fresnel = Math.pow(1 - nz, 3.0) * (0.14 + 0.58 * dayFactor);
+              r = Math.min(255, r + 64 * fresnel);
+              g = Math.min(255, g + 168 * fresnel);
+              b = Math.min(255, b + 255 * fresnel);
+            } else {
+              // Ay evreleri için keskin ve bilimsel aydınlanma sınırı (Dünya'dan görünüm)
+              const termT = Math.min(1, Math.max(0, (rawDot + 0.035) / 0.13));
+              const litFactor = smoothstep(termT);
+              const litShade = 0.28 + 0.86 * Math.pow(Math.max(0, rawDot), 0.72);
+              const earthshine = 0.09;
+              const shade = lerp(earthshine, litShade, litFactor);
+              r = Math.min(255, r * shade);
+              g = Math.min(255, g * shade);
+              b = Math.min(255, b * shade + (1 - litFactor) * 7);
+            }
           } else {
-            // Ay evreleri için keskin ve bilimsel aydınlanma sınırı (Dünya'dan görünüm)
-            const termT = Math.min(1, Math.max(0, (rawDot + 0.035) / 0.13));
-            const litFactor = smoothstep(termT);
-            const litShade = 0.28 + 0.86 * Math.pow(Math.max(0, rawDot), 0.72);
-            const earthshine = 0.09;
-            const shade = lerp(earthshine, litShade, litFactor);
+            // Dengeli müze aydınlatması (Görev 02)
+            const ndotl = Math.max(0, nx * lightX + ny * lightY + nz * lightZ);
+            const shade = bodyId === 'earth' ? 0.42 + 0.64 * ndotl : 0.44 + 0.62 * ndotl;
             r = Math.min(255, r * shade);
             g = Math.min(255, g * shade);
-            b = Math.min(255, b * shade + (1 - litFactor) * 7);
+            b = Math.min(255, b * shade);
+
+            if (bodyId === 'earth') {
+              const fresnel = Math.pow(1 - nz, 3.0) * 0.58;
+              r = Math.min(255, r + 64 * fresnel);
+              g = Math.min(255, g + 168 * fresnel);
+              b = Math.min(255, b + 255 * fresnel);
+            }
           }
-        } else {
-          // Dengeli müze aydınlatması (Görev 02)
-          const ndotl = Math.max(0, nx * lightX + ny * lightY + nz * lightZ);
-          const shade = bodyId === 'earth' ? 0.42 + 0.64 * ndotl : 0.44 + 0.62 * ndotl;
-          r = Math.min(255, r * shade);
-          g = Math.min(255, g * shade);
-          b = Math.min(255, b * shade);
 
-          if (bodyId === 'earth') {
-            const fresnel = Math.pow(1 - nz, 3.0) * 0.58;
-            r = Math.min(255, r + 64 * fresnel);
-            g = Math.min(255, g + 168 * fresnel);
-            b = Math.min(255, b + 255 * fresnel);
+          // Kenar yumuşatma (anti-aliasing)
+          const distFromEdge = (1 - Math.sqrt(r2)) * radius;
+          const edgeAlpha = distFromEdge < 1.2 ? Math.max(0, distFromEdge / 1.2) : 1;
+
+          const oIdx = (rowOffset + (x - minX)) * 4;
+          if (edgeAlpha >= 0.99) {
+            out[oIdx] = r;
+            out[oIdx + 1] = g;
+            out[oIdx + 2] = b;
+            out[oIdx + 3] = 255;
+          } else {
+            const invA = 1 - edgeAlpha;
+            out[oIdx] = out[oIdx] * invA + r * edgeAlpha;
+            out[oIdx + 1] = out[oIdx + 1] * invA + g * edgeAlpha;
+            out[oIdx + 2] = out[oIdx + 2] * invA + b * edgeAlpha;
+            out[oIdx + 3] = Math.min(255, out[oIdx + 3] + 255 * edgeAlpha);
           }
-        }
-
-        // Kenar yumuşatma (anti-aliasing)
-        const distFromEdge = (1 - Math.sqrt(r2)) * radius;
-        const edgeAlpha = distFromEdge < 1.2 ? Math.max(0, distFromEdge / 1.2) : 1;
-
-        const oIdx = (rowOffset + (x - minX)) * 4;
-        if (edgeAlpha >= 0.99) {
-          out[oIdx] = r;
-          out[oIdx + 1] = g;
-          out[oIdx + 2] = b;
-          out[oIdx + 3] = 255;
-        } else {
-          const invA = 1 - edgeAlpha;
-          out[oIdx] = out[oIdx] * invA + r * edgeAlpha;
-          out[oIdx + 1] = out[oIdx + 1] * invA + g * edgeAlpha;
-          out[oIdx + 2] = out[oIdx + 2] * invA + b * edgeAlpha;
-          out[oIdx + 3] = Math.min(255, out[oIdx + 3] + 255 * edgeAlpha);
         }
       }
-    }
 
-    ctx.putImageData(imgData, minX, minY);
+      ctx.putImageData(imgData, minX, minY);
+    }
 
     // Eksen kutup uç noktaları (isteğe bağlı)
     if (showAxisLine) {
@@ -800,6 +862,7 @@ export function CelestialGlobeCanvas({
     isLightOn,
     showAxisLine,
     surfacePins,
+    textureVersion,
   ]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {

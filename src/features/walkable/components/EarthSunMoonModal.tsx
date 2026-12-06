@@ -23,6 +23,7 @@ import { ACTIVE_DISCOVERY_UI_COPY } from '@/src/data/earthSunMoonExperiments';
 import { speakSegments, stopSpeaking } from '@/src/services/speech';
 import type { MissionProgress, MissionStageId, SupportedGrade } from '@/src/types/campus';
 import { CelestialGlobeCanvas } from './CelestialGlobeCanvas';
+import { preloadBodyTextures } from '../engine/celestialBodyTextures';
 import { EarthExplorerView } from './EarthExplorerView';
 import { EarthSunMoonExperimentsView } from './EarthSunMoonExperimentsView';
 
@@ -142,6 +143,11 @@ function EarthSunMoonModalInner({ onClose }: { onClose: () => void }) {
   }, [onClose]);
 
   useEffect(() => stopSpeaking, []);
+
+  // Üç gök cisminin yüzey dokuları modal açılır açılmaz arka planda yüklenir.
+  useEffect(() => {
+    void preloadBodyTextures(CELESTIAL_BODY_ORDER);
+  }, []);
 
   const showExperiments = workspaceTab === 'experiments';
   useEffect(() => {

@@ -62,6 +62,7 @@ const prefetchPanels: Partial<Record<DoorInterior, () => Promise<unknown>>> = {
   observatory_classroom: () => Promise.all([
     import('../components/ObservatoryClassroomOverlay'),
     import('../components/EarthSunMoonModal'),
+    import('./celestialBodyTextures').then(({ preloadBodyTextures }) => preloadBodyTextures(['sun', 'earth', 'moon'])),
   ]),
 };
 
