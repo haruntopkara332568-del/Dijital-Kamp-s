@@ -57,6 +57,11 @@ export interface WalkableSceneConfig {
   obstacles: SceneObstacle[];
   /** Saat yönündeki dışbükey yürüyüş alanı. Karakterin çarpışma kutusu bütünüyle içeride kalır. */
   walkableArea?: readonly Position[];
+  /** İsteğe bağlı çokgen yürünebilir alan maskesi (dış sınır çokgeni ve iç engel boşlukları). */
+  walkableMask?: {
+    outer: readonly Position[];
+    holes?: readonly (readonly Position[])[];
+  };
   /** Önemli oda öğelerini aynı oranda gösteren kamera kadrajı. */
   cameraFrame?: BoundingBox & { fit?: 'cover'; coverAnchorY?: number };
   interactiveZones: InteractiveZone[];

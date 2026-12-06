@@ -29,6 +29,48 @@ function polygonEdgeDistance(
   return dx * (y - from.y) - dy * (x - from.x);
 }
 
+export interface WalkablePolygonMask {
+  outer: readonly Position[];
+  holes?: readonly (readonly Position[])[];
+}
+
+/** Işın dökümü (ray casting) ile noktanın çokgen içinde olup olmadığını denetler. */
+export function isPointInPolygon(x: number, y: number, polygon: readonly Position[]): boolean {
+  let inside = false;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const xi = polygon[i].x;
+    const yi = polygon[i].y;
+    const xj = polygon[j].x;
+    const yj = polygon[j].y;
+    const intersects = (yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi;
+    if (intersects) inside = !inside;
+  }
+  return inside;
+}
+
+function isBoxInsideWalkableMask(
+  left: number,
+  right: number,
+  top: number,
+  bottom: number,
+  mask: WalkablePolygonMask,
+): boolean {
+  const cx = (left + right) / 2;
+  const cy = (top + bottom) / 2;
+  const samples: readonly [number, number][] = [
+    [left, top],
+    [right, top],
+    [left, bottom],
+    [right, bottom],
+    [cx, cy],
+  ];
+  for (const [sx, sy] of samples) {
+    if (!isPointInPolygon(sx, sy, mask.outer)) return false;
+    if (mask.holes?.some((hole) => isPointInPolygon(sx, sy, hole))) return false;
+  }
+  return true;
+}
+
 /**
  * Verilen noktanın sahne sınırları veya engellerle çakışıp çakışmadığını denetler.
  */
@@ -40,6 +82,7 @@ export function isPositionBlocked(
   sceneHeight: number,
   hitbox: HitboxConfig = DEFAULT_HITBOX,
   walkableArea?: readonly Position[],
+  walkableMask?: WalkablePolygonMask,
 ): boolean {
   const left = x - hitbox.width / 2;
   const right = x + hitbox.width / 2;
@@ -54,6 +97,10 @@ export function isPositionBlocked(
   if (walkableArea?.some((point, i) => polygonEdgeDistance(
     point, walkableArea[(i + 1) % walkableArea.length], left, right, top, bottom, true,
   ) < 0)) {
+    return true;
+  }
+
+  if (walkableMask && !isBoxInsideWalkableMask(left, right, top, bottom, walkableMask)) {
     return true;
   }
 
@@ -88,6 +135,7 @@ export function hasLineOfSight(
   hitbox: HitboxConfig = DEFAULT_HITBOX,
   stepSize: number = 6,
   walkableArea?: readonly Position[],
+  walkableMask?: WalkablePolygonMask,
 ): boolean {
   const dx = p2.x - p1.x;
   const dy = p2.y - p1.y;
@@ -101,7 +149,7 @@ export function hasLineOfSight(
     const sampleX = p1.x + dx * t;
     const sampleY = p1.y + dy * t;
 
-    if (isPositionBlocked(sampleX, sampleY, obstacles, sceneWidth, sceneHeight, hitbox, walkableArea)) {
+    if (isPositionBlocked(sampleX, sampleY, obstacles, sceneWidth, sceneHeight, hitbox, walkableArea, walkableMask)) {
       return false;
     }
   }
@@ -129,10 +177,10 @@ export function findPath(
   hitbox: HitboxConfig = DEFAULT_HITBOX,
   gridSize: number = 25,
 ): Position[] | null {
-  const { obstacles, width: sceneW, height: sceneH, walkableArea } = config;
+  const { obstacles, width: sceneW, height: sceneH, walkableArea, walkableMask } = config;
 
   // 1. Hedef nokta engelin içindeyse veya sahne dışındaysa doğrudan ulaşılamaz kabul et
-  if (isPositionBlocked(goal.x, goal.y, obstacles, sceneW, sceneH, hitbox, walkableArea)) {
+  if (isPositionBlocked(goal.x, goal.y, obstacles, sceneW, sceneH, hitbox, walkableArea, walkableMask)) {
     return null;
   }
 
@@ -142,7 +190,7 @@ export function findPath(
   }
 
   // 3. Doğrudan görüş hattı varsa arama yapmadan düz rota dön (0ms hızlı yol)
-  if (hasLineOfSight(start, goal, obstacles, sceneW, sceneH, hitbox, 6, walkableArea)) {
+  if (hasLineOfSight(start, goal, obstacles, sceneW, sceneH, hitbox, 6, walkableArea, walkableMask)) {
     return [goal];
   }
 
@@ -215,7 +263,7 @@ export function findPath(
       rawPath[rawPath.length - 1] = goal;
 
       // String pulling ile yolu pürüzsüzleştir
-      return smoothPath(start, rawPath, obstacles, sceneW, sceneH, hitbox, walkableArea);
+      return smoothPath(start, rawPath, obstacles, sceneW, sceneH, hitbox, walkableArea, walkableMask);
     }
 
     const currentKey = key(current.gx, current.gy);
@@ -235,7 +283,7 @@ export function findPath(
       const worldY = ngy * gridSize + gridSize / 2;
 
       // Çarpışma kontrolü
-      if (isPositionBlocked(worldX, worldY, obstacles, sceneW, sceneH, hitbox, walkableArea)) {
+      if (isPositionBlocked(worldX, worldY, obstacles, sceneW, sceneH, hitbox, walkableArea, walkableMask)) {
         closedSet.add(neighborKey);
         continue;
       }
@@ -251,6 +299,7 @@ export function findPath(
           sceneH,
           hitbox,
           walkableArea,
+          walkableMask,
         );
         const side2Blocked = isPositionBlocked(
           ngx * gridSize + gridSize / 2,
@@ -260,6 +309,7 @@ export function findPath(
           sceneH,
           hitbox,
           walkableArea,
+          walkableMask,
         );
         if (side1Blocked || side2Blocked) {
           continue; // Komşu eksenlerden en az biri engelliyse köşeyi kesme!
@@ -300,6 +350,7 @@ function smoothPath(
   sceneHeight: number,
   hitbox: HitboxConfig,
   walkableArea?: readonly Position[],
+  walkableMask?: WalkablePolygonMask,
 ): Position[] {
   if (waypoints.length <= 1) return waypoints;
 
@@ -311,7 +362,7 @@ function smoothPath(
     // Mümkün olan en uzak doğrudan görüş hattı olan noktayı bul
     let furthest = currentIndex;
     for (let j = waypoints.length - 1; j > currentIndex; j--) {
-      if (hasLineOfSight(currentPos, waypoints[j], obstacles, sceneWidth, sceneHeight, hitbox, 6, walkableArea)) {
+      if (hasLineOfSight(currentPos, waypoints[j], obstacles, sceneWidth, sceneHeight, hitbox, 6, walkableArea, walkableMask)) {
         furthest = j;
         break;
       }

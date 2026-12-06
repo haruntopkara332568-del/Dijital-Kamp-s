@@ -98,6 +98,21 @@ export class WalkableCanvasEngine {
     onArrived: () => void;
     arrived: boolean;
   } | null = null;
+  private scriptedWalkState: {
+    waypoints: Position[];
+    index: number;
+    endDirection: CharacterDirection;
+    onArrived: () => void;
+    arrived: boolean;
+  } | null = null;
+  private cameraFocus: { x: number; y: number; zoomMultiplier: number } | null = null;
+  private cameraTween: {
+    fromZoom: number;
+    fromX: number;
+    fromY: number;
+    startMs: number;
+    durationMs: number;
+  } | null = null;
 
   private isRunning: boolean = false;
   private isPaused: boolean = false;
@@ -392,6 +407,80 @@ export class WalkableCanvasEngine {
   }
 
   /**
+   * Mevcut A* yol bulmayla öğrenciyi hedef noktaya yürütür (yürürken oyuncu kontrolü kilitlenir).
+   */
+  public startScriptedWalk(
+    target: Position,
+    endDirection: CharacterDirection,
+    onArrived: () => void,
+  ) {
+    this.setInputDisabled(true);
+    this.clearPath();
+    const clearance = this.config.pathClearance ?? 0;
+    const hitbox = clearance > 0
+      ? {
+          width: DEFAULT_HITBOX.width + clearance * 2,
+          height: DEFAULT_HITBOX.height + clearance * 2,
+          offsetY: DEFAULT_HITBOX.offsetY - clearance,
+        }
+      : DEFAULT_HITBOX;
+    const path = findPath({ x: this.player.x, y: this.player.y }, target, this.config, hitbox)
+      ?? findPath({ x: this.player.x, y: this.player.y }, target, this.config, DEFAULT_HITBOX)
+      ?? [target];
+    this.scriptedWalkState = {
+      waypoints: path,
+      index: 0,
+      endDirection,
+      onArrived,
+      arrived: false,
+    };
+  }
+
+  public cancelScriptedWalk() {
+    this.scriptedWalkState = null;
+  }
+
+  /**
+   * Kamerayı sahne içinde belirli bir noktaya yumuşakça yakınlaştırır veya normal hâline döndürür.
+   * prefers-reduced-motion açıksa geçiş anlıktır.
+   */
+  public setCameraFocus(
+    focus: { x: number; y: number; zoomMultiplier: number } | null,
+    durationMs = 600,
+  ) {
+    const reduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    this.cameraFocus = focus;
+    if (reduced || durationMs <= 0) {
+      this.cameraTween = null;
+      this.updateCamera(true);
+    } else {
+      this.cameraTween = {
+        fromZoom: this.zoom,
+        fromX: this.camera.x,
+        fromY: this.camera.y,
+        startMs: performance.now(),
+        durationMs,
+      };
+    }
+    if (this.isRunning) {
+      this.render();
+    }
+  }
+
+  /** Ekran (client) koordinatlarını mevcut kamera ve ölçeğe göre sahne dünya koordinatına çevirir. */
+  public clientToWorld(clientX: number, clientY: number): Position {
+    const rect = this.canvas.getBoundingClientRect();
+    const canvasX = ((clientX - rect.left) / Math.max(1, rect.width)) * this.canvas.width;
+    const canvasY = ((clientY - rect.top) / Math.max(1, rect.height)) * this.canvas.height;
+    return {
+      x: canvasX / this.zoom + this.camera.x,
+      y: canvasY / this.zoom + this.camera.y,
+    };
+  }
+
+  /**
    * Karşılaşma durumunu sıfırlar ve kontrolleri/devriyeyi normale döndürür.
    */
   public stopEncounterControl() {
@@ -618,6 +707,11 @@ export class WalkableCanvasEngine {
 
     if (this.walkTogetherState && !this.walkTogetherState.arrived) {
       this.updateWalkTogether(delta);
+      return;
+    }
+
+    if (this.scriptedWalkState && !this.scriptedWalkState.arrived) {
+      this.updateScriptedWalk(delta);
       return;
     }
 
@@ -901,6 +995,52 @@ export class WalkableCanvasEngine {
     }
   }
 
+  private updateScriptedWalk(delta: number) {
+    const walkState = this.scriptedWalkState;
+    if (!walkState || walkState.arrived) return;
+
+    const target = walkState.waypoints[walkState.index];
+    if (!target) {
+      walkState.arrived = true;
+      this.scriptedWalkState = null;
+      this.player.state = 'idle';
+      this.player.walkFrame = 0;
+      this.player.direction = walkState.endDirection;
+      walkState.onArrived();
+      return;
+    }
+
+    const dx = target.x - this.player.x;
+    const dy = target.y - this.player.y;
+    const dist = Math.hypot(dx, dy);
+    const step = this.player.speed * delta;
+
+    if (dist <= step || dist <= 4) {
+      this.player.x = target.x;
+      this.player.y = target.y;
+      walkState.index += 1;
+      if (walkState.index >= walkState.waypoints.length) {
+        walkState.arrived = true;
+        this.scriptedWalkState = null;
+        this.player.state = 'idle';
+        this.player.walkFrame = 0;
+        this.player.direction = walkState.endDirection;
+        this.updateCamera();
+        walkState.onArrived();
+        return;
+      }
+    } else {
+      this.player.x += (dx / dist) * step;
+      this.player.y += (dy / dist) * step;
+      this.player.state = 'walk';
+      this.player.walkFrame += delta * 6.5;
+      this.player.direction =
+        Math.abs(dx) >= Math.abs(dy) ? (dx >= 0 ? 'right' : 'left') : dy >= 0 ? 'down' : 'up';
+    }
+
+    this.updateCamera();
+  }
+
   private movePlayerWithCollision(dx: number, dy: number) {
     if (dx === 0 && dy === 0) return;
 
@@ -929,8 +1069,8 @@ export class WalkableCanvasEngine {
   }
 
   private checkObstacleCollision(x: number, y: number): boolean {
-    const { obstacles, width, height, walkableArea } = this.config;
-    return isPositionBlocked(x, y, obstacles, width, height, DEFAULT_HITBOX, walkableArea);
+    const { obstacles, width, height, walkableArea, walkableMask } = this.config;
+    return isPositionBlocked(x, y, obstacles, width, height, DEFAULT_HITBOX, walkableArea, walkableMask);
   }
 
   private calculateZoom(): number {
@@ -943,35 +1083,37 @@ export class WalkableCanvasEngine {
     return Math.max(minZoom, w / this.config.width, h / this.config.height);
   }
 
-  private updateCamera(instant: boolean = false) {
-    this.zoom = this.calculateZoom();
-    const viewportW = this.canvas.width / this.zoom;
-    const viewportH = this.canvas.height / this.zoom;
-    const frame = this.config.cameraFrame;
-    if (frame?.fit === 'cover') {
-      const x = Math.max(0, Math.min(this.config.width - viewportW, this.player.x - viewportW * 0.65));
-      const y = Math.max(0, Math.min(this.config.height - viewportH, this.player.y - viewportH * (frame.coverAnchorY ?? 0.65)));
-      this.moveCameraTo(x, y, instant);
-      return;
-    }
-    if (frame) {
-      const x = this.frameCameraAxis(frame.x + frame.width / 2, viewportW, this.player.x, this.config.width, 34, 34);
-      const y = this.frameCameraAxis(frame.y + frame.height / 2, viewportH, this.player.y, this.config.height, 68, 30);
-      this.moveCameraTo(x, y, instant);
-      return;
-    }
-
+  private computeTargetCameraForZoom(zoom: number): Position {
+    const viewportW = this.canvas.width / zoom;
+    const viewportH = this.canvas.height / zoom;
     const maxCamX = Math.max(0, this.config.width - viewportW);
     const maxCamY = Math.max(0, this.config.height - viewportH);
 
-    // Karakteri ekranda ortalama hedefi
+    if (this.cameraFocus) {
+      return {
+        x: Math.max(0, Math.min(maxCamX, this.cameraFocus.x - viewportW / 2)),
+        y: Math.max(0, Math.min(maxCamY, this.cameraFocus.y - viewportH / 2)),
+      };
+    }
+
+    const frame = this.config.cameraFrame;
+    if (frame?.fit === 'cover') {
+      return {
+        x: Math.max(0, Math.min(this.config.width - viewportW, this.player.x - viewportW * 0.65)),
+        y: Math.max(0, Math.min(this.config.height - viewportH, this.player.y - viewportH * (frame.coverAnchorY ?? 0.65))),
+      };
+    }
+    if (frame) {
+      return {
+        x: this.frameCameraAxis(frame.x + frame.width / 2, viewportW, this.player.x, this.config.width, 34, 34),
+        y: this.frameCameraAxis(frame.y + frame.height / 2, viewportH, this.player.y, this.config.height, 68, 30),
+      };
+    }
+
     const targetCamX = Math.max(0, Math.min(maxCamX, this.player.x - viewportW / 2));
 
     let targetCamY: number;
     if (maxCamY > 0 && maxCamY <= 160) {
-      // Geniş ekran (16:9 vb.) kadraj yönetimi: Sahnenin tamamına yakını dikeyde sığdığında,
-      // yalnızca üst ve alt dekoratif kenarları kırparak kritik yapıları (akıllı tahta,
-      // sınıf panosu, bina kubbeleri/kitabeleri, masalar ve karakter) aynı anda görünür tutar.
       const northThreshold = this.config.height * 0.35;
       const midNorthThreshold = this.config.height * 0.5;
       const southThreshold = this.config.height * 0.82;
@@ -993,8 +1135,30 @@ export class WalkableCanvasEngine {
     } else {
       targetCamY = Math.max(0, Math.min(maxCamY, this.player.y - viewportH / 2));
     }
+    return { x: targetCamX, y: targetCamY };
+  }
 
-    this.moveCameraTo(targetCamX, targetCamY, instant);
+  private updateCamera(instant: boolean = false) {
+    const baseZoom = this.calculateZoom();
+    const targetZoom = this.cameraFocus ? baseZoom * this.cameraFocus.zoomMultiplier : baseZoom;
+    const targetCam = this.computeTargetCameraForZoom(targetZoom);
+
+    if (this.cameraTween && !instant) {
+      const elapsed = performance.now() - this.cameraTween.startMs;
+      const raw = Math.max(0, Math.min(1, elapsed / this.cameraTween.durationMs));
+      // easeInOutCubic
+      const t = raw < 0.5 ? 4 * raw * raw * raw : 1 - Math.pow(-2 * raw + 2, 3) / 2;
+      this.zoom = this.cameraTween.fromZoom + (targetZoom - this.cameraTween.fromZoom) * t;
+      this.camera.x = this.cameraTween.fromX + (targetCam.x - this.cameraTween.fromX) * t;
+      this.camera.y = this.cameraTween.fromY + (targetCam.y - this.cameraTween.fromY) * t;
+      if (raw >= 1) {
+        this.cameraTween = null;
+      }
+      return;
+    }
+
+    this.zoom = targetZoom;
+    this.moveCameraTo(targetCam.x, targetCam.y, instant || Boolean(this.cameraFocus));
   }
 
   private frameCameraAxis(

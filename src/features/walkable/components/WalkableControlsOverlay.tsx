@@ -54,6 +54,7 @@ interface WalkableControlsOverlayProps {
     | 'discovery_architect'
     | 'discovery_firefighter'
     | 'discovery_traffic_officer'
+    | 'discovery_archaeologist'
     | 'observatory_classroom'
     | 'sultanhani_square'
     | 'sultanhani_inner'
@@ -147,7 +148,7 @@ export function WalkableControlsOverlay({
               ? CAMPUS_BUILDING_NAMES.missions + ' — ' + MOSQUE_ROOMS[currentScene].name
               : isProductionScene
               ? currentScene === 'production_center' ? PRODUCTION_CENTER_TITLE : PRODUCTION_ROOMS[currentScene].name
-              : currentScene === 'discovery_pilot' ? 'Pilot · Gökyüzünde İlk Görevim' : currentScene === 'discovery_architect' ? 'Mimar · Köşkü Tamamla' : currentScene === 'discovery_firefighter' ? 'İtfaiyeci · İtfaiye İstasyonu' : currentScene === 'discovery_traffic_officer' ? TRAFFIC_OFFICER.title : currentScene === 'courtyard'
+              : currentScene === 'discovery_pilot' ? 'Pilot · Gökyüzünde İlk Görevim' : currentScene === 'discovery_architect' ? 'Mimar · Köşkü Tamamla' : currentScene === 'discovery_firefighter' ? 'İtfaiyeci · İtfaiye İstasyonu' : currentScene === 'discovery_traffic_officer' ? TRAFFIC_OFFICER.title : currentScene === 'discovery_archaeologist' ? 'Arkeolog · Göbeklitepe' : currentScene === 'courtyard'
               ? 'Yürünebilir Kampüs Avlusu'
               : currentScene === 'classroom'
                 ? 'İngilizce Sınıfı'
@@ -242,7 +243,7 @@ export function WalkableControlsOverlay({
           )}
 
           {/* Ay Görevi Sahnesindeyken Gözlüğü Çıkar Düğmesi */}
-          {(currentScene === 'discovery_moon' || currentScene === 'discovery_doctor' || currentScene === 'discovery_vet' || currentScene === 'discovery_pilot' || currentScene === 'discovery_firefighter' || currentScene === 'discovery_traffic_officer') && onExitClassroom && (
+          {(currentScene === 'discovery_moon' || currentScene === 'discovery_doctor' || currentScene === 'discovery_vet' || currentScene === 'discovery_pilot' || currentScene === 'discovery_firefighter' || currentScene === 'discovery_traffic_officer' || currentScene === 'discovery_archaeologist') && onExitClassroom && (
             <button
               type="button"
               onClick={onExitClassroom}
@@ -382,7 +383,7 @@ export function WalkableControlsOverlay({
       {/* Ulaşılamayan nokta veya etkileşim bildirimi */}
       <div className={isProductionScene && currentScene !== 'production_center'
         ? 'absolute bottom-3 right-3 flex max-w-[calc(100%_-_10rem)] flex-col items-end gap-2 sm:bottom-16 sm:max-w-xs [@media(orientation:landscape)_and_(max-height:360px)]:bottom-[4.5rem]'
-        : currentScene === 'discovery_classroom' || currentScene === 'discovery_doctor' || currentScene === 'discovery_vet' || currentScene === 'discovery_pilot' || currentScene === 'discovery_architect' || currentScene === 'discovery_firefighter'
+        : currentScene === 'discovery_classroom' || currentScene === 'discovery_doctor' || currentScene === 'discovery_vet' || currentScene === 'discovery_pilot' || currentScene === 'discovery_architect' || currentScene === 'discovery_firefighter' || currentScene === 'discovery_archaeologist'
         ? 'absolute inset-x-3 bottom-[24dvh] flex flex-col items-center gap-2'
         : 'flex flex-col items-center gap-2'}>
         {unreachableMessage && (

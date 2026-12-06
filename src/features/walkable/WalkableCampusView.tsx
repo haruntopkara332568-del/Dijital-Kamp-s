@@ -80,6 +80,20 @@ import { preloadArchitectAssets } from './engine/architectPavilionRenderer';
 import { FIREFIGHTER_STATION } from '@/src/data/firefighterStationContent';
 import { TRAFFIC_OFFICER } from '@/src/data/trafficOfficerContent';
 import {
+  GOBEKLI_COORDS,
+  GOBEKLI_EXCAVATION_CONFIG,
+  GOBEKLI_OBSTACLES,
+  GOBEKLI_SCENE,
+  GOBEKLI_UI_TEXT,
+  GOBEKLI_WALKABLE_MASK,
+} from '@/src/data/gobeklitepeConfig';
+import {
+  preloadGobeklitepeAssets,
+  renderGobeklitepeActors,
+  renderGobeklitepeBackground,
+} from './engine/gobeklitepeSceneRenderer';
+import { useGobeklitepeDiscovery } from './useGobeklitepeDiscovery';
+import {
   FIREFIGHTER_STATION_OBSTACLES,
   preloadFirefighterStation,
   renderFirefighterStationActors,
@@ -166,6 +180,7 @@ function preloadTrafficOfficer() {
   void loadTrafficOfficer().then((module) => module.preloadTrafficOfficer()).catch(() => {});
 }
 const ArchitectExperienceView = lazy(() => import('./components/ArchitectExperienceView').then((module) => ({ default: module.ArchitectExperienceView })));
+const GobeklitepeOverlay = lazy(() => import('./components/GobeklitepeOverlay').then((module) => ({ default: module.GobeklitepeOverlay })));
 const VeterinaryClinicOverlay = lazy(() => import('./components/VeterinaryClinicOverlay').then((module) => ({ default: module.VeterinaryClinicOverlay })));
 const loadDoctorVisitOverlay = () => import('./components/DoctorVisitOverlay');
 const DoctorVisitOverlay = lazy(() => loadDoctorVisitOverlay().then((module) => ({ default: module.DoctorVisitOverlay })));
@@ -247,6 +262,7 @@ export interface WalkableCampusViewProps {
     | 'discovery_architect'
     | 'discovery_firefighter'
     | 'discovery_traffic_officer'
+    | 'discovery_archaeologist'
     | 'observatory_classroom'
     | 'sultanhani_square'
     | 'sultanhani_inner'
@@ -542,6 +558,41 @@ function WalkableCampusScene({
     doctorSpeechEnabled,
   );
   const { begin: beginFirefighterVisit, cancel: cancelFirefighterVoice, listen: listenFirefighter } = firefighterVisit;
+  const gobekliDiscovery = useGobeklitepeDiscovery(
+    currentScene === 'discovery_archaeologist' && !isTeleporting && !campus?.isProfileModalOpen,
+    campus?.activeProfile?.id ?? null,
+    doctorSpeechEnabled,
+  );
+  const {
+    reset: resetGobekliDiscovery,
+    cancelSpeech: cancelGobekliSpeech,
+    openFoxCloseUp: openGobekliFoxCloseUp,
+    beginWalkToPit: beginGobekliWalkToPit,
+    arriveAtPit: arriveGobekliAtPit,
+    getRenderState: getGobekliRenderState,
+  } = gobekliDiscovery;
+  const handleStartGobekliExcavation = useCallback(() => {
+    beginGobekliWalkToPit();
+    setActiveZone(null);
+    const engine = engineRef.current;
+    if (engine) {
+      engine.startScriptedWalk(GOBEKLI_COORDS.studentPitEdge, 'left', arriveGobekliAtPit);
+    } else {
+      arriveGobekliAtPit();
+    }
+  }, [arriveGobekliAtPit, beginGobekliWalkToPit]);
+  const clientToGobekliWorld = useCallback(
+    (clientX: number, clientY: number) => engineRef.current?.clientToWorld(clientX, clientY) ?? null,
+    [],
+  );
+  const getGobekliBrushRadiusWorld = useCallback(
+    () => GOBEKLI_EXCAVATION_CONFIG.brushRadiusPx / Math.max(0.5, engineRef.current?.zoom ?? 1),
+    [],
+  );
+  const gobekliPhaseRef = useRef(gobekliDiscovery.phase);
+  useEffect(() => {
+    gobekliPhaseRef.current = gobekliDiscovery.phase;
+  }, [gobekliDiscovery.phase]);
   const [teleportMessage, setTeleportMessage] = useState("Sultanhanı Kervansarayı Meydanı'na Işınlanıyorsun... 🏛️✨");
 
   // Sultanhanı Dış Meydan ve İç Mekân karşılaşma durum makineleri
@@ -1485,10 +1536,14 @@ function WalkableCampusScene({
     if (target === 'discovery_architect') preloadArchitectAssets();
     if (target === 'discovery_firefighter') preloadFirefighterStation();
     if (target === 'discovery_traffic_officer') preloadTrafficOfficer();
+    if (target === 'discovery_archaeologist') {
+      preloadGobeklitepeAssets(characterIdRef.current ?? campusRef.current?.activeProfile?.characterId);
+    }
     if (!entering) {
       cancelDoctorSpeech();
       cancelVetVoice();
       cancelFirefighterVoice();
+      cancelGobekliSpeech();
       stopSpeaking();
       if (pilotBoardTimer.current !== null) {
         window.clearTimeout(pilotBoardTimer.current);
@@ -1511,15 +1566,19 @@ function WalkableCampusScene({
               ? 'Köşk tasarım alanına gidiyorsun…'
               : target === 'discovery_firefighter'
                 ? FIREFIGHTER_STATION.transitionMessage
-                : target === 'discovery_traffic_officer' ? TRAFFIC_OFFICER.goToStreet
-                  : 'Gözlüğünü çıkarıp sınıfa dönüyorsun…',
+                : target === 'discovery_traffic_officer'
+                  ? TRAFFIC_OFFICER.goToStreet
+                  : target === 'discovery_archaeologist'
+                    ? GOBEKLI_SCENE.transitionMessage
+                    : 'Gözlüğünü çıkarıp sınıfa dönüyorsun…',
     );
     setVrState(target === 'discovery_doctor' ? 'DOCTOR_VISIT'
       : target === 'discovery_vet' ? 'VETERINARY_VISIT'
         : target === 'discovery_pilot' ? 'PILOT_VISIT'
           : target === 'discovery_architect' ? 'ARCHITECT_VISIT'
             : target === 'discovery_firefighter' ? 'FIREFIGHTER_VISIT'
-              : target === 'discovery_traffic_officer' ? 'TRAFFIC_OFFICER_VISIT' : 'CLASS_RETURN');
+              : target === 'discovery_traffic_officer' ? 'TRAFFIC_OFFICER_VISIT'
+                : target === 'discovery_archaeologist' ? 'ARCHAEOLOGIST_VISIT' : 'CLASS_RETURN');
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (target === 'discovery_vet') vetReducedMotionRef.current = Boolean(reducedMotion);
     if (target === 'discovery_pilot') pilotReducedMotion.current = Boolean(reducedMotion);
@@ -1534,6 +1593,7 @@ function WalkableCampusScene({
         beginPilot(profile?.id ?? null, profile?.selectedGrade ?? 3);
       }
       if (target === 'discovery_firefighter') beginFirefighterVisit();
+      if (target === 'discovery_archaeologist') resetGobekliDiscovery();
       if (target === 'discovery_architect') {
         setArchitectSessionKey((k) => k + 1);
       }
@@ -1543,9 +1603,22 @@ function WalkableCampusScene({
       setIsTeleporting(false);
       vrTransitionLockRef.current = false;
     }, reducedMotion ? 140 : DISCOVERY_VR_CONFIG.fadeTransitionMs);
-  }, [beginDoctorVisit, beginFirefighterVisit, beginPilot, beginVetVisit, cancelDoctorSpeech, cancelFirefighterVoice, cancelVetVoice, prepareVetVoice]);
+  }, [beginDoctorVisit, beginFirefighterVisit, beginPilot, beginVetVisit, cancelDoctorSpeech, cancelFirefighterVoice, cancelGobekliSpeech, cancelVetVoice, prepareVetVoice, resetGobekliDiscovery]);
 
   const handleExitClinic = useCallback(() => transitionClinicVisit('discovery_classroom'), [transitionClinicVisit]);
+
+  const handleReplayGobeklitepe = useCallback(() => {
+    resetGobekliDiscovery();
+    setActiveZone(null);
+    if (engineRef.current) {
+      engineRef.current.cancelScriptedWalk();
+      engineRef.current.setCameraFocus(null, 0);
+      engineRef.current.stopMoving();
+      engineRef.current.setPosition(GOBEKLI_COORDS.arrivalRing);
+      engineRef.current.player.direction = 'down';
+      engineRef.current.setInputDisabled(true);
+    }
+  }, [resetGobekliDiscovery]);
 
   const handleDoctorPickup = useCallback(() => {
     const engine = engineRef.current;
@@ -1608,13 +1681,18 @@ function WalkableCampusScene({
       transitionClinicVisit(career.sceneId);
       return;
     }
-    if (career?.sceneId !== 'discovery_moon') return;
+    if (career?.sceneId !== 'discovery_moon' && career?.sceneId !== 'discovery_archaeologist') return;
     engineRef.current?.stopMoving();
     setVrState('CAREER_SELECT');
     setIsCareerModalOpen(true);
   }, [transitionClinicVisit]);
 
   const handleSelectCareer = useCallback((career: CareerDefinition) => {
+    if (career.sceneId === 'discovery_archaeologist') {
+      setIsCareerModalOpen(false);
+      transitionClinicVisit('discovery_archaeologist');
+      return;
+    }
     if (career.sceneId !== 'discovery_moon' || vrTransitionLockRef.current) return;
     vrTransitionLockRef.current = true;
     void preloadMoonAssets();
@@ -1631,7 +1709,7 @@ function WalkableCampusScene({
       setIsTeleporting(false);
       vrTransitionLockRef.current = false;
     }, DISCOVERY_VR_CONFIG.fadeTransitionMs);
-  }, []);
+  }, [transitionClinicVisit]);
 
   const handleRemoveGlasses = useCallback(() => {
     if (vrTransitionLockRef.current) return;
@@ -2018,6 +2096,46 @@ function WalkableCampusScene({
             ...FIREFIGHTER_STATION.leaderTalkZone,
             interactionKey: 'e' as const, buttonLabel: 'Yeniden dinle [E]', action: listenFirefighter,
           }],
+        };
+      }
+      if (scene === 'discovery_archaeologist') {
+        const zones: InteractiveZone[] = [
+          {
+            id: 'gobeklitepe-fox-stop',
+            name: GOBEKLI_UI_TEXT.foxCloseUpTitle,
+            prompt: GOBEKLI_UI_TEXT.foxZonePrompt,
+            x: GOBEKLI_COORDS.foxStop.x,
+            y: GOBEKLI_COORDS.foxStop.y,
+            radius: GOBEKLI_COORDS.foxStop.radius,
+            exitRadius: GOBEKLI_COORDS.foxStop.exitRadius,
+            interactionKey: 'e' as const,
+            buttonLabel: GOBEKLI_UI_TEXT.foxZonePrompt + ' [E]',
+            action: openGobekliFoxCloseUp,
+          },
+        ];
+        if (gobekliPhaseRef.current === 'WALK_TO_TABLE') {
+          zones.push({
+            id: 'gobeklitepe-table-stop',
+            name: 'Çalışma Masası',
+            prompt: GOBEKLI_UI_TEXT.tableZonePrompt,
+            x: GOBEKLI_COORDS.tableStop.x,
+            y: GOBEKLI_COORDS.tableStop.y,
+            radius: GOBEKLI_COORDS.tableStop.radius,
+            exitRadius: GOBEKLI_COORDS.tableStop.exitRadius,
+            interactionKey: 'e' as const,
+            buttonLabel: GOBEKLI_UI_TEXT.tableZoneButtonLabel,
+            action: handleStartGobekliExcavation,
+          });
+        }
+        return {
+          width: GOBEKLI_SCENE.width,
+          height: GOBEKLI_SCENE.height,
+          playerSpawn: GOBEKLI_COORDS.arrivalRing,
+          obstacles: GOBEKLI_OBSTACLES,
+          walkableMask: GOBEKLI_WALKABLE_MASK,
+          pathClearance: 10,
+          ignoreInteractionKeyRepeat: true,
+          interactiveZones: zones,
         };
       }
       if (scene === 'discovery_architect') {
@@ -2653,6 +2771,8 @@ function WalkableCampusScene({
       handleReturnToProductionHall,
       handleExitClinic,
       handleDoctorPickup,
+      handleStartGobekliExcavation,
+      openGobekliFoxCloseUp,
       readDoctorVisit,
       listenFirefighter,
       handleEnterObservatoryClassroom,
@@ -2752,7 +2872,9 @@ function WalkableCampusScene({
                         ? { x: 480, y: 520 }
                         : currentScene === 'discovery_firefighter'
                           ? FIREFIGHTER_STATION.spawn
-                          : currentScene === 'classroom'
+                          : currentScene === 'discovery_archaeologist'
+                            ? GOBEKLI_COORDS.arrivalRing
+                            : currentScene === 'classroom'
                         ? lastClassroomPosRef.current
                         : lastCourtyardPosRef.current;
 
@@ -2937,6 +3059,8 @@ function WalkableCampusScene({
             ctx.fillRect(0, 0, config.width, config.height);
           } else if (currentScene === 'discovery_firefighter') {
             renderFirefighterStationBackground(ctx);
+          } else if (currentScene === 'discovery_archaeologist') {
+            renderGobeklitepeBackground(ctx, getGobekliRenderState(), prefersReducedMotionRef.current);
           } else if (currentScene === 'discovery_vet') {
             renderVeterinaryClinicBackground(ctx);
           } else if (currentScene === 'discovery_doctor') {
@@ -3013,6 +3137,8 @@ function WalkableCampusScene({
             // Parça 1 kendi tek requestAnimationFrame döngüsüyle ArchitectExperienceView içinde çizilir
           } else if (currentScene === 'discovery_firefighter') {
             renderFirefighterStationActors(ctx, player, prefersReducedMotionRef.current);
+          } else if (currentScene === 'discovery_archaeologist') {
+            renderGobeklitepeActors(ctx, player, getGobekliRenderState(), prefersReducedMotionRef.current);
           } else if (currentScene === 'discovery_vet') {
             renderVeterinaryClinicEntities(
               ctx, player, npc, readVetScene(), vetBubbleRef.current, vetCareLayerRef.current,
@@ -3106,7 +3232,7 @@ function WalkableCampusScene({
           }
         },
         onNpcProximityChange: ({ inRange, screenPos, studentScreenPos }) => {
-          if (currentScene === 'discovery_vet' || currentScene === 'discovery_pilot' || currentScene === 'discovery_architect' || currentScene === 'discovery_firefighter') return;
+          if (currentScene === 'discovery_vet' || currentScene === 'discovery_pilot' || currentScene === 'discovery_architect' || currentScene === 'discovery_firefighter' || currentScene === 'discovery_archaeologist') return;
           setNpcAnchorPos(screenPos);
           if (studentScreenPos) {
             setStudentAnchorPos(studentScreenPos);
@@ -3197,6 +3323,8 @@ function WalkableCampusScene({
             ctx.fillRect(0, 0, config.width, config.height);
           } else if (currentScene === 'discovery_firefighter') {
             renderFirefighterStationBackground(ctx);
+          } else if (currentScene === 'discovery_archaeologist') {
+            renderGobeklitepeBackground(ctx, getGobekliRenderState(), prefersReducedMotionRef.current);
           } else if (currentScene === 'discovery_vet') {
             renderVeterinaryClinicBackground(ctx);
           } else if (currentScene === 'discovery_doctor') {
@@ -3243,6 +3371,12 @@ function WalkableCampusScene({
         engine.setInputDisabled(true);
         setPressScreenOpen(true);
       });
+    }
+    if (currentScene === 'discovery_archaeologist') {
+      engine.player.speed = 210;
+      if (gobekliPhaseRef.current !== 'WALK_TO_FOX' && gobekliPhaseRef.current !== 'WALK_TO_TABLE') {
+        engine.setInputDisabled(true);
+      }
     }
     engine.start();
     if (
@@ -3377,6 +3511,7 @@ function WalkableCampusScene({
     dispatchFlowEvent,
     dispatchInnerFlowEvent,
     getSceneConfig,
+    getGobekliRenderState,
     getStudentVoiceMeta,
     liftRoom,
     openExchangeChoice,
@@ -3435,6 +3570,27 @@ function WalkableCampusScene({
     engineRef.current?.setInputDisabled(true);
     engineRef.current?.pause();
   }, [currentScene]);
+
+  // Arkeolog (Göbeklitepe): yürüyüş kilidi, duraklar ve sahne içi kazı kamera yakınlaşması
+  useEffect(() => {
+    if (currentScene !== 'discovery_archaeologist') return;
+    const engine = engineRef.current;
+    if (!engine) return;
+    const locked = !gobekliDiscovery.isWalkAllowed || isTeleporting || Boolean(campus?.isProfileModalOpen);
+    engine.setInputDisabled(locked);
+    if (locked) {
+      engine.updateInteractiveZones([]);
+    } else {
+      const cfg = getSceneConfig('discovery_archaeologist');
+      engine.updateInteractiveZones(cfg.interactiveZones);
+    }
+    if (gobekliDiscovery.phase === 'EXCAVATING') {
+      const { x, y, zoomMultiplier, durationMs } = GOBEKLI_EXCAVATION_CONFIG.cameraFocus;
+      engine.setCameraFocus({ x, y, zoomMultiplier }, durationMs);
+    } else if (gobekliDiscovery.phase === 'RECORD_FIND' || gobekliDiscovery.phase === 'INTRO') {
+      engine.setCameraFocus(null, GOBEKLI_EXCAVATION_CONFIG.cameraFocus.durationMs);
+    }
+  }, [campus?.isProfileModalOpen, currentScene, getSceneConfig, gobekliDiscovery.isWalkAllowed, gobekliDiscovery.phase, isTeleporting]);
 
   // Modallar açıldığında motoru duraklat
   useEffect(() => {
@@ -3506,7 +3662,8 @@ function WalkableCampusScene({
     (currentScene === 'discovery_vet' && isVetVisitLocked) ||
     currentScene === 'discovery_pilot' ||
     currentScene === 'discovery_traffic_officer' ||
-    currentScene === 'discovery_architect';
+    currentScene === 'discovery_architect' ||
+    (currentScene === 'discovery_archaeologist' && !gobekliDiscovery.isWalkAllowed);
 
   const activeBubbleAnchor =
     activeBubble?.speaker === 'student' ? studentAnchorPos : npcAnchorPos;
@@ -3567,7 +3724,8 @@ function WalkableCampusScene({
           currentScene === 'discovery_pilot' ||
           currentScene === 'discovery_architect' ||
           currentScene === 'discovery_firefighter' ||
-          currentScene === 'discovery_traffic_officer'
+          currentScene === 'discovery_traffic_officer' ||
+          currentScene === 'discovery_archaeologist'
             ? handleExitClinic
             : currentScene === 'discovery_moon'
               ? handleRemoveGlasses
@@ -3704,6 +3862,18 @@ function WalkableCampusScene({
       ))}
 
       {currentScene === 'discovery_firefighter' && <FirefighterVisitOverlay visit={firefighterVisit} />}
+
+      {currentScene === 'discovery_archaeologist' && (
+        <Suspense fallback={<p role="status" className="absolute inset-0 grid place-items-center text-white">{GOBEKLI_SCENE.loadingLabel}</p>}>
+          <GobeklitepeOverlay
+            discovery={gobekliDiscovery}
+            clientToWorld={clientToGobekliWorld}
+            getBrushRadiusWorld={getGobekliBrushRadiusWorld}
+            onReplay={handleReplayGobeklitepe}
+            onReturnCampus={handleExitClinic}
+          />
+        </Suspense>
+      )}
 
       {currentScene === 'discovery_traffic_officer' && (
         <Suspense fallback={<p role="status" className="absolute inset-0 grid place-items-center">{TRAFFIC_OFFICER.loading}</p>}>
