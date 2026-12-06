@@ -17,8 +17,31 @@
  */
 
 import { DISCOVERY_VR_CONFIG, type DiscoveryVrState } from '@/src/data/discoveryCareerConfig';
-import { getMoonSurfacePhotoAsset, getAstronautRealAsset, getTurkeyFlagAsset } from './assetLoader';
+import {
+  getMoonSurfacePhotoAsset,
+  getTurkeyFlagAsset,
+  getMoonLanderClosedAsset,
+  getMoonLanderHatchOpenAsset,
+  getMoonLanderLadderExtendedAsset,
+  getMoonAstronautIdleAsset,
+  getMoonAstronautWalkRightAsset,
+  getMoonAstronautWalkLeftAsset,
+} from './assetLoader';
 import type { PlayerCharacter, SceneObstacle } from '../types';
+
+/** Yeni 3B iniş aracı görseli ekrandaki yüksekliği (190–200 px) ve ölçülen oranları */
+const LANDER_SPRITE_DRAW_H = 196;
+const LANDER_FEET_Y_RATIO = 0.945;
+const LANDER_ENGINE_X_RATIO = 0.495;
+const LANDER_ENGINE_Y_RATIO = 0.815;
+const LANDER_HATCH_CROSSFADE_RATIO = 180 / DISCOVERY_VR_CONFIG.landingTimeline.hatchOpenDurationMs;
+
+/** Yeni 3B astronot tuvali (200×240, görünür boy 222 px, ayak tabanı y=234) -> ekranda ~72 px görünür boy */
+const ASTRO_SPRITE_CANVAS_H = 78;
+const ASTRO_SPRITE_FOOT_RATIO = 234 / 240;
+
+/** Yalnızca dikey hareketlerde son yatay yönü korur */
+let lastMoonHorizontalDir: 'right' | 'left' = 'right';
 
 export const MOON_SCENE = {
   width: DISCOVERY_VR_CONFIG.part3Mission.worldWidth,   // 1340
@@ -523,8 +546,31 @@ export function drawTouchdownDust(
   ctx.restore();
 }
 
+function drawThrusterFlame(
+  ctx: CanvasRenderingContext2D,
+  nozzleX: number,
+  nozzleY: number,
+  flameAlpha: number,
+) {
+  ctx.save();
+  const flameGrad = ctx.createRadialGradient(nozzleX, nozzleY, 4, nozzleX, nozzleY + 35, 45);
+  flameGrad.addColorStop(0, `rgba(255, 230, 150, ${flameAlpha})`);
+  flameGrad.addColorStop(0.4, `rgba(255, 120, 40, ${flameAlpha * 0.7})`);
+  flameGrad.addColorStop(1, 'rgba(255, 80, 0, 0)');
+  ctx.fillStyle = flameGrad;
+  ctx.beginPath();
+  ctx.moveTo(nozzleX - 16, nozzleY);
+  ctx.lineTo(nozzleX, nozzleY + 45 + Math.sin(Date.now() * 0.04) * 8);
+  ctx.lineTo(nozzleX + 16, nozzleY);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
 /**
  * İniş Aracı (Lander) Çizimi
+ * Yeni 3B WebP katmanları (kapalı / kapak açık ışıklı / merdiven uzatılmış) yüklüyse onları kullanır;
+ * görsel henüz yüklenmediyse eski prosedürel Canvas çizimi yedek olarak devrede kalır.
  */
 export function drawMoonLander(
   ctx: CanvasRenderingContext2D,
@@ -538,26 +584,65 @@ export function drawMoonLander(
   ctx.save();
   ctx.translate(x, y);
 
+  const closedImg = getMoonLanderClosedAsset();
+  const hatchImg = getMoonLanderHatchOpenAsset();
+  const ladderImg = getMoonLanderLadderExtendedAsset();
+  const hasClosedSprite = Boolean(closedImg && closedImg.complete && closedImg.naturalWidth > 0);
+
+  if (hasClosedSprite && closedImg) {
+    const drawH = LANDER_SPRITE_DRAW_H;
+    const drawW = Math.round(drawH * (closedImg.naturalWidth / closedImg.naturalHeight));
+    const feetOffsetY = DISCOVERY_VR_CONFIG.lander.shadowBaseY - DISCOVERY_VR_CONFIG.lander.targetY; // 185
+    const imgX = Math.round(w * 0.48 - drawW / 2);
+    const imgY = Math.round(feetOffsetY - drawH * LANDER_FEET_Y_RATIO);
+
+    // 1. İtki alevi yalnızca alçalma aşamasında, orta motor çanının altında (gövdenin arkasında)
+    if (calc.thrusterFlameAlpha > 0.05) {
+      drawThrusterFlame(
+        ctx,
+        imgX + drawW * LANDER_ENGINE_X_RATIO,
+        imgY + drawH * LANDER_ENGINE_Y_RATIO,
+        calc.thrusterFlameAlpha,
+      );
+    }
+
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+
+    // 2. Üç aşamalı katman seçimi
+    if (calc.stage === 'ladder' || calc.stage === 'landed') {
+      const finalImg =
+        ladderImg && ladderImg.complete && ladderImg.naturalWidth > 0
+          ? ladderImg
+          : hatchImg && hatchImg.complete && hatchImg.naturalWidth > 0
+            ? hatchImg
+            : closedImg;
+      ctx.drawImage(finalImg, imgX, imgY, drawW, drawH);
+    } else if (calc.stage === 'hatch') {
+      // Kapalı görselden "kapak açık, ışıklı" görsele ~180 ms yumuşak çapraz geçiş
+      ctx.drawImage(closedImg, imgX, imgY, drawW, drawH);
+      if (hatchImg && hatchImg.complete && hatchImg.naturalWidth > 0) {
+        const blend = Math.min(1, calc.hatchProgress / LANDER_HATCH_CROSSFADE_RATIO);
+        if (blend > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = blend;
+          ctx.drawImage(hatchImg, imgX, imgY, drawW, drawH);
+          ctx.restore();
+        }
+      }
+    } else {
+      // Alçalma ve yere temas: kapak kapalı, merdiven katlı görsel
+      ctx.drawImage(closedImg, imgX, imgY, drawW, drawH);
+    }
+
+    ctx.restore();
+    return;
+  }
+
+  // Yedek prosedürel Canvas çizimi (görsel yüklenene kadar veya test ortamında)
   // 1. Motor Alevi / İtiş Parıltısı (Yalnızca alçalma aşamasında yanar)
   if (calc.thrusterFlameAlpha > 0.05) {
-    const flameAlpha = calc.thrusterFlameAlpha;
-    const nozzleX = w * 0.48;
-    const nozzleY = h * 0.88;
-
-    ctx.save();
-    // Dış alev ışıması
-    const flameGrad = ctx.createRadialGradient(nozzleX, nozzleY, 4, nozzleX, nozzleY + 35, 45);
-    flameGrad.addColorStop(0, `rgba(255, 230, 150, ${flameAlpha})`);
-    flameGrad.addColorStop(0.4, `rgba(255, 120, 40, ${flameAlpha * 0.7})`);
-    flameGrad.addColorStop(1, 'rgba(255, 80, 0, 0)');
-    ctx.fillStyle = flameGrad;
-    ctx.beginPath();
-    ctx.moveTo(nozzleX - 16, nozzleY);
-    ctx.lineTo(nozzleX, nozzleY + 45 + Math.sin(Date.now() * 0.04) * 8);
-    ctx.lineTo(nozzleX + 16, nozzleY);
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
+    drawThrusterFlame(ctx, w * 0.48, h * 0.88, calc.thrusterFlameAlpha);
   }
 
   // 2. İniş Ayakları ve Destek Kirişleri (Descent Stage Legs)
@@ -788,16 +873,32 @@ export function drawMoonLander(
   ctx.restore();
 }
 
+/** Yeni 3B astronot görselini aynı ölçek ve ayak taban çizgisiyle çizer */
+function drawAstronautSpriteImage(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement,
+  anchorCenterX: number,
+  footY: number,
+) {
+  const drawH = ASTRO_SPRITE_CANVAS_H;
+  const drawW = Math.round(drawH * (img.naturalWidth / img.naturalHeight));
+  const drawX = Math.round(anchorCenterX - drawW / 2);
+  const drawY = Math.round(footY - drawH * ASTRO_SPRITE_FOOT_RATIO);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, drawX, drawY, drawW, drawH);
+}
+
 /**
  * Astronot Karakteri Çizimi
- * Kural: Öğrenci karakteriyle AYNI ölçek (53×67 px), AYNI çapa noktası (ayak taban merkezi).
- * Cinsiyetsiz, miğferli, beyaz tulumlu astronot.
+ * Yeni 3B WebP görseli yüklüyse onu çizer; yüklenmediyse prosedürel yedek çizime düşer.
  */
 export function drawAstronautCharacter(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
   pose: 'climbing_ladder' | 'ground_idle',
+  walkOutFrame?: number,
 ) {
   const w = DISCOVERY_VR_CONFIG.astronautLanding.width;  // 53
   const h = DISCOVERY_VR_CONFIG.astronautLanding.height; // 67
@@ -805,8 +906,12 @@ export function drawAstronautCharacter(
   ctx.save();
   ctx.translate(x, y);
 
-  // Fotoğrafik gerçek astronot görseli yüklendiyse öncelikli olarak onu çiz
-  const astroImg = getAstronautRealAsset();
+  // Yeni 3B astronot görselleri yüklendiyse öncelikli olarak onları çiz
+  const astroImg =
+    typeof walkOutFrame === 'number'
+      ? getMoonAstronautWalkRightAsset(walkOutFrame) ?? getMoonAstronautIdleAsset()
+      : getMoonAstronautIdleAsset();
+
   if (astroImg && astroImg.complete && astroImg.naturalWidth > 0) {
     if (pose === 'ground_idle') {
       ctx.fillStyle = 'rgba(20, 24, 32, 0.65)';
@@ -814,19 +919,16 @@ export function drawAstronautCharacter(
       ctx.ellipse(w * 0.5, h - 2, 22, 6, 0, 0, Math.PI * 2);
       ctx.fill();
     }
-    const drawH = 72; // Anten dahil toplam ölçek yüksekliği
-    const drawW = Math.round(drawH * (astroImg.naturalWidth / astroImg.naturalHeight));
-    const drawX = Math.round(w / 2 - drawW / 2);
-    const drawY = h - drawH + 2;
 
-    if (pose === 'climbing_ladder') {
+    if (pose === 'climbing_ladder' && typeof walkOutFrame !== 'number') {
+      // Merdiven karesi ayrılamadığı için astronaut-idle hafif eğimle (-0.06 rad) merdiven önünde indirilir
       ctx.save();
       ctx.translate(w / 2, h / 2);
       ctx.rotate(-0.06);
-      ctx.drawImage(astroImg, -drawW / 2, drawY - h / 2, drawW, drawH);
+      drawAstronautSpriteImage(ctx, astroImg, 0, h / 2 - 2);
       ctx.restore();
     } else {
-      ctx.drawImage(astroImg, drawX, drawY, drawW, drawH);
+      drawAstronautSpriteImage(ctx, astroImg, w / 2, h - 2);
     }
 
     ctx.restore();
@@ -988,6 +1090,11 @@ export function renderDiscoveryMoonEntities(
 ) {
   const calc = calculateMoonLandingState(elapsedMs, isSkipped, isReducedMotion);
   const lander = DISCOVERY_VR_CONFIG.lander;
+  const astro = DISCOVERY_VR_CONFIG.astronautLanding;
+
+  if (calc.stage === 'descent') {
+    lastMoonHorizontalDir = 'right';
+  }
 
   // 1. Aracın zemindeki gölgesi
   drawMoonLanderShadow(ctx, calc.altitudeFactor);
@@ -995,12 +1102,35 @@ export function renderDiscoveryMoonEntities(
   // 2. Temas anında toz bulutu
   drawTouchdownDust(ctx, calc.dustProgress);
 
-  // 3. İniş Aracı Gövdesi
+  // 3. İniş Aracı Gövdesi (3B görsel katmanları veya yedek çizim)
   drawMoonLander(ctx, lander.targetX, calc.currentLanderY, calc);
 
-  // 4. Astronot (Merdivenden inerken veya zemine bastığında)
+  // 4. Astronot (merdiven ve gövdenin ÖNÜNDE çizilir)
   if (calc.astronautVisible) {
-    drawAstronautCharacter(ctx, calc.astronautPos.x, calc.astronautPos.y, calc.astronautPose);
+    if (calc.stage === 'hatch') {
+      // Kapak açıldıktan sonra sol kapı boşluğundan belirip merdiven üstüne yürür
+      const walkT = Math.max(0, Math.min(1, (calc.hatchProgress - 0.4) / 0.6));
+      const drawX = astro.hatchExit.x + (astro.ladderTop.x - astro.hatchExit.x) * walkT;
+      const drawY = astro.hatchExit.y + (astro.ladderTop.y - astro.hatchExit.y) * walkT;
+      const fadeAlpha = Math.min(1, walkT / 0.25);
+      const walkOutFrame = Math.floor(walkT * 4) % 4;
+      ctx.save();
+      ctx.globalAlpha = fadeAlpha;
+      drawAstronautCharacter(ctx, drawX, drawY, 'climbing_ladder', walkOutFrame);
+      ctx.restore();
+    } else {
+      // Merdivenden iniş (hafif basamak ritmiyle) veya zeminde idle duruş
+      const stepBob =
+        calc.stage === 'ladder' && calc.astronautPose === 'climbing_ladder'
+          ? Math.abs(Math.sin(elapsedMs * 0.015)) * -1.8
+          : 0;
+      drawAstronautCharacter(
+        ctx,
+        calc.astronautPos.x,
+        calc.astronautPos.y + stepBob,
+        calc.astronautPose,
+      );
+    }
   }
 
   return calc;
@@ -1180,48 +1310,67 @@ export function drawAstronautPlayer(
   const h = DISCOVERY_VR_CONFIG.astronautLanding.height; // 67
   const isWalking = state === 'walk';
 
+  // Yatay hareketlerde son yönü güncelle; dikey hareketlerde son yatay yönü koru
+  if (direction === 'left') {
+    lastMoonHorizontalDir = 'left';
+  } else if (direction === 'right') {
+    lastMoonHorizontalDir = 'right';
+  }
+
+  const facingLeft = lastMoonHorizontalDir === 'left';
+
   ctx.save();
   ctx.translate(x, y);
 
-  // 1. Zemin gölgesi (hafif yayvan ay regoliti temas gölgesi)
+  // 1. Zemin gölgesi (ayak tabanıyla tam hizalı)
   ctx.fillStyle = 'rgba(15, 20, 28, 0.62)';
   ctx.beginPath();
   const shadowRadiusX = isCollectingSample ? 24 : 20;
   const shadowRadiusY = isCollectingSample ? 7.5 : 6;
-  ctx.ellipse(w * 0.5 + (direction === 'left' ? -3 : 3), h - 2, shadowRadiusX, shadowRadiusY, 0.1, 0, Math.PI * 2);
+  ctx.ellipse(w * 0.5 + (facingLeft ? -2 : 2), h - 2, shadowRadiusX, shadowRadiusY, 0.1, 0, Math.PI * 2);
   ctx.fill();
 
-  // 2. Yürüme adımı yaylanması (hafif ay yerçekimi salınımı: aşırı sekme yok)
+  // Yeni 3B astronot görselleri (idle + 4 sağa / 4 sola yürüme karesi, yatay aynalama YOK)
+  const walkCycleIndex = Math.floor(walkFrame * 1.35) % 4; // ~8.8 kare/sn, hıza orantılı
+  const idleImg = getMoonAstronautIdleAsset();
+  const activeSprite = isWalking
+    ? (facingLeft
+        ? getMoonAstronautWalkLeftAsset(walkCycleIndex)
+        : getMoonAstronautWalkRightAsset(walkCycleIndex)) ?? idleImg
+    : idleImg;
+
+  if (activeSprite && activeSprite.complete && activeSprite.naturalWidth > 0) {
+    // Yürürken hafif ay yerçekimi adımı (kayma olmadan doğal basış)
+    const bobY = isWalking ? Math.abs(Math.sin(walkFrame * 1.35 * Math.PI * 0.5)) * -2.2 : 0;
+    ctx.translate(w / 2, h / 2 + bobY);
+
+    // Örnek alma eğilmesi (kayaya doğru eğilme)
+    if (isCollectingSample) {
+      ctx.translate(0, 7);
+      ctx.rotate(facingLeft ? -0.26 : 0.26);
+    }
+
+    drawAstronautSpriteImage(ctx, activeSprite, 0, h / 2 - 2);
+    ctx.restore();
+    return;
+  }
+
+  // Yedek prosedürel tulum çizimi (görseller yüklenene kadar veya test ortamında)
   const bobY = isWalking ? Math.abs(Math.sin(walkFrame * Math.PI)) * -3.2 : 0;
   const swayAngle = isWalking ? Math.sin(walkFrame * Math.PI) * 0.04 : 0;
 
   ctx.translate(w / 2, h / 2 + bobY);
   ctx.rotate(swayAngle);
 
-  // 3. Eğilme / Örnek Alma Animasyonu (Diz çöküp kayaya uzanma açısı)
   if (isCollectingSample) {
     ctx.translate(0, 8);
     ctx.rotate(direction === 'left' ? 0.32 : -0.32);
   }
 
-  // Yön çevirme: Sola hareket ederken yatay çevirme (flip)
   if (direction === 'left') {
     ctx.scale(-1, 1);
   }
 
-  // Fotoğrafik gerçek astronot görseli yüklendiyse öncelikli olarak onu çiz
-  const astroImg = getAstronautRealAsset();
-  if (astroImg && astroImg.complete && astroImg.naturalWidth > 0) {
-    const drawH = 72;
-    const drawW = Math.round(drawH * (astroImg.naturalWidth / astroImg.naturalHeight));
-    const drawX = -drawW / 2;
-    const drawY = -h / 2 + (h - drawH + 2);
-    ctx.drawImage(astroImg, drawX, drawY, drawW, drawH);
-    ctx.restore();
-    return;
-  }
-
-  // Prosedürel yedek tulum çizimi
   ctx.translate(-w / 2, -h / 2);
   drawAstronautCharacter(ctx, 0, 0, 'ground_idle');
   ctx.restore();

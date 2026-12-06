@@ -90,6 +90,22 @@ export const SULTANHANI_TOURIST_ATLAS_URL = SULTANHANI_TOURIST_NPC.atlasUrl;
 export const CAREER_ASTRONAUT_CARD_ASSET_URL = '/assets/walkable/career_astronaut_card.png';
 export const MOON_SURFACE_PHOTO_ASSET_URL = '/assets/walkable/moon_surface_photo.webp';
 export const ASTRONAUT_REAL_ASSET_URL = '/assets/walkable/astronaut_real.png';
+export const MOON_LANDER_CLOSED_ASSET_URL = '/assets/walkable/moon/lunar-lander-closed.webp';
+export const MOON_LANDER_HATCH_OPEN_ASSET_URL = '/assets/walkable/moon/lunar-lander-hatch-open.webp';
+export const MOON_LANDER_LADDER_EXTENDED_ASSET_URL = '/assets/walkable/moon/lunar-lander-ladder-extended.webp';
+export const MOON_ASTRONAUT_IDLE_ASSET_URL = '/assets/walkable/moon/astronaut-idle.webp';
+export const MOON_ASTRONAUT_WALK_RIGHT_URLS = [
+  '/assets/walkable/moon/astronaut-walk-right-0.webp',
+  '/assets/walkable/moon/astronaut-walk-right-1.webp',
+  '/assets/walkable/moon/astronaut-walk-right-2.webp',
+  '/assets/walkable/moon/astronaut-walk-right-3.webp',
+] as const;
+export const MOON_ASTRONAUT_WALK_LEFT_URLS = [
+  '/assets/walkable/moon/astronaut-walk-left-0.webp',
+  '/assets/walkable/moon/astronaut-walk-left-1.webp',
+  '/assets/walkable/moon/astronaut-walk-left-2.webp',
+  '/assets/walkable/moon/astronaut-walk-left-3.webp',
+] as const;
 export const TURKEY_FLAG_ASSET_URL = '/assets/walkable/flag_turkey.webp';
 export const OBSERVATORY_CLASSROOM_BG_ASSET_URL = '/assets/walkable/observatory_classroom_bg.webp';
 export const OBSERVATORY_SOLAR_TABLE_ASSET_URL = '/assets/walkable/observatory_solar_table.webp';
@@ -195,6 +211,32 @@ export function getAstronautRealAsset(): HTMLImageElement | null {
   return getLoadedAsset(ASTRONAUT_REAL_ASSET_URL);
 }
 
+export function getMoonLanderClosedAsset(): HTMLImageElement | null {
+  return getLoadedAsset(MOON_LANDER_CLOSED_ASSET_URL);
+}
+
+export function getMoonLanderHatchOpenAsset(): HTMLImageElement | null {
+  return getLoadedAsset(MOON_LANDER_HATCH_OPEN_ASSET_URL);
+}
+
+export function getMoonLanderLadderExtendedAsset(): HTMLImageElement | null {
+  return getLoadedAsset(MOON_LANDER_LADDER_EXTENDED_ASSET_URL);
+}
+
+export function getMoonAstronautIdleAsset(): HTMLImageElement | null {
+  return getLoadedAsset(MOON_ASTRONAUT_IDLE_ASSET_URL);
+}
+
+export function getMoonAstronautWalkRightAsset(frameIndex: number): HTMLImageElement | null {
+  const idx = ((frameIndex % MOON_ASTRONAUT_WALK_RIGHT_URLS.length) + MOON_ASTRONAUT_WALK_RIGHT_URLS.length) % MOON_ASTRONAUT_WALK_RIGHT_URLS.length;
+  return getLoadedAsset(MOON_ASTRONAUT_WALK_RIGHT_URLS[idx]);
+}
+
+export function getMoonAstronautWalkLeftAsset(frameIndex: number): HTMLImageElement | null {
+  const idx = ((frameIndex % MOON_ASTRONAUT_WALK_LEFT_URLS.length) + MOON_ASTRONAUT_WALK_LEFT_URLS.length) % MOON_ASTRONAUT_WALK_LEFT_URLS.length;
+  return getLoadedAsset(MOON_ASTRONAUT_WALK_LEFT_URLS[idx]);
+}
+
 export function getTurkeyFlagAsset(): HTMLImageElement | null {
   return getLoadedAsset(TURKEY_FLAG_ASSET_URL);
 }
@@ -247,7 +289,16 @@ const englishClassroomAssets = [
 ];
 const observatoryAssets = [OBSERVATORY_CLASSROOM_BG_ASSET_URL, OBSERVATORY_SOLAR_TABLE_ASSET_URL];
 const sultanhaniAssets = [SULTANHANI_CARAVANSERAI_ASSET_URL, SULTANHANI_INNER_WALKABLE_ASSET_URL, SULTANHANI_TOURIST_ATLAS_URL];
-const moonAssets = [MOON_SURFACE_PHOTO_ASSET_URL, ASTRONAUT_REAL_ASSET_URL, TURKEY_FLAG_ASSET_URL];
+const moonAssets = [
+  MOON_SURFACE_PHOTO_ASSET_URL,
+  TURKEY_FLAG_ASSET_URL,
+  MOON_LANDER_CLOSED_ASSET_URL,
+  MOON_LANDER_HATCH_OPEN_ASSET_URL,
+  MOON_LANDER_LADDER_EXTENDED_ASSET_URL,
+  MOON_ASTRONAUT_IDLE_ASSET_URL,
+  ...MOON_ASTRONAUT_WALK_RIGHT_URLS,
+  ...MOON_ASTRONAUT_WALK_LEFT_URLS,
+];
 
 function courtyardAssetsForCharacter(characterId?: StudentCharacterId) {
   const character = characterId ? getStudentCharacter(characterId) : STUDENT_CHARACTERS[0];

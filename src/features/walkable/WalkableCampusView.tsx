@@ -1617,6 +1617,7 @@ function WalkableCampusScene({
   const handleSelectCareer = useCallback((career: CareerDefinition) => {
     if (career.sceneId !== 'discovery_moon' || vrTransitionLockRef.current) return;
     vrTransitionLockRef.current = true;
+    void preloadMoonAssets();
     setActiveZone(null);
     setIsMoonLandingComplete(false);
     isMoonLandingCompleteRef.current = false;

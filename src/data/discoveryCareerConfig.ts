@@ -114,15 +114,17 @@ export const DISCOVERY_VR_CONFIG = {
   },
 
   /**
-   * Astronot Başlangıç ve Merdiven Konumu (Aynı görsel, aynı ölçek, aynı çapa)
+   * Astronot Başlangıç ve Merdiven Konumu (Yeni 3B iniş aracındaki gerçek kapak ve merdivenle hizalı)
    */
   astronautLanding: {
     width: STUDENT_WIDTH_PX,   /* 53 px */
     height: STUDENT_HEIGHT_PX, /* 67 px */
-    /** Merdiven tepesi (kabin çıkış noktası) */
-    ladderTop: { x: 326, y: 310 },     /* ELLE AYARLANACAK: Merdiven üst noktası */
-    /** Merdiven dibi (yüzeye ayak basma noktası) */
-    surfacePosition: { x: 330, y: 405 }, /* ELLE AYARLANACAK: Merdiven dibinde zemine basış konumu */
+    /** Sol kabin kapağı çıkış boşluğu (astronot buradan belirip merdiven üstüne yürür) */
+    hatchExit: { x: 274, y: 266 },
+    /** Merdiven tepesi (ön-orta merdiven üst basamağı) */
+    ladderTop: { x: 342, y: 282 },
+    /** Merdiven dibi (yüzeye ayak basma noktası; oyuncu doğuşu ve araca dönüşle paylaşılır) */
+    surfacePosition: { x: 356, y: 392 },
   },
 
   /**
@@ -156,11 +158,11 @@ export const DISCOVERY_VR_CONFIG = {
     },
 
     /**
-     * Araca Dönüş Etkileşimi (İniş aracı merdiven dibi)
+     * Araca Dönüş Etkileşimi (İniş aracı merdiven dibi — surfacePosition ile tutarlı)
      */
     landerReturn: {
-      x: 330,            /* ELLE AYARLANACAK: Araca dönüş etkileşim merkezi X */
-      y: 405,            /* ELLE AYARLANACAK: Araca dönüş etkileşim merkezi Y */
+      x: 356,            /* ELLE AYARLANACAK: Araca dönüş etkileşim merkezi X */
+      y: 392,            /* ELLE AYARLANACAK: Araca dönüş etkileşim merkezi Y */
       interactionRadius: Math.round(STUDENT_HEIGHT_PX * 1.5), /* ELLE AYARLANACAK: Giriş eşiği (~101 px) */
       exitRadius: Math.round(STUDENT_HEIGHT_PX * 2.0),        /* ELLE AYARLANACAK: Çıkış eşiği (~134 px) */
     },
