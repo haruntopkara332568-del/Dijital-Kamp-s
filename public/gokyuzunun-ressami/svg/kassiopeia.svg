@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 140" role="img" aria-label="Kassiopeia Kraliçe mitolojik çizimi">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2e1065"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="220" height="140" rx="14" fill="url(#bg3)"/>
+  <!-- Kraliçe tacı silüeti -->
+  <path d="M40 96 L56 48 L92 78 L112 36 L138 78 L168 48 L180 96 Z" fill="#c084fc" fill-opacity="0.18" stroke="#e9d5ff" stroke-opacity="0.45" stroke-width="1.5"/>
+  <!-- W çizgisi -->
+  <polyline points="38,54 74,94 110,64 148,96 184,50" fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round"/>
+  <g fill="#fef9c3">
+    <circle cx="38" cy="54" r="4.3"/>
+    <circle cx="74" cy="94" r="4.8" fill="#fdba74"/>
+    <circle cx="110" cy="64" r="4.6" fill="#93c5fd"/>
+    <circle cx="148" cy="96" r="4.2" fill="#bfdbfe"/>
+    <circle cx="184" cy="50" r="3.8" fill="#93c5fd"/>
+  </g>
+</svg>
