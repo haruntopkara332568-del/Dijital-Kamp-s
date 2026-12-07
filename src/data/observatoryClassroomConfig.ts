@@ -168,7 +168,7 @@ export const OBSERVATORY_STATIONS: readonly ObservatoryStationDefinition[] = [
     badgeLabel: 'Keşif Alanı 4',
     title: 'Galaksiler ve Uzay',
     prompt: 'Galaksiler ve Uzay — Keşfet [E]',
-    comingSoon: true,
+    hasActivity: true,
     summary:
       'Bu bölümde Güneş Sistemimizin içinde bulunduğu Samanyolu Galaksisi’ni ve uzaydaki diğer galaksileri tanırsın.',
     scientificFacts: [

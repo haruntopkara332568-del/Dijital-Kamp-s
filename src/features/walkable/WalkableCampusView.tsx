@@ -1,5 +1,6 @@
 import { lazy, Suspense, use, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
+import SamanyoluActivityDialog from './components/SamanyoluActivityDialog';
 import { Sparkles, DoorOpen } from 'lucide-react';
 import { SINIF_SECIMI_ACIK } from '@/src/data/gradeSelectionConfig';
 import { SUPPORTED_GRADES } from '@/src/types/campus';
@@ -171,6 +172,7 @@ import type { MissionStageId } from '@/src/types/campus';
 
 const ObservatoryArchitecturalLabels = lazy(() => import('./components/ObservatoryClassroomOverlay').then((module) => ({ default: module.ObservatoryArchitecturalLabels })));
 const ObservatoryStationCard = lazy(() => import('./components/ObservatoryClassroomOverlay').then((module) => ({ default: module.ObservatoryStationCard })));
+const SAMANYOLU_STATION_ID = 'observatory-area-galaxies-space';
 const EarthSunMoonModal = lazy(() => import('./components/EarthSunMoonModal').then((module) => ({ default: module.EarthSunMoonModal })));
 const DiscoveryCareerLayer = lazy(() => import('./components/DiscoveryCareerModal').then((module) => ({ default: module.DiscoveryCareerLayer })));
 const DiscoveryCareerModal = lazy(() => import('./components/DiscoveryCareerModal').then((module) => ({ default: module.DiscoveryCareerModal })));
@@ -430,6 +432,7 @@ function WalkableCampusScene({
   const [unreachableMessage, setUnreachableMessage] = useState<string | null>(null);
   const [activeObservatoryStation, setActiveObservatoryStation] =
     useState<ObservatoryStationDefinition | null>(null);
+  const closeObservatoryStation = useCallback(() => setActiveObservatoryStation(null), []);
   const [isEarthSunMoonOpen, setIsEarthSunMoonOpen] = useState(false);
   const observatoryLayerRef = useRef<HTMLDivElement>(null);
 
@@ -2179,10 +2182,9 @@ function WalkableCampusScene({
             id: station.id,
             name: station.title,
             prompt: station.prompt,
-            x: station.interaction.x,
-            y: station.interaction.y,
-            radius: station.interaction.radius,
-            ...(station.hasActivity ? ringZone(OBSERVATORY_POINTS.earthSunMoon) : {}),
+            ...(station.id === SAMANYOLU_STATION_ID
+              ? { ...doorZone(OBSERVATORY_POINTS.galaxiesSpace), buttonLabel: 'Keşfet [E]' }
+              : station.hasActivity ? ringZone(OBSERVATORY_POINTS.earthSunMoon) : station.interaction),
             action: () => {
               engineRef.current?.stopMoving();
               if (station.id === 'observatory-area-earth-sun-moon') {
@@ -3845,10 +3847,11 @@ function WalkableCampusScene({
       {/* Yerden Göklere Gözlemevi İstasyon Bilgi Kartı */}
       {currentScene === 'observatory_classroom' && (
         <>
-          <ObservatoryStationCard
-            station={activeObservatoryStation}
-            onClose={() => setActiveObservatoryStation(null)}
-          />
+          {activeObservatoryStation?.id === SAMANYOLU_STATION_ID ? (
+            <SamanyoluActivityDialog onClose={closeObservatoryStation} />
+          ) : (
+            <ObservatoryStationCard station={activeObservatoryStation} onClose={closeObservatoryStation} />
+          )}
           {isEarthSunMoonOpen && <EarthSunMoonModal
             isOpen={isEarthSunMoonOpen}
             onClose={() => setIsEarthSunMoonOpen(false)}

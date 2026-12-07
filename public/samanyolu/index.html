@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d1020">
+  <meta name="description" content="Dünya’dan Samanyolu’na uzanan altı etkileşimli keşif istasyonu.">
+  <title>Samanyolu’nda Yolculuk: Evimizin Galaktik Adresi</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./content.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#station">İstasyona geç</a>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <span class="orbital-mark" aria-hidden="true">✦</span>
+      <span class="app-name">Samanyolu’nda Yolculuk</span>
+      <button class="button quiet" id="restart" type="button"><span aria-hidden="true">↻</span> Yeniden başla</button>
+    </div>
+  </header>
+  <main class="shell">
+    <h1>Evimizin Galaktik Adresi</h1>
+    <section class="journey" aria-label="Yolculuk ilerlemesi">
+      <div class="journey-header">
+        <span>Keşif istasyonları</span>
+        <span id="progress-text" aria-live="polite"></span>
+      </div>
+      <progress id="progress" max="6" value="0" aria-label="Tamamlanan istasyon sayısı"></progress>
+      <nav id="station-nav" aria-label="İstasyonlar"></nav>
+    </section>
+    <article id="station" aria-labelledby="station-title"></article>
+    <noscript>Etkinlikleri açmak için tarayıcıda JavaScript’i etkinleştir.</noscript>
+  </main>
+  <dialog id="restart-dialog" aria-labelledby="restart-title">
+    <h2 id="restart-title">Yeniden başla</h2>
+    <p>İşaretlediklerin temizlenecek. İlk istasyona dönelim mi?</p>
+    <form method="dialog" class="actions">
+      <button class="button quiet" value="cancel" autofocus>Vazgeç</button>
+      <button class="button primary" value="restart">Yeniden başla</button>
+    </form>
+  </dialog>
+</body>
+</html>

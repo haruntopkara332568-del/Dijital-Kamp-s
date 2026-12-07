@@ -199,6 +199,7 @@ export const MOSQUE_DOOR_RINGS = {
 export const OBSERVATORY_POINTS = {
   exit: doorRing(375, 576, 56, 'back'),
   earthSunMoon: spot(178, 440, 'left'),
+  galaxiesSpace: spot(846, 440, 'right'),
 };
 
 export const DISCOVERY_CLASSROOM_EXIT = doorRing(480, 604, 104, 'back');
