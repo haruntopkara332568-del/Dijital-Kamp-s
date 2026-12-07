@@ -175,7 +175,7 @@ const ObservatoryArchitecturalLabels = lazy(() => import('./components/Observato
 const ObservatoryStationCard = lazy(() => import('./components/ObservatoryClassroomOverlay').then((module) => ({ default: module.ObservatoryStationCard })));
 const SAMANYOLU_STATION_ID = 'observatory-area-galaxies-space';
 const SKY_PAINTER_STATION_ID = 'observatory-area-stars-constellations';
-const SOLAR_SYSTEM_STATION_ID = 'observatory-center-solar-system';
+const SOLAR_SYSTEM_STATION_ID = 'observatory-area-solar-system';
 const EarthSunMoonModal = lazy(() => import('./components/EarthSunMoonModal').then((module) => ({ default: module.EarthSunMoonModal })));
 const SkyPainterModal = lazy(() => import('./components/SkyPainterModal').then((module) => ({ default: module.SkyPainterModal })));
 const DiscoveryCareerLayer = lazy(() => import('./components/DiscoveryCareerModal').then((module) => ({ default: module.DiscoveryCareerLayer })));

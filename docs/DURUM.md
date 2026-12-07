@@ -1,8 +1,8 @@
 # Proje Durum Raporu — 7 Aralık 2026 (Güneş Sistemi Kâşifi)
 
-## Güneş Sistemi Kâşifi (gözlemevi merkez kürsüsü)
+## Güneş Sistemi Kâşifi (gözlemevi, soldaki Güneş Sistemi girintisi)
 
-- Yerden Göklere sınıfında ortadaki "Güneş Sistemi" kürsüsünün önündeki halka, `public/gunes-sistemi/` etkinliğini tam ekran açar (yalnız E / ekrandaki "Keşfet" düğmesi). Önceki bilgi kartının yerini aldı; "Temsilî gösterim" etiketi değişmedi. Soldaki "Güneş Sistemi" girintisi ayrı bir noktadır ve "Yakında" olarak kaldı.
+- Yerden Göklere sınıfında soldaki "Güneş Sistemi" girintisinin tableti önündeki halka, `public/gunes-sistemi/` etkinliğini tam ekran açar (yalnız E / ekrandaki "Keşfet" düğmesi); girintideki "Yakında" kartının yerini aldı. İlk bağlantı yanlışlıkla ortadaki kürsüye yapılmıştı; kürsü eski hâline döndü (bilgi kartı, "Temsilî gösterim" etiketi).
 - `public/gunes-sistemi/` yalnız derlenmiş çıktıdır; elle düzenlenmez. Kaynak ayrı projededir (`Downloads\gunes-sistemi`) ve oradaki `npm run build:kampus -- "<kampüs yolu>"` komutuyla yenilenir. Three.js yalnız bu çıktının içindedir; kampüse paket eklenmedi.
 - Etkinlik ilerlemeyi `gunes_sistemi_` önekli `localStorage` anahtarlarında tutar; "Verilerimi Sil" bu anahtarları silmez.
 

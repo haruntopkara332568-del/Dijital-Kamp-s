@@ -120,7 +120,7 @@ export const OBSERVATORY_STATIONS: readonly ObservatoryStationDefinition[] = [
     badgeLabel: 'Keşif Alanı 2',
     title: 'Güneş Sistemi',
     prompt: 'Güneş Sistemi — Keşfet [E]',
-    comingSoon: true,
+    hasActivity: true,
     summary:
       'Bu bölümde merkezdeki Güneş’i ve onun çevresinde dolanan sekiz gezegeni sırasıyla keşfedersin.',
     scientificFacts: [
@@ -190,8 +190,7 @@ export const OBSERVATORY_STATIONS: readonly ObservatoryStationDefinition[] = [
     kind: 'center-solar-system',
     badgeLabel: 'Merkezî Düzenek',
     title: 'Güneş Sistemi',
-    prompt: 'Güneş Sistemi — Keşfet [E]',
-    hasActivity: true,
+    prompt: 'Merkezî Güneş Sistemi — Keşfet [E]',
     summary:
       'Gözlemevinin merkezindeki bu düzenekte parlak Güneş ve çevresinde sekiz gezegen bir arada gösterilmektedir.',
     scientificFacts: [
