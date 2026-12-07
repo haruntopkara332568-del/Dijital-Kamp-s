@@ -8,10 +8,10 @@
  * mevcut motor ve testlerle %100 uyumlu olarak korunmuştur.
  */
 
-import type { PlayerCharacter, SceneObstacle } from '../types';
+import type { InteractionRing, PlayerCharacter, SceneObstacle } from '../types';
 import { drawCharacter } from './characterRenderer';
-import { drawIndoorDoorMarkers } from './indoorDoors';
-import { COURTYARD_DOORS, doorRingRadii } from '@/src/data/courtyardDoors';
+import { drawInteractionRing, isDebugView } from './interactionRings';
+import { COURTYARD_DOORS, COURTYARD_POINTS, RING_SIZES, ringContains } from '@/src/data/interactionPoints';
 import { COURTYARD_GRASS_PLOTS, type CourtyardLavenderLayer } from './courtyardLavender';
 import { CAMPUS_BUILDING_NAMES } from '@/src/data/brandConfig';
 import {
@@ -152,19 +152,31 @@ export function renderCourtyardEntities(
   // halkaya yaklaşan öğrenci de halkanın ve ağacın önünde görünür.
   const coverTree = COURTYARD_ENTRANCE_TREES[1];
   const coveredRingY = Math.round(coverTree.y + 34 * coverTree.scale) + 0.5;
-  const mosqueRing = COURTYARD_DOORS.mosque.ring!.center;
+  const mosqueRing = COURTYARD_DOORS.mosque.ring;
   const feetY = player.y + 18;
   const playerAtCoveredRing =
     Math.abs(player.x - mosqueRing.x) < 60 && feetY > mosqueRing.y - 20 && feetY < coveredRingY;
 
   const entities: DepthEntity[] = [
-    // GİRİŞ HALKALARI: binanın üstünde, halkanın içinde duran öğrencinin altında çizilir
-    ...Object.entries(COURTYARD_DOORS).flatMap(([id, { ring }]) => ring ? [{
-      id: `door-ring-${id}`,
-      baseY: id === 'mosque' ? coveredRingY : Math.max(ring.center.y - doorRingRadii(ring.width).y, 270.5),
-      draw: (c: CanvasRenderingContext2D) =>
-        drawIndoorDoorMarkers(c, [{ ...ring, floorDirection: 1 }], now),
-    }] : []),
+    // ETKİLEŞİM HALKALARI: zeminin ve binanın üstünde, öğrencinin ve nesnelerin altında
+    ...[
+      // [halka, üzerine oturduğu binanın derinlik çizgisi]
+      [COURTYARD_DOORS.english.ring, 320],
+      [COURTYARD_DOORS.discovery.ring, 320],
+      [COURTYARD_DOORS.library.ring, 270],
+      [COURTYARD_DOORS.observatory.ring, 700],
+      [COURTYARD_DOORS.mosque.ring, coveredRingY - 0.5],
+      [COURTYARD_POINTS.fountain, 490],
+      [COURTYARD_POINTS.exitGate, 0],
+    ].map(([ring, groundLine], index) => {
+      const target = ring as InteractionRing;
+      return {
+        id: `interaction-ring-${index}`,
+        baseY: Math.max(target.y - RING_SIZES[target.size].y, (groundLine as number) + 0.5),
+        draw: (c: CanvasRenderingContext2D) =>
+          drawInteractionRing(c, target, now, ringContains(target, player)),
+      };
+    }),
 
     // BİNALAR
     {
@@ -867,7 +879,7 @@ function drawSouthEntrancePortal(
   ctx.setLineDash([5, 4]);
   ctx.beginPath();
   ctx.ellipse(cx, cy + 4, 75, 18, 0, 0, Math.PI * 2);
-  ctx.stroke();
+  if (isDebugView()) ctx.stroke();
   ctx.setLineDash([]);
 
   // 5. Tabelacık / Rozet: KAMPÜSTEN ÇIK
@@ -1330,7 +1342,7 @@ function drawEnglishBuilding(
     ctx.setLineDash([5, 4]);
     ctx.beginPath();
     ctx.roundRect(portalCenterX - 28, doorBottomY - 70, 56, 70, [18, 18, 0, 0]);
-    ctx.stroke();
+    if (isDebugView()) ctx.stroke();
     ctx.restore();
 
     // 4. Asılı Selçuklu Kandilinin Sıcak Işık Halesi
@@ -1457,7 +1469,7 @@ function drawEnglishBuilding(
   ctx.setLineDash([5, 4]);
   ctx.beginPath();
   ctx.roundRect(portalX + 4, portalY + 10, portalW - 8, portalH - 10, [18, 18, 0, 0]);
-  ctx.stroke();
+  if (isDebugView()) ctx.stroke();
   ctx.restore();
 
   // Giriş Mermer Basamağı ve Paspassı
@@ -1682,7 +1694,7 @@ function drawDiscoveryBuilding(
     ctx.setLineDash([5, 4]);
     ctx.beginPath();
     ctx.roundRect(doorCenterX - 16, doorBottomY - 52, 32, 52, [14, 14, 0, 0]);
-    ctx.stroke();
+    if (isDebugView()) ctx.stroke();
     ctx.restore();
 
     ctx.restore();
@@ -1790,7 +1802,7 @@ function drawLibraryBuilding(
     ctx.setLineDash([5, 4]);
     ctx.beginPath();
     ctx.roundRect(portalCenterX - 28, doorBottomY - 65, 56, 65, [16, 16, 0, 0]);
-    ctx.stroke();
+    if (isDebugView()) ctx.stroke();
     ctx.restore();
 
     // Taç kapının üst taş bandına, ön cephenin eğimiyle hizala.

@@ -16,7 +16,7 @@ import {
   DISCOVERY_ROOM_ASSET_URL,
   renderDiscoveryClassroomBackground,
 } from '@/src/features/walkable/engine/discoveryClassroomSceneRenderer';
-import { COURTYARD_DOORS } from '@/src/data/courtyardDoors';
+import { COURTYARD_DOORS, DISCOVERY_CLASSROOM_EXIT, FEET_OFFSET } from '@/src/data/interactionPoints';
 import { DISCOVERY_VR_CONFIG } from '@/src/data/discoveryCareerConfig';
 import { isPositionBlocked } from '@/src/features/walkable/engine/pathfinding';
 import {
@@ -250,9 +250,9 @@ describe('Hayalden Gerçeğe Binası Kapısı ve Selçuklu VR Sınıfı Doğrula
       ).__WALKABLE_ENGINE__!;
       expect(vrEngine.getPosition()).toEqual(DISCOVERY_CLASSROOM.playerSpawn);
 
-      // Çıkış kapısına yürüyüp (480, 590) E ile avluya dönülür
+      // Çıkış halkasına yürüyüp E ile avluya dönülür
       await act(async () => {
-        vrEngine.setPosition({ x: 480, y: 590 });
+        vrEngine.setPosition({ x: DISCOVERY_CLASSROOM_EXIT.x, y: DISCOVERY_CLASSROOM_EXIT.y - FEET_OFFSET });
         (vrEngine as unknown as { update: (delta: number) => void }).update(0.05);
       });
       expect(screen.getAllByText('Avluya Dön').length).toBeGreaterThanOrEqual(2);

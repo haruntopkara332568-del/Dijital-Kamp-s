@@ -1,4 +1,4 @@
-import { CLASSROOM_EXIT_FRAME } from './indoorDoors';
+import { CLASSROOM_EXIT_FRAME } from '@/src/data/interactionPoints';
 /**
  * İngilizce Dünyası Sınıfı (Classroom) Görsel Sahne Çizici — Aşama 4.7 Sinematik Dönüşümü.
  * Onaylanmış konsept görselindeki (digital_campus_english_classroom_concept.png)

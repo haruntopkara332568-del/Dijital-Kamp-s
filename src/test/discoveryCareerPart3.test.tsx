@@ -1,3 +1,4 @@
+import { FEET_OFFSET, MOON_POINTS } from '@/src/data/interactionPoints';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
@@ -287,7 +288,7 @@ describe('Hayalden Gerçeğe — VR Ay Yüzeyinde Yürüme ve Kaya Örneği Par�
       if (!engine) throw new Error('Engine not found');
 
       act(() => {
-        engine.setPosition({ x: 330, y: 405 });
+        engine.setPosition({ x: MOON_POINTS.lander.x, y: MOON_POINTS.lander.y - FEET_OFFSET });
       });
 
       // İpuçlu bölge promptu
@@ -313,7 +314,7 @@ describe('Hayalden Gerçeğe — VR Ay Yüzeyinde Yürüme ve Kaya Örneği Par�
 
       // Kayaya yaklaş
       act(() => {
-        engine.setPosition({ x: 900, y: 440 });
+        engine.setPosition({ x: MOON_POINTS.rock.x, y: MOON_POINTS.rock.y - FEET_OFFSET });
       });
 
       // "Kaya Örneği Al" etkileşimi görünmeli
@@ -351,7 +352,7 @@ describe('Hayalden Gerçeğe — VR Ay Yüzeyinde Yürüme ve Kaya Örneği Par�
 
       // 1. Kayaya git ve örnek al
       act(() => {
-        engine.setPosition({ x: 900, y: 440 });
+        engine.setPosition({ x: MOON_POINTS.rock.x, y: MOON_POINTS.rock.y - FEET_OFFSET });
       });
       fireEvent.click(screen.getByRole('button', { name: /etkileşimi başlat/i }));
       act(() => {
@@ -360,7 +361,7 @@ describe('Hayalden Gerçeğe — VR Ay Yüzeyinde Yürüme ve Kaya Örneği Par�
 
       // 2. Araca dön
       act(() => {
-        engine.setPosition({ x: 330, y: 405 });
+        engine.setPosition({ x: MOON_POINTS.lander.x, y: MOON_POINTS.lander.y - FEET_OFFSET });
       });
 
       // Artık "Görevi Tamamla" görünmeli

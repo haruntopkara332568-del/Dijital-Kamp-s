@@ -1,4 +1,4 @@
-import { COURTYARD_DOORS } from '../src/data/courtyardDoors';
+import { COURTYARD_DOORS } from '../src/data/interactionPoints';
 import { finishWalkableEntry } from './walkableEntry';
 import { test, expect, type Page } from '@playwright/test';
 import { SULTANHANI_TOURIST_NPC } from '../src/data/sultanhaniNpc';

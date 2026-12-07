@@ -6,6 +6,7 @@ import {
   PRESS_CLUB_STAIR_EDGE,
   PRESS_CLUB_TREADS,
 } from '@/src/data/pressClub';
+import { PRESS_DISPLAY_POINT, ringZone, standRing } from '@/src/data/interactionPoints';
 import type { InteractiveZone, Position } from '../types';
 import type { WalkableCanvasEngine } from './WalkableCanvasEngine';
 
@@ -44,7 +45,8 @@ export function connectPressClubStairs(
     const zones = level === 0 ? [...floorZones] : [];
     for (const screen of PRESS_CLUB_SCREENS) {
       zones.push({
-        id: screen.id, name: screen.name, x: screen.x, y: screen.y, radius: screen.radius,
+        ...ringZone(screen.id === 'press-club-display' ? PRESS_DISPLAY_POINT : standRing(screen)),
+        id: screen.id, name: screen.name,
         prompt: 'E · Ekranı aç',
         buttonLabel: 'Ekranı aç [E]',
         interactionKey: 'e',

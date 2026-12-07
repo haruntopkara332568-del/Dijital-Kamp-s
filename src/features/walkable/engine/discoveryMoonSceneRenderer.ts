@@ -1138,15 +1138,13 @@ export function renderDiscoveryMoonEntities(
 
 /**
  * Parça 3 — İşaretli Ay Kayası Çizimi
- * Kural: Üstünde net bir işaret (ışıldayan halka veya elmas/rozet simgesi).
- * Örnek alındıktan sonra işaret kalkar, kayada çekirdek numunesi izi kalır.
+ * Etkileşim halkası ortak bileşenle çizilir; örnek alındıktan sonra kayada numune izi kalır.
  */
 export function drawTargetMoonRock(
   ctx: CanvasRenderingContext2D,
   rock: { x: number; y: number; radius: number },
   isSampleTaken: boolean,
 ) {
-  const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
   const { x, y, radius } = rock;
 
   ctx.save();
@@ -1203,44 +1201,6 @@ export function drawTargetMoonRock(
     ctx.ellipse(0, -4, 6, 4, 0.2, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-  } else {
-    // Örnek alınmadı: Parlayan halka ve süzülen elmas işaretçi
-    const pulse = 1 + Math.sin(now / 240) * 0.18;
-    const ringRadius = radius * 1.5 * pulse;
-
-    // Parlayan kesikli zemin halkası
-    ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
-    ctx.lineWidth = 2.5;
-    ctx.setLineDash([6, 4]);
-    ctx.beginPath();
-    ctx.ellipse(0, radius * 0.3, ringRadius, ringRadius * 0.45, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    // Halka iç ışıltısı
-    ctx.fillStyle = 'rgba(56, 189, 248, 0.15)';
-    ctx.beginPath();
-    ctx.ellipse(0, radius * 0.3, ringRadius, ringRadius * 0.45, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Üstte süzülen parlak hedef elması
-    const hoverY = -radius * 1.5 - Math.sin(now / 300) * 5;
-    ctx.fillStyle = '#38bdf8';
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(0, hoverY - 14);
-    ctx.lineTo(10, hoverY);
-    ctx.lineTo(0, hoverY + 14);
-    ctx.lineTo(-10, hoverY);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.arc(0, hoverY, 3.5, 0, Math.PI * 2);
-    ctx.fill();
   }
 
   ctx.restore();

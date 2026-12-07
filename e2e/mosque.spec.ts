@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { finishWalkableEntry } from './walkableEntry';
-import { COURTYARD_DOORS, courtyardDoorZone } from '../src/data/courtyardDoors';
+import { COURTYARD_DOORS, courtyardDoorZone } from '../src/data/interactionPoints';
 import {
   MOSQUE_ACTIVITY_TEXT, MOSQUE_DOORS, MOSQUE_HALL_RETURN, MOSQUE_NARRATION_TEXT, MOSQUE_PANEL_TEXT, MOSQUE_ROOMS,
   MOSQUE_STOPS, MOSQUE_STOP_POINTS, MOSQUE_TEXT, getMosqueActivity, getMosquePanelActivity, type MosqueScene,

@@ -1,6 +1,6 @@
 import { enterEnglishClassroom, finishWalkableEntry, setWalkablePosition } from './walkableEntry';
 import { test, expect } from '@playwright/test';
-import { COURTYARD_DOORS } from '../src/data/courtyardDoors';
+import { COURTYARD_DOORS } from '../src/data/interactionPoints';
 import fs from 'fs';
 
 interface EngineWindow extends Window {

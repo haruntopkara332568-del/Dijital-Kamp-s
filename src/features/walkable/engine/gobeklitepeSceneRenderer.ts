@@ -177,26 +177,6 @@ function drawProfileStudentAtlas(
   ctx.restore();
 }
 
-function drawObjectivePulse(
-  ctx: CanvasRenderingContext2D,
-  pos: Position,
-  reducedMotion: boolean,
-): void {
-  const pulse = reducedMotion ? 0.5 : (Math.sin(performance.now() / 420) + 1) / 2;
-  ctx.save();
-  ctx.beginPath();
-  ctx.ellipse(pos.x, pos.y + 18, 36 + pulse * 10, 14 + pulse * 4, 0, 0, Math.PI * 2);
-  ctx.strokeStyle = `rgba(34, 211, 238, ${0.42 + pulse * 0.42})`;
-  ctx.lineWidth = 3;
-  ctx.stroke();
-
-  ctx.beginPath();
-  ctx.ellipse(pos.x, pos.y + 18, 22, 8.5, 0, 0, Math.PI * 2);
-  ctx.fillStyle = `rgba(34, 211, 238, ${0.14 + pulse * 0.12})`;
-  ctx.fill();
-  ctx.restore();
-}
-
 function drawPolygonPath(ctx: CanvasRenderingContext2D, pts: readonly Position[]): void {
   if (pts.length === 0) return;
   ctx.beginPath();
@@ -231,26 +211,6 @@ function drawDebugOverlay(ctx: CanvasRenderingContext2D, player: PlayerCharacter
     ctx.strokeStyle = 'rgba(234, 88, 12, 0.95)';
     ctx.lineWidth = 2.5;
     ctx.strokeRect(obs.x, obs.y, obs.width, obs.height);
-  }
-
-  const circles = [
-    { label: 'Tilki Durağı (r=90)', ...GOBEKLI_COORDS.foxStop, color: '#e879f9' },
-    { label: 'Çalışma Masası (r=90)', ...GOBEKLI_COORDS.tableStop, color: '#38bdf8' },
-  ];
-  for (const c of circles) {
-    ctx.beginPath();
-    ctx.arc(c.x, c.y, c.radius, 0, Math.PI * 2);
-    ctx.strokeStyle = c.color;
-    ctx.lineWidth = 2.5;
-    ctx.setLineDash([7, 5]);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.8)';
-    ctx.fillRect(c.x - 66, c.y - c.radius - 24, 132, 20);
-    ctx.fillStyle = c.color;
-    ctx.font = '700 12px system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(c.label, c.x, c.y - c.radius - 10);
   }
 
   const left = player.x - DEFAULT_HITBOX.width / 2;
@@ -292,11 +252,6 @@ export function renderGobeklitepeBackground(
     );
   }
 
-  if (state.activeObjective === 'fox') {
-    drawObjectivePulse(ctx, GOBEKLI_COORDS.foxStop, reducedMotion);
-  } else if (state.activeObjective === 'table') {
-    drawObjectivePulse(ctx, GOBEKLI_COORDS.tableStop, reducedMotion);
-  }
 }
 
 export function renderGobeklitepeActors(

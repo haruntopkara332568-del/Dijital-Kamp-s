@@ -1,3 +1,4 @@
+import { doorZone, MOSQUE_DOOR_RINGS } from '@/src/data/interactionPoints';
 import type { Position, SceneObstacle } from '@/src/features/walkable/types';
 import type { StudentCharacterId } from './studentCharacters';
 import { MOSQUE_COURTYARD_FINISH_LESSONS, MOSQUE_COURTYARD_TEXT, MOSQUE_DOME_CONTENT, MOSQUE_HALL_LEARNING, MOSQUE_HALL_LESSONS, MOSQUE_INSCRIPTION_CONTENT, MOSQUE_VALUE_AREA_BY_STOP } from './mosqueContent';
@@ -151,9 +152,9 @@ export const MOSQUE_STOP_POINTS = MOSQUE_STOPS.flatMap((stop) => {
 });
 
 export const MOSQUE_DOORS = {
-  campus: approach(courtyard, [718, 1015], 38, 46),
-  hall: approach(courtyard, [910, 257], 40, 48),
-  courtyard: approach(hall, [1220, 1600], 46, 55),
+  campus: doorZone(MOSQUE_DOOR_RINGS.campus),
+  hall: doorZone(MOSQUE_DOOR_RINGS.hall),
+  courtyard: doorZone(MOSQUE_DOOR_RINGS.courtyard),
 };
 
 export const MOSQUE_HALL_RETURN = walkPoint(courtyard.scale, [910, 322]);

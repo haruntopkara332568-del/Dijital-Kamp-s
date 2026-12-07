@@ -2,7 +2,7 @@ import { openAllGrades } from './allGrades';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { COURTYARD_DOORS, COURTYARD_FEET_OFFSET, courtyardDoorZone } from '@/src/data/courtyardDoors';
+import { COURTYARD_DOORS, FEET_OFFSET, courtyardDoorZone } from '@/src/data/interactionPoints';
 import { CampusProviders } from '@/src/app/CampusProviders';
 import { WalkableCanvasEngine } from '@/src/features/walkable/engine/WalkableCanvasEngine';
 import {
@@ -896,7 +896,7 @@ describe('Aşama 3 — Yürünebilir Kampüs Motoru (WalkableCanvasEngine)', () 
     }, { onActiveZoneChange });
 
     try {
-      const front = { x: door.x, y: door.thresholdY + 16 - COURTYARD_FEET_OFFSET };
+      const front = { x: door.x, y: door.thresholdY + 16 - FEET_OFFSET };
       engine.setPosition(front);
       expect(onActiveZoneChange).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'enter-english' }));
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'e', repeat: true }));
@@ -908,7 +908,7 @@ describe('Aşama 3 — Yürünebilir Kampüs Motoru (WalkableCanvasEngine)', () 
       engine.setPosition({ x: front.x + door.width, y: front.y });
       expect(onActiveZoneChange).toHaveBeenLastCalledWith(null);
       engine.setPosition(front);
-      engine.setPosition({ x: front.x, y: door.thresholdY - COURTYARD_FEET_OFFSET - 1 });
+      engine.setPosition({ x: front.x, y: door.thresholdY - FEET_OFFSET - 1 });
       expect(onActiveZoneChange).toHaveBeenLastCalledWith(null);
     } finally {
       engine.destroy();
@@ -920,8 +920,8 @@ describe('Aşama 3 — Yürünebilir Kampüs Motoru (WalkableCanvasEngine)', () 
     const doorZone = courtyardDoorZone(COURTYARD_DOORS.english);
 
     expect(doorZone.x).toBeCloseTo(995.3, 1);
-    expect(doorZone.radius).toBe(10);
-    expect(doorZone.exitRadius).toBe(22);
+    expect(doorZone.ring).toBe(COURTYARD_DOORS.english.ring);
+    expect(doorZone.radius).toBe(0);
 
     // Binanın içine doğru adım engellenmelidir
     const insideBldg = isPositionBlocked(

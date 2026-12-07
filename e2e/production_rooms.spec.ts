@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { COURTYARD_DOORS } from '../src/data/courtyardDoors';
+import { COURTYARD_DOORS } from '../src/data/interactionPoints';
 import { LIFT_ROOMS } from '../src/data/liftRooms';
 import { PRODUCTION_ROOMS, ROTA_AKSARAY_URL } from '../src/data/productionCenter';
 import { finishWalkableEntry, setWalkablePosition } from './walkableEntry';

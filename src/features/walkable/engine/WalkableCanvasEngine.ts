@@ -10,7 +10,8 @@ import type {
 } from '../types';
 import { drawCharacter } from './characterRenderer';
 import { findPath, DEFAULT_HITBOX, isPositionBlocked } from './pathfinding';
-import { COURTYARD_FEET_OFFSET } from '@/src/data/courtyardDoors';
+import { FEET_OFFSET } from '@/src/data/interactionPoints';
+import { drawZoneDebug, drawZoneRings, isDebugView } from './interactionRings';
 
 const NPC_APPROACH_REPATH_DISTANCE = 24;
 const COMPANION_REPLAN_DISTANCE = 18;
@@ -120,6 +121,8 @@ export class WalkableCanvasEngine {
   private animFrameId: number | null = null;
   private lastTime: number = 0;
 
+  private readonly reducedMotion: MediaQueryList | undefined;
+
   constructor(
     canvas: HTMLCanvasElement,
     config: WalkableSceneConfig,
@@ -133,6 +136,9 @@ export class WalkableCanvasEngine {
     }
     this.ctx = context;
     this.config = config;
+    this.reducedMotion = typeof window !== 'undefined'
+      ? window.matchMedia?.('(prefers-reduced-motion: reduce)')
+      : undefined;
     this.callbacks = callbacks ?? {};
 
     const spawnX = initialPosition?.x ?? config.playerSpawn.x;
@@ -596,13 +602,16 @@ export class WalkableCanvasEngine {
     const { zoom, offsetX, offsetY } = this.getRenderTransform();
     const worldX = (clickX - offsetX) / zoom;
     const worldY = (clickY - offsetY) / zoom;
-    const clickedPosition = { x: worldX, y: worldY - COURTYARD_FEET_OFFSET };
-    const target = this.config.interactiveZones.find((zone) =>
-      zone.walkTarget && (zone.tapArea
+    const clickedPosition = { x: worldX, y: worldY - FEET_OFFSET };
+    const tapped = this.config.interactiveZones.find((zone) =>
+      (zone.walkTarget || zone.ring) && (zone.tapArea
         ? zone.tapArea(clickedPosition)
         : zone.canInteractAt?.(clickedPosition) !== false &&
           zone.distanceTo && zone.distanceTo(clickedPosition) <= zone.radius),
-    )?.walkTarget;
+    );
+    // Halkaya dokunmak öğrenciyi halkanın ortasına yürütür.
+    const target = tapped?.walkTarget ??
+      (tapped?.ring ? { x: tapped.ring.x, y: tapped.ring.y - FEET_OFFSET } : undefined);
     this.navigateWalkToTarget(target?.x ?? worldX, target?.y ?? worldY);
   };
 
@@ -1527,21 +1536,28 @@ export class WalkableCanvasEngine {
     }
   }
 
+  private drawRings(ctx: CanvasRenderingContext2D) {
+    if (!this.config.interactiveZones.some((zone) => zone.ring)) return;
+    drawZoneRings(ctx, this.config.interactiveZones, this.player, this.reducedMotion?.matches ? 0 : performance.now());
+  }
+
   private drawPathOverlay(ctx: CanvasRenderingContext2D) {
     if (this.pathWaypoints.length > 0 && this.currentWaypointIndex < this.pathWaypoints.length) {
       const finalTarget = this.pathWaypoints[this.pathWaypoints.length - 1];
 
       ctx.save();
-      // Rota çizgisi
-      ctx.beginPath();
-      ctx.moveTo(this.player.x, this.player.y + 12);
-      for (let i = this.currentWaypointIndex; i < this.pathWaypoints.length; i++) {
-        ctx.lineTo(this.pathWaypoints[i].x, this.pathWaypoints[i].y + 12);
+      // Rota çizgisi yalnız ?debug=1 ile görünür; hedef noktası her zaman görünür.
+      if (isDebugView()) {
+        ctx.beginPath();
+        ctx.moveTo(this.player.x, this.player.y + 12);
+        for (let i = this.currentWaypointIndex; i < this.pathWaypoints.length; i++) {
+          ctx.lineTo(this.pathWaypoints[i].x, this.pathWaypoints[i].y + 12);
+        }
+        ctx.strokeStyle = '#0e768a';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 4]);
+        ctx.stroke();
       }
-      ctx.strokeStyle = '#0e768a';
-      ctx.lineWidth = 2;
-      ctx.setLineDash([4, 4]);
-      ctx.stroke();
 
       // Hedef halkası
       ctx.beginPath();
@@ -1576,11 +1592,13 @@ export class WalkableCanvasEngine {
         this.callbacks.onRenderBackground(ctx, this.camera);
       }
 
-      // 2. Navigasyon Yol Göstergesi (Zemin üzerinde, varlıkların altında)
+      // 2. Etkileşim halkaları ve navigasyon göstergesi (zemin üzerinde, varlıkların altında)
+      if (!this.config.ringsInEntityLayer) this.drawRings(ctx);
       this.drawPathOverlay(ctx);
 
       // 3. Y-Sorting Varlıklar ve Karakter Katmanı
       this.callbacks.onRenderEntities(ctx, this.player, this.camera, this.npc);
+      if (isDebugView()) drawZoneDebug(ctx, this.config.interactiveZones, FEET_OFFSET);
 
       // 4. Ön Plan / Sinematik Çerçeve Katmanı
       if (this.callbacks.onRenderForeground) {
@@ -1592,6 +1610,7 @@ export class WalkableCanvasEngine {
         this.callbacks.onCustomRender(ctx, this.camera);
       }
 
+      this.drawRings(ctx);
       this.drawPathOverlay(ctx);
 
       // Karakteri çiz

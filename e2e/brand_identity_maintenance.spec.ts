@@ -1,5 +1,5 @@
 import { enterEnglishClassroom, finishWalkableEntry, setWalkablePosition } from './walkableEntry';
-import { COURTYARD_DOORS } from '../src/data/courtyardDoors';
+import { COURTYARD_DOORS } from '../src/data/interactionPoints';
 import { test, expect } from '@playwright/test';
 
 

@@ -23,6 +23,19 @@ export interface BoundingBox {
   height: number;
 }
 
+export type RingFacing = 'up' | 'down' | 'left' | 'right';
+
+/** Zemindeki etkileşim halkası; x/y dünya koordinatında halkanın merkezidir. */
+export interface InteractionRing {
+  x: number;
+  y: number;
+  size: 'large' | 'small';
+  /** Şevronun baktığı kapı veya nesne yönü. */
+  facing: RingFacing;
+  /** Halkanın altındaki zemin yazısı (Keşif salonu). */
+  label?: string;
+}
+
 export interface InteractiveZone {
   id: string;
   name: string;
@@ -40,6 +53,10 @@ export interface InteractiveZone {
   /** Limits the side and rear approach independently of distance hysteresis. */
   canInteractAt?: (position: Position) => boolean;
   walkTarget?: Position;
+  /** Etkin etkileşim noktasının halkası. Kilitli veya henüz yapılmamış noktada verilmez. */
+  ring?: InteractionRing;
+  /** Halkanın anlık görünürlüğü (ör. diyalog sürerken gizlenir). */
+  ringVisible?: () => boolean;
   /** Dokunulunca walkTarget'a yürünecek alan; verilmezse etkileşim alanı kullanılır. */
   tapArea?: (position: Position) => boolean;
   targetScene?: 'courtyard' | 'classroom' | 'smart-board' | 'sultanhani_inner' | 'sultanhani_square' | 'discovery_classroom' | 'discovery_moon';
@@ -57,6 +74,8 @@ export interface WalkableSceneConfig {
   height: number;
   playerSpawn: Position;
   obstacles: SceneObstacle[];
+  /** Halkaları motor yerine sahnenin derinlik katmanı çizer (avlu). */
+  ringsInEntityLayer?: boolean;
   /** Saat yönündeki dışbükey yürüyüş alanı. Karakterin çarpışma kutusu bütünüyle içeride kalır. */
   walkableArea?: readonly Position[];
   /** İsteğe bağlı çokgen yürünebilir alan maskesi (dış sınır çokgeni ve iç engel boşlukları). */

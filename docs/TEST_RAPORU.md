@@ -1,5 +1,15 @@
 # Test ve Kalite Güvence Raporu — 5 Aralık 2026
 
+## Tek tip etkileşim halkası
+
+7 Aralık 2026.
+
+- `interactionRings.test.tsx` (18 test): halkaların üzerine basılabilmesi, üst üste binmemesi, avlu kapı oranı ve etkileşim sınırı.
+- `npx vitest run`: 25 dosya, 320/320 geçti. `tsc --noEmit` ve `npm run build` geçti.
+- `npm run lint`: 20 hata, 4 uyarı (değişiklik öncesiyle aynı sayı).
+- Tarayıcıda (1400×960) avlu, salon, üç kulüp odası, cami avlusu, harim, gözlemevi, Hayalden Gerçeğe, İngilizce sınıfı gezildi; her halkada E içeride etkin, yanlarda kapalı. Doktor, veteriner, itfaiye, Ay ve Sultanhanı meydanında görünen halkalar da denendi; konsol uyarısı yok.
+- Tarayıcıda denenmeyenler: Göbeklitepe durak halkaları, Sultanhanı iç avlu, Ay modülü ve stetoskop halkaları. Playwright `e2e/` senaryoları çalıştırılmadı. Telefon, tablet ve Pardus akıllı tahtada denenmedi.
+
 ## “Yakında” sınıflar ve avlu giriş halkaları
 
 7 Aralık 2026.

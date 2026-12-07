@@ -1,3 +1,4 @@
+import { RING_SIZES } from '@/src/data/interactionPoints';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
@@ -75,7 +76,7 @@ describe('Hayalden Gerçeğe — VR Meslek Keşfi Parça 1 Doğrulaması', () =>
     );
   });
 
-  it('2. Sehpaya yaklaşınca "Gözlüğü Tak" görünür, uzaklaşınca kaybolur (histerezis eşikleri)', async () => {
+  it('2. Sehpaya yaklaşınca "Gözlüğü Tak" görünür, halkadan çıkınca kaybolur', async () => {
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(createMockCanvasContext());
     HTMLCanvasElement.prototype.getBoundingClientRect = vi.fn().mockReturnValue({
       left: 0,
@@ -100,25 +101,21 @@ describe('Hayalden Gerçeğe — VR Meslek Keşfi Parça 1 Doğrulaması', () =>
     // Doğuş noktası giriş eşiğinin dışında.
     expect(screen.queryByText('Gözlüğü Tak')).not.toBeInTheDocument();
 
-    // Öğrenci masanın önünde giriş eşiğine ulaşır.
-    await act(async () => {
-      engine.setPosition(DISCOVERY_VR_CONFIG.pedestalInteraction);
-      (engine as unknown as { update: (delta: number) => void }).update(0.05);
-    });
+    // Öğrenci masanın önündeki halkaya girer.
+    const place = async (offsetY: number) => {
+      await act(async () => {
+        const { x, y } = DISCOVERY_VR_CONFIG.pedestalInteraction;
+        engine.setPosition({ x, y: y + offsetY });
+        (engine as unknown as { update: (delta: number) => void }).update(0.05);
+      });
+    };
+    await place(0);
     expect(screen.getByText('Gözlüğü Tak')).toBeInTheDocument();
 
-    // Giriş eşiği aşılır, çıkış eşiği henüz aşılmaz.
-    await act(async () => {
-      engine.setPosition({ x: 480, y: 564 });
-      (engine as unknown as { update: (delta: number) => void }).update(0.05);
-    });
+    // Halkanın içinde kaldıkça ipucu durur, dışına çıkınca kapanır.
+    await place(RING_SIZES.small.y - 1);
     expect(screen.getByText('Gözlüğü Tak')).toBeInTheDocument();
-
-    // Çıkış eşiğinin ötesinde ipucu kapanır.
-    await act(async () => {
-      engine.setPosition({ x: 480, y: 575 });
-      (engine as unknown as { update: (delta: number) => void }).update(0.05);
-    });
+    await place(RING_SIZES.small.y + 1);
     expect(screen.queryByText('Gözlüğü Tak')).not.toBeInTheDocument();
   });
 

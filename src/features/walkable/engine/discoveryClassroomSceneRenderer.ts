@@ -1,4 +1,3 @@
-import { defineIndoorDoor } from './indoorDoors';
 /** Hayalden Gerçeğe sınıfının perspektifli iç mekânı ve yürünebilir alanı. */
 import { DISCOVERY_PEDESTAL_APPROACH } from '@/src/data/discoveryCareerConfig';
 import { getLoadedAsset } from './assetLoader';
@@ -93,14 +92,6 @@ export function preloadDiscoveryClassroom() {
 
 const EXIT_DOOR_WIDTH = 104;
 const EXIT_DOOR_HEIGHT = 36;
-
-export function discoveryClassroomExitDoor(width: number, height: number) {
-  const threshold = { x: width / 2, y: height - EXIT_DOOR_HEIGHT };
-  const door = defineIndoorDoor(threshold, EXIT_DOOR_WIDTH, 58, -1);
-  // Leave the center of the VR approach clear and mark the floor closer to the exit.
-  door.marker.center = { x: threshold.x, y: threshold.y - 15 };
-  return door;
-}
 
 function drawDiscoveryExitDoor(ctx: CanvasRenderingContext2D, width: number, height: number) {
   const x = width / 2 - 48;

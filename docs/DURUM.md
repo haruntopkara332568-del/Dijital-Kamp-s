@@ -1,3 +1,14 @@
+# Proje Durum Raporu — 7 Aralık 2026 (üçüncü kayıt)
+
+## Tek tip etkileşim halkası
+
+- Avlu ve iç mekânlar tek halka bileşenini (`src/features/walkable/engine/interactionRings.ts`) kullanıyor. Konumlar `src/data/interactionPoints.ts` içinde. İki boy var; E yalnız halkanın içinde çalışıyor.
+- Kilitli, “Yakında” ve yalnız bilgi veren noktalarda halka yok. Geliştirici çizgileri yalnız `?debug=1` ile görünüyor.
+- Eski cami durak daireleri ve simgeleri, Ay kayası işareti ve Göbeklitepe hedef nabzı kaldırıldı. Zemin yazıları değişmedi.
+- [Test ayrıntıları](TEST_RAPORU.md#tek-tip-etkileşim-halkası)
+
+---
+
 # Proje Durum Raporu — 7 Aralık 2026 (ikinci kayıt)
 
 ## “Yakında” sınıflar ve avlu giriş halkaları

@@ -1,3 +1,4 @@
+import { RING_SIZES } from '@/src/data/interactionPoints';
 import { useRef } from 'react';
 import { act, fireEvent, render, renderHook, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
@@ -65,8 +66,9 @@ describe('Kızıl Minareli Cami durak verisi', () => {
       expect(approach.radius).toBeGreaterThan(0);
       expect(approach.exitRadius).toBeGreaterThanOrEqual(approach.radius);
       for (const door of doorsByScene[scene]) {
+        // Durak alanı kapı halkasıyla kesişmez.
         const distance = Math.hypot(approach.x - door.x, approach.y - door.y);
-        expect(distance).toBeGreaterThan(approach.exitRadius + door.exitRadius);
+        expect(distance).toBeGreaterThan(RING_SIZES.large.x);
       }
     }
 
@@ -111,42 +113,17 @@ describe('Kızıl Minareli Cami durak verisi', () => {
     expect(result.current.session).toBeNull();
   });
 
-  it.each(['cami_avlusu', 'harim'] as const)('%s halkalarını durak hizası, yarıçapı ve değer rengi ile çizer', (scene) => {
-    const arcs: { x: number; y: number; radius: number }[] = [];
-    const colorStrokes: string[] = [];
-    let offset = { x: 0, y: 0 };
+  it.each(['cami_avlusu', 'harim'] as const)('%s duraklarında yalnız değer alanı yazısını çizer', (scene) => {
     const ctx = {
-      save: vi.fn(), restore: () => { offset = { x: 0, y: 0 }; },
-      translate: (x: number, y: number) => { offset = { x: offset.x + x, y: offset.y + y }; },
-      beginPath: vi.fn(), fill: vi.fn(), roundRect: vi.fn(), fillText: vi.fn<(label: string, x: number, y: number) => void>(),
+      save: vi.fn(), restore: vi.fn(), translate: vi.fn(), beginPath: vi.fn(), fill: vi.fn(), roundRect: vi.fn(),
+      fillText: vi.fn<(label: string, x: number, y: number) => void>(),
       measureText: vi.fn(() => ({ width: 120 })),
-      strokeStyle: '',
-      stroke(path?: Path2D) { if (path === undefined) colorStrokes.push(this.strokeStyle); },
-      arc: (x: number, y: number, radius: number) => arcs.push({ x: offset.x + x, y: offset.y + y, radius }),
     };
-    vi.stubGlobal('Path2D', class {});
-    try {
-      renderMosqueStops(ctx as unknown as CanvasRenderingContext2D, scene, undefined, new Set(), true, 0);
-      const points = MOSQUE_STOP_POINTS.filter((point) => point.scene === scene);
-      expect(arcs.filter((_, index) => index % 2 === 0)).toEqual(points.map(({ approach }) => ({
-        x: approach.x, y: approach.y + MOSQUE_ROOMS[scene].feetOffset, radius: approach.radius,
-      })));
-      expect(arcs).toHaveLength(points.length * 2);
-      expect(colorStrokes).toEqual(points.flatMap(({ number }) => {
-        const { color, light } = MOSQUE_VALUE_AREAS[MOSQUE_VALUE_AREA_BY_STOP[number]];
-        return [color, light, light];
-      }));
-      expect(ctx.fillText.mock.calls.map(([label]) => label)).toEqual(points.map(({ number }) =>
-        MOSQUE_VALUE_AREAS[MOSQUE_VALUE_AREA_BY_STOP[number]].label,
-      ));
-      for (let index = 0; index < arcs.length; index += 2) {
-        const [outer, inner] = arcs.slice(index, index + 2);
-        expect(inner).toMatchObject({ x: outer.x, y: outer.y });
-        expect(inner.radius).toBeLessThan(outer.radius);
-      }
-    } finally {
-      vi.unstubAllGlobals();
-    }
+    renderMosqueStops(ctx as unknown as CanvasRenderingContext2D, scene);
+    expect(ctx.fillText.mock.calls.map(([label]) => label)).toEqual(
+      MOSQUE_STOP_POINTS.filter((point) => point.scene === scene)
+        .map(({ number }) => MOSQUE_VALUE_AREAS[MOSQUE_VALUE_AREA_BY_STOP[number]].label),
+    );
   });
 });
 

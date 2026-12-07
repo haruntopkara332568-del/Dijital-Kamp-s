@@ -28,8 +28,11 @@ import { connectPressClubStairs } from './engine/pressClubStairs';
 import { renderPressClubBackground, renderPressClubStudent } from './engine/pressClubSceneRenderer';
 import { WORKSHOP_TITLE } from '@/src/data/workshop';
 import { createCourtyardLavenderLayer } from './engine/courtyardLavender';
-import { CLASSROOM_EXIT_FRAME, defineIndoorDoor, drawIndoorDoorMarkers, type IndoorDoorMarker } from './engine/indoorDoors';
-import { COURTYARD_DOORS, courtyardDoorZone } from '@/src/data/courtyardDoors';
+import {
+  CLASSROOM_POINTS, CLINIC_EXITS, COURTYARD_DOORS, COURTYARD_POINTS, courtyardDoorZone, DISCOVERY_CLASSROOM_EXIT, doorZone,
+  FIREFIGHTER_POINTS, GOBEKLI_POINTS, HALL_DOORS, liftRoomExitRing, MOON_POINTS, OBSERVATORY_POINTS, PRESS_EXIT,
+  ringZone, standRing, SULTANHANI_POINTS,
+} from '@/src/data/interactionPoints';
 import {
   getMosqueActivity, getMosquePanelActivity, isMosqueScene, MOSQUE_ACTIVITY_TEXT, MOSQUE_ARCADE_COLUMNS, MOSQUE_DOORS,
   MOSQUE_HALL_RETURN, MOSQUE_PANEL_TEXT, MOSQUE_ROOMS, MOSQUE_STOPS, MOSQUE_STOP_POINTS, MOSQUE_TEXT,
@@ -193,32 +196,6 @@ const WorkshopTablePanel = lazy(() => loadWorkshopTablePanel().then((module) => 
 const REQUIRE_TABLE_COMPLETION_FOR_SMARTBOARD = false;
 const ROOM_LIFT_DISMOUNT_LOCK_MS = 400;
 const COURTYARD_GATE_ARRIVAL: Position = { x: 700, y: 780 };
-// Glass hall thresholds follow the original photo and its scene scale.
-const HALL_DOOR_SCALE = PRODUCTION_HALL.width / 2400;
-const HALL_SIDE_THRESHOLD_Y = 1564 * HALL_DOOR_SCALE;
-const HALL_ROOM_DOORS = {
-  production_travel: defineIndoorDoor(
-    { x: PRODUCTION_ROOMS.production_travel.entrance.x, y: HALL_SIDE_THRESHOLD_Y },
-    210 * HALL_DOOR_SCALE, 60, 1, PRODUCTION_ROOMS.production_travel.name,
-  ),
-  production_workshop: defineIndoorDoor(
-    { x: PRODUCTION_ROOMS.production_workshop.entrance.x, y: PRODUCTION_HALL.rearFloorY },
-    175 * HALL_DOOR_SCALE, 60, 1, WORKSHOP_TITLE,
-  ),
-  production_press: defineIndoorDoor(
-    { x: PRODUCTION_ROOMS.production_press.entrance.x, y: HALL_SIDE_THRESHOLD_Y },
-    210 * HALL_DOOR_SCALE, 60, 1, PRODUCTION_ROOMS.production_press.name,
-  ),
-};
-const HALL_EXIT_DOOR = defineIndoorDoor(
-  { x: PRODUCTION_HALL.courtyardExit.x, y: PRODUCTION_HALL.courtyardExit.y + PRODUCTION_HALL.feetOffset },
-  92, 50, -1,
-);
-// Off-camera room exits use their existing floor outline and doorway anchors.
-const PRESS_EXIT_DOOR = defineIndoorDoor({ x: PRESS_CLUB.exit.x, y: PRESS_CLUB.height - 1.4 }, 52, 50, -1);
-
-type IndoorSceneConfig = WalkableSceneConfig & { doorMarkers?: readonly IndoorDoorMarker[] };
-
 const COURTYARD_START_TIMEOUT_MS = 3000;
 const LOADING_INDICATOR_DELAY_MS = 350;
 const LOADING_INDICATOR_MIN_MS = 400;
@@ -1357,7 +1334,6 @@ function WalkableCampusScene({
   const mosqueArrivalRef = useRef({ position: MOSQUE_ROOMS.cami_avlusu.spawn, direction: 'up' as CharacterDirection });
   const mosqueScenesIntroduced = useRef(new Set<MosqueScene>());
   const [mosqueMarkerHint, setMosqueMarkerHint] = useState<MosqueScene | null>(null);
-  const settledMosqueStops = useRef(new Set<string>());
   const [mosquePanelActivity, setMosquePanelActivity] = useState<MosquePanelActivity | null>(null);
   const mosqueHallVisual = useRef<MosqueHallVisual | null>(null);
   const mosqueTileCompletedRef = useRef(false);
@@ -1383,7 +1359,6 @@ function WalkableCampusScene({
     else return;
     const stop = MOSQUE_STOPS.find(({ id }) => getMosqueActivity(id) === finished);
     if (stop) {
-      settledMosqueStops.current.add(stop.id);
       playMosqueCompletion();
     }
   }, [mosqueActivity, playMosqueCompletion]);
@@ -1392,7 +1367,6 @@ function WalkableCampusScene({
     if (!mosquePanelActivity) return;
     const stop = MOSQUE_STOPS.find(({ id }) => getMosquePanelActivity(id) === mosquePanelActivity);
     if (stop) {
-      settledMosqueStops.current.add(stop.id);
       playMosqueCompletion();
     }
   }, [mosquePanelActivity, playMosqueCompletion]);
@@ -1906,7 +1880,7 @@ function WalkableCampusScene({
 
   // Sahneye göre konfigürasyon belirleme
   const getSceneConfig = useCallback(
-    (scene: NonNullable<WalkableCampusViewProps['initialScene']> | MosqueScene): IndoorSceneConfig => {
+    (scene: NonNullable<WalkableCampusViewProps['initialScene']> | MosqueScene): WalkableSceneConfig => {
       const room = getLiftRoom(scene);
       if (room) {
         const activityZones = room.tables.map(({ lift }) => lift.approach);
@@ -1914,13 +1888,6 @@ function WalkableCampusScene({
         const floorHintTable = floorHint ? room.tables[0] : undefined;
         if (floorHint) activityZones.push(floorHint);
 
-        const doors = room.exits.map(({ id, x, openingWidth, interactionDepth }) => {
-          const threshold = { x, y: room.height - 2.8 };
-          const door = defineIndoorDoor(threshold, openingWidth, 58, -1);
-          const zone = interactionDepth === undefined ? door.zone
-            : defineIndoorDoor(threshold, openingWidth, interactionDepth, -1).zone;
-          return { id, marker: door.marker, zone };
-        });
         return {
           width: room.width,
           height: room.height,
@@ -1928,26 +1895,22 @@ function WalkableCampusScene({
           obstacles: room.obstacles,
           walkableArea: room.floor,
           cameraFrame: room.cameraFrame,
-          doorMarkers: doors.map(({ marker }) => marker),
           ignoreInteractionKeyRepeat: true,
           interactiveZones: [
-            ...doors.map(({ id, zone }) => ({
-              ...zone,
-              id,
+            ...room.exits.map((exit) => ({
+              ...doorZone(liftRoomExitRing(room.height, exit)),
+              id: exit.id,
               name: 'Salona Dön',
               prompt: 'Salona Dön',
               buttonLabel: 'Çık [E]',
-              canInteractAt: (position: Position) => canUseLiftRoomZones() &&
-                activityZones.every(({ x, y, radius, exitRadius }) =>
-                  Math.hypot(position.x - x, position.y - y) > (exitRadius ?? radius),
-                ),
+              canInteractAt: canUseLiftRoomZones,
               action: () => handleReturnToProductionHall(room.scene),
             })),
             ...room.tables.map(({ id, name, lift }): InteractiveZone => ({
               id,
               name,
               prompt: `${name}: koltuğa oturmak için E`,
-              ...lift.approach,
+              ...ringZone(standRing(lift.approach)),
               interactionKey: 'e',
               buttonLabel: 'Koltuğa otur [E]',
               canInteractAt: canUseLiftRoomZones,
@@ -1987,7 +1950,6 @@ function WalkableCampusScene({
           obstacles: PRODUCTION_HALL_OBSTACLES,
           walkableArea: PRODUCTION_HALL_FLOOR,
           cameraFrame: PRODUCTION_HALL.cameraFrame,
-          doorMarkers: [...PRODUCTION_ROOM_SCENES.map((roomScene) => HALL_ROOM_DOORS[roomScene].marker), HALL_EXIT_DOOR.marker],
           interactiveZones: [
             ...PRODUCTION_ROOM_SCENES.map((roomScene) => {
               const room = PRODUCTION_ROOMS[roomScene];
@@ -1997,7 +1959,7 @@ function WalkableCampusScene({
                 name: doorName,
                 prompt: doorName + '’ne Gir',
                 buttonLabel: 'Gir [E]',
-                ...HALL_ROOM_DOORS[roomScene].zone,
+                ...doorZone(HALL_DOORS[roomScene]),
                 action: () => enterProductionCenterScene(
                   roomScene,
                   getLiftRoom(roomScene)?.spawn ?? PRESS_CLUB.spawn,
@@ -2012,7 +1974,7 @@ function WalkableCampusScene({
               name: 'Avluya Dön',
               prompt: 'Avluya Dön',
               buttonLabel: 'Çık [E]',
-              ...HALL_EXIT_DOOR.zone,
+              ...doorZone(HALL_DOORS.exit),
               action: handleExitProductionCenter,
             },
           ],
@@ -2045,7 +2007,7 @@ function WalkableCampusScene({
               const panelActivity = getMosquePanelActivity(id);
               if (panelActivity) {
                 return {
-                  ...approach, id, name, prompt,
+                  ...approach, ...ringZone(standRing(approach)), id, name, prompt,
                   buttonLabel: MOSQUE_PANEL_TEXT[panelActivity].title + ' [E]', interactionKey: 'e',
                   action: () => openMosquePanelActivity(panelActivity),
                 };
@@ -2054,7 +2016,7 @@ function WalkableCampusScene({
               if (!activity) return { ...approach, id, name, prompt, buttonLabel, hintOnly: true, action: () => {} };
               const title = MOSQUE_ACTIVITY_TEXT[activity].title;
               return {
-                ...approach, id, name, prompt, buttonLabel: title + ' [E]', interactionKey: 'e',
+                ...approach, ...ringZone(standRing(approach)), id, name, prompt, buttonLabel: title + ' [E]', interactionKey: 'e',
                 action: () => {
                   if (!campusRef.current?.isProfileModalOpen && sceneTransitionTimer.current === null) openMosqueActivity(activity);
                 },
@@ -2072,13 +2034,12 @@ function WalkableCampusScene({
           walkableArea: PRESS_CLUB_FLOOR,
           obstacles: PRESS_CLUB_FLOOR_OBSTACLES,
           cameraFrame: PRESS_CLUB.cameraFrame,
-          doorMarkers: [PRESS_EXIT_DOOR.marker],
           interactiveZones: [{
             id: 'production-room-exit',
             name: 'Salona Dön',
             prompt: 'Salona Dön',
             buttonLabel: 'Çık [E]',
-            ...PRESS_EXIT_DOOR.zone,
+            ...doorZone(PRESS_EXIT),
             action: () => handleReturnToProductionHall(scene),
           }],
         };
@@ -2093,7 +2054,7 @@ function WalkableCampusScene({
           interactiveZones: [{
             id: 'firefighter-leader', name: FIREFIGHTER_STATION.speakerName,
             prompt: FIREFIGHTER_STATION.listenButtonLabel,
-            ...FIREFIGHTER_STATION.leaderTalkZone,
+            ...ringZone(FIREFIGHTER_POINTS.leader),
             interactionKey: 'e' as const, buttonLabel: 'Yeniden dinle [E]', action: listenFirefighter,
           }],
         };
@@ -2104,10 +2065,7 @@ function WalkableCampusScene({
             id: 'gobeklitepe-fox-stop',
             name: GOBEKLI_UI_TEXT.foxCloseUpTitle,
             prompt: GOBEKLI_UI_TEXT.foxZonePrompt,
-            x: GOBEKLI_COORDS.foxStop.x,
-            y: GOBEKLI_COORDS.foxStop.y,
-            radius: GOBEKLI_COORDS.foxStop.radius,
-            exitRadius: GOBEKLI_COORDS.foxStop.exitRadius,
+            ...ringZone(GOBEKLI_POINTS.fox),
             interactionKey: 'e' as const,
             buttonLabel: GOBEKLI_UI_TEXT.foxZonePrompt + ' [E]',
             action: openGobekliFoxCloseUp,
@@ -2118,10 +2076,7 @@ function WalkableCampusScene({
             id: 'gobeklitepe-table-stop',
             name: 'Çalışma Masası',
             prompt: GOBEKLI_UI_TEXT.tableZonePrompt,
-            x: GOBEKLI_COORDS.tableStop.x,
-            y: GOBEKLI_COORDS.tableStop.y,
-            radius: GOBEKLI_COORDS.tableStop.radius,
-            exitRadius: GOBEKLI_COORDS.tableStop.exitRadius,
+            ...ringZone(GOBEKLI_POINTS.table),
             interactionKey: 'e' as const,
             buttonLabel: GOBEKLI_UI_TEXT.tableZoneButtonLabel,
             action: handleStartGobekliExcavation,
@@ -2163,7 +2118,7 @@ function WalkableCampusScene({
         const interactiveZones: InteractiveZone[] = [
           {
             id: 'vet-exit', name: 'Gözlüğü Çıkar', prompt: 'Sınıfa Dön',
-            ...VETERINARY_CLINIC.exit,
+            ...ringZone(CLINIC_EXITS.vet),
             action: handleExitClinic,
           },
         ];
@@ -2193,14 +2148,14 @@ function WalkableCampusScene({
         const interactiveZones: InteractiveZone[] = [
           {
             id: 'doctor-exit', name: 'Gözlüğü Çıkar', prompt: 'Sınıfa Dön',
-            x: DOCTOR_ROOM.exit.x, y: DOCTOR_ROOM.exit.y, radius: DOCTOR_ROOM.exit.radius,
+            ...ringZone(CLINIC_EXITS.doctor),
             action: handleExitClinic,
           },
         ];
         if (readDoctorVisit().stage === 'pickup') {
           interactiveZones.push({
             id: 'doctor-stethoscope', name: 'Stetoskop', prompt: 'Stetoskobu Al',
-            ...DOCTOR_STETHOSCOPE.pickup, radius: DOCTOR_STETHOSCOPE.pickupRadius,
+            ...ringZone(standRing(DOCTOR_STETHOSCOPE.pickup)),
             action: handleDoctorPickup,
           });
         }
@@ -2211,16 +2166,13 @@ function WalkableCampusScene({
       }
       if (scene === 'observatory_classroom') {
         const { OBSERVATORY_CLASSROOM, OBSERVATORY_CLASSROOM_OBSTACLES, OBSERVATORY_STATIONS } = interiorRenderers.observatoryConfig!;
-        const door = defineIndoorDoor(
-          { x: OBSERVATORY_CLASSROOM.exitDoor.x, y: OBSERVATORY_CLASSROOM.height }, 56, 56, -1,
-        );
         const interactiveZones: InteractiveZone[] = [
           {
             id: OBSERVATORY_CLASSROOM.exitDoor.id,
             name: OBSERVATORY_CLASSROOM.exitDoor.name,
             prompt: OBSERVATORY_CLASSROOM.exitDoor.prompt,
             buttonLabel: 'Çık [E]',
-            ...door.zone,
+            ...doorZone(OBSERVATORY_POINTS.exit),
             action: handleExitObservatoryClassroom,
           },
           ...OBSERVATORY_STATIONS.map((station) => ({
@@ -2230,6 +2182,7 @@ function WalkableCampusScene({
             x: station.interaction.x,
             y: station.interaction.y,
             radius: station.interaction.radius,
+            ...(station.hasActivity ? ringZone(OBSERVATORY_POINTS.earthSunMoon) : {}),
             action: () => {
               engineRef.current?.stopMoving();
               if (station.id === 'observatory-area-earth-sun-moon') {
@@ -2247,25 +2200,17 @@ function WalkableCampusScene({
           height: OBSERVATORY_CLASSROOM.height,
           playerSpawn: lastObservatoryClassroomPosRef.current ?? OBSERVATORY_CLASSROOM.playerSpawn,
           obstacles: [...OBSERVATORY_CLASSROOM_OBSTACLES],
-          doorMarkers: [door.marker],
           interactiveZones,
         };
       }
       if (scene === 'discovery_classroom') {
-        const { DISCOVERY_CLASSROOM, discoveryClassroomExitDoor } = interiorRenderers.discovery!;
-        const door = discoveryClassroomExitDoor(DISCOVERY_CLASSROOM.width, DISCOVERY_CLASSROOM.height);
         const interactiveZones: InteractiveZone[] = [
           {
             id: 'discovery-exit-door',
             name: 'Avluya Dönüş Kapısı',
             prompt: 'Avluya Dön',
             buttonLabel: 'Çık [E]',
-            ...door.zone,
-            canInteractAt: (position) => {
-              if (!CAREER_LIST[activeCareerSlotRef.current]?.sceneId) return true;
-              const { pedestalInteraction, interactionExitRadius } = DISCOVERY_VR_CONFIG;
-              return Math.hypot(position.x - pedestalInteraction.x, position.y - pedestalInteraction.y) > interactionExitRadius;
-            },
+            ...doorZone(DISCOVERY_CLASSROOM_EXIT),
             action: handleExitDiscoveryClassroom,
           },
         ];
@@ -2274,10 +2219,7 @@ function WalkableCampusScene({
             id: 'discovery-vr-glasses',
             name: 'VR Gözlüğü',
             prompt: 'Gözlüğü Tak',
-            x: DISCOVERY_VR_CONFIG.pedestalInteraction.x,
-            y: DISCOVERY_VR_CONFIG.pedestalInteraction.y,
-            radius: DISCOVERY_VR_CONFIG.interactionEnterRadius,
-            exitRadius: DISCOVERY_VR_CONFIG.interactionExitRadius,
+            ...ringZone(standRing(DISCOVERY_VR_CONFIG.pedestalInteraction)),
             action: handlePutOnGlasses,
           });
         }
@@ -2288,9 +2230,7 @@ function WalkableCampusScene({
             id: 'discovery-career-' + career.id,
             name: career.title,
             prompt: 'Mesleği Seç',
-            x: approach.x,
-            y: approach.y,
-            radius: 28,
+            ...ringZone(standRing(approach, approach.y < 500 ? (approach.x < 480 ? 'left' : 'right') : 'up')),
             action: () => handleSelectCareerSlot(slot),
           });
         });
@@ -2300,7 +2240,6 @@ function WalkableCampusScene({
           height: interiorRenderers.discovery!.DISCOVERY_CLASSROOM.height,
           playerSpawn: lastDiscoveryClassroomPosRef.current ?? interiorRenderers.discovery!.DISCOVERY_CLASSROOM.playerSpawn,
           obstacles: interiorRenderers.discovery!.DISCOVERY_CLASSROOM_OBSTACLES,
-          doorMarkers: [door.marker],
           interactiveZones,
         };
       }
@@ -2320,6 +2259,7 @@ function WalkableCampusScene({
               y: mission.targetRock.y,
               radius: mission.targetRock.interactionRadius,
               exitRadius: mission.targetRock.exitRadius,
+              ...(isSampleTakenRef.current ? {} : ringZone(MOON_POINTS.rock)),
               action: handleTakeRockSample,
             },
             {
@@ -2332,6 +2272,7 @@ function WalkableCampusScene({
               y: mission.landerReturn.y,
               radius: mission.landerReturn.interactionRadius,
               exitRadius: mission.landerReturn.exitRadius,
+              ...(isSampleTakenRef.current ? ringZone(MOON_POINTS.lander) : {}),
               action: isSampleTakenRef.current
                 ? handleCompleteMoonMission
                 : handleLanderEarlyHint,
@@ -2349,7 +2290,7 @@ function WalkableCampusScene({
             id: 'sultanhani-portal-exit',
             name: 'Sultanhanı Meydanı’na Çık',
             prompt: 'Sultanhanı Meydanı’na Çık',
-            ...SULTANHANI_INNER.exit,
+            ...ringZone(SULTANHANI_POINTS.innerExit),
             targetScene: 'sultanhani_square',
             action: handleExitInnerCourtyard,
           }],
@@ -2377,6 +2318,8 @@ function WalkableCampusScene({
             x: PORTAL.centerX,
             y: PORTAL.triggerY,
             radius: PORTAL.triggerRadius,
+            // İlk gelişte kapı diyalogla açılır; halka yalnız dönüşte etkindir.
+            ...(returningFromInner ? ringZone(SULTANHANI_POINTS.squarePortal) : {}),
             targetScene: 'sultanhani_inner',
             action: () => {
               if (returningFromInner) {
@@ -2396,9 +2339,8 @@ function WalkableCampusScene({
             id: 'return-classroom-portal',
             name: 'İngilizce Sınıfına Dönüş',
             prompt: 'Sınıfa Geri Dön [E]',
-            x: SULTANHANI_SQUARE.spawn.x,
-            y: 910,
-            radius: 65,
+            ...ringZone(SULTANHANI_POINTS.squareReturn),
+            ringVisible: () => ['ARRIVAL', 'APPROACH', 'DONE'].includes(encounterPhaseRef.current),
             action: () => {
               const phase = encounterPhaseRef.current;
               if (phase !== 'ARRIVAL' && phase !== 'APPROACH' && phase !== 'DONE') {
@@ -2426,7 +2368,6 @@ function WalkableCampusScene({
       }
 
       if (scene === 'classroom') {
-        const door = defineIndoorDoor({ x: 960 / 2, y: 640 - CLASSROOM_EXIT_FRAME.height }, CLASSROOM_EXIT_FRAME.width, 58, -1);
         const canStartSmartBoardAdventure = () =>
           !REQUIRE_TABLE_COMPLETION_FOR_SMARTBOARD ||
           ['kesfet', 'ogren', 'uret', 'paylas'].every((stage) => completedStagesRef.current.includes(stage));
@@ -2450,9 +2391,7 @@ function WalkableCampusScene({
             id: 'grade-board',
             name: 'Sınıf Seçim Panosu',
             prompt: 'Sınıfını Seç / Değiştir',
-            x: 270,
-            y: 160,
-            radius: 80,
+            ...ringZone(CLASSROOM_POINTS.gradeBoard),
             action: () => {
               setIsGradeModalOpen(true);
             },
@@ -2470,6 +2409,8 @@ function WalkableCampusScene({
             x: 480,
             y: 160,
             radius: 80,
+            ...(selectedGradeRef.current && (!SINIF_SECIMI_ACIK || selectedGradeRef.current === 3) &&
+              canStartSmartBoardAdventure() ? ringZone(CLASSROOM_POINTS.smartBoard) : {}),
             action: () => {
               if (!selectedGradeRef.current) {
                 setUnreachableMessage(
@@ -2533,6 +2474,7 @@ function WalkableCampusScene({
             x: 265,
             y: 288,
             radius: 75,
+            ...(selectedGradeRef.current ? ringZone(CLASSROOM_POINTS.tableKesfet) : {}),
             action: () => {
               if (!selectedGradeRef.current) {
                 setUnreachableMessage(
@@ -2557,6 +2499,7 @@ function WalkableCampusScene({
             x: 665,
             y: 288,
             radius: 75,
+            ...(selectedGradeRef.current && completedStagesRef.current.includes('kesfet') ? ringZone(CLASSROOM_POINTS.tableOgren) : {}),
             action: () => {
               if (!selectedGradeRef.current) {
                 setUnreachableMessage(
@@ -2586,6 +2529,7 @@ function WalkableCampusScene({
             x: 265,
             y: 418,
             radius: 75,
+            ...(selectedGradeRef.current && completedStagesRef.current.includes('ogren') ? ringZone(CLASSROOM_POINTS.tableUret) : {}),
             action: () => {
               if (!selectedGradeRef.current) {
                 setUnreachableMessage(
@@ -2615,6 +2559,7 @@ function WalkableCampusScene({
             x: 665,
             y: 418,
             radius: 75,
+            ...(selectedGradeRef.current && completedStagesRef.current.includes('uret') ? ringZone(CLASSROOM_POINTS.tablePaylas) : {}),
             action: () => {
               if (!selectedGradeRef.current) {
                 setUnreachableMessage(
@@ -2637,7 +2582,7 @@ function WalkableCampusScene({
             name: 'Avluya Dönüş Kapısı',
             prompt: 'Avluya Dön',
             buttonLabel: 'Çık [E]',
-            ...door.zone,
+            ...doorZone(CLASSROOM_POINTS.exit),
             action: handleExitEnglishClassroom,
           },
         ];
@@ -2647,7 +2592,6 @@ function WalkableCampusScene({
           height: 640,
           playerSpawn: lastClassroomPosRef.current,
           obstacles,
-          doorMarkers: [door.marker],
           interactiveZones,
         };
       }
@@ -2724,9 +2668,7 @@ function WalkableCampusScene({
           id: 'fountain-rest',
           name: 'Selçuklu Yıldız Havuzu',
           prompt: 'Havuz Başında Dinlen',
-          x: 700,
-          y: 480,
-          radius: 70,
+          ...ringZone(COURTYARD_POINTS.fountain),
           action: () => {
             setUnreachableMessage(
               'Selçuklu sekiz köşeli yıldız havuzunun şırıltısıyla kampüsün tüm yolları burada birleşiyor.',
@@ -2739,9 +2681,7 @@ function WalkableCampusScene({
           id: 'exit-gate',
           name: 'Kampüs Giriş Kapısı',
           prompt: 'Kampüsten Çık',
-          x: 700,
-          y: 840,
-          radius: 85,
+          ...ringZone(COURTYARD_POINTS.exitGate),
           action: () => {
             if (onExitToGateRef.current) {
               onExitToGateRef.current();
@@ -2759,6 +2699,7 @@ function WalkableCampusScene({
         obstacles,
         interactiveZones,
         ignoreInteractionKeyRepeat: true,
+        ringsInEntityLayer: true,
       };
     },
     [
@@ -2821,7 +2762,6 @@ function WalkableCampusScene({
 
     if (currentScene === 'discovery_moon') void preloadMoonAssets();
     const config = getSceneConfig(currentScene);
-    const reduceDoorMotion = config.doorMarkers && window.matchMedia?.('(prefers-reduced-motion: reduce)');
     const cameraViewport = liftRoom ? canvas : container;
     const lavender = currentScene === 'courtyard' ? createCourtyardLavenderLayer() : undefined;
     let careerOverlayScaleX = 1;
@@ -2921,7 +2861,6 @@ function WalkableCampusScene({
     let pressStairs: ReturnType<typeof connectPressClubStairs> | undefined;
     let nearbyLiftTable: LiftRoomTable | undefined;
     let courtyardDoor: InteractiveZone | null = null;
-    let nearbyMosqueStopId: string | undefined;
     let nearbyMosqueActivity: MosqueActivity | undefined;
     let mosquePreviewStartedAt = 0;
     const mosqueMotion = isMosqueScene(currentScene) ? window.matchMedia?.('(prefers-reduced-motion: reduce)') : undefined;
@@ -2944,7 +2883,6 @@ function WalkableCampusScene({
       config,
       {
         onActiveZoneChange: (zone) => {
-          if (isMosqueScene(currentScene)) nearbyMosqueStopId = zone?.id;
           if (currentScene === 'cami_avlusu') {
             const activity = zone ? getMosqueActivity(zone.id) : undefined;
             if (activity !== nearbyMosqueActivity) mosquePreviewStartedAt = performance.now();
@@ -3017,9 +2955,7 @@ function WalkableCampusScene({
               const player = engineRef.current?.player;
               if (visual?.kind === 'compass' && player) interiorRenderers.mosque?.renderMosqueHallDirection(ctx, player, visual.heading);
             }
-            interiorRenderers.mosque?.renderMosqueStops(
-              ctx, currentScene, nearbyMosqueStopId, settledMosqueStops.current, mosqueMotion?.matches ?? false, performance.now(),
-            );
+            interiorRenderers.mosque?.renderMosqueStops(ctx, currentScene);
           } else if (currentScene === 'production_center') {
             interiorRenderers.production?.renderProductionCenterBackground(ctx, currentScene);
           } else if (currentScene === 'sultanhani_inner') {
@@ -3079,9 +3015,6 @@ function WalkableCampusScene({
             );
           } else {
             renderCourtyardLayeredBackground(ctx, config.width, config.height, lavender);
-          }
-          if (config.doorMarkers) {
-            drawIndoorDoorMarkers(ctx, config.doorMarkers, reduceDoorMotion?.matches ? 0 : performance.now());
           }
         },
         onRenderEntities: (ctx, player, _camera, npc) => {

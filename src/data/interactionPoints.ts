@@ -1,0 +1,228 @@
+/**
+ * Zemindeki etkileşim halkalarının tek veri kaynağı.
+ *
+ * Kapılar: kapının ekseni (x), zemine bastığı çizgi (groundY) ve açıklık genişliği.
+ * Halka konumu bunlardan hesaplanır. Diğer noktalar halkanın zemin merkeziyle tanımlanır.
+ * Halkanın içi etkileşim alanıdır; `y` değerleri öğrencinin ayak hizasıdır.
+ */
+import { PRESS_CLUB } from '@/src/data/pressClub';
+import { PRODUCTION_HALL, PRODUCTION_ROOMS } from '@/src/data/productionCenter';
+import { WORKSHOP_TITLE } from '@/src/data/workshop';
+import type { InteractionRing, InteractiveZone, Position, RingFacing } from '@/src/features/walkable/types';
+
+// The bottom of the foot collision box is also the sprite's ground contact.
+export const FEET_OFFSET = 18;
+
+/** Yalnızca iki halka boyu vardır: kapı/çıkış için büyük, masa/durak/nesne için küçük. */
+export const RING_SIZES = {
+  large: { x: 35, y: 10 },
+  small: { x: 24, y: 9 },
+} as const;
+
+/** Keşif ve Üretim Merkezi'nin yan kapıları referanstır: açıklık 84, kapı–halka mesafesi 30. */
+export const DOOR_RING_RATIO = 30 / 84;
+
+/** 'front': halka kapının önünde, şevron yukarı. 'back': kapı kamera tarafında, şevron aşağı. */
+export function doorRing(
+  x: number,
+  groundY: number,
+  width: number,
+  side: 'front' | 'back',
+  label?: string,
+): InteractionRing {
+  const direction = side === 'front' ? 1 : -1;
+  return {
+    x,
+    y: groundY + direction * width * DOOR_RING_RATIO,
+    size: 'large',
+    facing: side === 'front' ? 'up' : 'down',
+    label,
+  };
+}
+
+function spot(x: number, y: number, facing: RingFacing = 'up'): InteractionRing {
+  return { x, y, size: 'small', facing };
+}
+
+/** Öğrencinin durduğu mevcut yaklaşma noktasından küçük halka üretir. */
+export function standRing(position: Position, facing: RingFacing = 'up'): InteractionRing {
+  return spot(position.x, position.y + FEET_OFFSET, facing);
+}
+
+export function ringContains(ring: InteractionRing, position: Position): boolean {
+  const radii = RING_SIZES[ring.size];
+  return Math.hypot(
+    (position.x - ring.x) / radii.x,
+    (position.y + FEET_OFFSET - ring.y) / radii.y,
+  ) <= 1;
+}
+
+/** Halkalı bir etkileşim bölgesinin geometrisi: yalnız halkanın içinde etkinleşir. */
+export function ringZone(ring: InteractionRing): Pick<
+  InteractiveZone,
+  'ring' | 'x' | 'y' | 'radius' | 'exitRadius' | 'distanceTo'
+> {
+  return {
+    ring,
+    x: ring.x,
+    y: ring.y - FEET_OFFSET,
+    radius: 0,
+    exitRadius: 0,
+    distanceTo: (position) => (ringContains(ring, position) ? 0 : Infinity),
+  };
+}
+
+/** Kapı ve çıkış bölgeleri yalnız E tuşuyla çalışır. */
+export function doorZone(ring: InteractionRing) {
+  return { ...ringZone(ring), interactionKey: 'e' as const };
+}
+
+// ---------------------------------------------------------------------------
+// Avlu
+// ---------------------------------------------------------------------------
+
+const DOOR_SIDE_TOLERANCE = 7;
+const DOOR_AREA_DEPTH = 34;
+const DOOR_TAP_MARGIN = 10;
+
+/** `clearance`: bina engeli yüzünden öğrencinin ayağının inebileceği en yakın hiza. */
+function courtyardDoor(x: number, thresholdY: number, width: number, clearance: number) {
+  const ring = doorRing(x, thresholdY, width, 'front');
+  return {
+    x,
+    thresholdY,
+    width,
+    ring,
+    approach: { x, y: Math.max(ring.y, clearance) - FEET_OFFSET },
+    returnPosition: { x, y: thresholdY + DOOR_AREA_DEPTH + DOOR_TAP_MARGIN + 6 - FEET_OFFSET },
+  };
+}
+
+export const COURTYARD_DOORS = {
+  // Canvas building bounds and the door/landing measurements in the original images.
+  english: courtyardDoor(836 + 268 * (510 / 858), 40 + 292 * (924 / 934), 268 * (109 / 858), 334),
+  discovery: courtyardDoor(148 + 284 * (583 / 930), 100 + 232 * (725 / 761), 284 * (76 / 930), 334),
+  library: courtyardDoor(562 + 276 * (295 / 962), 2 + 280 * (885 / 976), 276 * (83 / 962), 268),
+  observatory: courtyardDoor(203 + 224 * (674 / 1122), 432 + 280 * (1364 / 1402), 224 * (150 / 1122), 714),
+  mosque: courtyardDoor(865 + 280 * (488 / 1254), 432 + 280 * (1195 / 1254), 280 * (147 / 1254), 714),
+} as const;
+
+type CourtyardDoor = ReturnType<typeof courtyardDoor>;
+
+export function courtyardDoorZone(door: CourtyardDoor) {
+  const halfWidth = door.width / 2 + DOOR_SIDE_TOLERANCE;
+  return {
+    ...doorZone(door.ring),
+    walkTarget: door.approach,
+    // Kapıya veya basamağa dokunmak karakteri yine halkaya yürütür.
+    tapArea: (position: Position) => {
+      const feetY = position.y + FEET_OFFSET;
+      return ringContains(door.ring, position) || (
+        Math.abs(position.x - door.x) <= halfWidth &&
+        feetY >= door.thresholdY &&
+        feetY <= door.thresholdY + DOOR_AREA_DEPTH + DOOR_TAP_MARGIN
+      );
+    },
+  };
+}
+
+// Preserve the existing preload range and its normalized distance scale.
+export function courtyardDoorPreloadDistance(door: CourtyardDoor, position: Position): number {
+  const feetY = position.y + FEET_OFFSET;
+  if (feetY < door.thresholdY) return Infinity;
+  const halfDepth = door.width / 2;
+  const centerY = door.thresholdY + halfDepth;
+  return Math.max(Math.abs(position.x - door.x) / (door.width * 0.60), Math.abs(feetY - centerY) / halfDepth);
+}
+
+export const COURTYARD_POINTS = {
+  fountain: spot(700, 574),
+  exitGate: doorRing(700, 860, 130, 'back'),
+};
+
+// ---------------------------------------------------------------------------
+// İç mekânlar
+// ---------------------------------------------------------------------------
+
+export const CLASSROOM_EXIT_FRAME = { width: 98, height: 35 } as const;
+
+export const CLASSROOM_POINTS = {
+  gradeBoard: spot(270, 160),
+  smartBoard: spot(480, 160),
+  tableKesfet: spot(265, 342),
+  tableOgren: spot(665, 342),
+  tableUret: spot(265, 472),
+  tablePaylas: spot(665, 472),
+  exit: doorRing(480, 640 - CLASSROOM_EXIT_FRAME.height, CLASSROOM_EXIT_FRAME.width, 'back'),
+};
+
+// Glass hall thresholds follow the original photo and its scene scale.
+const HALL_DOOR_SCALE = PRODUCTION_HALL.width / 2400;
+const HALL_SIDE_THRESHOLD_Y = 1564 * HALL_DOOR_SCALE;
+
+// Keşif salonu halkaların referansıdır: halka ve zemin yazısı konumları aynen korunur.
+// Bu yüzden orta kapı ve çıkış için gerçek açıklık yerine referans mesafeyi veren genişlik kullanılır.
+export const HALL_DOORS = {
+  production_travel: doorRing(
+    PRODUCTION_ROOMS.production_travel.entrance.x, HALL_SIDE_THRESHOLD_Y,
+    210 * HALL_DOOR_SCALE, 'front', PRODUCTION_ROOMS.production_travel.name,
+  ),
+  production_workshop: doorRing(
+    PRODUCTION_ROOMS.production_workshop.entrance.x, PRODUCTION_HALL.rearFloorY,
+    210 * HALL_DOOR_SCALE, 'front', WORKSHOP_TITLE,
+  ),
+  production_press: doorRing(
+    PRODUCTION_ROOMS.production_press.entrance.x, HALL_SIDE_THRESHOLD_Y,
+    210 * HALL_DOOR_SCALE, 'front', PRODUCTION_ROOMS.production_press.name,
+  ),
+  exit: doorRing(
+    PRODUCTION_HALL.courtyardExit.x, PRODUCTION_HALL.courtyardExit.y + FEET_OFFSET, 70, 'back',
+  ),
+};
+
+/** Basamaktaki ekranın altında halkanın oturabildiği nokta. */
+export const PRESS_DISPLAY_POINT = spot(242, 546);
+
+export const PRESS_EXIT = doorRing(PRESS_CLUB.exit.x, PRESS_CLUB.height - 1.4, 52, 'back');
+
+/** Kulüp odalarının ekran altındaki çıkış kapıları. */
+export function liftRoomExitRing(roomHeight: number, exit: { x: number; openingWidth: number }) {
+  return doorRing(exit.x, roomHeight - 2.8, exit.openingWidth, 'back');
+}
+
+export const MOSQUE_DOOR_RINGS = {
+  hall: doorRing(730, 166, 86, 'front'),
+  campus: doorRing(577, 832, 90, 'back'),
+  courtyard: doorRing(585.6, 801, 92, 'back'),
+};
+
+export const OBSERVATORY_POINTS = {
+  exit: doorRing(375, 576, 56, 'back'),
+  earthSunMoon: spot(178, 440, 'left'),
+};
+
+export const DISCOVERY_CLASSROOM_EXIT = doorRing(480, 604, 104, 'back');
+
+export const CLINIC_EXITS = {
+  vet: doorRing(480, 640, 56, 'back'),
+  doctor: doorRing(480, 640, 56, 'back'),
+};
+
+export const MOON_POINTS = {
+  rock: spot(850, 452, 'right'),
+  lander: spot(356, 410),
+};
+
+export const FIREFIGHTER_POINTS = { leader: spot(868, 456) };
+
+export const GOBEKLI_POINTS = {
+  fox: spot(218, 576),
+  table: spot(1288, 574),
+};
+
+export const SULTANHANI_POINTS = {
+  // Taç kapı: x 596–654, zemin çizgisi 592.
+  squarePortal: doorRing(625, 592, 58, 'front'),
+  squareReturn: doorRing(625, 932, 56, 'back'),
+  innerExit: doorRing(512, 585, 56, 'back'),
+};
