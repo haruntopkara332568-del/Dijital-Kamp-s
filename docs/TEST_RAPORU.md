@@ -1,5 +1,16 @@
 # Test ve Kalite Güvence Raporu — 5 Aralık 2026
 
+## Akıllı tahta sesleri ve Türkçe telaffuz
+
+7 Aralık 2026.
+
+- `smartBoardSpeech.test.tsx` (8 test): ses kapalı, İngilizce ses seçimi ve yokluğu, kuyruk sırası, “Dinle” vurgusu, 1,5 sn tebrik, bitiş ekranı ve tamamlama kaydı. `speechSynthesis` taklit edildi.
+- `turkishSpeechText.test.ts` (9 test): kesme işareti, sözlük, İngilizce parçanın değişmemesi, doğal ses seçimi.
+- `npx vitest run`: 23 dosya, 300/300 geçti.
+- `npm run typecheck` ve `npm run build`: geçti.
+- `npm run lint`: 20 hata, 4 uyarı (değiştirilen dosyalar dışında). Değiştirilen dosyalara özel lint geçti.
+- Playwright çalıştırılmadı. Gerçek cihazda ses dinlenmedi, görsel denetim yapılmadı.
+
 ## Kızıl Minareli Cami · Ö1–Ö5
 
 - **`npm run typecheck` ve `npm run build`** geçti. İki komut da 0 çıkış koduyla tamamlandı.

@@ -13,6 +13,8 @@ import {
 } from 'lucide-react';
 import { useOptionalCampus } from '@/src/app/CampusProviders';
 import { SINIF_SECIMI_ACIK } from '@/src/data/gradeSelectionConfig';
+import type { MissionProgress } from '@/src/types/campus';
+import { ENGLISH_VOICE_MISSING_NOTICE, useBoardSpeech } from './useBoardSpeech';
 
 export interface Grade3SmartBoardAdventureViewProps {
   onExitToClassroom: () => void;
@@ -555,6 +557,31 @@ function SeljukStoneThreshold({ isCrossing }: { isCrossing: boolean }) {
   );
 }
 
+/** Doğru cevaptan sonra tebrik mesajı ve Deniz'in balonu bu süre boyunca görünür. */
+const PRAISE_MS = 1500;
+
+/** Görev kaydı yoksa kullanılan boş kayıt; masa aşamaları tamamlanmış sayılmaz. */
+const EMPTY_PROGRESS: Omit<MissionProgress, 'updatedAt'> = {
+  missionId: 'kapilarin-anlattigi-hikaye',
+  missionVersion: '1.0.0',
+  grade: 3,
+  currentStage: 'kesfet',
+  completedStages: [],
+  selections: {
+    selectedDoorIds: [],
+    inspectedCampusGate: false,
+    observationNotes: {},
+    matchedVocabularyIds: [],
+    matchedExampleSentence: false,
+    doorName: '',
+    writtenText: '',
+    usedEnglishWords: [],
+  },
+  draftArtifactId: null,
+  selfEvaluation: null,
+  completed: false,
+};
+
 /* -------------------------------------------------------------------------- */
 /*                         ANA MACERA BİLEŞENİ                                */
 /* -------------------------------------------------------------------------- */
@@ -574,59 +601,39 @@ export function Grade3SmartBoardAdventureView({ onExitToClassroom }: Grade3Smart
   const [denizAction, setDenizAction] = useState<DenizCharacterProps['action']>('walk_square');
   const [leoAction, setLeoAction] = useState<TouristKidProps['action']>('stand_with_map');
 
-  // Seslendirme
-  const [isSpeaking, setIsSpeaking] = useState<boolean>(false);
-  const [speakingRole, setSpeakingRole] = useState<'deniz' | 'leo' | null>(null);
+  // Seslendirme (tek okuma kuyruğu)
+  const speechEnabled = campus?.state.speechEnabled ?? true;
+  const { say, replay, stop: stopBoardSpeech, speakingRole, voiceMissing } = useBoardSpeech(speechEnabled);
+  const isSpeaking = speakingRole !== null;
+  useEffect(() => {
+    if (!speechEnabled) stopBoardSpeech();
+  }, [speechEnabled, stopBoardSpeech]);
 
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
-
-  const clearTimer = useCallback(() => {
-    if (timerRef.current) {
-      clearTimeout(timerRef.current);
-      timerRef.current = null;
+  // Tüm zamanlayıcılar burada tutulur; aynı anahtarla yenisi kurulunca eskisi iptal edilir.
+  const timers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+  const schedule = useCallback((key: 'arrival' | 'greeting' | 'answer', run: () => void, ms: number) => {
+    clearTimeout(timers.current.get(key));
+    timers.current.set(key, setTimeout(run, ms));
+  }, []);
+  const clearTimer = useCallback((...keys: string[]) => {
+    for (const key of keys.length ? keys : [...timers.current.keys()]) {
+      clearTimeout(timers.current.get(key));
+      timers.current.delete(key);
     }
   }, []);
 
   const isCompletedScene = currentSceneIndex >= SCENE_CONFIGS.length;
   const currentConfig = !isCompletedScene ? SCENE_CONFIGS[currentSceneIndex] : SCENE_CONFIGS[0];
 
-  // Web Speech API ile İngilizce Doğal Seslendirme
-  const playSpeech = useCallback(
-    (text: string, role: 'deniz' | 'leo', speed: 'normal' | 'slow' = 'normal') => {
-      if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-
-      try {
-        window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(text);
-        utterance.lang = 'en-US';
-        utterance.rate = speed === 'slow' ? 0.65 : 0.85;
-        utterance.pitch = role === 'deniz' ? 1.15 : 1.1;
-
-        setIsSpeaking(true);
-        setSpeakingRole(role);
-
-        utterance.onend = () => {
-          setIsSpeaking(false);
-          setSpeakingRole(null);
-        };
-        utterance.onerror = () => {
-          setIsSpeaking(false);
-          setSpeakingRole(null);
-        };
-
-        window.speechSynthesis.speak(utterance);
-      } catch {
-        setIsSpeaking(false);
-        setSpeakingRole(null);
-      }
-    },
-    [],
-  );
+  // Seslendirme ayarı değişse de sahne açılışı yeniden başlamasın.
+  const sayRef = useRef(say);
+  useEffect(() => {
+    sayRef.current = say;
+  }, [say]);
 
   // Sahne 1 Açılışı: Deniz Meydandan Yürür, Kapının Önünde Durup Leo'ya Döner
   useEffect(() => {
     if (isCompletedScene) return;
-    clearTimer();
 
     if (currentSceneIndex === 0) {
       // 1. Aşama: Meydanda Belirgin Adımlarla Taç Kapıya Yürüyüş
@@ -637,23 +644,18 @@ export function Grade3SmartBoardAdventureView({ onExitToClassroom }: Grade3Smart
       }, 0);
 
       // 2.2 saniye sonra kapının önüne varış, duruş ve Leo'ya dönüş
-      const tArrival = setTimeout(() => {
+      schedule('arrival', () => {
         setSubPhase('dialogue');
         setDenizAction('turn_to_leo');
         setLeoAction('greet_hello');
 
         // Leo'nun "Hello!" konuşması
-        const tLeo = setTimeout(() => {
-          playSpeech('Hello!', 'leo', 'normal');
-        }, 400);
-
-        timerRef.current = tLeo;
+        schedule('greeting', () => sayRef.current('Hello!', 'leo'), 400);
       }, 2200);
 
       return () => {
         clearTimeout(tInit);
-        clearTimeout(tArrival);
-        clearTimer();
+        clearTimer('arrival', 'greeting');
       };
     } else if (currentSceneIndex === 1) {
       // 2. Sahne Açılışı: Avluda Vedalaşma (Gece Işığı)
@@ -663,17 +665,14 @@ export function Grade3SmartBoardAdventureView({ onExitToClassroom }: Grade3Smart
         setLeoAction('farewell_night');
       }, 0);
 
-      const tLeoNight = setTimeout(() => {
-        playSpeech('Good night!', 'leo', 'normal');
-      }, 600);
+      schedule('greeting', () => sayRef.current('Good night!', 'leo'), 600);
 
       return () => {
         clearTimeout(tInit);
-        clearTimeout(tLeoNight);
-        clearTimer();
+        clearTimer('greeting');
       };
     }
-  }, [currentSceneIndex, isCompletedScene, playSpeech, clearTimer]);
+  }, [currentSceneIndex, isCompletedScene, schedule, clearTimer]);
 
   // Öğrencinin Cevap Seçimi (Yalnızca Konuşma Anlarında Aktif)
   const handleSelectOption = (option: { id: string; text: string; isCorrect: boolean }) => {
@@ -685,7 +684,7 @@ export function Grade3SmartBoardAdventureView({ onExitToClassroom }: Grade3Smart
       // DOĞRU SEÇİM
       isLockedRef.current = true;
       setIsLocked(true);
-      clearTimer();
+      clearTimer('answer');
 
       setFeedback({
         text: currentConfig.correctFeedback,
@@ -695,11 +694,11 @@ export function Grade3SmartBoardAdventureView({ onExitToClassroom }: Grade3Smart
       if (currentSceneIndex === 0) {
         // --- 1. SAHNE: "Hello!" Karşılaşması ve Taş Eşik Geçişi ---
         setDenizAction('greet_hello');
-        playSpeech('Hello!', 'deniz', 'normal');
+        say('Hello!', 'deniz', true);
         setLeoAction('greet_hello');
 
         // Konuşma bittikten sonra: Kamera ikisini takip eder, taş eşiği ayaklarıyla geçerler ve açıklığın içinden yürürler
-        timerRef.current = setTimeout(() => {
+        schedule('answer', () => {
           setFeedback(null);
           setSelectedOptionId(null);
           setSubPhase('threshold_crossing');
@@ -707,34 +706,34 @@ export function Grade3SmartBoardAdventureView({ onExitToClassroom }: Grade3Smart
           setLeoAction('walk_threshold');
 
           // İki çocuk da eşiğin öte tarafına ulaştıktan sonra (3.8s) avlu görüntüsü açılır
-          timerRef.current = setTimeout(() => {
-            advanceToNextScene();
-          }, 3800);
-        }, 1500);
+          schedule('answer', () => advanceToNextScene(), 3800);
+        }, PRAISE_MS);
       } else if (currentSceneIndex === 1) {
         // --- 2. SAHNE: "Good night!" Vedalaşması, Görünür El Sallama ve Kadrajın Kenarına Doğru Ayrılış ---
         setDenizAction('farewell_night');
-        playSpeech('Good night!', 'deniz', 'normal');
+        say('Good night!', 'deniz', true);
 
         // Karşılıklı "Good night!" dedikten sonra elleri görünür biçimde sallanır
-        timerRef.current = setTimeout(() => {
+        schedule('answer', () => {
           setSubPhase('waving');
           setDenizAction('farewell_night');
           setLeoAction('farewell_night');
 
-          // Görünür el sallama sonrası: İki çocuk belirgin adımlarla kadrajın kenarına kadar yürür
-          timerRef.current = setTimeout(() => {
+          // Tebrik mesajı cevaptan tam 1,5 sn sonra kapanır
+          schedule('answer', () => {
             setFeedback(null);
             setSelectedOptionId(null);
-            setSubPhase('departing');
-            setDenizAction('walk_away_left');
-            setLeoAction('walk_away_right');
 
-            // Başarı ekranı ikisi de kadrajdan tamamen çıktıktan sonra açılır (3.2s)
-            timerRef.current = setTimeout(() => {
-              advanceToNextScene();
-            }, 3200);
-          }, 1500);
+            // Görünür el sallama sonrası: İki çocuk belirgin adımlarla kadrajın kenarına kadar yürür
+            schedule('answer', () => {
+              setSubPhase('departing');
+              setDenizAction('walk_away_left');
+              setLeoAction('walk_away_right');
+
+              // Başarı ekranı ikisi de kadrajdan tamamen çıktıktan sonra açılır (3.2s)
+              schedule('answer', () => advanceToNextScene(), 3200);
+            }, 1200);
+          }, PRAISE_MS - 1200);
         }, 1200);
       }
     } else {
@@ -744,9 +743,9 @@ export function Grade3SmartBoardAdventureView({ onExitToClassroom }: Grade3Smart
         isError: true,
       });
 
-      playSpeech(option.text, 'deniz', 'slow');
+      replay(option.text, 'deniz', true);
 
-      timerRef.current = setTimeout(() => {
+      schedule('answer', () => {
         setSelectedOptionId(null);
         setFeedback(null);
       }, 2400);
@@ -756,6 +755,7 @@ export function Grade3SmartBoardAdventureView({ onExitToClassroom }: Grade3Smart
   // Sonraki Sahneye veya Başarı Ekranına Geçiş
   const advanceToNextScene = () => {
     clearTimer();
+    stopBoardSpeech();
     setSelectedOptionId(null);
     setFeedback(null);
     setIsLocked(false);
@@ -765,15 +765,16 @@ export function Grade3SmartBoardAdventureView({ onExitToClassroom }: Grade3Smart
     setCurrentSceneIndex(nextIdx);
 
     if (nextIdx >= SCENE_CONFIGS.length) {
-      // Macerayı Tamamla! 4 masanın aşamalarını koruyarak completed: true kaydet
+      // Macerayı Tamamla! Varsa masa aşamaları korunur; kayıt yoksa oluşturulur.
       if (campus && (!SINIF_SECIMI_ACIK || campus.state.selectedGrade === 3)) {
         const existingProgress = campus.getMissionProgress('kapilarin-anlattigi-hikaye', 3);
-        if (existingProgress) {
+        if (!existingProgress?.completed) {
+          const now = new Date().toISOString();
           campus.saveMissionProgress({
-            ...existingProgress,
+            ...(existingProgress ?? EMPTY_PROGRESS),
             completed: true,
-            completedAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
+            completedAt: now,
+            updatedAt: now,
           });
         }
       }
@@ -783,6 +784,7 @@ export function Grade3SmartBoardAdventureView({ onExitToClassroom }: Grade3Smart
   // Macerayı Baştan Başlat
   const handleRestart = () => {
     clearTimer();
+    stopBoardSpeech();
     setCurrentSceneIndex(0);
     setSubPhase('approach');
     setSelectedOptionId(null);
@@ -797,11 +799,9 @@ export function Grade3SmartBoardAdventureView({ onExitToClassroom }: Grade3Smart
   useEffect(() => {
     return () => {
       clearTimer();
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
+      stopBoardSpeech();
     };
-  }, [clearTimer]);
+  }, [clearTimer, stopBoardSpeech]);
 
   return (
     <div className="relative w-full h-full min-h-[600px] flex flex-col bg-[#0b1424] text-white select-none overflow-hidden font-sans">
@@ -1014,6 +1014,12 @@ export function Grade3SmartBoardAdventureView({ onExitToClassroom }: Grade3Smart
           <div className="absolute bottom-0 inset-x-0 h-16 bg-gradient-to-t from-black/70 to-transparent pointer-events-none z-10" />
         </div>
 
+        {voiceMissing && speechEnabled && (
+          <p role="status" className="pointer-events-none absolute left-1/2 top-1 z-40 w-max max-w-[94%] -translate-x-1/2 rounded-full border border-amber-400/60 bg-slate-950/90 px-3 py-1 text-center text-[11px] font-semibold text-amber-200">
+            {ENGLISH_VOICE_MISSING_NOTICE}
+          </p>
+        )}
+
         {/* 2.5D KARAKTER VE DİYALOG SAHNESİ KATMANI */}
         {!isCompletedScene ? (
           <div className="relative z-20 flex-1 flex flex-col justify-between p-3 sm:p-5">
@@ -1057,8 +1063,10 @@ export function Grade3SmartBoardAdventureView({ onExitToClassroom }: Grade3Smart
                       <div className="flex items-center gap-1">
                         <button
                           type="button"
-                          onClick={() => playSpeech(currentConfig.speakerExpression, 'leo', 'normal')}
-                          className="px-2 py-0.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] inline-flex items-center gap-1 shadow-xs cursor-pointer"
+                          onClick={() => replay(currentConfig.speakerExpression, 'leo')}
+                          disabled={!speechEnabled}
+                          title={speechEnabled ? undefined : 'Ses kapalı'}
+                          className="disabled:cursor-default disabled:opacity-50 px-2 py-0.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] inline-flex items-center gap-1 shadow-xs cursor-pointer"
                           aria-label={`${currentConfig.speakerName} konuşmasını dinle`}
                         >
                           <Volume2 className="w-3 h-3" />
@@ -1066,8 +1074,10 @@ export function Grade3SmartBoardAdventureView({ onExitToClassroom }: Grade3Smart
                         </button>
                         <button
                           type="button"
-                          onClick={() => playSpeech(currentConfig.speakerExpression, 'leo', 'slow')}
-                          className="px-1.5 py-0.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-[11px] inline-flex items-center gap-0.5 shadow-xs cursor-pointer"
+                          onClick={() => replay(currentConfig.speakerExpression, 'leo', true)}
+                          disabled={!speechEnabled}
+                          title={speechEnabled ? undefined : 'Ses kapalı'}
+                          className="disabled:cursor-default disabled:opacity-50 px-1.5 py-0.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-[11px] inline-flex items-center gap-0.5 shadow-xs cursor-pointer"
                           aria-label={`${currentConfig.speakerName} konuşmasını yavaş dinle`}
                         >
                           <span>🐢</span>
@@ -1259,28 +1269,26 @@ export function Grade3SmartBoardAdventureView({ onExitToClassroom }: Grade3Smart
                 Aksaray Sultanhanı Kervansarayı'nda turist arkadaşın Leo ile karşılaştın, Taç Kapı'nın taş eşiğinden geçip avluyu keşfettiniz ve gece vedasını yaptınız!
               </p>
 
-              {/* Öğrenilen 4 İfade Özet Kartları */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-6">
-                <div className="p-2.5 rounded-xl bg-slate-900 border border-amber-500/40 flex flex-col items-center">
-                  <span className="text-lg">👋</span>
-                  <span className="text-xs font-black text-amber-300 mt-1">Hello!</span>
-                  <span className="text-[10px] text-slate-400">Merhaba!</span>
-                </div>
-                <div className="p-2.5 rounded-xl bg-slate-900 border border-amber-500/40 flex flex-col items-center">
-                  <span className="text-lg">🌅</span>
-                  <span className="text-xs font-black text-amber-300 mt-1">Good morning!</span>
-                  <span className="text-[10px] text-slate-400">Günaydın!</span>
-                </div>
-                <div className="p-2.5 rounded-xl bg-slate-900 border border-amber-500/40 flex flex-col items-center">
-                  <span className="text-lg">🚪</span>
-                  <span className="text-xs font-black text-amber-300 mt-1">Goodbye!</span>
-                  <span className="text-[10px] text-slate-400">Hoşça kal!</span>
-                </div>
-                <div className="p-2.5 rounded-xl bg-slate-900 border border-amber-500/40 flex flex-col items-center">
-                  <span className="text-lg">🌙</span>
-                  <span className="text-xs font-black text-amber-300 mt-1">Good night!</span>
-                  <span className="text-[10px] text-slate-400">İyi geceler!</span>
-                </div>
+              {/* Öğrenilen İfadeler: yalnızca sahnelerde kullanılanlar */}
+              <div className="grid grid-cols-2 gap-2 mb-6">
+                {SCENE_CONFIGS.map((scene) => (
+                  <div key={scene.id} className="p-2.5 rounded-xl bg-slate-900 border border-amber-500/40 flex flex-col items-center">
+                    <span className="text-lg" aria-hidden="true">{scene.timeOfDay === 'night' ? '🌙' : '👋'}</span>
+                    <span className="text-xs font-black text-amber-300 mt-1">{scene.speakerExpression}</span>
+                    <span className="text-[10px] text-slate-400">{scene.speakerTurkish}</span>
+                    <button
+                      type="button"
+                      onClick={() => replay(scene.speakerExpression, 'leo')}
+                      disabled={!speechEnabled}
+                      title={speechEnabled ? undefined : 'Ses kapalı'}
+                      className="mt-1.5 min-h-[44px] px-3 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs inline-flex items-center gap-1 cursor-pointer disabled:cursor-default disabled:opacity-50"
+                      aria-label={`${scene.speakerExpression} ifadesini dinle`}
+                    >
+                      <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Dinle</span>
+                    </button>
+                  </div>
+                ))}
               </div>
 
               {/* Eylem Düğmeleri */}

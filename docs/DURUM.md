@@ -1,3 +1,15 @@
+# Proje Durum Raporu — 7 Aralık 2026
+
+## Akıllı tahta sesleri ve Türkçe telaffuz
+
+- Tahta, ortak ses servisini tek bir okuma kuyruğuyla kullanıyor. “Ses Kapalı” ayarında okuma yapılmıyor; İngilizce ses yoksa engellemeyen bir uyarı çıkıyor.
+- Leo’nun gecikmeli repliği öğrencinin okumasını kesmiyor. Tebrik 1,5 sn görünüyor. Bitiş ekranında yalnızca “Hello!” ve “Good night!” var, ikisinde de “Dinle” düğmesi bulunuyor.
+- Masa görevi kaydı olmayan öğrencinin tahta tamamlaması da kaydediliyor; masa aşamaları tamamlanmış sayılmıyor.
+- Türkçe okumalarda ek kesme işareti kaldırılıyor ve telaffuz sözlüğü uygulanıyor. Ekrandaki yazı değişmiyor. Sesler dinlenerek denetlenmedi.
+- TypeScript, üretim derlemesi ve Vitest 300/300 geçti. Değiştirilen dosyalarda lint geçti; genel lint önceden var olan 20 hata ve 4 uyarı bildiriyor. [Test ayrıntıları](TEST_RAPORU.md#akıllı-tahta-sesleri-ve-türkçe-telaffuz)
+
+---
+
 # Proje Durum Raporu — 5 Aralık 2026
 
 ## Kızıl Minareli Cami · Ö1–Ö5

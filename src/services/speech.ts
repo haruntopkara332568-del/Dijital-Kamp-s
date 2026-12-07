@@ -1,4 +1,8 @@
 import type { DialogueSegment, SpeechLang } from '@/src/types/campus';
+import { prepareTurkishForSpeech } from './turkishSpeechText';
+
+/** Aynı dildeki sesler arasında daha doğal okuyanların adlarında geçen ifadeler. */
+const NATURAL_VOICE_NAME = /natural|neural|online|google|enhanced|premium/i;
 
 export interface SpeechCapability {
   supported: boolean;
@@ -21,8 +25,8 @@ function getSynthesis(): SpeechSynthesis | null {
 
 function findBestVoice(voices: SpeechSynthesisVoice[], lang: SpeechLang): SpeechSynthesisVoice | null {
   const primaryPrefix = lang.split('-')[0].toLowerCase();
-  const exact = voices.find((v) => v.lang.toLowerCase() === lang.toLowerCase());
-  if (exact) return exact;
+  const exact = voices.filter((v) => v.lang.toLowerCase() === lang.toLowerCase());
+  if (exact.length) return exact.find((v) => NATURAL_VOICE_NAME.test(v.name)) ?? exact[0];
 
   if (lang === 'en-US') {
     const british = voices.find((v) => v.lang.toLowerCase() === 'en-gb');
@@ -168,7 +172,9 @@ function speakUtterance(segment: DialogueSegment, queued?: QueuedSpeech): Promis
     }
 
     try {
-      const utterance = new SpeechSynthesisUtterance(segment.text);
+      const utterance = new SpeechSynthesisUtterance(
+        segment.lang === 'tr-TR' ? prepareTurkishForSpeech(segment.text) : segment.text,
+      );
       utterance.lang = queued ? segment.lang : matchedVoice?.lang ?? segment.lang;
       if (matchedVoice) utterance.voice = matchedVoice;
       utterance.rate = queued?.rates[segment.lang] ?? (segment.lang === 'en-US' ? 0.92 : 0.98);

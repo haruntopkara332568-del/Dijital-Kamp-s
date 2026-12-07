@@ -1,4 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { prepareTurkishForSpeech } from '@/src/services/turkishSpeechText';
 import type { MosqueScene } from '@/src/data/mosque';
 import { MOSQUE_TEACHER } from '@/src/data/mosqueContent';
 
@@ -89,7 +90,7 @@ export function useMosqueNarration(scene: MosqueScene | null, blockEffects: (blo
           blockEffects(quiet.current || reading.current !== null);
           return;
         }
-        const utterance = new SpeechSynthesisUtterance(sentence.text);
+        const utterance = new SpeechSynthesisUtterance(prepareTurkishForSpeech(sentence.text));
         utterance.lang = 'tr-TR';
         utterance.voice = voice;
         utterance.pitch = options.pitch ?? 1;
