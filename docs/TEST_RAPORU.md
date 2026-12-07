@@ -1,5 +1,13 @@
 # Test ve Kalite Güvence Raporu — 5 Aralık 2026
 
+## Güneş Sistemi Kâşifi
+
+7 Aralık 2026.
+
+- `npm run typecheck` ve `npm run build` başarılı. `npm run lint`: önceden bulunan 20 hata ve 4 uyarı. `npx vitest run`: 25 dosyada 320/320. İki ara çalıştırmada (arka planda ikinci bir geliştirme sunucusu açıkken) `firefighterStage2` ve `campus` testlerinde zaman aşımı kaynaklı 4–5 başarısızlık görüldü; sunucu kapatılınca tüm paket geçti.
+- Tarayıcı (Chromium, geliştirme sunucusu): halkanın yalnız kürsü önünde etkin olması, gecikmeli iframe yüklemesi, iframe nitelikleri, iç pencere/kart açıkken Esc, Esc ve "Kampüse Dön" ile kapanış, iframe'in boşaltılması, aynı konumda dönüş, katman açıkken hareketin durması, yükleme hatası ve yeniden deneme, 390×780 ve 1024×700 dokunmatik emülasyonu doğrulandı. Soldaki girinti "Yakında" olarak açıldı.
+- Pardus/ETAP cihazı, fiziksel mobil cihaz ve Vercel yayını denenmedi. Playwright `e2e/` senaryoları çalıştırılmadı.
+
 ## Tek tip etkileşim halkası
 
 7 Aralık 2026.

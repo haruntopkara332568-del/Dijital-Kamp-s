@@ -190,7 +190,8 @@ export const OBSERVATORY_STATIONS: readonly ObservatoryStationDefinition[] = [
     kind: 'center-solar-system',
     badgeLabel: 'Merkezî Düzenek',
     title: 'Güneş Sistemi',
-    prompt: 'Merkezî Güneş Sistemi — Keşfet [E]',
+    prompt: 'Güneş Sistemi — Keşfet [E]',
+    hasActivity: true,
     summary:
       'Gözlemevinin merkezindeki bu düzenekte parlak Güneş ve çevresinde sekiz gezegen bir arada gösterilmektedir.',
     scientificFacts: [

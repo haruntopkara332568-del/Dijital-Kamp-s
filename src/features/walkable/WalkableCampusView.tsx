@@ -1,6 +1,7 @@
 import { lazy, Suspense, use, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import SamanyoluActivityDialog from './components/SamanyoluActivityDialog';
+import SolarSystemActivityDialog from './components/SolarSystemActivityDialog';
 import { Sparkles, DoorOpen } from 'lucide-react';
 import { SINIF_SECIMI_ACIK } from '@/src/data/gradeSelectionConfig';
 import { SUPPORTED_GRADES } from '@/src/types/campus';
@@ -173,6 +174,7 @@ import type { MissionStageId } from '@/src/types/campus';
 const ObservatoryArchitecturalLabels = lazy(() => import('./components/ObservatoryClassroomOverlay').then((module) => ({ default: module.ObservatoryArchitecturalLabels })));
 const ObservatoryStationCard = lazy(() => import('./components/ObservatoryClassroomOverlay').then((module) => ({ default: module.ObservatoryStationCard })));
 const SAMANYOLU_STATION_ID = 'observatory-area-galaxies-space';
+const SOLAR_SYSTEM_STATION_ID = 'observatory-center-solar-system';
 const EarthSunMoonModal = lazy(() => import('./components/EarthSunMoonModal').then((module) => ({ default: module.EarthSunMoonModal })));
 const DiscoveryCareerLayer = lazy(() => import('./components/DiscoveryCareerModal').then((module) => ({ default: module.DiscoveryCareerLayer })));
 const DiscoveryCareerModal = lazy(() => import('./components/DiscoveryCareerModal').then((module) => ({ default: module.DiscoveryCareerModal })));
@@ -2184,6 +2186,8 @@ function WalkableCampusScene({
             prompt: station.prompt,
             ...(station.id === SAMANYOLU_STATION_ID
               ? { ...doorZone(OBSERVATORY_POINTS.galaxiesSpace), buttonLabel: 'Keşfet [E]' }
+              : station.id === SOLAR_SYSTEM_STATION_ID
+              ? { ...doorZone(OBSERVATORY_POINTS.solarSystem), buttonLabel: 'Keşfet [E]' }
               : station.hasActivity ? ringZone(OBSERVATORY_POINTS.earthSunMoon) : station.interaction),
             action: () => {
               engineRef.current?.stopMoving();
@@ -3849,6 +3853,8 @@ function WalkableCampusScene({
         <>
           {activeObservatoryStation?.id === SAMANYOLU_STATION_ID ? (
             <SamanyoluActivityDialog onClose={closeObservatoryStation} />
+          ) : activeObservatoryStation?.id === SOLAR_SYSTEM_STATION_ID ? (
+            <SolarSystemActivityDialog onClose={closeObservatoryStation} />
           ) : (
             <ObservatoryStationCard station={activeObservatoryStation} onClose={closeObservatoryStation} />
           )}
