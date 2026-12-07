@@ -6,9 +6,9 @@
     <meta name="description" content="Gökyüzünün Ressamı — 3.-4. sınıf öğrencileri için 3D gökyüzü ve astronomi keşif deneyimi" />
     <title>Gökyüzünün Ressamı — Yıldızları Birleştir, Uzayı Keşfet!</title>
     <link rel="icon" type="image/svg+xml" href="./svg/icon.svg" />
-    <script type="module" crossorigin src="./assets/index-subMR0YU.js"></script>
+    <script type="module" crossorigin src="./assets/index-DCxgqI3x.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/three-CFPAGJln.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-DYvz3OfR.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-BG7jaNjY.css">
   </head>
   <body>
     <div id="uygulama" class="uygulama-kabuk">
@@ -22,7 +22,10 @@
       <!-- WebGL Yoksa 2D Yedek Bilgilendirme Şeridi -->
       <div id="webgl-uyari" class="webgl-uyari gizli" role="status"></div>
 
-      <!-- ÜST BAR: Logo, 5 Durak İlerleme Çubuğu, Ses/Titreşim/Hafif Mod/Yardım -->
+      <!-- Sakin Onay Bildirimi ("Harika!") -->
+      <div id="sakin-onay" class="sakin-onay gizli" role="status" aria-live="polite"></div>
+
+      <!-- ÜST BAR: Logo, 6 Durak Gezinme Çubuğu, Ses/Titreşim/Hafif Mod/Yardım -->
       <header class="ust-bar cam-panel">
         <div class="logo-grubu">
           <img src="./svg/icon.svg" alt="" class="logo-ikon" width="38" height="38" />
@@ -59,13 +62,13 @@
       <!-- ORTA ÜST GÖREV KUTUSU (Her durakta aynı anda en fazla 1 ana görev) -->
       <section id="aktif-gorev-kutusu" class="gorev-kutusu cam-panel" aria-live="polite"></section>
 
-      <!-- SAĞ PANEL: Kıvılcım Maskotu + Sesli Bilgi Kartı + Mitoloji SVG + Rozetler -->
-      <aside id="sag-bilgi-panel" class="sag-panel cam-panel" aria-label="Kıvılcım bilgi kartı ve rozetler"></aside>
+      <!-- SAĞ PANEL: Yalnızca Kıvılcım, 1-2 cümlelik bilgi metni ve Dinle düğmesi -->
+      <aside id="sag-bilgi-panel" class="sag-panel cam-panel" aria-label="Kıvılcım bilgi kartı"></aside>
 
       <!-- ALT BAR: Uzay & Zaman Çubuğu (2D ↔ 3D Derinlik Kaydırıcısı + Işık Postacısı) -->
       <footer id="alt-zaman-bar" class="alt-bar cam-panel" aria-label="Uzay ve Zaman Çubuğu"></footer>
 
-      <!-- Modal Katmanı (Yardım, Öğretmen Paneli, Sertifika, Ev Görev Kartı) -->
+      <!-- Modal Katmanı (Yardım ve Öğretmen Paneli) -->
       <div id="modal-katmani" class="modal-katmani gizli" role="dialog" aria-modal="true" aria-labelledby="modal-baslik">
         <div class="modal-kart cam-panel">
           <div class="modal-ust">
@@ -75,9 +78,6 @@
           <div id="modal-icerik" class="modal-icerik"></div>
         </div>
       </div>
-
-      <!-- Yalnızca Yazdırma (A4) İçin Temiz Çıktı Alanı -->
-      <section id="yazdirma-alani" class="yazdirma-alani" aria-hidden="true"></section>
     </div>
 
   </body>
