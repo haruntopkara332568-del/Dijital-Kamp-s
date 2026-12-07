@@ -1,3 +1,14 @@
+# Proje Durum Raporu — 7 Aralık 2026 (ikinci kayıt)
+
+## “Yakında” sınıflar ve avlu giriş halkaları
+
+- Açık sınıflar `src/data/gradeSelectionConfig.ts` içindeki `AKTIF_SINIFLAR` listesinden okunuyor; şu an yalnız 3. sınıf açık. 2. ve 4. sınıf panoda “Yakında” görünüyor. Kayıtlı ilerleme ve içerik silinmedi.
+- İngilizce, Hayalden Gerçeğe, Yerden Göklere ve cami kapılarına giriş halkası eklendi. E yalnız halkanın içinde çalışıyor. Keşif ve Üretim Merkezi'nin avlu kapısı değiştirilmedi.
+- “Sulatanhana” ve benzeri yazımlar kaynakta bulunamadı; metin değiştirilmedi.
+- [Test ayrıntıları](TEST_RAPORU.md#yakında-sınıflar-ve-avlu-giriş-halkaları)
+
+---
+
 # Proje Durum Raporu — 7 Aralık 2026
 
 ## Akıllı tahta sesleri ve Türkçe telaffuz

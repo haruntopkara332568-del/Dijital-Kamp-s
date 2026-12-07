@@ -1,5 +1,15 @@
 # Test ve Kalite Güvence Raporu — 5 Aralık 2026
 
+## “Yakında” sınıflar ve avlu giriş halkaları
+
+7 Aralık 2026.
+
+- `gradeSoonAndDoorRings.test.tsx` (7 test): kapalı sınıf kartları, kayıtlı 4. sınıfın korunması, halka etkileşim sınırları.
+- 2. ve 4. sınıf içeriğini sınayan eski testler bu sınıfları geçici olarak açarak (`src/test/allGrades.ts`) geçiyor.
+- `npx vitest run`: 24 dosya, 307/307 geçti. `npm run typecheck` ve `npm run build` geçti.
+- `npm run lint`: değiştirilen dosyalar dışında 20 hata, 4 uyarı. Değiştirilen dosyalar geçti.
+- Tarayıcıda (1400×960) avlu görüntüsü alındı; cami ve İngilizce kapısında E halka içinde çıktı, dışında çıkmadı; konsol uyarısı yok. Diğer iki kapı yalnız birim testle sınandı. Tablet, telefon ve akıllı tahtada denenmedi.
+
 ## Akıllı tahta sesleri ve Türkçe telaffuz
 
 7 Aralık 2026.

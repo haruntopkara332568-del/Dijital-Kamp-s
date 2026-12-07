@@ -1,3 +1,4 @@
+import { openAllGrades } from './allGrades';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
@@ -1560,6 +1561,9 @@ function createClassroomMockCtx(): CanvasRenderingContext2D {
     expect(handleExitClassroom).toHaveBeenCalledTimes(1);
   });
 
+  describe('tüm sınıflar açıkken', () => {
+  openAllGrades();
+
   it('56. Aşama 5.0.2: Sınıf Seçim Panosu modalı (GradeBoardModal) 2-7. sınıfları listeler ve seçim kaydeder', () => {
     const handleSelectGrade = vi.fn();
     const handleClose = vi.fn();
@@ -1590,6 +1594,8 @@ function createClassroomMockCtx(): CanvasRenderingContext2D {
     fireEvent.click(screen.getByRole('button', { name: /4\. Sınıf/i }));
     expect(handleSelectGrade).toHaveBeenCalledWith(4);
     expect(screen.getByText(/Sınıfın başarıyla kaydedildi/i)).toBeInTheDocument();
+  });
+
   });
 
   it('57. Aşama 5.0.2: Sınıf Seçim Panosu Escape tuşu ile kapanır', () => {

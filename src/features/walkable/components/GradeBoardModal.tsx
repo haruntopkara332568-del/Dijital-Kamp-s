@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from 'react';
 import { X, Check, Sparkles, School } from 'lucide-react';
 import { GRADE_LIST } from '@/src/data/gradeProfiles';
+import { isGradeOpen } from '@/src/data/gradeSelectionConfig';
 import type { GradeLevel } from '@/src/types/campus';
 
 export interface GradeBoardModalProps {
@@ -101,7 +102,9 @@ function GradeBoardDialog({
             <div className="p-3 rounded-xl bg-[#2a1d13] border border-[#d8972b]/50 text-[#fef08a] text-xs leading-relaxed flex items-start gap-2 shadow-inner animate-in fade-in">
               <Sparkles className="w-4 h-4 text-[#d8972b] shrink-0 mt-0.5" />
               <span>
-                Kampüsümüz artık 2, 3 ve 4. sınıflara yönelik çalışmalar sunuyor. Devam etmek için sınıfını seçebilirsin.
+                {GRADE_LIST.every((profile) => isGradeOpen(profile.grade))
+                  ? 'Kampüsümüz artık 2, 3 ve 4. sınıflara yönelik çalışmalar sunuyor. Devam etmek için sınıfını seçebilirsin.'
+                  : 'Devam etmek için açık olan sınıfı seçebilirsin. Diğer sınıflar yakında açılacak.'}
               </span>
             </div>
           )}
@@ -123,18 +126,22 @@ function GradeBoardDialog({
             <div className="grid grid-cols-3 gap-2.5">
               {primaryGrades.map((profile) => {
                 const isSelected = activeGrade === profile.grade;
+                const isOpenGrade = isGradeOpen(profile.grade);
                 return (
                   <button
                     key={profile.grade}
                     type="button"
+                    disabled={!isOpenGrade}
                     onClick={() => {
                       setActiveGrade(profile.grade);
                       handleSave(profile.grade);
                     }}
-                    className={`relative p-3 rounded-xl border-2 text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-1 min-h-[72px] ${
-                      isSelected
-                        ? 'bg-[#0e768a] border-[#fef08a] text-white shadow-lg ring-2 ring-[#d8972b]'
-                        : 'bg-[#2f2014] hover:bg-[#3d2b1d] border-[#5c4532] text-[#e2d5c0] hover:border-[#bca888]'
+                    className={`relative p-3 rounded-xl border-2 text-center transition-all flex flex-col items-center justify-center gap-1 min-h-[72px] ${
+                      !isOpenGrade
+                        ? 'cursor-not-allowed grayscale bg-[#2b2b2b] border-[#6b6b6b] text-[#c9c9c9]'
+                        : isSelected
+                          ? 'cursor-pointer bg-[#0e768a] border-[#fef08a] text-white shadow-lg ring-2 ring-[#d8972b]'
+                          : 'cursor-pointer bg-[#2f2014] hover:bg-[#3d2b1d] border-[#5c4532] text-[#e2d5c0] hover:border-[#bca888]'
                     }`}
                   >
                     <span className="text-base sm:text-lg font-black tracking-tight font-serif">
@@ -143,6 +150,11 @@ function GradeBoardDialog({
                     <span className="text-[10px] text-[#e2d5c0]/80">
                       {profile.grade === 2 ? 'Temel Seviye' : profile.grade === 3 ? 'Gelişim' : 'Mezuniyet'}
                     </span>
+                    {!isOpenGrade && (
+                      <span className="rounded-full bg-[#e5e5e5] px-2 py-0.5 text-[11px] font-bold text-[#262626]">
+                        Yakında
+                      </span>
+                    )}
                     {isSelected && (
                       <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-[#10b981] border border-[#fef08a] flex items-center justify-center text-white">
                         <Check className="w-3 h-3 stroke-[3]" />

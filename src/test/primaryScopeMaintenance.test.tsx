@@ -1,3 +1,4 @@
+import { openAllGrades } from './allGrades';
 import { describe, expect, it, beforeEach, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router';
@@ -20,6 +21,8 @@ import { GradeBoardModal } from '@/src/features/walkable/components/GradeBoardMo
 import { CampusTopBar } from '@/src/components/CampusTopBar';
 import { JourneyView } from '@/src/features/journey/JourneyView';
 import { MissionRoutePage, LearningAreaRoutePage } from '@/src/app/CampusPages';
+
+openAllGrades();
 
 describe('ONARIM 01 — İlkokul Kapsamı (2, 3, 4. Sınıflar) Doğrulaması', () => {
   beforeEach(async () => {

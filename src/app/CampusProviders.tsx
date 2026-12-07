@@ -33,6 +33,7 @@ import type {
   SupportedGrade,
 } from '@/src/types/campus';
 import { getGradeProfile } from '@/src/data/gradeProfiles';
+import { openGradeFor } from '@/src/data/gradeSelectionConfig';
 import { ProfileSelectionModal } from '@/src/features/profile/ProfileSelectionModal';
 
 interface CampusContextValue {
@@ -265,14 +266,20 @@ export function CampusProviders({ children }: { children: React.ReactNode }) {
     [updateAndPersist],
   );
 
+  // Kapalı bir sınıf kayıtlıysa yalnızca ekrandaki sınıf değişir; saklanan durum aynı kalır.
+  const screenState = useMemo<CampusStudentState>(() => {
+    const selectedGrade = openGradeFor(state.selectedGrade);
+    return selectedGrade === state.selectedGrade ? state : { ...state, selectedGrade };
+  }, [state]);
+
   const getMissionProgress = useCallback(
     (missionId: string, grade?: GradeLevel): MissionProgress | null => {
-      const targetGrade = grade ?? state.selectedGrade;
+      const targetGrade = grade ?? screenState.selectedGrade;
       if (!targetGrade) return null;
       const key = getMissionProgressKey(missionId, targetGrade);
-      return state.missionProgressByKey[key] ?? null;
+      return screenState.missionProgressByKey[key] ?? null;
     },
-    [state.missionProgressByKey, state.selectedGrade],
+    [screenState.missionProgressByKey, screenState.selectedGrade],
   );
 
   const getLatestUnfinishedMission = useCallback((): MissionProgress | null => {
@@ -291,14 +298,14 @@ export function CampusProviders({ children }: { children: React.ReactNode }) {
   }, []);
 
   const activeGradeProfile = useMemo(
-    () => getGradeProfile(state.selectedGrade),
-    [state.selectedGrade],
+    () => getGradeProfile(screenState.selectedGrade),
+    [screenState.selectedGrade],
   );
 
   const value = useMemo<CampusContextValue>(
     () => ({
       hydrated,
-      state,
+      state: screenState,
       storageStatus,
       activeGradeProfile,
       profiles,
@@ -326,7 +333,7 @@ export function CampusProviders({ children }: { children: React.ReactNode }) {
     }),
     [
       hydrated,
-      state,
+      screenState,
       storageStatus,
       activeGradeProfile,
       profiles,

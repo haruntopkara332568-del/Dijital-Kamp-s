@@ -19,6 +19,7 @@ import { getMissionById } from '@/src/data/missions';
 import { listArtifacts } from '@/src/services/storage';
 import type { MissionStageId, SavedArtifact } from '@/src/types/campus';
 import { isSupportedGrade } from '@/src/types/campus';
+import { isGradeOpen } from '@/src/data/gradeSelectionConfig';
 import { CampusTopBar } from '@/src/components/CampusTopBar';
 import { DeleteDataModal } from '@/src/components/DeleteDataModal';
 import { CampusBuildingSvg } from '@/src/components/svg/CampusBuildingSvg';
@@ -198,7 +199,7 @@ export function JourneyView() {
                         Şu anki adım: {activeStageTitle}
                       </p>
                     </div>
-                    {isSupportedGrade(entry.grade) ? (
+                    {isSupportedGrade(entry.grade) && isGradeOpen(entry.grade) ? (
                       <Link
                         to={`/gorev/${entry.missionId}`}
                         onClick={() => handleOpenMissionForGrade(entry.grade)}
@@ -209,7 +210,7 @@ export function JourneyView() {
                       </Link>
                     ) : (
                       <span className="min-h-[44px] px-3.5 py-2 rounded-lg bg-[var(--stone-cream)] border border-[var(--campus-border)] text-xs font-semibold text-[var(--campus-ink-muted)] inline-flex items-center gap-2">
-                        <span>Arşiv Kaydı ({entry.grade}. Sınıf)</span>
+                        <span>{isSupportedGrade(entry.grade) ? 'Yakında' : 'Arşiv Kaydı'} ({entry.grade}. Sınıf)</span>
                       </span>
                     )}
                   </div>
@@ -244,7 +245,7 @@ export function JourneyView() {
                         {entry.selfEvaluation?.note ? ` — "${entry.selfEvaluation.note}"` : ''}
                       </p>
                     )}
-                    {isSupportedGrade(entry.grade) ? (
+                    {isSupportedGrade(entry.grade) && isGradeOpen(entry.grade) ? (
                       <Link
                         to={`/gorev/${entry.missionId}`}
                         onClick={() => handleOpenMissionForGrade(entry.grade)}
@@ -255,7 +256,7 @@ export function JourneyView() {
                       </Link>
                     ) : (
                       <span className="min-h-[44px] px-3.5 py-2 rounded-lg bg-[var(--stone-cream)] border border-[var(--campus-border)] text-xs font-semibold text-[var(--campus-ink-muted)] inline-flex items-center gap-2">
-                        <span>Arşiv Kaydı ({entry.grade}. Sınıf)</span>
+                        <span>{isSupportedGrade(entry.grade) ? 'Yakında' : 'Arşiv Kaydı'} ({entry.grade}. Sınıf)</span>
                       </span>
                     )}
                   </div>
@@ -439,7 +440,7 @@ export function JourneyView() {
                         <span>PNG İndir</span>
                       </button>
 
-                      {isSupportedGrade(art.grade) ? (
+                      {isSupportedGrade(art.grade) && isGradeOpen(art.grade) ? (
                         <Link
                           to={`/gorev/${art.missionId}`}
                           onClick={() => handleOpenMissionForGrade(art.grade)}
@@ -449,7 +450,7 @@ export function JourneyView() {
                         </Link>
                       ) : (
                         <span className="min-h-[44px] px-3.5 py-2 rounded-lg bg-[var(--stone-cream)] border border-[var(--campus-border)] text-xs font-medium text-[var(--campus-ink-muted)] inline-flex items-center">
-                          Arşiv Kaydı ({art.grade}. Sınıf)
+                          {isSupportedGrade(art.grade) ? 'Yakında' : 'Arşiv Kaydı'} ({art.grade}. Sınıf)
                         </span>
                       )}
                     </div>

@@ -10,6 +10,8 @@
 
 import type { PlayerCharacter, SceneObstacle } from '../types';
 import { drawCharacter } from './characterRenderer';
+import { drawIndoorDoorMarkers } from './indoorDoors';
+import { COURTYARD_DOORS, doorRingRadii } from '@/src/data/courtyardDoors';
 import { COURTYARD_GRASS_PLOTS, type CourtyardLavenderLayer } from './courtyardLavender';
 import { CAMPUS_BUILDING_NAMES } from '@/src/data/brandConfig';
 import {
@@ -146,7 +148,24 @@ export function renderCourtyardEntities(
   const centerX = width / 2; // 700
   const centerY = height / 2 + 30; // 480
 
+  // Sağ giriş ağacının tacı cami kapısının önünü örter: halka ağacın üstüne çizilir,
+  // halkaya yaklaşan öğrenci de halkanın ve ağacın önünde görünür.
+  const coverTree = COURTYARD_ENTRANCE_TREES[1];
+  const coveredRingY = Math.round(coverTree.y + 34 * coverTree.scale) + 0.5;
+  const mosqueRing = COURTYARD_DOORS.mosque.ring!.center;
+  const feetY = player.y + 18;
+  const playerAtCoveredRing =
+    Math.abs(player.x - mosqueRing.x) < 60 && feetY > mosqueRing.y - 20 && feetY < coveredRingY;
+
   const entities: DepthEntity[] = [
+    // GİRİŞ HALKALARI: binanın üstünde, halkanın içinde duran öğrencinin altında çizilir
+    ...Object.entries(COURTYARD_DOORS).flatMap(([id, { ring }]) => ring ? [{
+      id: `door-ring-${id}`,
+      baseY: id === 'mosque' ? coveredRingY : Math.max(ring.center.y - doorRingRadii(ring.width).y, 270.5),
+      draw: (c: CanvasRenderingContext2D) =>
+        drawIndoorDoorMarkers(c, [{ ...ring, floorDirection: 1 }], now),
+    }] : []),
+
     // BİNALAR
     {
       id: 'bldg-library',
@@ -287,7 +306,7 @@ export function renderCourtyardEntities(
     // ÖĞRENCİ KARAKTERİ (Y-Sorting ile derinlik sırasına dâhil edilir)
     {
       id: 'player-character',
-      baseY: player.y + 18, // Ayak temas noktası
+      baseY: playerAtCoveredRing ? coveredRingY + 0.5 : feetY, // Ayak temas noktası
       draw: (c) => drawCharacter(c, player, 'idle'),
     },
   ];

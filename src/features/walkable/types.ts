@@ -40,6 +40,8 @@ export interface InteractiveZone {
   /** Limits the side and rear approach independently of distance hysteresis. */
   canInteractAt?: (position: Position) => boolean;
   walkTarget?: Position;
+  /** Dokunulunca walkTarget'a yürünecek alan; verilmezse etkileşim alanı kullanılır. */
+  tapArea?: (position: Position) => boolean;
   targetScene?: 'courtyard' | 'classroom' | 'smart-board' | 'sultanhani_inner' | 'sultanhani_square' | 'discovery_classroom' | 'discovery_moon';
 }
 

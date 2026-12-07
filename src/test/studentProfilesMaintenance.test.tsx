@@ -1,3 +1,4 @@
+import { openAllGrades } from './allGrades';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
@@ -102,6 +103,8 @@ function TestProfileConsumer() {
     </div>
   );
 }
+
+openAllGrades();
 
 describe('ONARIM 03A — Cihaz Tabanlı Öğrenci Profil Altyapısı ve Doğrulama Senaryoları', () => {
   beforeEach(async () => {

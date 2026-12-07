@@ -1,4 +1,4 @@
-import { COURTYARD_FEET_OFFSET } from '@/src/data/courtyardDoors';
+import { COURTYARD_FEET_OFFSET, doorRingRadii } from '@/src/data/courtyardDoors';
 import type { InteractiveZone, Position } from '../types';
 
 type FloorDirection = -1 | 1;
@@ -56,7 +56,8 @@ export function drawIndoorDoorMarkers(
     ctx.strokeStyle = 'rgba(28, 62, 64, 0.24)';
     ctx.lineWidth = 3.5;
     ctx.beginPath();
-    ctx.ellipse(x, y, Math.min(35, width * 0.31), 10, 0, 0, Math.PI * 2);
+    const radii = doorRingRadii(width);
+    ctx.ellipse(x, y, radii.x, radii.y, 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.strokeStyle = `rgba(255, 249, 219, ${0.56 + 0.16 * pulse})`;
     ctx.fillStyle = `rgba(255, 249, 219, ${0.09 + 0.06 * pulse})`;

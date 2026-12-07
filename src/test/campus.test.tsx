@@ -1,3 +1,4 @@
+import { openAllGrades } from './allGrades';
 import { describe, expect, it, beforeEach, vi } from 'vitest';
 import { act, render, screen, fireEvent, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
@@ -27,6 +28,8 @@ import { GuideDialogueCard } from '@/src/features/guide/GuideDialogueCard';
 
 const EXPECTED_WELCOME_TEXT =
   'Merhaba! Welcome! Kampüsümüze hoş geldin. Ben senin kampüs arkadaşınım. İstersen birlikte gezebiliriz, istersen sen kendin keşfedebilirsin.';
+
+openAllGrades();
 
 describe('Sınıf Düzeyi Başlangıç Parametreleri (gradeProfiles)', () => {
   it('2–7. sınıflar için dokümandaki başlangıç değerlerini eksiksiz taşır', () => {

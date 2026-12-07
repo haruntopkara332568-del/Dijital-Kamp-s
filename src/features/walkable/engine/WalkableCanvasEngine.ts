@@ -598,8 +598,10 @@ export class WalkableCanvasEngine {
     const worldY = (clickY - offsetY) / zoom;
     const clickedPosition = { x: worldX, y: worldY - COURTYARD_FEET_OFFSET };
     const target = this.config.interactiveZones.find((zone) =>
-      zone.walkTarget && zone.canInteractAt?.(clickedPosition) !== false &&
-      zone.distanceTo && zone.distanceTo(clickedPosition) <= zone.radius,
+      zone.walkTarget && (zone.tapArea
+        ? zone.tapArea(clickedPosition)
+        : zone.canInteractAt?.(clickedPosition) !== false &&
+          zone.distanceTo && zone.distanceTo(clickedPosition) <= zone.radius),
     )?.walkTarget;
     this.navigateWalkToTarget(target?.x ?? worldX, target?.y ?? worldY);
   };
