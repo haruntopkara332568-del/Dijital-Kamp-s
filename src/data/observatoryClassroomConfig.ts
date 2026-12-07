@@ -144,8 +144,8 @@ export const OBSERVATORY_STATIONS: readonly ObservatoryStationDefinition[] = [
     kind: 'discovery-area',
     badgeLabel: 'Keşif Alanı 3',
     title: 'Yıldızlar ve Takımyıldızları',
-    prompt: 'Yıldızlar ve Takımyıldızları — Keşfet [E]',
-    comingSoon: true,
+    prompt: 'Gökyüzünün Ressamı — Keşfet [E]',
+    hasActivity: true,
     summary:
       'Bu bölümde gece gökyüzündeki parlak yıldızları ve gökyüzünde oluşturdukları takımyıldız örüntülerini gözlemlersin.',
     scientificFacts: [

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.0" />
+    <meta name="description" content="Gökyüzünün Ressamı — 3.-4. sınıf öğrencileri için 3D gökyüzü ve astronomi keşif deneyimi" />
+    <title>Gökyüzünün Ressamı — Yıldızları Birleştir, Uzayı Keşfet!</title>
+    <link rel="icon" type="image/svg+xml" href="./svg/icon.svg" />
+    <script type="module" crossorigin src="./assets/index-subMR0YU.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/three-CFPAGJln.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-DYvz3OfR.css">
+  </head>
+  <body>
+    <div id="uygulama" class="uygulama-kabuk">
+      <!-- 3D Uzay Kubbesi Arka Planı -->
+      <main id="sahne-alani" class="sahne-alani" aria-label="3D Uzay Kubbesi">
+        <div id="sahne-kapsayici" class="sahne-kapsayici"></div>
+        <div id="etiket-katmani" class="etiket-katmani" aria-hidden="true"></div>
+        <div id="kivilcim-kutlama-katmani" class="kutlama-katmani" aria-hidden="true"></div>
+      </main>
+
+      <!-- WebGL Yoksa 2D Yedek Bilgilendirme Şeridi -->
+      <div id="webgl-uyari" class="webgl-uyari gizli" role="status"></div>
+
+      <!-- ÜST BAR: Logo, 5 Durak İlerleme Çubuğu, Ses/Titreşim/Hafif Mod/Yardım -->
+      <header class="ust-bar cam-panel">
+        <div class="logo-grubu">
+          <img src="./svg/icon.svg" alt="" class="logo-ikon" width="38" height="38" />
+          <div>
+            <h1 class="uygulama-baslik">Gökyüzünün Ressamı</h1>
+            <p class="uygulama-altbaslik">Yıldızları birleştir, uzayı keşfet!</p>
+          </div>
+        </div>
+
+        <nav id="durak-cubugu" class="durak-cubugu" aria-label="Keşif durakları"></nav>
+
+        <div class="ust-kontroller" role="group" aria-label="Uygulama ayarları">
+          <button type="button" id="btn-ses" class="ikon-dugme" aria-pressed="true" title="Sesi aç/kapat">
+            🔊 <span class="dugme-etiket">Ses</span>
+          </button>
+          <button type="button" id="btn-titresim" class="ikon-dugme" aria-pressed="true" title="Titreşimi aç/kapat">
+            📳 <span class="dugme-etiket">Titreşim</span>
+          </button>
+          <button type="button" id="btn-hafif" class="ikon-dugme" aria-pressed="false" title="Hafif performans modu">
+            ⚡ <span class="dugme-etiket">Hafif</span>
+          </button>
+          <button type="button" id="btn-yardim" class="ikon-dugme" title="Nasıl kullanılır?">
+            ❓ <span class="dugme-etiket">Yardım</span>
+          </button>
+          <button type="button" id="btn-ogretmen" class="ikon-dugme ogretmen-dugme gizli" title="Öğretmen Paneli">
+            🎓 <span class="dugme-etiket">Öğretmen</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- SOL MENÜ: Sihirli Fırçalar (Renk + Alev İkonu + Renk Körlüğü Uyumlu Etiket) -->
+      <aside id="sol-firca-panel" class="sol-panel cam-panel" aria-label="Sihirli Fırçalar renk filtresi"></aside>
+
+      <!-- ORTA ÜST GÖREV KUTUSU (Her durakta aynı anda en fazla 1 ana görev) -->
+      <section id="aktif-gorev-kutusu" class="gorev-kutusu cam-panel" aria-live="polite"></section>
+
+      <!-- SAĞ PANEL: Kıvılcım Maskotu + Sesli Bilgi Kartı + Mitoloji SVG + Rozetler -->
+      <aside id="sag-bilgi-panel" class="sag-panel cam-panel" aria-label="Kıvılcım bilgi kartı ve rozetler"></aside>
+
+      <!-- ALT BAR: Uzay & Zaman Çubuğu (2D ↔ 3D Derinlik Kaydırıcısı + Işık Postacısı) -->
+      <footer id="alt-zaman-bar" class="alt-bar cam-panel" aria-label="Uzay ve Zaman Çubuğu"></footer>
+
+      <!-- Modal Katmanı (Yardım, Öğretmen Paneli, Sertifika, Ev Görev Kartı) -->
+      <div id="modal-katmani" class="modal-katmani gizli" role="dialog" aria-modal="true" aria-labelledby="modal-baslik">
+        <div class="modal-kart cam-panel">
+          <div class="modal-ust">
+            <h2 id="modal-baslik" class="modal-baslik"></h2>
+            <button type="button" id="modal-kapat" class="modal-kapat" aria-label="Pencereyi kapat">✕</button>
+          </div>
+          <div id="modal-icerik" class="modal-icerik"></div>
+        </div>
+      </div>
+
+      <!-- Yalnızca Yazdırma (A4) İçin Temiz Çıktı Alanı -->
+      <section id="yazdirma-alani" class="yazdirma-alani" aria-hidden="true"></section>
+    </div>
+
+  </body>
+</html>

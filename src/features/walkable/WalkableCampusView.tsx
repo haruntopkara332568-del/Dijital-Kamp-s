@@ -173,7 +173,9 @@ import type { MissionStageId } from '@/src/types/campus';
 const ObservatoryArchitecturalLabels = lazy(() => import('./components/ObservatoryClassroomOverlay').then((module) => ({ default: module.ObservatoryArchitecturalLabels })));
 const ObservatoryStationCard = lazy(() => import('./components/ObservatoryClassroomOverlay').then((module) => ({ default: module.ObservatoryStationCard })));
 const SAMANYOLU_STATION_ID = 'observatory-area-galaxies-space';
+const SKY_PAINTER_STATION_ID = 'observatory-area-stars-constellations';
 const EarthSunMoonModal = lazy(() => import('./components/EarthSunMoonModal').then((module) => ({ default: module.EarthSunMoonModal })));
+const SkyPainterModal = lazy(() => import('./components/SkyPainterModal').then((module) => ({ default: module.SkyPainterModal })));
 const DiscoveryCareerLayer = lazy(() => import('./components/DiscoveryCareerModal').then((module) => ({ default: module.DiscoveryCareerLayer })));
 const DiscoveryCareerModal = lazy(() => import('./components/DiscoveryCareerModal').then((module) => ({ default: module.DiscoveryCareerModal })));
 const PilotApronOverlay = lazy(() => import('./components/PilotApronOverlay').then((module) => ({ default: module.PilotApronOverlay })));
@@ -2184,7 +2186,9 @@ function WalkableCampusScene({
             prompt: station.prompt,
             ...(station.id === SAMANYOLU_STATION_ID
               ? { ...doorZone(OBSERVATORY_POINTS.galaxiesSpace), buttonLabel: 'Keşfet [E]' }
-              : station.hasActivity ? ringZone(OBSERVATORY_POINTS.earthSunMoon) : station.interaction),
+              : station.id === SKY_PAINTER_STATION_ID
+                ? { ...doorZone(OBSERVATORY_POINTS.starsConstellations), buttonLabel: 'Keşfet [E]' }
+                : station.hasActivity ? ringZone(OBSERVATORY_POINTS.earthSunMoon) : station.interaction),
             action: () => {
               engineRef.current?.stopMoving();
               if (station.id === 'observatory-area-earth-sun-moon') {
@@ -3849,6 +3853,8 @@ function WalkableCampusScene({
         <>
           {activeObservatoryStation?.id === SAMANYOLU_STATION_ID ? (
             <SamanyoluActivityDialog onClose={closeObservatoryStation} />
+          ) : activeObservatoryStation?.id === SKY_PAINTER_STATION_ID ? (
+            <SkyPainterModal onClose={closeObservatoryStation} />
           ) : (
             <ObservatoryStationCard station={activeObservatoryStation} onClose={closeObservatoryStation} />
           )}
