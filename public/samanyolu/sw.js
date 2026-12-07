@@ -1,5 +1,5 @@
-const key = 'samanyolu-standalone-v1';
-const files = ['index.html', 'styles.css', 'content.js', 'app.js', 'samanyolu.webp'];
+const key = 'samanyolu-standalone-v2';
+const files = ['index.html', 'styles.css', 'content.js', 'app.js', 'ed.png'];
 const paths = new Set(files.map((file) => new URL(file, self.registration.scope).href));
 
 self.addEventListener('install', (event) => {

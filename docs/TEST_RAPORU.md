@@ -9,6 +9,16 @@
 - Tarayıcı (Chromium, geliştirme sunucusu): halkanın yalnız kürsü önünde etkin olması, gecikmeli iframe yüklemesi, iframe nitelikleri, iç pencere/kart açıkken Esc, Esc ve "Kampüse Dön" ile kapanış, iframe'in boşaltılması, aynı konumda dönüş, katman açıkken hareketin durması, yükleme hatası ve yeniden deneme, 390×780 ve 1024×700 dokunmatik emülasyonu doğrulandı. Soldaki girinti "Yakında" olarak açıldı.
 - Pardus/ETAP cihazı, fiziksel mobil cihaz ve Vercel yayını denenmedi. Playwright `e2e/` senaryoları çalıştırılmadı.
 
+## Samanyolu’nda Yolculuk: Evimizin Galaktik Adresi
+
+7 Aralık 2026.
+
+- `npm run typecheck` ve `npm run build` başarılı. `npm test`: 25 dosyada 320/320. `npx eslint .`: önceden bulunan 20 hata ve 4 uyarı.
+- Chromium (geliştirme sunucusu), kampüs girişinden: sınıfa geçiş, “Galaksiler ve Uzay” ile açılış, tekerlek/düğme/klavye/iki parmak yakınlaştırmanın çözünürlük sınırında durması (oran 1,0000), imleç ve parmak ortasındaki ayrıntının yerinde kalması, sürükleme, yedi işaretin konumunu koruması (sapma < 1 piksel), kartlar, “Bütünü gör”, pencere boyutu, ekran döndürme ve tam ekran, Dünya–Ay sorusu, galaktik adres (ipucu ve geri alma), sınıfa dönüş, karakter kontrolü ve diğer gözlemevi noktaları doğrulandı.
+- Ekran emülasyonu: 1400×900, 1920×1080, 820×1180 (dpr 2), 390×780 (dpr 3), 780×390.
+- Üretim derlemesi önizlemesinde görsel ve sayfa yükleme hatası, yavaş görsel, çevrimdışı yeniden açılış ve harici istek olmaması doğrulandı.
+- Fiziksel tablet/telefon, akıllı tahta, Pardus/ETAP, Safari, Firefox, ekran okuyucu ve Vercel yayını denenmedi. Playwright `e2e/` senaryoları çalıştırılmadı.
+
 ## Tek tip etkileşim halkası
 
 7 Aralık 2026.
@@ -925,3 +935,7 @@ Aynı test ve hata iki tarayıcı projesinde de görülüyorsa tek satırda gös
 - **Yürünebilir Sahne Paketi (`WalkableCampusView-BJjd90Vt.js`)**: Yalnızca **32.09 kB** (`gzip: 9.31 kB`) — A* yol bulma ve string-pulling dahil Phaser'a (1.28 MB) kıyasla ~35 kat daha küçüktür ve yalnızca `/yuruyus` rotasına girildiğinde yüklenir.
 - İsteğe bağlı diğer sayfa parçaları: `MissionRunnerView` (`71.85 kB` / `gzip: 16.61 kB`), `DesignSystemPreviewView` (`23.55 kB` / `gzip: 7.03 kB`), `JourneyView` (`19.01 kB` / `gzip: 4.67 kB`), `CourtyardWelcomeView` (`13.97 kB` / `gzip: 3.68 kB`), `LearningAreaView` (`12.47 kB` / `gzip: 2.89 kB`), `CampusMapView` (`13.28 kB` / `gzip: 3.90 kB`), `CampusGateView` (`3.63 kB` / `gzip: 1.58 kB`).
 - Harici yazı tipi, CDN, üçüncü taraf izleyici ve harici API isteği sıfırdır.
+
+## Samanyolu’nda Yolculuk — 7 Aralık 2026
+
+- Önceki altı istasyonlu sürümün kayıtlarıdır; güncel sonuçlar belgenin başındadır.

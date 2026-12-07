@@ -3,42 +3,73 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0d1020">
-  <meta name="description" content="Dünya’dan Samanyolu’na uzanan altı etkileşimli keşif istasyonu.">
+  <meta name="theme-color" content="#050a1e">
+  <meta name="description" content="Samanyolu çizimini yakınlaştırarak keşfet ve galaktik adresini kur.">
   <title>Samanyolu’nda Yolculuk: Evimizin Galaktik Adresi</title>
   <link rel="stylesheet" href="./styles.css">
   <script defer src="./content.js"></script>
   <script defer src="./app.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#station">İstasyona geç</a>
-  <header class="topbar">
-    <div class="shell topbar-inner">
-      <span class="orbital-mark" aria-hidden="true">✦</span>
-      <span class="app-name">Samanyolu’nda Yolculuk</span>
-      <button class="button quiet" id="restart" type="button"><span aria-hidden="true">↻</span> Yeniden başla</button>
-    </div>
-  </header>
-  <main class="shell">
-    <h1>Evimizin Galaktik Adresi</h1>
-    <section class="journey" aria-label="Yolculuk ilerlemesi">
-      <div class="journey-header">
-        <span>Keşif istasyonları</span>
-        <span id="progress-text" aria-live="polite"></span>
+  <main id="kesif" class="ekran">
+    <h1>Samanyolu’nda Yolculuk: Evimizin Galaktik Adresi</h1>
+    <div class="ust">
+      <p class="davet">Samanyolu’nda ne dikkatini çekti? Yaklaş ve incele.</p>
+      <div class="secenekler">
+        <button type="button" class="sade" id="ac-hatirla">Dünya ve Ay’ı hatırla</button>
+        <button type="button" class="sade" id="ac-adres">Galaktik adresim</button>
       </div>
-      <progress id="progress" max="6" value="0" aria-label="Tamamlanan istasyon sayısı"></progress>
-      <nav id="station-nav" aria-label="İstasyonlar"></nav>
-    </section>
-    <article id="station" aria-labelledby="station-title"></article>
-    <noscript>Etkinlikleri açmak için tarayıcıda JavaScript’i etkinleştir.</noscript>
+    </div>
+    <div class="calisma">
+      <div id="sahne" tabindex="0" role="group" aria-label="Samanyolu çizimi. Ok tuşlarıyla gez, artı ve eksi tuşlarıyla yakınlaş ve uzaklaş, sıfır tuşuyla bütünü gör.">
+        <div id="duzlem">
+          <img id="galaksi" draggable="false" alt="Eğik görülen bir Samanyolu çizimi: ortada sarı parlak merkez, çevresinde kıvrılan mavi ve pembe kollar, aralarında koyu toz şeritleri.">
+        </div>
+        <p id="gorsel-durum" role="status">Görsel yükleniyor…</p>
+      </div>
+      <aside id="kart" aria-labelledby="kart-ad" tabindex="-1" hidden>
+        <h2 id="kart-ad"></h2>
+        <p id="kart-aciklama"></p>
+        <p id="kart-soru"></p>
+        <button type="button" id="kart-kapat">Kartı kapat</button>
+      </aside>
+    </div>
+    <p class="bilgi">Bu bir çizim. Samanyolu’nun içindeyiz. Onu dışarıdan fotoğraflayamıyoruz.</p>
+    <div class="denetimler" role="group" aria-label="Görsel denetimleri">
+      <button type="button" id="yakinlas" disabled><span aria-hidden="true">＋</span> Yakınlaştır</button>
+      <button type="button" id="uzaklas" disabled><span aria-hidden="true">－</span> Uzaklaştır</button>
+      <button type="button" id="butun">Bütünü gör</button>
+      <button type="button" id="isaretler" aria-pressed="false">Keşif noktalarını göster</button>
+    </div>
   </main>
-  <dialog id="restart-dialog" aria-labelledby="restart-title">
-    <h2 id="restart-title">Yeniden başla</h2>
-    <p>İşaretlediklerin temizlenecek. İlk istasyona dönelim mi?</p>
-    <form method="dialog" class="actions">
-      <button class="button quiet" value="cancel" autofocus>Vazgeç</button>
-      <button class="button primary" value="restart">Yeniden başla</button>
-    </form>
-  </dialog>
+
+  <section id="hatirla" class="ekran sayfa" aria-labelledby="hatirla-baslik" hidden>
+    <button type="button" class="geri"><span aria-hidden="true">←</span> Keşif görseline dön</button>
+    <div class="kutu">
+      <h2 id="hatirla-baslik" tabindex="-1">Dünya ve Ay’ı hatırla</h2>
+      <p id="hatirla-soru">Ay hangi gök cisminin çevresinde dolanır?</p>
+      <div class="sira" id="cevaplar" role="group" aria-labelledby="hatirla-soru"></div>
+      <p id="baglanti" class="vurgu" role="status"></p>
+    </div>
+  </section>
+
+  <section id="adres" class="ekran sayfa" aria-labelledby="adres-baslik" hidden>
+    <button type="button" class="geri"><span aria-hidden="true">←</span> Keşif görseline dön</button>
+    <div class="kutu">
+      <h2 id="adres-baslik" tabindex="-1">Galaktik adresim</h2>
+      <p>Dünya’dan başla. Her seferinde bir öncekini içine alan yeri seç.</p>
+      <div class="sira" id="kartlar" role="group" aria-label="Adres kartları"></div>
+      <ol id="zincir" aria-label="Kurduğun adres"></ol>
+      <p id="ipucu" class="vurgu" role="status"></p>
+      <button type="button" class="sade" id="geri-al" disabled>Son seçimi geri al</button>
+      <div id="anlatim" hidden>
+        <label for="cumle">Bir arkadaşına galaksiyi kendi cümlenle nasıl anlatırsın?</label>
+        <p id="cumle-not">İstersen yaz. Yazdığın hiçbir yere gönderilmez.</p>
+        <textarea id="cumle" rows="3" maxlength="360" aria-describedby="cumle-not" autocomplete="off"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <noscript>Etkinliği açmak için tarayıcıda JavaScript’i etkinleştir.</noscript>
 </body>
 </html>

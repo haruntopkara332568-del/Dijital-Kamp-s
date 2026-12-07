@@ -8,6 +8,17 @@
 
 ---
 
+# Proje Durum Raporu — 7 Aralık 2026
+
+## Samanyolu’nda Yolculuk: Evimizin Galaktik Adresi
+
+- Gözlemevindeki “Galaksiler ve Uzay” girişi bu etkinliği açar; önceki altı istasyonlu sürümün yerini aldı. 3. ve 4. sınıf için serbest keşif ekranı, yedi isteğe bağlı keşif noktası, tek soruluk Dünya–Ay hatırlatması, beş kartlık galaktik adres ve isteğe bağlı bir cümle alanı içerir.
+- Metinler ve işaret konumları `public/samanyolu/content.js` içinde, tek görsel `public/samanyolu/ed.png` (2752×1417, 6,8 MB) dosyasındadır. Yakınlaştırma, bir kaynak pikseli bir fiziksel ekran pikselini geçmeyecek biçimde sınırlıdır.
+- Yazılan cümle yalnız sayfa belleğinde kalır. Etkinlik kendi dosyalarını önbelleğe alır (`sw.js`, v2).
+- [Test ayrıntıları](TEST_RAPORU.md#samanyolunda-yolculuk-evimizin-galaktik-adresi)
+
+---
+
 # Proje Durum Raporu — 7 Aralık 2026 (üçüncü kayıt)
 
 ## Tek tip etkileşim halkası
@@ -978,6 +989,11 @@ Aşağıdaki modeller proje için kesinleşmiş pedagojik çerçevedir (Bu aşam
 - Tüm doğrulama komutları (`npm run typecheck`, `npm run lint`, `npm run test` [74/74], `npm run build` ve `npm run test:e2e` [10/10 Chromium + Mobile Chrome]) çalıştırıldı ve geçti.
 - Çoklu ekran boyutu denetiminde (`360×740`, `390×844`, `768×1024`, `1280×840`) yatay taşma (`0`) ve mobil `390×844` görünümünde `44×44 px` altı etkileşimli hedef (`0`) doğrulandı.
 - Geliştirmeler `feat/campus-visual-upgrade` dalında tamamlanmış olup kullanıcı onayı için hazırdır.
+
+## Samanyolu’nda Yolculuk — 7 Aralık 2026
+
+- Yerden Göklere sınıfındaki Galaksiler ve Uzay halkası, `public/samanyolu/` etkinliğini tam ekran açar. Etkinlik kapanınca öğrenci aynı yerden dolaşmaya devam eder.
+- Etkinliğin CSS, JavaScript ve görsel adresleri göreli. Etkinlik içindeki seçimler sayfa belleğinde kalır. İçerik 7 Aralık 2026’da yeni Samanyolu etkinliğiyle değiştirildi (bkz. üstteki kayıt).
 
 ## Son Pedagojik ve İşlevsel İyileştirmeler (Aşama 1 Finali)
 - **Üret, Paylaş ve Kampüs Yolculuğum Tutarlılığı (`missionValidation.ts`, `MissionRunnerView.tsx`, `storage.ts`)**:
