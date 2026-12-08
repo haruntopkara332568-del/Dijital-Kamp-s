@@ -8,8 +8,8 @@
 - İlgili meslek testleri (`softwareEngineer`, `discoveryCareerPart1`, `discoveryCareerPart2`, `discoveryCareerPart3`, `discoveryVrClassroom`, `firefighterStage1`, `firefighterStage2`, `gobeklitepeArchaeologist`): **8 dosya, 63 / 63 test geçti**.
 - `npm run typecheck`: geçti (0 hata). `npm run build`: geçti (4,36 sn).
 - `npx eslint` (eklenen ve değiştirilen 9 dosya): 0 hata, 1 önceden mevcut uyarı (`WalkableCampusView.tsx:2730`).
-- Görsel yenileme sonrası tekrar doğrulama: `src/test/softwareEngineer.test.tsx` dokunulmadan **8 / 8 geçti**, `npm run typecheck` **0 hata**, `npx eslint` (değiştirilen 3 TS/TSX dosyası) **0 hata** (1 önceden mevcut uyarı), `npm run build` **1,91 sn** geçti.
-- Fiziksel telefon, Pardus akıllı tahta ve Playwright `e2e/` tarayıcı senaryoları bu turda çalıştırılmadı.
+- Perspektifli zemin ve dik figürler doğrulaması: `src/test/courtyardPerspective.test.ts` (**4 / 4 geçti** — 4 köşe eşleşmesi, derinlikle monoton hücre ölçeği, bitişik hücre sürekliliği ve 16:9 / 390 px levha sınırı), `src/test/softwareEngineer.test.tsx` dokunulmadan (**8 / 8 geçti**), `npm run typecheck` **0 hata**, `npx eslint` (eklenen ve değiştirilen 6 dosya) **0 hata, 0 uyarı**, `npm run build` **1,67 sn**.
+- Canlı Chromium (Playwright) ekran doğrulaması (`1280×720` 16:9 akıllı tahta ve `390×844` telefon, `0` konsol hatası): perspektif modunda başlangıç, 6 komutla teslim ve alt paneldeki tüm düğmelerin (`Bir kare ilerle`, `Sağa dön`, `Sola dön`, `Geri al`, `Sıfırla`, `Çalıştır`) eksiksiz görünürlüğü doğrulandı. Fiziksel Pardus akıllı tahta ve fiziksel telefon cihazında denenmedi.
 
 ## Güneş Sistemi Kâşifi
 

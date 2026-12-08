@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowUp,
   CheckCircle2,
@@ -21,7 +21,6 @@ import {
   SOFTWARE_ENGINEER_LEVEL,
   SOFTWARE_ENGINEER_TEXT,
   type RobotCommand,
-  type RobotDirection,
   type RobotLevelConfig,
 } from '@/src/data/softwareEngineerContent';
 import {
@@ -29,8 +28,9 @@ import {
   preloadSoftwareEngineerAssets,
   SOFTWARE_ENGINEER_BENCH_ASSET_URL,
   SOFTWARE_ENGINEER_BG_ASSET_URL,
-  SOFTWARE_ENGINEER_PORTAL_ASSET_URL,
-  SOFTWARE_ENGINEER_ROBOT_ASSET_URL,
+  SOFTWARE_ENGINEER_ROBOT_BACK_ASSET_URL,
+  SOFTWARE_ENGINEER_ROBOT_FRONT_ASSET_URL,
+  SOFTWARE_ENGINEER_ROBOT_SIDE_ASSET_URL,
   SOFTWARE_ENGINEER_STONE_ASSET_URL,
 } from '../engine/assetLoader';
 import { useSoftwareEngineerExperience } from '../useSoftwareEngineerExperience';
@@ -39,6 +39,10 @@ import {
   RobotWithBooksSvg,
   WorkshopPortalSvg,
 } from './SoftwareEngineerArtwork';
+import {
+  SoftwareEngineerPerspectiveStage,
+  type PerspectiveAssetsAvailability,
+} from './SoftwareEngineerPerspectiveStage';
 import './softwareEngineerExperience.css';
 
 export interface SoftwareEngineerExperienceProps {
@@ -48,28 +52,14 @@ export interface SoftwareEngineerExperienceProps {
   onExit?: () => void;
 }
 
-interface VisualAssetAvailability {
-  background: boolean;
-  robot: boolean;
-  bench: boolean;
-  portal: boolean;
-  stone: boolean;
-}
-
-const DIRECTION_ROTATION_DEG: Record<RobotDirection, number> = {
-  up: 0,
-  right: 90,
-  down: 180,
-  left: -90,
-};
-
-function readVisualAssetAvailability(): VisualAssetAvailability {
+function readVisualAssetAvailability(): PerspectiveAssetsAvailability {
   return {
     background: hasWalkableImageLoaded(SOFTWARE_ENGINEER_BG_ASSET_URL),
-    robot: hasWalkableImageLoaded(SOFTWARE_ENGINEER_ROBOT_ASSET_URL),
-    bench: hasWalkableImageLoaded(SOFTWARE_ENGINEER_BENCH_ASSET_URL),
-    portal: hasWalkableImageLoaded(SOFTWARE_ENGINEER_PORTAL_ASSET_URL),
     stone: hasWalkableImageLoaded(SOFTWARE_ENGINEER_STONE_ASSET_URL),
+    bench: hasWalkableImageLoaded(SOFTWARE_ENGINEER_BENCH_ASSET_URL),
+    robotBack: hasWalkableImageLoaded(SOFTWARE_ENGINEER_ROBOT_BACK_ASSET_URL),
+    robotSide: hasWalkableImageLoaded(SOFTWARE_ENGINEER_ROBOT_SIDE_ASSET_URL),
+    robotFront: hasWalkableImageLoaded(SOFTWARE_ENGINEER_ROBOT_FRONT_ASSET_URL),
   };
 }
 
@@ -86,7 +76,7 @@ function CommandIcon({ command, size = 24 }: { command: RobotCommand; size?: num
 function ConsoleTileInlay() {
   return (
     <span className="se-tile-inlay" aria-hidden="true">
-      <svg viewBox="0 0 44 44" width={36} height={36} aria-hidden="true">
+      <svg viewBox="0 0 44 44" width={34} height={34} aria-hidden="true">
         <rect
           x="2"
           y="2"
@@ -122,9 +112,9 @@ export function SoftwareEngineerExperience({
     level,
   });
 
-  const [assets, setAssets] = useState<VisualAssetAvailability>(readVisualAssetAvailability);
+  const [assets, setAssets] = useState<PerspectiveAssetsAvailability>(readVisualAssetAvailability);
 
-  // Görsel varlık grubunu yalnızca bu mesleğe girildiğinde yükle; yüklenemeyenler SVG yedeğinde kalır
+  // Görsel varlık grubunu yalnızca bu mesleğe girildiğinde yükle; yüklenemezse üstten bakışlı SVG yedek çalışır
   useEffect(() => {
     let active = true;
     void preloadSoftwareEngineerAssets().then(() => {
@@ -134,6 +124,17 @@ export function SoftwareEngineerExperience({
       active = false;
     };
   }, []);
+
+  const handleAssetError = useCallback((key: keyof PerspectiveAssetsAvailability) => {
+    setAssets((prev) => (prev[key] ? { ...prev, [key]: false } : prev));
+  }, []);
+
+  const usePerspectiveView =
+    assets.background &&
+    assets.bench &&
+    assets.robotBack &&
+    assets.robotSide &&
+    assets.robotFront;
 
   const {
     commands,
@@ -208,15 +209,7 @@ export function SoftwareEngineerExperience({
   const startColumnLeftPercent = ((level.start.x + 0.5) / level.cols) * 100;
   const goalColumnLeftPercent = ((level.goal.x + 0.5) / level.cols) * 100;
   const goalBadgeTopPercent = (level.goal.y / level.rows) * 100;
-  const robotRotationDeg = DIRECTION_ROTATION_DEG[robotDirection];
   const robotAriaLabel = `${SOFTWARE_ENGINEER_TEXT.robotLabel}, yön: ${ROBOT_DIRECTION_LABELS[robotDirection]}`;
-
-  const gridStyle = useMemo<CSSProperties | undefined>(() => {
-    if (!assets.stone) return undefined;
-    return {
-      '--se-stone-texture': `url('${SOFTWARE_ENGINEER_STONE_ASSET_URL}')`,
-    } as CSSProperties;
-  }, [assets.stone]);
 
   return (
     <section
@@ -224,91 +217,45 @@ export function SoftwareEngineerExperience({
       aria-label={SOFTWARE_ENGINEER_TEXT.sceneTitle}
       data-phase={phase}
       data-reduced-motion={reducedMotion ? 'true' : 'false'}
-      data-has-bg={assets.background ? 'true' : 'false'}
+      data-view-mode={usePerspectiveView ? 'perspective' : 'fallback'}
     >
-      {/* Tam ekran Selçuklu avlusu arka plan görseli (yüklenemezse sıcak taş gradyanı yedek kalır) */}
-      {assets.background && (
-        <img
-          src={SOFTWARE_ENGINEER_BG_ASSET_URL}
-          alt=""
-          aria-hidden="true"
-          className="se-scene-bg"
-          onError={() => setAssets((prev) => ({ ...prev, background: false }))}
-        />
-      )}
-      <div className="se-scene-scrim" aria-hidden="true" />
-
       {/* Ekran okuyucu için canlı durum bildirimleri */}
       <div className="sr-only" aria-live="polite" aria-atomic="true">
         {liveAnnouncement}
       </div>
 
-      <div className="se-shell">
-        {/* Konuşma balonu ve nötr sonuç kartı */}
-        <div
-          className="se-status-card"
-          data-phase={phase}
-          role="status"
-        >
-          {phase === 'goal' ? (
-            <CheckCircle2 className="se-status-icon" aria-hidden="true" />
-          ) : phase === 'bench' || phase === 'edge' || phase === 'end' ? (
-            <OctagonAlert className="se-status-icon" aria-hidden="true" />
-          ) : (
-            <svg viewBox="0 0 32 32" className="se-status-icon" aria-hidden="true">
-              <SeljukStarMotif cx={16} cy={16} radius={13} />
-            </svg>
-          )}
-          <p className="se-status-text">{statusMessage}</p>
-        </div>
-
-        <div className="se-workspace">
-          {/* Üst / Orta Sahne: Tasarım Atölyesi kapısı ve 5x5 taş avlu ızgarası */}
-          <div className="se-courtyard-stage">
-            <div className="se-board-anchor">
-              {/* Hedef sütununun üstünde Tasarım Atölyesi kapısı ("Tasarım Atölyesi" yazısı koddan) */}
-              <div className="se-portal-row">
+      {/* Üst sahne: küçülebilir (panel kesilmez); görseller hazırsa perspektifli avlu, değilse üstten bakışlı yedek */}
+      <div className="se-stage-viewport">
+        {usePerspectiveView ? (
+          <SoftwareEngineerPerspectiveStage
+            level={level}
+            robotPosition={robotPosition}
+            robotDirection={robotDirection}
+            visitedPath={visitedPath}
+            isCompleted={isCompleted}
+            reducedMotion={reducedMotion}
+            assets={assets}
+            onAssetError={handleAssetError}
+          />
+        ) : (
+          /* Yedek görünüm: görseller yüklenemezse kodla çizilmiş üstten bakışlı avlu */
+          <div className="se-fallback-stage">
+            <div className="se-fallback-board">
+              <div className="se-fallback-portal-row">
                 <div
-                  className="se-portal-slot"
+                  className="se-fallback-portal-slot"
                   style={{ left: `${goalColumnLeftPercent}%` }}
                 >
-                  {assets.portal ? (
-                    <div
-                      className="se-portal-photo"
-                      data-delivered={isCompleted ? 'true' : 'false'}
-                      aria-label={SOFTWARE_ENGINEER_TEXT.workshopTitle}
-                    >
-                      <img
-                        src={SOFTWARE_ENGINEER_PORTAL_ASSET_URL}
-                        alt=""
-                        aria-hidden="true"
-                        className="se-portal-img"
-                        onError={() => setAssets((prev) => ({ ...prev, portal: false }))}
-                      />
-                      <span className="se-portal-plaque-title">
-                        {SOFTWARE_ENGINEER_TEXT.workshopTitle}
-                      </span>
-                      {isCompleted && (
-                        <span className="se-portal-delivered-dot" aria-hidden="true">
-                          <CheckCircle2 width={14} height={14} />
-                        </span>
-                      )}
-                    </div>
-                  ) : (
-                    <WorkshopPortalSvg
-                      title={SOFTWARE_ENGINEER_TEXT.workshopTitle}
-                      delivered={isCompleted}
-                    />
-                  )}
+                  <WorkshopPortalSvg
+                    title={SOFTWARE_ENGINEER_TEXT.workshopTitle}
+                    delivered={isCompleted}
+                  />
                 </div>
               </div>
 
-              {/* Turkuaz Selçuklu çini bordürlü 5x5 taş ızgara */}
-              <div className="se-grid-border">
+              <div className="se-fallback-frame">
                 <div
                   className="se-grid-stage"
-                  data-textured={assets.stone ? 'true' : 'false'}
-                  style={gridStyle}
                   role="region"
                   aria-label={SOFTWARE_ENGINEER_TEXT.gridAriaLabel}
                 >
@@ -329,24 +276,10 @@ export function SoftwareEngineerExperience({
                           data-bench={isBench ? 'true' : undefined}
                           data-goal={isGoal ? 'true' : undefined}
                           data-visited={isVisited ? 'true' : undefined}
-                          style={
-                            assets.stone
-                              ? { backgroundPosition: `${(x * 37) % 100}% ${(y * 41) % 100}%` }
-                              : undefined
-                          }
                         >
                           {isBench && (
                             <div className="se-bench-wrap">
-                              {assets.bench ? (
-                                <img
-                                  src={SOFTWARE_ENGINEER_BENCH_ASSET_URL}
-                                  alt={SOFTWARE_ENGINEER_TEXT.benchLabel}
-                                  className="se-bench-img"
-                                  onError={() => setAssets((prev) => ({ ...prev, bench: false }))}
-                                />
-                              ) : (
-                                <CourtyardBenchSvg label={SOFTWARE_ENGINEER_TEXT.benchLabel} />
-                              )}
+                              <CourtyardBenchSvg label={SOFTWARE_ENGINEER_TEXT.benchLabel} />
                             </div>
                           )}
                         </div>
@@ -354,7 +287,6 @@ export function SoftwareEngineerExperience({
                     })}
                   </div>
 
-                  {/* Hedef etiketi: hedef karesinin (x2, y1) üstüne binmeden hemen üstündeki boş kenarda durur */}
                   <span
                     className="se-marker se-marker-goal"
                     style={{
@@ -366,7 +298,6 @@ export function SoftwareEngineerExperience({
                     <span>{SOFTWARE_ENGINEER_TEXT.goalLabel}</span>
                   </span>
 
-                  {/* Robotun izlediği parlayan yol izi */}
                   {visitedPath.length > 1 && (
                     <svg
                       className="se-trail-svg"
@@ -388,7 +319,6 @@ export function SoftwareEngineerExperience({
                     </svg>
                   )}
 
-                  {/* Kitap taşıyan robot ve yön oku */}
                   <div className="se-robot-layer">
                     <div
                       className="se-robot-actor"
@@ -402,41 +332,16 @@ export function SoftwareEngineerExperience({
                         top: `${robotTopPercent}%`,
                       }}
                     >
-                      {assets.robot ? (
-                        <div
-                          className="se-robot-sprite-wrap"
-                          role="img"
-                          aria-label={robotAriaLabel}
-                        >
-                          <div
-                            className="se-robot-rotator"
-                            style={{ transform: `rotate(${robotRotationDeg}deg)` }}
-                          >
-                            <span className="se-robot-facing-arrow" aria-hidden="true">
-                              <ArrowUp width={12} height={12} strokeWidth={3} />
-                            </span>
-                            <img
-                              src={SOFTWARE_ENGINEER_ROBOT_ASSET_URL}
-                              alt=""
-                              aria-hidden="true"
-                              className="se-robot-img"
-                              onError={() => setAssets((prev) => ({ ...prev, robot: false }))}
-                            />
-                          </div>
-                        </div>
-                      ) : (
-                        <RobotWithBooksSvg
-                          direction={robotDirection}
-                          delivered={isCompleted}
-                          ariaLabel={robotAriaLabel}
-                        />
-                      )}
+                      <RobotWithBooksSvg
+                        direction={robotDirection}
+                        delivered={isCompleted}
+                        ariaLabel={robotAriaLabel}
+                      />
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* Başlangıç etiketi: robotun üstüne binmeden ızgaranın alt kenarında, başlangıç sütunu altında durur */}
               <span
                 className="se-marker se-marker-start"
                 style={{ left: `${startColumnLeftPercent}%` }}
@@ -446,199 +351,214 @@ export function SoftwareEngineerExperience({
               </span>
             </div>
           </div>
+        )}
+      </div>
 
-          {/* Alt Panel: Oyma ahşap kontrol masası */}
-          <div className="se-console">
-            <div className="se-console-top-row">
-              <ConsoleTileInlay />
-
-              {/* Komut şeridi (oyuk ahşap yuvalar, en az 10 yer) */}
-              <div
-                className="se-strip-tray"
-                role="group"
-                aria-label={SOFTWARE_ENGINEER_TEXT.commandStripLabel}
-                data-testid="command-strip"
-              >
-                <div className="se-strip-grid">
-                  {Array.from({ length: visibleSlotCount }, (_, slotIndex) => {
-                    const command = commands[slotIndex];
-                    if (!command) {
-                      return (
-                        <div key={slotIndex} className="se-slot-cell">
-                          <div className="se-slot-empty" aria-hidden="true">
-                            {slotIndex + 1}
-                          </div>
-                        </div>
-                      );
-                    }
-
-                    const isActive = activeCommandIndex === slotIndex;
-                    const isStopped = stoppedCommandIndex === slotIndex;
-                    const isEditing = editingSlotIndex === slotIndex;
-                    const cmdMeta = ROBOT_COMMANDS.find((item) => item.id === command);
-
-                    return (
-                      <div key={slotIndex} className="se-slot-cell">
-                        <button
-                          type="button"
-                          className="se-slot-btn"
-                          disabled={!canEdit}
-                          data-testid={`strip-slot-${slotIndex}`}
-                          data-command={command}
-                          data-active={isActive ? 'true' : undefined}
-                          data-stopped={isStopped ? 'true' : undefined}
-                          data-editing={isEditing ? 'true' : undefined}
-                          aria-expanded={canEdit ? isEditing : undefined}
-                          aria-label={SOFTWARE_ENGINEER_TEXT.slotButtonLabel(
-                            slotIndex,
-                            ROBOT_COMMAND_LABELS[command],
-                            isStopped,
-                          )}
-                          onClick={() => toggleSlotEditor(slotIndex)}
-                        >
-                          {isActive && (
-                            <span className="se-slot-active-pointer" aria-hidden="true" />
-                          )}
-                          <span className="se-slot-num" aria-hidden="true">
-                            {slotIndex + 1}
-                          </span>
-                          <CommandIcon command={command} size={19} />
-                          <span className="se-slot-short">
-                            {cmdMeta?.shortLabel ?? ROBOT_COMMAND_LABELS[command]}
-                          </span>
-                          {isStopped && (
-                            <span className="se-slot-stop-pill">
-                              <OctagonAlert width={10} height={10} aria-hidden="true" />
-                              <span>{SOFTWARE_ENGINEER_TEXT.stoppedBadgeLabel}</span>
-                            </span>
-                          )}
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <ConsoleTileInlay />
-            </div>
-
-            {/* Şerideki komutu değiştirme veya silme alanı */}
-            {canEdit && editingSlotIndex !== null && commands[editingSlotIndex] && (
-              <div
-                className="se-slot-editor"
-                role="group"
-                aria-label={SOFTWARE_ENGINEER_TEXT.slotEditorTitle(editingSlotIndex)}
-                data-testid="slot-editor"
-              >
-                <div className="se-slot-editor-head">
-                  <p className="se-slot-editor-title">
-                    {SOFTWARE_ENGINEER_TEXT.slotEditorTitle(editingSlotIndex)}
-                  </p>
-                  <button
-                    type="button"
-                    className="se-editor-close"
-                    onClick={closeSlotEditor}
-                    aria-label={SOFTWARE_ENGINEER_TEXT.closeEditorButton}
-                  >
-                    <X width={16} height={16} aria-hidden="true" />
-                    <span>{SOFTWARE_ENGINEER_TEXT.closeEditorButton}</span>
-                  </button>
-                </div>
-                <div className="se-slot-editor-actions">
-                  {ROBOT_COMMANDS.map((cmd) => (
-                    <button
-                      key={cmd.id}
-                      type="button"
-                      className="se-editor-btn"
-                      data-current={commands[editingSlotIndex] === cmd.id ? 'true' : undefined}
-                      onClick={() => replaceCommand(editingSlotIndex, cmd.id)}
-                    >
-                      <CommandIcon command={cmd.id} size={18} />
-                      <span>{cmd.label}</span>
-                    </button>
-                  ))}
-                  <button
-                    type="button"
-                    className="se-editor-btn se-editor-btn-delete"
-                    onClick={() => removeCommand(editingSlotIndex)}
-                  >
-                    <Trash2 width={18} height={18} aria-hidden="true" />
-                    <span>{SOFTWARE_ENGINEER_TEXT.deleteCommandButton}</span>
-                  </button>
-                </div>
-              </div>
+      {/* Alt Panel: Konuşma kartı + oyma ahşap kontrol masası (16:9 tahta ve 390 px telefonda TAMAMEN görünür) */}
+      <div className="se-console-dock">
+        <div className="se-status-wrap">
+          <div className="se-status-card" data-phase={phase} role="status">
+            {phase === 'goal' ? (
+              <CheckCircle2 className="se-status-icon" aria-hidden="true" />
+            ) : phase === 'bench' || phase === 'edge' || phase === 'end' ? (
+              <OctagonAlert className="se-status-icon" aria-hidden="true" />
+            ) : (
+              <svg viewBox="0 0 32 32" className="se-status-icon" aria-hidden="true">
+                <SeljukStarMotif cx={16} cy={16} radius={13} />
+              </svg>
             )}
+            <p className="se-status-text">{statusMessage}</p>
+          </div>
+        </div>
 
-            {/* Alt kontrol sırası: 3 krem komut kartı + Geri al / Sıfırla + Ahşap çerçeveli yeşil Çalıştır */}
-            <div className="se-console-bottom-row">
-              <div
-                className="se-command-cards"
-                role="group"
-                aria-label={SOFTWARE_ENGINEER_TEXT.commandCardsLabel}
-              >
+        <div className="se-console">
+          {/* Şerideki komutu değiştirme veya silme çekmecesi */}
+          {canEdit && editingSlotIndex !== null && commands[editingSlotIndex] && (
+            <div
+              className="se-slot-editor"
+              role="group"
+              aria-label={SOFTWARE_ENGINEER_TEXT.slotEditorTitle(editingSlotIndex)}
+              data-testid="slot-editor"
+            >
+              <div className="se-slot-editor-head">
+                <p className="se-slot-editor-title">
+                  {SOFTWARE_ENGINEER_TEXT.slotEditorTitle(editingSlotIndex)}
+                </p>
+                <button
+                  type="button"
+                  className="se-editor-close"
+                  onClick={closeSlotEditor}
+                  aria-label={SOFTWARE_ENGINEER_TEXT.closeEditorButton}
+                >
+                  <X width={16} height={16} aria-hidden="true" />
+                  <span>{SOFTWARE_ENGINEER_TEXT.closeEditorButton}</span>
+                </button>
+              </div>
+              <div className="se-slot-editor-actions">
                 {ROBOT_COMMANDS.map((cmd) => (
                   <button
                     key={cmd.id}
                     type="button"
-                    className="se-command-card"
-                    disabled={!canEdit || commands.length >= level.maxCommands}
-                    onClick={() => addCommand(cmd.id)}
+                    className="se-editor-btn"
+                    data-current={commands[editingSlotIndex] === cmd.id ? 'true' : undefined}
+                    onClick={() => replaceCommand(editingSlotIndex, cmd.id)}
                   >
-                    <CommandIcon command={cmd.id} size={26} />
+                    <CommandIcon command={cmd.id} size={18} />
                     <span>{cmd.label}</span>
                   </button>
                 ))}
+                <button
+                  type="button"
+                  className="se-editor-btn se-editor-btn-delete"
+                  onClick={() => removeCommand(editingSlotIndex)}
+                >
+                  <Trash2 width={18} height={18} aria-hidden="true" />
+                  <span>{SOFTWARE_ENGINEER_TEXT.deleteCommandButton}</span>
+                </button>
               </div>
+            </div>
+          )}
 
-              <div className="se-control-bar">
-                <div className="se-util-group">
+          <div className="se-console-top-row">
+            <ConsoleTileInlay />
+
+            {/* Komut şeridi (oyuk ahşap yuvalar, en az 10 yer) */}
+            <div
+              className="se-strip-tray"
+              role="group"
+              aria-label={SOFTWARE_ENGINEER_TEXT.commandStripLabel}
+              data-testid="command-strip"
+            >
+              <div className="se-strip-grid">
+                {Array.from({ length: visibleSlotCount }, (_, slotIndex) => {
+                  const command = commands[slotIndex];
+                  if (!command) {
+                    return (
+                      <div key={slotIndex} className="se-slot-cell">
+                        <div className="se-slot-empty" aria-hidden="true">
+                          {slotIndex + 1}
+                        </div>
+                      </div>
+                    );
+                  }
+
+                  const isActive = activeCommandIndex === slotIndex;
+                  const isStopped = stoppedCommandIndex === slotIndex;
+                  const isEditing = editingSlotIndex === slotIndex;
+                  const cmdMeta = ROBOT_COMMANDS.find((item) => item.id === command);
+
+                  return (
+                    <div key={slotIndex} className="se-slot-cell">
+                      <button
+                        type="button"
+                        className="se-slot-btn"
+                        disabled={!canEdit}
+                        data-testid={`strip-slot-${slotIndex}`}
+                        data-command={command}
+                        data-active={isActive ? 'true' : undefined}
+                        data-stopped={isStopped ? 'true' : undefined}
+                        data-editing={isEditing ? 'true' : undefined}
+                        aria-expanded={canEdit ? isEditing : undefined}
+                        aria-label={SOFTWARE_ENGINEER_TEXT.slotButtonLabel(
+                          slotIndex,
+                          ROBOT_COMMAND_LABELS[command],
+                          isStopped,
+                        )}
+                        onClick={() => toggleSlotEditor(slotIndex)}
+                      >
+                        {isActive && (
+                          <span className="se-slot-active-pointer" aria-hidden="true" />
+                        )}
+                        <span className="se-slot-num" aria-hidden="true">
+                          {slotIndex + 1}
+                        </span>
+                        <CommandIcon command={command} size={18} />
+                        <span className="se-slot-short">
+                          {cmdMeta?.shortLabel ?? ROBOT_COMMAND_LABELS[command]}
+                        </span>
+                        {isStopped && (
+                          <span className="se-slot-stop-pill">
+                            <OctagonAlert width={10} height={10} aria-hidden="true" />
+                            <span>{SOFTWARE_ENGINEER_TEXT.stoppedBadgeLabel}</span>
+                          </span>
+                        )}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            <ConsoleTileInlay />
+          </div>
+
+          {/* Alt kontrol sırası: 3 krem komut kartı + Geri al / Sıfırla + Ahşap çerçeveli yeşil Çalıştır */}
+          <div className="se-console-bottom-row">
+            <div
+              className="se-command-cards"
+              role="group"
+              aria-label={SOFTWARE_ENGINEER_TEXT.commandCardsLabel}
+            >
+              {ROBOT_COMMANDS.map((cmd) => (
+                <button
+                  key={cmd.id}
+                  type="button"
+                  className="se-command-card"
+                  disabled={!canEdit || commands.length >= level.maxCommands}
+                  onClick={() => addCommand(cmd.id)}
+                >
+                  <CommandIcon command={cmd.id} size={22} />
+                  <span>{cmd.label}</span>
+                </button>
+              ))}
+            </div>
+
+            <div className="se-control-bar">
+              <button
+                type="button"
+                className="se-util-btn"
+                disabled={!canEdit || commands.length === 0}
+                onClick={undoCommand}
+              >
+                <Undo2 width={16} height={16} aria-hidden="true" />
+                <span>{SOFTWARE_ENGINEER_TEXT.undoButton}</span>
+              </button>
+
+              <button
+                type="button"
+                className="se-util-btn"
+                disabled={isRunning || commands.length === 0}
+                onClick={resetProgram}
+              >
+                <RotateCcw width={16} height={16} aria-hidden="true" />
+                <span>{SOFTWARE_ENGINEER_TEXT.resetButton}</span>
+              </button>
+
+              <div className="se-run-frame">
+                {isCompleted ? (
                   <button
                     type="button"
-                    className="se-util-btn"
-                    disabled={!canEdit || commands.length === 0}
-                    onClick={undoCommand}
-                  >
-                    <Undo2 width={18} height={18} aria-hidden="true" />
-                    <span>{SOFTWARE_ENGINEER_TEXT.undoButton}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    className="se-util-btn"
-                    disabled={isRunning || commands.length === 0}
+                    className="se-retry-btn"
                     onClick={resetProgram}
                   >
                     <RotateCcw width={18} height={18} aria-hidden="true" />
-                    <span>{SOFTWARE_ENGINEER_TEXT.resetButton}</span>
+                    <span>{SOFTWARE_ENGINEER_TEXT.retryButton}</span>
                   </button>
-                </div>
-
-                <div className="se-run-frame">
-                  {isCompleted ? (
-                    <button
-                      type="button"
-                      className="se-retry-btn"
-                      onClick={resetProgram}
-                    >
-                      <RotateCcw width={20} height={20} aria-hidden="true" />
-                      <span>{SOFTWARE_ENGINEER_TEXT.retryButton}</span>
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      className="se-run-btn"
-                      disabled={isRunning || commands.length === 0}
-                      onClick={runProgram}
-                    >
-                      <Play width={22} height={22} fill="currentColor" aria-hidden="true" />
-                      <span>
-                        {isRunning
-                          ? SOFTWARE_ENGINEER_TEXT.runningButton
-                          : SOFTWARE_ENGINEER_TEXT.runButton}
-                      </span>
-                    </button>
-                  )}
-                </div>
+                ) : (
+                  <button
+                    type="button"
+                    className="se-run-btn"
+                    disabled={isRunning || commands.length === 0}
+                    onClick={runProgram}
+                  >
+                    <Play width={20} height={20} fill="currentColor" aria-hidden="true" />
+                    <span>
+                      {isRunning
+                        ? SOFTWARE_ENGINEER_TEXT.runningButton
+                        : SOFTWARE_ENGINEER_TEXT.runButton}
+                    </span>
+                  </button>
+                )}
               </div>
             </div>
           </div>
