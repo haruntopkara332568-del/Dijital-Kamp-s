@@ -11,7 +11,8 @@ export const COURTYARD_GRASS_PLOTS = {
   upperWest: { x: 60, y: 340, w: 340, h: 90, r: 16 },
   upperEast: { x: 990, y: 340, w: 350, h: 90, r: 16 },
   lowerWest: { x: 90, y: 530, w: 350, h: 180, r: 18 },
-  lowerEast: { x: 960, y: 530, w: 350, h: 180, r: 18 },
+  // Cami ile birlikte 60 birim yukarı alındı (eski y = 530): çimen caminin arkasından ön avlusuna uzanır.
+  lowerEast: { x: 960, y: 470, w: 350, h: 180, r: 18 },
   middleWest: { x: 440, y: 360, w: 140, h: 80, r: 14 },
   middleEast: { x: 820, y: 360, w: 140, h: 80, r: 14 },
   southWest: { x: 490, y: 670, w: 160, h: 130, r: 16 },

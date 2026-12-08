@@ -31,7 +31,7 @@ import { renderPressClubBackground, renderPressClubStudent } from './engine/pres
 import { WORKSHOP_TITLE } from '@/src/data/workshop';
 import { createCourtyardLavenderLayer } from './engine/courtyardLavender';
 import {
-  CLASSROOM_POINTS, CLINIC_EXITS, COURTYARD_DOORS, COURTYARD_POINTS, courtyardDoorZone, DISCOVERY_CLASSROOM_EXIT, doorZone,
+  CLASSROOM_POINTS, CLINIC_EXITS, COURTYARD_DOORS, COURTYARD_MOSQUE, COURTYARD_POINTS, courtyardDoorZone, DISCOVERY_CLASSROOM_EXIT, doorZone,
   FIREFIGHTER_POINTS, GOBEKLI_POINTS, HALL_DOORS, liftRoomExitRing, MOON_POINTS, OBSERVATORY_POINTS, PRESS_EXIT,
   ringZone, standRing, SULTANHANI_POINTS,
 } from '@/src/data/interactionPoints';
@@ -2725,7 +2725,7 @@ function WalkableCampusScene({
         // Yerden Göklere gözlem evi
         { id: 'pavilion-journey', name: CAMPUS_BUILDING_NAMES.observatory, x: 220, y: 560, width: 190, height: 140 },
         // Keşif Görevleri Panosu
-        { id: 'kiosk-missions', name: CAMPUS_BUILDING_NAMES.missions, x: 910, y: 560, width: 190, height: 140 },
+        { id: 'kiosk-missions', name: CAMPUS_BUILDING_NAMES.missions, x: COURTYARD_MOSQUE.x, y: COURTYARD_MOSQUE.y, width: COURTYARD_MOSQUE.width, height: COURTYARD_MOSQUE.height },
         // Merkez Havuz / Fıskiye
         { id: 'fountain', name: 'Merkez Havuz', x: 670, y: 450, width: 60, height: 60 },
         // Ana giriş yolunun iki yanındaki simetrik giriş ağaçlarının gövde çarpışma alanları

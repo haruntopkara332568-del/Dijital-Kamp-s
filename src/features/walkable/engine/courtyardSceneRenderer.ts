@@ -11,7 +11,9 @@
 import type { InteractionRing, PlayerCharacter, SceneObstacle } from '../types';
 import { drawCharacter } from './characterRenderer';
 import { drawInteractionRing, isDebugView } from './interactionRings';
-import { COURTYARD_DOORS, COURTYARD_POINTS, RING_SIZES, ringContains } from '@/src/data/interactionPoints';
+import {
+  COURTYARD_DOORS, COURTYARD_MOSQUE, COURTYARD_MOSQUE_IMAGE, COURTYARD_POINTS, RING_SIZES, ringContains,
+} from '@/src/data/interactionPoints';
 import { COURTYARD_GRASS_PLOTS, type CourtyardLavenderLayer } from './courtyardLavender';
 import { CAMPUS_BUILDING_NAMES } from '@/src/data/brandConfig';
 import {
@@ -49,9 +51,13 @@ const COURTYARD_PATHS: readonly CourtyardPath[] = [
   { id: 'kitap-ve-hikaye-dunyasi', x: 700, y: 270, sign: { lines: COURTYARD_LIBRARY_LABEL, side: 1, setback: 0 } },
   { id: 'ingilizce-dunyasi', x: 960, y: 340, sign: { lines: CAMPUS_BUILDING_NAMES.english.split(' '), side: 1, setback: 10 } },
   { id: 'kampus-yolculugum', x: 340, y: 640, sign: { lines: [CAMPUS_BUILDING_NAMES.observatory], side: -1, setback: 16 } },
-  { id: 'gorev-panosu', x: 980, y: 640, sign: { lines: CAMPUS_BUILDING_NAMES.missions.split(/ (?=\S+$)/), side: -1, setback: 30 } },
+  // Yolun ucu caminin kapı merkezini hedefler; cami yukarı alınınca birlikte kaydı.
+  { id: 'gorev-panosu', x: 980, y: COURTYARD_MOSQUE.y + 80, sign: { lines: CAMPUS_BUILDING_NAMES.missions.split(/ (?=\S+$)/), side: -1, setback: 0 } },
   { id: 'exit-gate', x: 700, y: 860 },
 ];
+
+// Sağ bank, yukarı alınan caminin cephesinin arkasında kalmasın diye (980, 480) yerine buraya taşındı.
+const BENCH_RIGHT = { x: 980, y: 446 } as const;
 
 // Ana giriş yolunun (x = 700) sağında ve solunda simetrik konumlanan gölgeli giriş ağaçları
 const COURTYARD_ENTRANCE_TREES = [
@@ -125,7 +131,7 @@ export function renderCourtyardLayeredBackground(
   drawFlowerPatch(ctx, 450, 680);
   drawFlowerPatch(ctx, 880, 680);
   drawFlowerPatch(ctx, 520, 480);
-  drawFlowerPatch(ctx, 880, 480);
+  drawFlowerPatch(ctx, 850, 578); // eski (880, 480) yeri yön levhasına verildi
 }
 
 /**
@@ -148,14 +154,7 @@ export function renderCourtyardEntities(
   const centerX = width / 2; // 700
   const centerY = height / 2 + 30; // 480
 
-  // Sağ giriş ağacının tacı cami kapısının önünü örter: halka ağacın üstüne çizilir,
-  // halkaya yaklaşan öğrenci de halkanın ve ağacın önünde görünür.
-  const coverTree = COURTYARD_ENTRANCE_TREES[1];
-  const coveredRingY = Math.round(coverTree.y + 34 * coverTree.scale) + 0.5;
-  const mosqueRing = COURTYARD_DOORS.mosque.ring;
   const feetY = player.y + 18;
-  const playerAtCoveredRing =
-    Math.abs(player.x - mosqueRing.x) < 60 && feetY > mosqueRing.y - 20 && feetY < coveredRingY;
 
   const entities: DepthEntity[] = [
     // ETKİLEŞİM HALKALARI: zeminin ve binanın üstünde, öğrencinin ve nesnelerin altında
@@ -165,7 +164,7 @@ export function renderCourtyardEntities(
       [COURTYARD_DOORS.discovery.ring, 320],
       [COURTYARD_DOORS.library.ring, 270],
       [COURTYARD_DOORS.observatory.ring, 700],
-      [COURTYARD_DOORS.mosque.ring, coveredRingY - 0.5],
+      [COURTYARD_DOORS.mosque.ring, COURTYARD_MOSQUE.y + COURTYARD_MOSQUE.height],
       [COURTYARD_POINTS.fountain, 490],
       [COURTYARD_POINTS.exitGate, 0],
     ].map(([ring, groundLine], index) => {
@@ -201,8 +200,8 @@ export function renderCourtyardEntities(
     },
     {
       id: 'kiosk-missions',
-      baseY: 560 + 140, // 700
-      draw: (c) => drawKizilMinareCamii(c, 910, 560, 190, 140),
+      baseY: COURTYARD_MOSQUE.y + COURTYARD_MOSQUE.height, // 640
+      draw: (c) => drawKizilMinareCamii(c),
     },
 
     ...getCourtyardPathSigns(centerX, centerY),
@@ -222,8 +221,8 @@ export function renderCourtyardEntities(
     },
     {
       id: 'bench-right',
-      baseY: 480 + 16, // 496
-      draw: (c) => drawGardenBench(c, 980, 480),
+      baseY: BENCH_RIGHT.y + 16, // 462
+      draw: (c) => drawGardenBench(c, BENCH_RIGHT.x, BENCH_RIGHT.y),
     },
 
     // AĞAÇLAR (Geniş gölgeli ağaçlar ve zenginleştirilmiş peyzaj)
@@ -318,7 +317,7 @@ export function renderCourtyardEntities(
     // ÖĞRENCİ KARAKTERİ (Y-Sorting ile derinlik sırasına dâhil edilir)
     {
       id: 'player-character',
-      baseY: playerAtCoveredRing ? coveredRingY + 0.5 : feetY, // Ayak temas noktası
+      baseY: feetY, // Ayak temas noktası
       draw: (c) => drawCharacter(c, player, 'idle'),
     },
   ];
@@ -378,7 +377,7 @@ export function renderCourtyardBackground(
   drawDiscoveryBuilding(ctx, 180, 140, 220, 180, now, discoveryDoorOpenProgress);
   drawLibraryBuilding(ctx, 580, 100, 240, 170, now);
   drawJourneyObservatory(ctx, 220, 560, 190, 140);
-  drawKizilMinareCamii(ctx, 910, 560, 190, 140);
+  drawKizilMinareCamii(ctx);
   for (const sign of getCourtyardPathSigns(centerX, centerY)) {
     sign.draw(ctx);
   }
@@ -1908,20 +1907,27 @@ function drawJourneyObservatory(
   ctx.restore();
 }
 
-function drawKizilMinareCamii(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-) {
+function drawKizilMinareCamii(ctx: CanvasRenderingContext2D) {
   const asset = getMissionsKioskAsset();
   if (!asset) return;
 
-  const renderSize = 280;
-  const renderX = x + (w - renderSize) / 2;
-  const renderY = y + h - renderSize + 12;
+  const renderSize = COURTYARD_MOSQUE.imageSize;
+  const { x: renderX, y: renderY } = COURTYARD_MOSQUE_IMAGE;
   ctx.drawImage(asset, renderX, renderY, renderSize, renderSize);
+
+  // Görseldeki "Kızıl Minare Camii" yazısı kampüsteki adla ("Kızıl Minareli Cami") aynı olsun diye
+  // taş levha eski harflerin üstünden onarılır ve ad kitabeye yeniden yazılır.
+  // Eski yazı görselde x 303–632, y 494–543 arasındadır; onarım alanı 352 × 55 pikseldir ve
+  // merkezi (463.5, 516.5) noktasındadır (görsel 1254 × 1254). Altına levhanın girinti çizgisi eklenir.
+  const patchW = renderSize * (352 / 1254);
+  const patchH = renderSize * (55 / 1254);
+  ctx.save();
+  ctx.translate(renderX + renderSize * (463.5 / 1254), renderY + renderSize * (516.5 / 1254));
+  restoreInscriptionStone(ctx, patchW, patchH, ['#f7c47f', '#f5bf7a', '#f3b871']);
+  ctx.fillStyle = 'rgba(120, 78, 40, 0.4)';
+  ctx.fillRect(-patchW / 2, patchH / 2 - 0.8, patchW, 0.8);
+  drawDirectWallInscription(ctx, 0, -0.3, [CAMPUS_BUILDING_NAMES.missions], 9, renderSize * (340 / 1254));
+  ctx.restore();
 }
 
 /**
@@ -1944,7 +1950,7 @@ function drawCourtyardLandscape(ctx: CanvasRenderingContext2D, now: number) {
 
   // Bahçe Bankları (Açık dinlenme alanlarında dekoratif)
   drawGardenBench(ctx, 420, 480);
-  drawGardenBench(ctx, 980, 480);
+  drawGardenBench(ctx, BENCH_RIGHT.x, BENCH_RIGHT.y);
 
   // Renkli Çiçek Tarhları (Lavanta, adaçayı, gül hatmi)
   drawFlowerPatch(ctx, 450, 680);

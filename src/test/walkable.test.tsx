@@ -1014,7 +1014,7 @@ describe('Aşama 3 — Yürünebilir Kampüs Motoru (WalkableCanvasEngine)', () 
       { id: 'bldg-discovery', name: 'Gezi ve Keşif', x: 180, y: 140, width: 220, height: 180 },
       { id: 'bldg-library', name: 'Kitap Dünyası', x: 580, y: 100, width: 240, height: 170 },
       { id: 'pavilion-journey', name: 'Kampüs Yolculuğum', x: 220, y: 560, width: 190, height: 140 },
-      { id: 'kiosk-missions', name: 'Görev Panosu', x: 910, y: 560, width: 190, height: 140 },
+      { id: 'kiosk-missions', name: 'Görev Panosu', x: 910, y: 500, width: 190, height: 140 },
       { id: 'fountain', name: 'Merkez Havuz', x: 670, y: 450, width: 60, height: 60 },
     ];
 

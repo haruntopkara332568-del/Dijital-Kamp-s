@@ -98,13 +98,31 @@ function courtyardDoor(x: number, thresholdY: number, width: number, clearance: 
   };
 }
 
+/**
+ * Kızıl Minareli Cami'nin avludaki yeri: sol üst köşe, gövde ölçüsü ve kare görselin kenarı.
+ * Cami, sağ giriş ağacının tacı kapı önünü örtmesin diye eski yerinden (y = 560) 60 birim
+ * geriye, yukarı alındı. Çizim, çarpışma alanı, kapı, halka ve yol ucu hep bu değerden türer.
+ */
+export const COURTYARD_MOSQUE = { x: 910, y: 500, width: 190, height: 140, imageSize: 280 } as const;
+
+/** Cami görselinin sol üst köşesi (çizici ve kapı ölçüleri için ortak). */
+export const COURTYARD_MOSQUE_IMAGE = {
+  x: COURTYARD_MOSQUE.x + (COURTYARD_MOSQUE.width - COURTYARD_MOSQUE.imageSize) / 2,
+  y: COURTYARD_MOSQUE.y + COURTYARD_MOSQUE.height - COURTYARD_MOSQUE.imageSize + 12,
+} as const;
+
 export const COURTYARD_DOORS = {
   // Canvas building bounds and the door/landing measurements in the original images.
   english: courtyardDoor(836 + 268 * (510 / 858), 40 + 292 * (924 / 934), 268 * (109 / 858), 334),
   discovery: courtyardDoor(148 + 284 * (583 / 930), 100 + 232 * (725 / 761), 284 * (76 / 930), 334),
   library: courtyardDoor(562 + 276 * (295 / 962), 2 + 280 * (885 / 976), 276 * (83 / 962), 268),
   observatory: courtyardDoor(203 + 224 * (674 / 1122), 432 + 280 * (1364 / 1402), 224 * (150 / 1122), 714),
-  mosque: courtyardDoor(865 + 280 * (488 / 1254), 432 + 280 * (1195 / 1254), 280 * (147 / 1254), 714),
+  mosque: courtyardDoor(
+    COURTYARD_MOSQUE_IMAGE.x + COURTYARD_MOSQUE.imageSize * (488 / 1254),
+    COURTYARD_MOSQUE_IMAGE.y + COURTYARD_MOSQUE.imageSize * (1195 / 1254),
+    COURTYARD_MOSQUE.imageSize * (147 / 1254),
+    COURTYARD_MOSQUE.y + COURTYARD_MOSQUE.height + 14,
+  ),
 } as const;
 
 type CourtyardDoor = ReturnType<typeof courtyardDoor>;
