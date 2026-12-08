@@ -131,7 +131,7 @@ import {
   SULTANHANI_SQUARE,
 } from './engine/sultanhaniSceneRenderer';
 import {
-  getSultanhaniTouristAtlas, isCourtyardAssetsReady, preloadCourtyardAssets, preloadMoonAssets,
+  getSultanhaniTouristAtlas, isCourtyardAssetsReady, preloadCourtyardAssets, preloadMoonAssets, preloadScienceAssets,
 } from './engine/assetLoader';
 import { WalkableControlsOverlay } from './components/WalkableControlsOverlay';
 import {
@@ -190,6 +190,7 @@ const loadScienceExperiment = () => import('./components/ScienceExperimentView')
 const ScienceExperimentView = lazy(() => loadScienceExperiment().then((module) => ({ default: module.ScienceExperimentView })));
 function preloadScienceExperiment() {
   void loadScienceExperiment().catch(() => {});
+  void preloadScienceAssets();
 }
 
 function preloadTrafficOfficer() {

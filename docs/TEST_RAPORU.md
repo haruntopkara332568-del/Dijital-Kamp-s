@@ -8,6 +8,7 @@
 - `npm run typecheck` ve `npm run build` başarılı. `npm test`: 26 dosyada 329/329. `npx eslint .`: önceden bulunan 20 hata ve 4 uyarı; yeni dosyalarda bulgu yok.
 - Chromium (geliştirme sunucusu), kampüs girişinden: fare, dokunma emülasyonu ve yalnız klavye ile deneyin tamamlanması, gözlüğü çıkarınca sınıfa dönüş ve karakterin yürümesi; konsol hatası ve uyarısı yok. Ekranlar: 1920×1080, 1366×768, 390×780, 360×640, 780×390, 667×375, 932×430, 1280×800.
 - Telefonda sonuç düğmeleri için aşağı kaydırmak gerekiyor.
+- Görsel yenilemeden sonra: bilim insanı testleri 10/10 (yaklaşma yönlendirmesi için bir test eklendi), `npm test` 330/330, `typecheck` ve `build` başarılı, `eslint` aynı 20 hata ve 4 uyarı. Chromium'da aynı ekran boyutlarında akış yeniden doğrulandı; görseller engellendiğinde kodla çizilen görünümle ölçüm ve lamba çalıştı.
 - Fiziksel telefon, akıllı tahta, Pardus/ETAP, Safari, Firefox, gerçek ses çıkışı ve ekran okuyucu denenmedi. Playwright `e2e/` senaryoları çalıştırılmadı.
 
 ## Güneş Sistemi Kâşifi

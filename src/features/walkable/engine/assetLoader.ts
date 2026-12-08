@@ -110,6 +110,14 @@ export const TURKEY_FLAG_ASSET_URL = '/assets/walkable/flag_turkey.webp';
 export const OBSERVATORY_CLASSROOM_BG_ASSET_URL = '/assets/walkable/observatory_classroom_bg.webp';
 export const OBSERVATORY_SOLAR_TABLE_ASSET_URL = '/assets/walkable/observatory_solar_table.webp';
 
+/** Bilim İnsanı gölge deneyi görselleri */
+export const SCIENCE_ASSET_URLS = {
+  background: '/assets/walkable/bilim/arka-plan.webp',
+  table: '/assets/walkable/bilim/masa-ray.webp',
+  lamp: '/assets/walkable/bilim/lamba.webp',
+  toy: '/assets/walkable/bilim/kirpi.webp',
+} as const;
+
 /**
  * Varlık getter fonksiyonları
  */
@@ -340,5 +348,6 @@ export const preloadObservatoryAssets = () => preloadWalkableImages(observatoryA
 export const isObservatoryAssetsReady = () => observatoryAssets.every(isWalkableImageReady);
 export const preloadSultanhaniAssets = () => preloadWalkableImages(sultanhaniAssets);
 export const isSultanhaniAssetsReady = () => sultanhaniAssets.every(isWalkableImageReady);
+export const preloadScienceAssets = () => preloadWalkableImages(Object.values(SCIENCE_ASSET_URLS));
 export const preloadMoonAssets = () => preloadWalkableImages(moonAssets);
 export const isMoonAssetsReady = () => moonAssets.every(isWalkableImageReady);

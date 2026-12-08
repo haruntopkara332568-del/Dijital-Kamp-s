@@ -3,8 +3,9 @@
 ## Bilim İnsanı: "Gölgeyi değiştiren ne?"
 
 - Hayalden Gerçeğe sınıfında 10. sıradaki "Bilim İnsanı" artık açılıyor (sahne kimliği `discovery_scientist`). Akış: tahmin, 1. ölçüm, lambayı kaydırma, 2. ölçüm, karşılaştırma. Puan ve doğru/yanlış yok; deney kaydedilmez.
-- Metinler ve ölçüler `src/data/scienceExperimentContent.ts`, saf mantık `src/features/walkable/scienceShadow.ts` içinde. Düzenek SVG/CSS ile çizilir; yeni görsel dosyası yok ve sahnede canvas motoru çalışmaz.
-- Eksik varlıklar (istenirse sonradan): Selçuklu salonu arka plan çizimi, kirpi oyuncak, lamba ve ray illüstrasyonları, açılış repliğinin ses kaydı.
+- Metinler ve ölçüler `src/data/scienceExperimentContent.ts`, saf mantık `src/features/walkable/scienceShadow.ts` içinde. Sahnede canvas motoru çalışmaz.
+- Görseller `public/assets/walkable/bilim/` altında (arka plan 233 KB, masa 80 KB, lamba 44 KB, kirpi 45 KB); meslek seçilince önceden yüklenir. Perde CSS ile çizilir; gölge silüeti kirpiden bir kez üretilir. Görsellerden biri yüklenemezse kodla çizilen görünüm kalır.
+- Eksik varlık: açılış repliğinin ses kaydı.
 - [Test ayrıntıları](TEST_RAPORU.md#bilim-insanı-gölge-deneyi)
 
 ---

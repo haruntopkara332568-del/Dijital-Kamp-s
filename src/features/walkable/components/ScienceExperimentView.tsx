@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import { Check, Lock, RotateCcw } from 'lucide-react';
 import {
   HEDGEHOG_SILHOUETTE,
@@ -17,6 +17,8 @@ import {
   shadowWidth,
   type Measurement,
 } from '../scienceShadow';
+import { SCIENCE_ASSET_URLS } from '../engine/assetLoader';
+import { loadScienceArt, preparedScienceArt, type ScienceArt } from '../scienceArt';
 import { useScienceExperiment } from '../useScienceExperiment';
 import './scienceExperiment.css';
 
@@ -28,9 +30,45 @@ const BENCH = { width: 14, height: 3.4, toyCenter: 9, floor: 2.5 } as const;
 const SCREEN_X = BENCH.toyCenter + toyToScreen;
 const percentX = (units: number, total: number) => `${(units / total) * 100}%`;
 
-function Shadow({ distance }: { distance: number }) {
+/**
+ * Görselli masa sahnesi, masa-ray görselinin piksel ölçüsündedir (genişlik 1600).
+ * Lambanın yatay konumu ampulün ortasıdır.
+ */
+const ART = { width: 1600, height: 670, unit: 88, toyX: 1180, toyWidth: 220, railY: 284, lampWidth: 330 } as const;
+const ART_GEOMETRY = { width: ART.width / ART.unit, toyCenter: ART.toyX / ART.unit };
+const LAMP_HEIGHT = ART.lampWidth * (474 / 520);
+const BULB = { x: 0.704, y: ART.railY - LAMP_HEIGHT * (0.94 - 0.37) };
+const artX = (value: number) => percentX(value, ART.width);
+const artY = (value: number) => percentX(value, ART.height);
+
+function useScienceArt() {
+  const [art, setArt] = useState<ScienceArt | null>(preparedScienceArt);
+  useEffect(() => {
+    let active = true;
+    loadScienceArt().then(
+      (loaded) => { if (active) setArt(loaded); },
+      () => {}, // Yüklenemezse kodla çizilen görünüm kalır.
+    );
+    return () => { active = false; };
+  }, []);
+  return art;
+}
+
+function Shadow({ distance, art }: { distance: number; art: ScienceArt | null }) {
   const width = shadowWidth(distance);
-  const height = shadowHeight(distance);
+  const height = art ? width * art.ratio : shadowHeight(distance);
+  if (art) {
+    return (
+      <g
+        className="science-shadow"
+        data-testid="science-shadow"
+        data-width={width}
+        style={{ transform: `translate(${(columns - width) / 2}px, ${baseline - height}px) scale(${width / 100})` }}
+      >
+        <image href={art.silhouette} width={100} height={100 * art.ratio} className="science-shadow-art" />
+      </g>
+    );
+  }
   return (
     <g
       className="science-shadow"
@@ -64,6 +102,8 @@ export function ScienceExperimentView({ speechEnabled, suspended }: {
   suspended: boolean;
 }) {
   const experiment = useScienceExperiment(!suspended, speechEnabled);
+  const art = useScienceArt();
+  const geometry = art ? ART_GEOMETRY : BENCH;
   const { state, phase } = experiment;
   const measuring = canMeasure(phase) && !suspended;
   const lampMovable = canMoveLamp(phase) && !suspended;
@@ -121,8 +161,8 @@ export function ScienceExperimentView({ speechEnabled, suspended }: {
   });
 
   const lampDistanceAt = (clientX: number) => {
-    const units = unitsAt(benchRef.current, clientX, BENCH.width);
-    return units === null ? null : clampDistance(BENCH.toyCenter - units - grabRef.current);
+    const units = unitsAt(benchRef.current, clientX, geometry.width);
+    return units === null ? null : clampDistance(geometry.toyCenter - units - grabRef.current);
   };
 
   const dragLampTo = (value: number | null) => {
@@ -139,10 +179,10 @@ export function ScienceExperimentView({ speechEnabled, suspended }: {
 
   const lampProps = {
     onPointerDown: (event: PointerEvent<HTMLButtonElement>) => {
-      const units = unitsAt(benchRef.current, event.clientX, BENCH.width);
+      const units = unitsAt(benchRef.current, event.clientX, geometry.width);
       if (!lampMovable || units === null) return;
       capture(event);
-      grabRef.current = BENCH.toyCenter - distance - units;
+      grabRef.current = geometry.toyCenter - distance - units;
       dragLampTo(distance);
     },
     onPointerMove: (event: PointerEvent<HTMLButtonElement>) => {
@@ -169,10 +209,43 @@ export function ScienceExperimentView({ speechEnabled, suspended }: {
   };
 
   const instruction = phase === 'predict' ? content.opening : content.instructions[phase];
-  const lampX = BENCH.toyCenter - distance;
+  const lampX = geometry.toyCenter - distance;
+
+  /* Işık hüzmesi: ampulden oyuncağa doğru, kodla çizilen hafif geçiş. */
+  const bulbX = lampX * ART.unit;
+  const spread = (ART.width - bulbX) / (ART.toyX - bulbX);
+  const toyTop = ART.railY - ART.toyWidth * (art?.ratio ?? 0.8);
+  const beam = `${bulbX},${BULB.y} ${ART.width},${BULB.y + (toyTop - BULB.y) * spread - 40} ${ART.width},${ART.railY + 30}`;
+
+  const lampSlider = (
+    <button
+      type="button"
+      role="slider"
+      className="science-lamp"
+      aria-label={content.lamp}
+      aria-valuemin={1}
+      aria-valuemax={lampStops.length}
+      aria-valuenow={state.stop + 1}
+      aria-valuetext={`${state.stop + 1}. durak`}
+      aria-disabled={!lampMovable}
+      data-highlight={phase === 'moveLamp'}
+      style={{ left: percentX(lampX, geometry.width) }}
+      {...lampProps}
+    >
+      {art && <img src={SCIENCE_ASSET_URLS.lamp} alt="" draggable={false} />}
+      <span aria-hidden="true">◀ ▶</span>
+    </button>
+  );
 
   return (
-    <section className="science" aria-label={content.title} data-phase={phase} data-dragging={dragDistance !== null}>
+    <section
+      className="science"
+      aria-label={content.title}
+      data-phase={phase}
+      data-dragging={dragDistance !== null}
+      data-art={Boolean(art)}
+      style={art ? ({ '--science-background': `url(${SCIENCE_ASSET_URLS.background})` } as CSSProperties) : undefined}
+    >
       <p role="status" className="science-live">{state.announcement}</p>
       <div className="science-layout">
         <div className="science-bubble">
@@ -187,7 +260,7 @@ export function ScienceExperimentView({ speechEnabled, suspended }: {
                 {Array.from({ length: columns + 1 }, (_, x) => <line key={`x${x}`} x1={x} y1={0} x2={x} y2={rows} className="science-grid" />)}
                 {Array.from({ length: rows + 1 }, (_, y) => <line key={`y${y}`} x1={0} y1={y} x2={columns} y2={y} className="science-grid" />)}
                 <line x1={0} y1={baseline} x2={columns} y2={baseline} className="science-baseline" />
-                <Shadow distance={distance} />
+                <Shadow distance={distance} art={art} />
               </svg>
               {state.first && <Dimension index={0} measurement={state.first} />}
               {state.second && <Dimension index={1} measurement={state.second} />}
@@ -212,8 +285,36 @@ export function ScienceExperimentView({ speechEnabled, suspended }: {
                 </button>
               ))}
             </div>
+            <span className="science-tag science-tag-screen">
+              <Lock aria-hidden="true" />{content.screen} {content.fixed}
+            </span>
           </div>
 
+          {art ? (
+            <div ref={benchRef} className="science-bench" role="group" aria-label={content.benchLabel}>
+              <img src={SCIENCE_ASSET_URLS.table} alt="" draggable={false} className="science-table" style={{ top: artY(ART.railY - 9) }} />
+              <svg className="science-beam" viewBox={`0 0 ${ART.width} ${ART.height}`} aria-hidden="true">
+                <defs>
+                  <linearGradient id="science-beam-fade" gradientUnits="userSpaceOnUse" x1={bulbX} y1={0} x2={ART.width} y2={0}>
+                    <stop offset="0" className="science-beam-from" />
+                    <stop offset="1" className="science-beam-to" />
+                  </linearGradient>
+                </defs>
+                <polygon points={beam} fill="url(#science-beam-fade)" />
+              </svg>
+              <img
+                src={SCIENCE_ASSET_URLS.toy}
+                alt=""
+                draggable={false}
+                className="science-toy"
+                style={{ left: artX(ART.toyX), width: artX(ART.toyWidth), bottom: artY(ART.height - ART.railY - 14) }}
+              />
+              {lampSlider}
+              <span className="science-tag" style={{ left: artX(ART.toyX), top: artY(ART.railY + 52), bottom: 'auto' }}>
+                <Lock aria-hidden="true" />{content.toy} {content.fixed}
+              </span>
+            </div>
+          ) : (
           <div ref={benchRef} className="science-bench" role="group" aria-label={content.benchLabel}>
             <svg viewBox={`0 0 ${BENCH.width} ${BENCH.height}`} aria-hidden="true">
               {/* Işık: lambadan oyuncağın tepesinin üzerinden perdeye. */}
@@ -242,33 +343,15 @@ export function ScienceExperimentView({ speechEnabled, suspended }: {
               </g>
             </svg>
 
-            <button
-              type="button"
-              role="slider"
-              className="science-lamp"
-              aria-label={content.lamp}
-              aria-valuemin={1}
-              aria-valuemax={lampStops.length}
-              aria-valuenow={state.stop + 1}
-              aria-valuetext={`${state.stop + 1}. durak`}
-              aria-disabled={!lampMovable}
-              data-highlight={phase === 'moveLamp'}
-              style={{ left: percentX(lampX, BENCH.width) }}
-              {...lampProps}
-            >
-              <span aria-hidden="true">◀ ▶</span>
-            </button>
+            {lampSlider}
             <span className="science-tag" style={{ left: percentX(BENCH.toyCenter, BENCH.width) }}>
               <Lock aria-hidden="true" />{content.toy} {content.fixed}
             </span>
-            <span className="science-tag science-tag-screen">
-              <Lock aria-hidden="true" />{content.screen} {content.fixed}
-            </span>
           </div>
+          )}
         </div>
 
         <div className="science-panel">
-          <h2>{content.heading}</h2>
           <div className="science-predictions" role="group" aria-label={content.predictionTitle}>
             <span aria-hidden="true">{content.predictionTitle}:</span>
             {content.predictions.map(({ id, label }) => {

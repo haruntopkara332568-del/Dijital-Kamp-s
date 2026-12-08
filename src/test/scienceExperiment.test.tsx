@@ -117,6 +117,28 @@ describe('Gölge deneyi: bileşen', () => {
     expect(speak).toHaveBeenCalledTimes(1);
   });
 
+  it('yaklaşma yönlendirmesi yalnız uzaktaki işaretlerle kaydetmeyi deneyince görünür', () => {
+    render(<ScienceExperimentView speechEnabled={false} suspended={false} />);
+    const guidance = () => screen.queryAllByText(SCIENCE_EXPERIMENT.guidance);
+
+    expect(guidance()).toHaveLength(0);
+    fireEvent.click(button('Büyür'));
+    expect(guidance()).toHaveLength(0);
+    // İşaretleri uzakta oynatmak tek başına yönlendirme açmaz.
+    placeMarkers(2);
+    expect(guidance()).toHaveLength(0);
+
+    fireEvent.click(button('Ölçümü kaydet'));
+    expect(guidance().length).toBeGreaterThan(0);
+
+    // Kenarlara yarım kare kala kaydedilir; yönlendirme görünmez.
+    placeMarkers(3);
+    expect(guidance()).toHaveLength(0);
+    fireEvent.click(button('Ölçümü kaydet'));
+    expect(guidance()).toHaveLength(0);
+    expect(live()).toBe('1. ölçüm: 3 kare');
+  });
+
   it('tahmin tutmasa da iki ölçüm ve karşılaştırmayla tamamlanır', () => {
     const { container } = render(<ScienceExperimentView speechEnabled suspended={false} />);
     const toy = () => container.querySelector('.science-toy-body')?.parentElement?.getAttribute('transform');
