@@ -45,6 +45,7 @@ import {
   loadWalkableImage,
   MARINE_CABIN_ASSET_URL,
   MARINE_MAP_ASSET_URL,
+  MARINE_MENTOR_ASSET_URL,
   preloadMarineBiologistAssets,
 } from '../engine/assetLoader';
 import { getCameraViewport, type CameraState } from '../engine/marineBiologistLogic';
@@ -312,6 +313,7 @@ export function MarineBiologistExperience({
 
   const [assetsVersion, setAssetsVersion] = useState(0);
   const [cabinError, setCabinError] = useState(false);
+  const [mentorImgError, setMentorImgError] = useState(false);
   const [mapError, setMapError] = useState(false);
   const [walkToDeskStarted, setWalkToDeskStarted] = useState(reducedMotion);
   const [touchRipple, setTouchRipple] = useState<{ x: number; y: number; key: number } | null>(null);
@@ -364,6 +366,7 @@ export function MarineBiologistExperience({
   }, []);
 
   const cabinLoaded = !cabinError && hasWalkableImageLoaded(MARINE_CABIN_ASSET_URL);
+  const mentorLoaded = !mentorImgError && hasWalkableImageLoaded(MARINE_MENTOR_ASSET_URL);
   const mapLoaded = !mapError && hasWalkableImageLoaded(MARINE_MAP_ASSET_URL);
 
   // Su altı kamera canvas çizimi (yalnızca viewport kırpığı; azaltılmış harekette statik)
@@ -581,7 +584,11 @@ export function MarineBiologistExperience({
 
       <div className="mb-shell">
         {/* Mentor konuşma balonu + portre + dinle + su altı ortam sesi düğmesi */}
-        <div className="mb-mentor-bar" role="status">
+        <div
+          className="mb-mentor-bar"
+          role="status"
+          data-speaker-below={phase === 'cabin' ? 'true' : 'false'}
+        >
           <span
             className="mb-mentor-portrait"
             aria-hidden="true"
@@ -683,6 +690,21 @@ export function MarineBiologistExperience({
                 <Power width={20} height={20} aria-hidden="true" />
                 <span>{MARINE_BIOLOGIST_TEXT.openScreenButton}</span>
               </button>
+
+              {/* Deniz Biyoloğu: öğrencinin yanında ayakta durur ve konuşmasını yapar */}
+              {mentorLoaded && (
+                <img
+                  src={MARINE_MENTOR_ASSET_URL}
+                  alt="Deniz biyoloğu"
+                  className="mb-cabin-mentor"
+                  data-testid="marine-cabin-mentor"
+                  style={{
+                    left: `${CABIN_DESK_LAYOUT.mentorStanding.x * 100}%`,
+                    top: `${CABIN_DESK_LAYOUT.mentorStanding.y * 100}%`,
+                  }}
+                  onError={() => setMentorImgError(true)}
+                />
+              )}
 
               {/* Öğrenci karakteri: girişten kontrol masasına yürür ve masanın önünde durur */}
               <StudentCabinFigure

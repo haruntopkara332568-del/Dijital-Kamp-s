@@ -45,6 +45,7 @@
 
 /* Mentor konuşma balonu + portre + dinle + su altı ortam sesi */
 .mb-mentor-bar {
+  position: relative;
   flex: 0 0 auto;
   display: flex;
   align-items: center;
@@ -54,6 +55,20 @@
   background: rgba(255, 252, 244, 0.96);
   border: 2.5px solid var(--seljuk-teal);
   box-shadow: 0 4px 12px rgba(23, 43, 71, 0.22);
+}
+
+.mb-mentor-bar[data-speaker-below='true']::after {
+  content: '';
+  position: absolute;
+  left: 69%;
+  bottom: -11px;
+  width: 18px;
+  height: 18px;
+  background: rgba(255, 252, 244, 0.98);
+  border-right: 2.5px solid var(--seljuk-teal);
+  border-bottom: 2.5px solid var(--seljuk-teal);
+  transform: rotate(45deg);
+  pointer-events: none;
 }
 
 .mb-mentor-portrait {
@@ -297,10 +312,10 @@
 .mb-cabin-walker {
   position: absolute;
   transform: translate(-50%, -100%);
-  height: 42%;
+  height: 41%;
   aspect-ratio: 140 / 180;
   pointer-events: none;
-  z-index: 2;
+  z-index: 3;
   transition-property: left, top;
   transition-timing-function: ease-out;
 }
@@ -308,6 +323,19 @@
 .mb-cabin-walker .mb-student-canvas {
   width: 100%;
   height: 100%;
+}
+
+/* Deniz biyoloğu: kabinde öğrencinin yanında ayakta durur ve konuşmasını yapar */
+.mb-cabin-mentor {
+  position: absolute;
+  transform: translate(-50%, -100%) scaleX(-1);
+  height: 58%;
+  width: auto;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+  z-index: 2;
+  filter: drop-shadow(0 4px 6px rgba(25, 36, 48, 0.28));
 }
 
 .mb-cabin-hint-pill {

@@ -60,9 +60,10 @@ export const CABIN_DESK_LAYOUT = {
   aspectWidth: 1024,
   aspectHeight: 764,
   monitorHotspot: CABIN_CAMERA_SCREEN_RECT,
-  consoleButton: { x: 0.44, y: 0.74 },
-  studentStart: { x: 0.84, y: 0.96 },
-  studentAtDesk: { x: 0.63, y: 0.94 },
+  consoleButton: { x: 0.43, y: 0.75 },
+  studentStart: { x: 0.86, y: 0.95 },
+  studentAtDesk: { x: 0.59, y: 0.94 },
+  mentorStanding: { x: 0.74, y: 0.96 },
   walkDurationMs: 1050,
 } as const;
 

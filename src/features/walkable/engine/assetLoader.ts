@@ -116,6 +116,7 @@ export const SOFTWARE_ENGINEER_ROBOT_BACK_ASSET_URL = '/assets/walkable/yazilim/
 export const SOFTWARE_ENGINEER_ROBOT_SIDE_ASSET_URL = '/assets/walkable/yazilim/robot-yan.webp';
 export const SOFTWARE_ENGINEER_ROBOT_FRONT_ASSET_URL = '/assets/walkable/yazilim/robot-on.webp';
 export const MARINE_CABIN_ASSET_URL = '/assets/walkable/deniz/kabin.webp';
+export const MARINE_MENTOR_ASSET_URL = '/assets/walkable/deniz/biyolog.webp';
 export const MARINE_MAP_ASSET_URL = '/assets/walkable/deniz/harita.webp';
 export const MARINE_PANORAMA_ASSET_URLS = [
   '/assets/walkable/deniz/kayalik.webp',
@@ -341,6 +342,7 @@ const softwareEngineerAssets = [
 ] as const;
 const marineBiologistAssets = [
   MARINE_CABIN_ASSET_URL,
+  MARINE_MENTOR_ASSET_URL,
   MARINE_MAP_ASSET_URL,
   ...MARINE_PANORAMA_ASSET_URLS,
   ...MARINE_CREATURE_ASSET_URLS,
