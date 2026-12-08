@@ -121,25 +121,264 @@
 
 /* Kabin içi kamera monitörü (referans düzeni: sol 3 küçük resim, sağ su altı ekranı) */
 .mb-monitor-frame {
+  position: relative;
   flex: 1 1 auto;
   min-height: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 0.55rem;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.5rem;
   padding: 0.6rem;
-  border-radius: 20px;
+  border-radius: 22px;
   background: linear-gradient(180deg, #273949 0%, #1a2835 100%);
-  border: 4px solid #4d3522;
+  border: 5px solid #485866;
   box-shadow:
-    inset 0 0 0 2px rgba(173, 224, 238, 0.25),
-    0 10px 24px rgba(17, 29, 44, 0.42);
+    inset 0 0 0 2px rgba(173, 224, 238, 0.32),
+    0 0 0 3px #4d3522,
+    0 12px 26px rgba(17, 29, 44, 0.45);
+  animation: mb-monitor-open 220ms ease-out;
+}
+
+.mb-experience[data-reduced-motion='true'] .mb-monitor-frame {
+  animation: none;
+}
+
+@keyframes mb-monitor-open {
+  from {
+    opacity: 0.25;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.mb-monitor-dial {
+  display: none;
 }
 
 @media (min-width: 820px) {
   .mb-monitor-frame {
-    grid-template-columns: 11.2rem minmax(0, 1fr);
+    grid-template-columns: 11.4rem minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
     padding: 0.75rem;
     margin-right: 5.5rem;
+  }
+
+  .mb-monitor-dial {
+    display: block;
+    position: absolute;
+    left: -13px;
+    top: 46%;
+    width: 10px;
+    height: 44px;
+    border-radius: 6px 0 0 6px;
+    background: linear-gradient(180deg, #647685 0%, #3a4a56 100%);
+    border: 2px solid #23303b;
+    border-right: none;
+    pointer-events: none;
+  }
+}
+
+/* Kabin girişi: öğrenci ekran kontrol masasına yürür ve "Ekranı Aç" düğmesine basar */
+.mb-cabin-stage-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+}
+
+.mb-cabin-stage {
+  position: relative;
+  width: min(100%, 54rem);
+  max-height: calc(100dvh - 13.5rem);
+  border-radius: 20px;
+  overflow: hidden;
+  border: 4px solid #593b24;
+  background: #6f4b2f;
+  box-shadow: 0 12px 28px rgba(23, 35, 48, 0.44);
+}
+
+.mb-cabin-stage-img {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+}
+
+.mb-cabin-stage-fallback {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, #c6dce4 0%, #9b734c 48%, #6c4829 100%);
+}
+
+.mb-cabin-monitor-hotspot {
+  position: absolute;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  transform: skewY(-6deg);
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.mb-cabin-monitor-hotspot:hover,
+.mb-cabin-monitor-hotspot:focus-visible {
+  background: rgba(132, 232, 245, 0.22);
+  border-color: #fff2a6;
+}
+
+.mb-cabin-monitor-glow {
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  background: radial-gradient(circle at 50% 50%, rgba(186, 244, 255, 0.28) 0%, transparent 72%);
+  pointer-events: none;
+}
+
+.mb-console-power-btn {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  min-height: 48px;
+  min-width: 124px;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  border: 3px solid #fff6cf;
+  background: linear-gradient(180deg, #1b8c79 0%, #106356 100%);
+  color: #ffffff;
+  font-size: clamp(0.84rem, 1.5vw, 0.98rem);
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 6px 16px rgba(10, 42, 40, 0.45);
+  z-index: 3;
+}
+
+.mb-console-power-btn:hover {
+  background: linear-gradient(180deg, #219d88 0%, #147465 100%);
+}
+
+.mb-console-power-ring {
+  position: absolute;
+  inset: -6px;
+  border-radius: 999px;
+  border: 3px solid rgba(255, 235, 134, 0.9);
+  pointer-events: none;
+  animation: mb-power-pulse 1.5s ease-in-out infinite;
+}
+
+.mb-experience[data-reduced-motion='true'] .mb-console-power-ring {
+  animation: none;
+}
+
+@keyframes mb-power-pulse {
+  0%,
+  100% {
+    opacity: 0.95;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(1.07);
+  }
+}
+
+.mb-cabin-walker {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  height: 42%;
+  aspect-ratio: 140 / 180;
+  pointer-events: none;
+  z-index: 2;
+  transition-property: left, top;
+  transition-timing-function: ease-out;
+}
+
+.mb-cabin-walker .mb-student-canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.mb-cabin-hint-pill {
+  margin: 0;
+  padding: 0.42rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(255, 251, 240, 0.95);
+  border: 2px solid #b68c5c;
+  color: var(--seljuk-navy);
+  font-size: clamp(0.82rem, 1.4vw, 0.95rem);
+  font-weight: 800;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(23, 35, 48, 0.25);
+}
+
+.mb-back-desk-btn {
+  grid-column: 1 / -1;
+  min-height: 48px;
+  padding: 0.35rem 0.55rem;
+  border-radius: 12px;
+  border: 2px solid rgba(255, 246, 224, 0.38);
+  background: rgba(255, 250, 238, 0.14);
+  color: #f4f8fa;
+  font-size: 0.8rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.mb-back-desk-btn:hover {
+  background: rgba(255, 250, 238, 0.26);
+}
+
+@media (min-width: 820px) {
+  .mb-area-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .mb-back-desk-btn {
+    grid-column: auto;
+    margin-top: auto;
+  }
+}
+
+.mb-touch-ripple {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  margin-left: -22px;
+  margin-top: -22px;
+  border-radius: 999px;
+  border: 3px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 0 4px rgba(108, 224, 240, 0.5);
+  pointer-events: none;
+  animation: mb-ripple-pop 420ms ease-out forwards;
+}
+
+@keyframes mb-ripple-pop {
+  from {
+    opacity: 0.95;
+    transform: scale(0.45);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.45);
   }
 }
 

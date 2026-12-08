@@ -14,6 +14,7 @@ interface AmbientNodes {
 export interface MarineAudioController {
   unlock: () => void;
   setAmbientEnabled: (enabled: boolean) => void;
+  playConsoleSwitch: () => void;
   playShutterClick: () => void;
   playMapPlop: () => void;
   dispose: () => void;
@@ -126,6 +127,29 @@ export function createMarineAudioController(): MarineAudioController {
       const audioCtx = ensureContext();
       if (audioCtx) {
         startAmbientNodes(audioCtx);
+      }
+    },
+
+    playConsoleSwitch() {
+      const audioCtx = ensureContext();
+      if (!audioCtx) return;
+      try {
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.055);
+
+        gain.gain.setValueAtTime(0.1, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.075);
+      } catch {
+        // Sessiz devam
       }
     },
 

@@ -47,14 +47,24 @@ export interface MarineCreatureDefinition {
 }
 
 /**
- * Tekne kabini arka planı (kabin.webp) içindeki kamera ekranı oransal dikdörtgeni.
+ * Tekne kabini arka planı (kabin.webp, 1024×764) içindeki etkileşim konumları.
  */
 export const CABIN_CAMERA_SCREEN_RECT: NormalizedBox = {
-  x: 0.14,
-  y: 0.14,
-  w: 0.72,
-  h: 0.66,
+  x: 0.205,
+  y: 0.42,
+  w: 0.205,
+  h: 0.23,
 };
+
+export const CABIN_DESK_LAYOUT = {
+  aspectWidth: 1024,
+  aspectHeight: 764,
+  monitorHotspot: CABIN_CAMERA_SCREEN_RECT,
+  consoleButton: { x: 0.44, y: 0.74 },
+  studentStart: { x: 0.84, y: 0.96 },
+  studentAtDesk: { x: 0.63, y: 0.94 },
+  walkDurationMs: 1050,
+} as const;
 
 /**
  * Kamera görüntü alanı ve fotoğraf koşulları.
@@ -299,6 +309,11 @@ export const MARINE_BIOLOGIST_TEXT = {
     right: 'Kamerayı sağa kaydır',
   },
   emptyAreaPrompt: 'Soldan bir gözlem alanı seçerek başlayabilirsin.',
+  openScreenButton: 'Ekranı Aç',
+  openScreenHint: 'Kontrol masasındaki düğmeye basarak su altı kamerasını aç.',
+  monitorHotspotAria: 'Kontrol masasındaki kamera ekranını aç',
+  backToCabinButton: 'Masaya dön',
+  cabinStageAria: 'Araştırma teknesi kontrol masası',
 } as const;
 
 export function getMarineArea(id: MarineAreaId): MarineAreaDefinition {

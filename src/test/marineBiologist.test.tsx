@@ -190,6 +190,11 @@ describe('MarineBiologistExperience component flow', () => {
       <MarineBiologistExperience characterId="ece" speechEnabled={false} onExit={onExit} />,
     );
 
+    // 0. KABİN GİRİŞİ: kontrol masası görünür, "Ekranı Aç" düğmesine basınca monitör açılır
+    expect(screen.getByTestId('marine-cabin-stage')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Ekranı Aç' }));
+    expect(screen.getByTestId('marine-monitor-frame')).toBeTruthy();
+
     // 1. KAYALIK YÜZEY (başlangıç kamerası 0.5, 0.54 -> deniz kestanesi tam ortada!)
     fireEvent.click(screen.getByRole('button', { name: 'Kayalık yüzey' }));
     // 1× iken fotoğraf çekmeye çalış -> yakınlaşma ister

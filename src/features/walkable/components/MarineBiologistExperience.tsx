@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import {
   ArrowDown,
   ArrowLeft,
@@ -11,6 +11,8 @@ import {
   Lightbulb,
   Map as MapIcon,
   MapPin,
+  Monitor,
+  Power,
   Volume2,
   VolumeX,
   Waves,
@@ -20,6 +22,7 @@ import {
 } from 'lucide-react';
 import { CAREER_ATLAS } from '@/src/data/discoveryCareerConfig';
 import {
+  CABIN_DESK_LAYOUT,
   formatStudentMapTitle,
   getCreaturesInArea,
   getMarineArea,
@@ -186,12 +189,21 @@ function drawSceneToContext(
 function StudentCabinFigure({
   atlasUrl,
   label,
+  walking = false,
+  reducedMotion = false,
+  className = 'mb-student-figure',
+  style,
 }: {
   atlasUrl: string;
   label: string;
+  walking?: boolean;
+  reducedMotion?: boolean;
+  className?: string;
+  style?: CSSProperties;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [loaded, setLoaded] = useState(() => hasWalkableImageLoaded(atlasUrl));
+  const [walkStep, setWalkStep] = useState(0);
 
   useEffect(() => {
     let active = true;
@@ -206,6 +218,16 @@ function StudentCabinFigure({
   }, [atlasUrl]);
 
   useEffect(() => {
+    if (!walking || reducedMotion) return;
+    const timer = window.setInterval(() => {
+      setWalkStep((step) => (step + 1) % 4);
+    }, 150);
+    return () => window.clearInterval(timer);
+  }, [reducedMotion, walking]);
+
+  const activeCol = walking && !reducedMotion ? walkStep : MARINE_STUDENT_ATLAS_POSE.col;
+
+  useEffect(() => {
     if (!loaded) return;
     const canvas = canvasRef.current;
     const img = getLoadedAsset(atlasUrl);
@@ -214,12 +236,12 @@ function StudentCabinFigure({
     if (!ctx) return;
 
     const { width: fw, height: fh } = STUDENT_ATLAS_FRAME;
-    const sx = MARINE_STUDENT_ATLAS_POSE.col * fw;
+    const sx = activeCol * fw;
     const sy = MARINE_STUDENT_ATLAS_POSE.row * fh;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(img, sx, sy, fw, fh, 0, 0, canvas.width, canvas.height);
-  }, [atlasUrl, loaded]);
+  }, [activeCol, atlasUrl, loaded]);
 
   if (!loaded) return null;
 
@@ -227,7 +249,7 @@ function StudentCabinFigure({
   const h = Math.round(STUDENT_ATLAS_FRAME.height * MARINE_STUDENT_ATLAS_POSE.scale);
 
   return (
-    <div className="mb-student-figure" aria-hidden="true" title={label}>
+    <div className={className} style={style} aria-hidden="true" title={label}>
       <canvas
         ref={canvasRef}
         width={w}
@@ -235,7 +257,7 @@ function StudentCabinFigure({
         className="mb-student-canvas"
         data-testid="marine-student-figure"
         data-atlas-row={MARINE_STUDENT_ATLAS_POSE.row}
-        data-atlas-col={MARINE_STUDENT_ATLAS_POSE.col}
+        data-atlas-col={activeCol}
       />
     </div>
   );
@@ -265,11 +287,14 @@ export function MarineBiologistExperience({
     ambientEnabled,
     selectedMapCreatureId,
     reducedMotion,
+    studentArrivedAtDesk,
     mapUnlocked,
     setSelectedMapCreatureId,
     unlockAudio,
     toggleAmbient,
     replayMentorLine,
+    openControlScreen,
+    returnToCabinDesk,
     selectArea,
     moveCamera,
     toggleZoom,
@@ -288,13 +313,44 @@ export function MarineBiologistExperience({
   const [assetsVersion, setAssetsVersion] = useState(0);
   const [cabinError, setCabinError] = useState(false);
   const [mapError, setMapError] = useState(false);
+  const [walkToDeskStarted, setWalkToDeskStarted] = useState(reducedMotion);
+  const [touchRipple, setTouchRipple] = useState<{ x: number; y: number; key: number } | null>(null);
 
   const viewportCanvasRef = useRef<HTMLCanvasElement>(null);
+  const openScreenBtnRef = useRef<HTMLButtonElement>(null);
+  const rippleTimerRef = useRef<number | null>(null);
   const dragRef = useRef<{ active: boolean; lastX: number; lastY: number }>({
     active: false,
     lastX: 0,
     lastY: 0,
   });
+
+  // Kabine girince yürüyüş geçişini bir kare sonra başlat (azaltılmış harekette anında masada)
+  useEffect(() => {
+    if (phase !== 'cabin') return;
+    if (reducedMotion || studentArrivedAtDesk) {
+      const raf = window.requestAnimationFrame(() => setWalkToDeskStarted(true));
+      return () => window.cancelAnimationFrame(raf);
+    }
+    const raf = window.requestAnimationFrame(() => {
+      setWalkToDeskStarted(true);
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [phase, reducedMotion, studentArrivedAtDesk]);
+
+  useEffect(() => {
+    if (phase === 'cabin' && studentArrivedAtDesk) {
+      openScreenBtnRef.current?.focus();
+    }
+  }, [phase, studentArrivedAtDesk]);
+
+  useEffect(() => {
+    return () => {
+      if (rippleTimerRef.current !== null) {
+        window.clearTimeout(rippleTimerRef.current);
+      }
+    };
+  }, []);
 
   // Yalnızca bu mesleğe girildiğinde deniz varlık grubunu yükle
   useEffect(() => {
@@ -426,6 +482,21 @@ export function MarineBiologistExperience({
   const handleCanvasPointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => {
     unlockAudio();
     dragRef.current = { active: true, lastX: event.clientX, lastY: event.clientY };
+    if (!reducedMotion) {
+      const rect = event.currentTarget.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        const rx = ((event.clientX - rect.left) / rect.width) * 100;
+        const ry = ((event.clientY - rect.top) / rect.height) * 100;
+        setTouchRipple({ x: rx, y: ry, key: Date.now() });
+        if (rippleTimerRef.current !== null) {
+          window.clearTimeout(rippleTimerRef.current);
+        }
+        rippleTimerRef.current = window.setTimeout(() => {
+          rippleTimerRef.current = null;
+          setTouchRipple(null);
+        }, 420);
+      }
+    }
     try {
       event.currentTarget.setPointerCapture(event.pointerId);
     } catch {
@@ -492,8 +563,8 @@ export function MarineBiologistExperience({
       data-reduced-motion={reducedMotion ? 'true' : 'false'}
       onPointerDownCapture={unlockAudio}
     >
-      {/* Tekne kabini arka plan görseli (eksikse sıcak ahşap kabin gradyanı yedek kalır) */}
-      {cabinLoaded && (
+      {/* Tekne kabini arka plan görseli (monitör açıkken tam arka plan; kabin aşamasında sahnenin kendisi gösterilir) */}
+      {cabinLoaded && phase !== 'cabin' && (
         <img
           src={MARINE_CABIN_ASSET_URL}
           alt=""
@@ -556,9 +627,86 @@ export function MarineBiologistExperience({
           </div>
         </div>
 
-        {/* Ana kamera ekranı kabuğu (kabin monitörü) */}
-        <div className="mb-monitor-frame">
-          {/* Sol şerit: 3 gözlem alanı küçük resmi + Haritam düğmesi */}
+        {/* Kabin girişi: öğrenci ekran kontrol masasına gelir ve düğmeye basıp ekranı açar */}
+        {phase === 'cabin' ? (
+          <div className="mb-cabin-stage-wrap" data-testid="marine-cabin-stage">
+            <div
+              className="mb-cabin-stage"
+              role="region"
+              aria-label={MARINE_BIOLOGIST_TEXT.cabinStageAria}
+              style={{
+                aspectRatio: `${CABIN_DESK_LAYOUT.aspectWidth} / ${CABIN_DESK_LAYOUT.aspectHeight}`,
+              }}
+            >
+              {cabinLoaded ? (
+                <img
+                  src={MARINE_CABIN_ASSET_URL}
+                  alt=""
+                  aria-hidden="true"
+                  className="mb-cabin-stage-img"
+                  onError={() => setCabinError(true)}
+                />
+              ) : (
+                <div className="mb-cabin-stage-fallback" aria-hidden="true" />
+              )}
+
+              {/* Kontrol masasındaki monitör dokunma alanı */}
+              <button
+                type="button"
+                className="mb-cabin-monitor-hotspot"
+                aria-label={MARINE_BIOLOGIST_TEXT.monitorHotspotAria}
+                onClick={openControlScreen}
+                style={{
+                  left: `${CABIN_DESK_LAYOUT.monitorHotspot.x * 100}%`,
+                  top: `${CABIN_DESK_LAYOUT.monitorHotspot.y * 100}%`,
+                  width: `${CABIN_DESK_LAYOUT.monitorHotspot.w * 100}%`,
+                  height: `${CABIN_DESK_LAYOUT.monitorHotspot.h * 100}%`,
+                }}
+              >
+                <span className="mb-cabin-monitor-glow" aria-hidden="true" />
+              </button>
+
+              {/* Kontrol masasındaki ana güç düğmesi ("Ekranı Aç") */}
+              <button
+                ref={openScreenBtnRef}
+                type="button"
+                className="mb-console-power-btn"
+                data-testid="marine-open-screen-btn"
+                data-arrived={studentArrivedAtDesk ? 'true' : 'false'}
+                onClick={openControlScreen}
+                style={{
+                  left: `${CABIN_DESK_LAYOUT.consoleButton.x * 100}%`,
+                  top: `${CABIN_DESK_LAYOUT.consoleButton.y * 100}%`,
+                }}
+              >
+                <span className="mb-console-power-ring" aria-hidden="true" />
+                <Power width={20} height={20} aria-hidden="true" />
+                <span>{MARINE_BIOLOGIST_TEXT.openScreenButton}</span>
+              </button>
+
+              {/* Öğrenci karakteri: girişten kontrol masasına yürür ve masanın önünde durur */}
+              <StudentCabinFigure
+                atlasUrl={player.atlasUrl}
+                label={player.label}
+                walking={!studentArrivedAtDesk}
+                reducedMotion={reducedMotion}
+                className="mb-cabin-walker"
+                style={{
+                  left: `${(walkToDeskStarted ? CABIN_DESK_LAYOUT.studentAtDesk.x : CABIN_DESK_LAYOUT.studentStart.x) * 100}%`,
+                  top: `${(walkToDeskStarted ? CABIN_DESK_LAYOUT.studentAtDesk.y : CABIN_DESK_LAYOUT.studentStart.y) * 100}%`,
+                  transitionDuration: reducedMotion
+                    ? '0ms'
+                    : `${CABIN_DESK_LAYOUT.walkDurationMs}ms`,
+                }}
+              />
+            </div>
+            <p className="mb-cabin-hint-pill">{MARINE_BIOLOGIST_TEXT.openScreenHint}</p>
+          </div>
+        ) : (
+        /* Ana kamera ekranı kabuğu (kabin monitörü — kontrol masası ekranı) */
+        <div className="mb-monitor-frame" data-testid="marine-monitor-frame">
+          <span className="mb-monitor-dial" aria-hidden="true" />
+          {/* Sol şerit: 3 gözlem alanı küçük resmi + Haritam + Masaya dön */}
           <nav
             className="mb-area-sidebar"
             aria-label={MARINE_BIOLOGIST_TEXT.areasNavLabel}
@@ -603,6 +751,15 @@ export function MarineBiologistExperience({
                 <span>{MARINE_BIOLOGIST_TEXT.myMapButton}</span>
               </button>
             )}
+
+            <button
+              type="button"
+              className="mb-back-desk-btn"
+              onClick={returnToCabinDesk}
+            >
+              <Monitor width={18} height={18} aria-hidden="true" />
+              <span>{MARINE_BIOLOGIST_TEXT.backToCabinButton}</span>
+            </button>
           </nav>
 
           {/* Sağ ana çalışma alanı: Açılış / Kamera / Tanı / Tekrar / Haritaya Yerleştir / Haritam */}
@@ -635,6 +792,15 @@ export function MarineBiologistExperience({
                   />
 
                   {flashActive && <div className="mb-shutter-flash" aria-hidden="true" />}
+
+                  {touchRipple && !reducedMotion && (
+                    <span
+                      key={touchRipple.key}
+                      className="mb-touch-ripple"
+                      aria-hidden="true"
+                      style={{ left: `${touchRipple.x}%`, top: `${touchRipple.y}%` }}
+                    />
+                  )}
 
                   {hintDirectionArrow && (
                     <span
@@ -1000,10 +1166,17 @@ export function MarineBiologistExperience({
             )}
           </div>
         </div>
+        )}
       </div>
 
-      {/* Seçilen öğrenci karakteri: kabinde sağ altta kamera ekranına bakar (yandan duruş) */}
-      <StudentCabinFigure atlasUrl={player.atlasUrl} label={player.label} />
+      {/* Ekran açıkken seçilen öğrenci karakteri sağ altta kamera ekranına bakar */}
+      {phase !== 'cabin' && (
+        <StudentCabinFigure
+          atlasUrl={player.atlasUrl}
+          label={player.label}
+          reducedMotion={reducedMotion}
+        />
+      )}
     </section>
   );
 }

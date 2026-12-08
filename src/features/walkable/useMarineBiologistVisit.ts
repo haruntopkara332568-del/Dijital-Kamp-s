@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  CABIN_DESK_LAYOUT,
   getMarineArea,
   getMarineCreature,
   MARINE_BIOLOGIST_TEXT,
@@ -26,6 +27,7 @@ import {
 } from './engine/marineBiologistLogic';
 
 export type MarineVisitPhase =
+  | 'cabin'
   | 'opening'
   | 'explore'
   | 'identify'
@@ -56,7 +58,7 @@ export function useMarineBiologistVisit({
   speechEnabled,
   suspended = false,
 }: UseMarineBiologistVisitOptions) {
-  const [phase, setPhase] = useState<MarineVisitPhase>('opening');
+  const [phase, setPhase] = useState<MarineVisitPhase>('cabin');
   const [activeAreaId, setActiveAreaId] = useState<MarineAreaId | null>(null);
   const [camera, setCamera] = useState<CameraState>(createInitialCamera);
   const [observations, setObservations] = useState<
@@ -74,14 +76,17 @@ export function useMarineBiologistVisit({
   const [ambientEnabled, setAmbientEnabled] = useState(false);
   const [selectedMapCreatureId, setSelectedMapCreatureId] = useState<MarineCreatureId | null>(null);
   const [reducedMotion, setReducedMotion] = useState<boolean>(readReducedMotion);
+  const [studentArrivedAtDesk, setStudentArrivedAtDesk] = useState<boolean>(readReducedMotion);
 
   const audioRef = useRef<MarineAudioController | null>(null);
   const openingSpokenRef = useRef(false);
+  const screenOpenedOnceRef = useRef(false);
   const closingShownRef = useRef(false);
   const speechEnabledRef = useRef(speechEnabled);
   const suspendedRef = useRef(suspended);
   const idleTimerRef = useRef<number | null>(null);
   const flashTimerRef = useRef<number | null>(null);
+  const walkTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     speechEnabledRef.current = speechEnabled;
@@ -136,6 +141,21 @@ export function useMarineBiologistVisit({
     [speakLines],
   );
 
+  // Öğrenci kabine girince ekran kontrol masasına yürür (hareketi azaltmada anında masada)
+  useEffect(() => {
+    if (phase !== 'cabin' || studentArrivedAtDesk || reducedMotion) return;
+    walkTimerRef.current = window.setTimeout(() => {
+      walkTimerRef.current = null;
+      setStudentArrivedAtDesk(true);
+    }, CABIN_DESK_LAYOUT.walkDurationMs);
+    return () => {
+      if (walkTimerRef.current !== null) {
+        window.clearTimeout(walkTimerRef.current);
+        walkTimerRef.current = null;
+      }
+    };
+  }, [phase, reducedMotion, studentArrivedAtDesk]);
+
   // Açılış cümlelerini sırayla seslendir; ses kapalıysa metinler görünür kalır
   useEffect(() => {
     if (suspended || !speechEnabled) {
@@ -144,11 +164,12 @@ export function useMarineBiologistVisit({
     }
     if (!openingSpokenRef.current) {
       openingSpokenRef.current = true;
+      const cabinIntroLines = MARINE_BIOLOGIST_TEXT.openingLines.slice(0, 2);
       void speakSegments(
-        MARINE_BIOLOGIST_TEXT.openingLines.map((text) => ({ lang: 'tr-TR' as const, text })),
+        cabinIntroLines.map((text) => ({ lang: 'tr-TR' as const, text })),
         {
           onSegmentStart: (index) => {
-            const line = MARINE_BIOLOGIST_TEXT.openingLines[index];
+            const line = cabinIntroLines[index];
             if (line) {
               setMentorLine(line);
               setLiveAnnouncement(line);
@@ -164,6 +185,10 @@ export function useMarineBiologistVisit({
     return () => {
       clearIdleTimer();
       clearFlashTimer();
+      if (walkTimerRef.current !== null) {
+        window.clearTimeout(walkTimerRef.current);
+        walkTimerRef.current = null;
+      }
       stopSpeaking();
     };
   }, [clearFlashTimer, clearIdleTimer]);
@@ -203,12 +228,48 @@ export function useMarineBiologistVisit({
 
   const replayMentorLine = useCallback(() => {
     audioRef.current?.unlock();
-    if (phase === 'opening') {
-      speakLines(MARINE_BIOLOGIST_TEXT.openingLines);
+    if (phase === 'cabin') {
+      speakLines(MARINE_BIOLOGIST_TEXT.openingLines.slice(0, 2));
+    } else if (phase === 'opening') {
+      speakLines([MARINE_BIOLOGIST_TEXT.openingLines[2]]);
     } else {
       speakLines([mentorLine]);
     }
   }, [mentorLine, phase, speakLines]);
+
+  const openControlScreen = useCallback(() => {
+    audioRef.current?.unlock();
+    audioRef.current?.playConsoleSwitch();
+    if (walkTimerRef.current !== null) {
+      window.clearTimeout(walkTimerRef.current);
+      walkTimerRef.current = null;
+    }
+    setStudentArrivedAtDesk(true);
+    if (activeAreaId) {
+      setPhase('explore');
+      sayLine(MARINE_BIOLOGIST_TEXT.areaSelectedLine(getMarineArea(activeAreaId).label));
+      return;
+    }
+    setPhase('opening');
+    if (!screenOpenedOnceRef.current) {
+      screenOpenedOnceRef.current = true;
+    }
+    sayLine(MARINE_BIOLOGIST_TEXT.openingLines[2]);
+  }, [activeAreaId, sayLine]);
+
+  const returnToCabinDesk = useCallback(() => {
+    audioRef.current?.unlock();
+    audioRef.current?.playConsoleSwitch();
+    setPendingCapture(null);
+    setHighlightedTrait(null);
+    setHighlightedMapZone(null);
+    setHintActive(false);
+    setSelectedMapCreatureId(null);
+    setStudentArrivedAtDesk(true);
+    setPhase('cabin');
+    setMentorLine(MARINE_BIOLOGIST_TEXT.openScreenHint);
+    setLiveAnnouncement(MARINE_BIOLOGIST_TEXT.openScreenHint);
+  }, []);
 
   const selectArea = useCallback(
     (areaId: MarineAreaId) => {
@@ -477,11 +538,14 @@ export function useMarineBiologistVisit({
     ambientEnabled,
     selectedMapCreatureId,
     reducedMotion,
+    studentArrivedAtDesk,
     mapUnlocked,
     setSelectedMapCreatureId,
     unlockAudio,
     toggleAmbient,
     replayMentorLine,
+    openControlScreen,
+    returnToCabinDesk,
     selectArea,
     moveCamera,
     toggleZoom,

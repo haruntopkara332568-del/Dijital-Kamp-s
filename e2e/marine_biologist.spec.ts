@@ -28,6 +28,11 @@ test.describe('Deniz Biyoloğu — Kayalık Kıyının Canlı Haritası', () => 
 
     await enterMarineBiologist(page);
 
+    // 0. Kabinde kontrol masası ve "Ekranı Aç" düğmesi görünür; basınca ekran açılır
+    await expect(page.getByTestId('marine-cabin-stage')).toBeVisible();
+    await page.getByTestId('marine-open-screen-btn').click();
+    await expect(page.getByTestId('marine-monitor-frame')).toBeVisible();
+
     // 1. Kayalık yüzey: ok tuşları + '+' yakınlaş + Space ile fotoğraf
     await page.getByRole('button', { name: 'Kayalık yüzey' }).click();
     const canvas = page.getByTestId('marine-camera-canvas');
@@ -77,6 +82,8 @@ test.describe('Deniz Biyoloğu — Kayalık Kıyının Canlı Haritası', () => 
     await page.setViewportSize({ width: 390, height: 844 });
     await enterMarineBiologist(page);
 
+    await expect(page.getByTestId('marine-cabin-stage')).toBeVisible();
+    await page.getByTestId('marine-open-screen-btn').click();
     await page.getByRole('button', { name: 'Kayalık yüzey' }).click();
     const cameraRect = await page.getByTestId('marine-camera-canvas').boundingBox();
     const captureRect = await page.getByRole('button', { name: 'Fotoğraf çek' }).boundingBox();
