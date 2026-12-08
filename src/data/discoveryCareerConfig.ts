@@ -29,6 +29,7 @@ export type DiscoveryVrState =
   | 'FIREFIGHTER_VISIT'
   | 'TRAFFIC_OFFICER_VISIT'
   | 'ARCHAEOLOGIST_VISIT'
+  | 'SOFTWARE_ENGINEER_VISIT'
   | 'SCIENTIST_VISIT';
 
 /**
@@ -48,6 +49,7 @@ export interface CareerDefinition {
     | 'discovery_firefighter'
     | 'discovery_traffic_officer'
     | 'discovery_archaeologist'
+    | 'discovery_software_engineer'
     | 'discovery_scientist';
   buttonText?: string;
 }
@@ -220,7 +222,7 @@ export const CAREER_LIST: readonly CareerDefinition[] = [
   { id: 'firefighter', title: 'İtfaiyeci', portrait: 5, sceneId: 'discovery_firefighter' },
   { id: 'traffic-officer', title: 'Trafik Polisi', portrait: 6, sceneId: 'discovery_traffic_officer' },
   { id: 'archaeologist', title: 'Arkeolog', portrait: 7, sceneId: 'discovery_archaeologist', buttonText: 'Göbeklitepe Görevine Başla' },
-  { id: 'software-developer', title: 'Yazılım Geliştirici', portrait: 8 },
+  { id: 'software-developer', title: 'Yazılım Mühendisi', portrait: 8, sceneId: 'discovery_software_engineer' },
   { id: 'scientist', title: 'Bilim İnsanı', portrait: 9, sceneId: 'discovery_scientist' },
   { id: 'agricultural-engineer', title: 'Ziraat Mühendisi', portrait: 10 },
   { id: 'marine-biologist', title: 'Deniz Biyoloğu', portrait: 11 },

@@ -1,3 +1,16 @@
+# Proje Durum Raporu — 8 Aralık 2026 (Yazılım Mühendisi)
+
+## Yazılım Mühendisi — Kampüs robotunu programla (Hayalden Gerçeğe, 9. meslek)
+
+- `CAREER_LIST` 9. sırasındaki (`id: 'software-developer'`, indeks `8`, `portrait: 8`) meslek **Yazılım Mühendisi** başlığı ve `discovery_software_engineer` sahne kimliğiyle etkinleştirildi.
+- Seviye verisi (`src/data/softwareEngineerContent.ts`) ve saf simülasyon modülü (`src/features/walkable/engine/robotProgram.ts`) bileşenden ayrı kuruldu: 5×5 ızgara, başlangıç `(x1, y4)` yukarı, bank `(x1, y2)`, hedef `(x2, y1)`. Birden fazla geçerli çözüm desteklenir.
+- Perspektifli zemin ve dik figürler: `public/assets/walkable/yazilim/` altında 6 optimize WebP varlığı (`arka-plan.webp`, `tas-doku.webp`, `bank.webp`, `robot-arka.webp`, `robot-yan.webp`, `robot-on.webp`, toplam 176,9 KB) `assetLoader.ts` içinde tembel yüklenen gruba (`preloadSoftwareEngineerAssets`) bağlandı. Görseller yüklenemezse kodla çizilmiş üstten bakışlı SVG/CSS yedek görünüm devreye girer.
+- Perspektif (homografi) projeksiyonu (`src/features/walkable/engine/courtyardPerspective.ts`, `src/data/softwareEngineerStageConfig.ts`): 5×5 avlu zemini 4 oransal köşeye (`(0.28, 0.54)`, `(0.88, 0.54)`, `(0.94, 0.95)`, `(0.06, 0.95)`) yansıtılır; yarı saydam taş dokulu karolar, alçak ahşap zemin kenarlığı, taç kapı üstünde koddan çizilmiş `"Tasarım Atölyesi"` çini levhası, derinliğe göre ölçeklenen ve sıralanan dik bank/robot figürleri (`yukarı=robot-arka`, `sağ=robot-yan`, `sol=robot-yan ayna`, `aşağı=robot-on`), parlayan mavi noktalı yol izi, zemin başlangıç pini ve dik `"Hedef"` bayrağı çizilir. Alt ahşap kontrol paneli 16:9 akıllı tahta ve 390 px telefonda tamamen görünür.
+- Sesli okuma `src/services/speech.ts` üzerinden bağlıdır; `aria-live="polite"`, klavye erişimi, en az 48 px dokunma hedefleri ve `prefers-reduced-motion` desteği korunur.
+- [Test ayrıntıları](TEST_RAPORU.md#yazılım-mühendisi--kampüs-robotunu-programla)
+
+---
+
 # Proje Durum Raporu — 8 Aralık 2026
 
 ## Bilim İnsanı: "Gölgeyi değiştiren ne?"

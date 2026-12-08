@@ -27,6 +27,7 @@ import {
 } from '@/src/data/productionCenter';
 import { SCIENCE_EXPERIMENT } from '@/src/data/scienceExperimentContent';
 import { TRAFFIC_OFFICER } from '@/src/data/trafficOfficerContent';
+import { SOFTWARE_ENGINEER_TEXT } from '@/src/data/softwareEngineerContent';
 import { STUDENT_AVATARS } from '@/src/types/campus';
 import type { InteractiveZone } from '../types';
 import type { MosqueAudio } from '../useMosqueAudio';
@@ -56,6 +57,7 @@ interface WalkableControlsOverlayProps {
     | 'discovery_firefighter'
     | 'discovery_traffic_officer'
     | 'discovery_archaeologist'
+    | 'discovery_software_engineer'
     | 'discovery_scientist'
     | 'observatory_classroom'
     | 'sultanhani_square'
@@ -150,7 +152,7 @@ export function WalkableControlsOverlay({
               ? CAMPUS_BUILDING_NAMES.missions + ' — ' + MOSQUE_ROOMS[currentScene].name
               : isProductionScene
               ? currentScene === 'production_center' ? PRODUCTION_CENTER_TITLE : PRODUCTION_ROOMS[currentScene].name
-              : currentScene === 'discovery_pilot' ? 'Pilot · Gökyüzünde İlk Görevim' : currentScene === 'discovery_architect' ? 'Mimar · Köşkü Tamamla' : currentScene === 'discovery_firefighter' ? 'İtfaiyeci · İtfaiye İstasyonu' : currentScene === 'discovery_traffic_officer' ? TRAFFIC_OFFICER.title : currentScene === 'discovery_archaeologist' ? 'Arkeolog · Göbeklitepe' : currentScene === 'discovery_scientist' ? SCIENCE_EXPERIMENT.title : currentScene === 'courtyard'
+              : currentScene === 'discovery_pilot' ? 'Pilot · Gökyüzünde İlk Görevim' : currentScene === 'discovery_architect' ? 'Mimar · Köşkü Tamamla' : currentScene === 'discovery_firefighter' ? 'İtfaiyeci · İtfaiye İstasyonu' : currentScene === 'discovery_traffic_officer' ? TRAFFIC_OFFICER.title : currentScene === 'discovery_archaeologist' ? 'Arkeolog · Göbeklitepe' : currentScene === 'discovery_software_engineer' ? SOFTWARE_ENGINEER_TEXT.sceneTitle : currentScene === 'discovery_scientist' ? SCIENCE_EXPERIMENT.title : currentScene === 'courtyard'
               ? 'Yürünebilir Kampüs Avlusu'
               : currentScene === 'classroom'
                 ? 'İngilizce Sınıfı'
@@ -245,11 +247,11 @@ export function WalkableControlsOverlay({
           )}
 
           {/* Ay Görevi Sahnesindeyken Gözlüğü Çıkar Düğmesi */}
-          {(currentScene === 'discovery_moon' || currentScene === 'discovery_doctor' || currentScene === 'discovery_vet' || currentScene === 'discovery_pilot' || currentScene === 'discovery_firefighter' || currentScene === 'discovery_traffic_officer' || currentScene === 'discovery_archaeologist' || currentScene === 'discovery_scientist') && onExitClassroom && (
+          {(currentScene === 'discovery_moon' || currentScene === 'discovery_doctor' || currentScene === 'discovery_vet' || currentScene === 'discovery_pilot' || currentScene === 'discovery_firefighter' || currentScene === 'discovery_traffic_officer' || currentScene === 'discovery_archaeologist' || currentScene === 'discovery_software_engineer' || currentScene === 'discovery_scientist') && onExitClassroom && (
             <button
               type="button"
               onClick={onExitClassroom}
-              className={(currentScene === 'discovery_traffic_officer' || currentScene === 'discovery_scientist' ? 'min-h-14 min-w-14' : 'min-h-[44px]') + ' px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-stone-950 border border-amber-300 text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-md'}
+              className={(currentScene === 'discovery_traffic_officer' || currentScene === 'discovery_scientist' ? 'min-h-14 min-w-14' : currentScene === 'discovery_software_engineer' ? 'min-h-12 min-w-12' : 'min-h-[44px]') + ' px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-stone-950 border border-amber-300 text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-md'}
               aria-label="Gözlüğü çıkar ve sınıfa dön"
             >
               <DoorOpen className="w-4 h-4 text-stone-950" aria-hidden="true" />
