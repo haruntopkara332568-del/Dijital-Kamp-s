@@ -31,7 +31,8 @@ export type DiscoveryVrState =
   | 'ARCHAEOLOGIST_VISIT'
   | 'SOFTWARE_ENGINEER_VISIT'
   | 'SCIENTIST_VISIT'
-  | 'MARINE_BIOLOGIST_VISIT';
+  | 'MARINE_BIOLOGIST_VISIT'
+  | 'AGRICULTURAL_VISIT';
 
 /**
  * Meslek Tanım Arayüzü
@@ -52,7 +53,8 @@ export interface CareerDefinition {
     | 'discovery_archaeologist'
     | 'discovery_software_engineer'
     | 'discovery_scientist'
-    | 'discovery_marine_biology';
+    | 'discovery_marine_biology'
+    | 'discovery_agricultural';
   buttonText?: string;
 }
 
@@ -226,6 +228,6 @@ export const CAREER_LIST: readonly CareerDefinition[] = [
   { id: 'archaeologist', title: 'Arkeolog', portrait: 7, sceneId: 'discovery_archaeologist', buttonText: 'Göbeklitepe Görevine Başla' },
   { id: 'software-developer', title: 'Yazılım Mühendisi', portrait: 8, sceneId: 'discovery_software_engineer' },
   { id: 'scientist', title: 'Bilim İnsanı', portrait: 9, sceneId: 'discovery_scientist' },
-  { id: 'agricultural-engineer', title: 'Ziraat Mühendisi', portrait: 10 },
+  { id: 'agricultural-engineer', title: 'Ziraat Mühendisi', portrait: 10, sceneId: 'discovery_agricultural', buttonText: 'Deneme Bahçesine Git' },
   { id: 'marine-biologist', title: 'Deniz Biyoloğu', portrait: 11, sceneId: 'discovery_marine_biology', buttonText: 'Araştırma Teknesine Geç' },
 ];

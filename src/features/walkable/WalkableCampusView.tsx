@@ -87,6 +87,11 @@ import { TRAFFIC_OFFICER } from '@/src/data/trafficOfficerContent';
 import { SCIENCE_EXPERIMENT } from '@/src/data/scienceExperimentContent';
 import { SOFTWARE_ENGINEER_TEXT } from '@/src/data/softwareEngineerContent';
 import { MARINE_BIOLOGIST_TEXT } from '@/src/data/marineBiologistContent';
+import { AGRICULTURAL_ENGINEER, agriculturalSceneBase } from '@/src/data/agriculturalEngineerContent';
+import { agriculturalZones } from './agriculturalFlow';
+import { useAgriculturalEngineerVisit } from './useAgriculturalEngineerVisit';
+import { AgriculturalGardenOverlay } from './components/AgriculturalGardenOverlay';
+import { renderAgriculturalGardenBackground, renderAgriculturalGardenEntities } from './engine/agriculturalGardenSceneRenderer';
 import {
   GOBEKLI_COORDS,
   GOBEKLI_EXCAVATION_CONFIG,
@@ -134,6 +139,7 @@ import {
 } from './engine/sultanhaniSceneRenderer';
 import {
   getSultanhaniTouristAtlas, isCourtyardAssetsReady, preloadCourtyardAssets, preloadMarineBiologistAssets, preloadMoonAssets, preloadScienceAssets, preloadSoftwareEngineerAssets,
+  preloadAgriculturalAssets,
 } from './engine/assetLoader';
 import { WalkableControlsOverlay } from './components/WalkableControlsOverlay';
 import {
@@ -263,6 +269,7 @@ export interface WalkableCampusViewProps {
     | 'discovery_software_engineer'
     | 'discovery_scientist'
     | 'discovery_marine_biology'
+    | 'discovery_agricultural'
     | 'observatory_classroom'
     | 'sultanhani_square'
     | 'sultanhani_inner'
@@ -556,6 +563,19 @@ function WalkableCampusScene({
   );
   const { begin: beginPilot, boarding: startPilotBoarding, enterCockpit: enterPilotCockpit } = pilotVisit;
   const pilotSeated = pilotVisit.state.milestone > 0;
+  const agriVisit = useAgriculturalEngineerVisit(
+    currentScene === 'discovery_agricultural' && !isTeleporting && !campus?.isProfileModalOpen,
+    doctorSpeechEnabled,
+  );
+  const {
+    begin: beginAgriVisit, cancel: cancelAgriVoice, prepare: prepareAgriVoice, readScene: readAgriScene,
+    measure: measureAgriParcel, openValve: openAgriValve, closeValve: closeAgriValve, valveInfo: showAgriValveInfo,
+    reset: resetAgriVisit,
+  } = agriVisit;
+  /** getSceneConfig sabit kalsın diye ziraat durumu başvurudan okunur; yoksa motor her adımda sıfırlanır. */
+  const agriStateRef = useRef(agriVisit.state);
+  const agriLayerRef = useRef<HTMLDivElement>(null);
+
   const firefighterVisit = useFirefighterVisit(
     currentScene === 'discovery_firefighter' && !isTeleporting && !campus?.isProfileModalOpen,
     doctorSpeechEnabled,
@@ -1510,6 +1530,7 @@ function WalkableCampusScene({
       case 'discovery_firefighter': preloadFirefighterStation(); break;
       case 'discovery_traffic_officer': preloadTrafficOfficer(); break;
       case 'discovery_scientist': preloadScienceExperiment(); break;
+      case 'discovery_agricultural': void preloadAgriculturalAssets(); break;
       case 'discovery_software_engineer':
         void preloadSoftwareEngineerAssets();
         void loadSoftwareEngineer().catch(() => {});
@@ -1546,6 +1567,10 @@ function WalkableCampusScene({
     if (target === 'discovery_firefighter') preloadFirefighterStation();
     if (target === 'discovery_traffic_officer') preloadTrafficOfficer();
     if (target === 'discovery_scientist') preloadScienceExperiment();
+    if (target === 'discovery_agricultural') {
+      void preloadAgriculturalAssets();
+      prepareAgriVoice();
+    }
     if (target === 'discovery_software_engineer') {
       void preloadSoftwareEngineerAssets();
       void loadSoftwareEngineer().catch(() => {});
@@ -1561,6 +1586,7 @@ function WalkableCampusScene({
       cancelDoctorSpeech();
       cancelVetVoice();
       cancelFirefighterVoice();
+      cancelAgriVoice();
       cancelGobekliSpeech();
       stopSpeaking();
       if (pilotBoardTimer.current !== null) {
@@ -1594,6 +1620,8 @@ function WalkableCampusScene({
                         ? SOFTWARE_ENGINEER_TEXT.transitionMessage
                         : target === 'discovery_marine_biology'
                           ? MARINE_BIOLOGIST_TEXT.transitionMessage
+                        : target === 'discovery_agricultural'
+                          ? AGRICULTURAL_ENGINEER.transitionMessage
                           : 'Gözlüğünü çıkarıp sınıfa dönüyorsun…',
     );
     setVrState(target === 'discovery_doctor' ? 'DOCTOR_VISIT'
@@ -1605,7 +1633,7 @@ function WalkableCampusScene({
                 : target === 'discovery_archaeologist' ? 'ARCHAEOLOGIST_VISIT'
                   : target === 'discovery_scientist' ? 'SCIENTIST_VISIT'
                     : target === 'discovery_software_engineer' ? 'SOFTWARE_ENGINEER_VISIT'
-                      : target === 'discovery_marine_biology' ? 'MARINE_BIOLOGIST_VISIT' : 'CLASS_RETURN');
+                      : target === 'discovery_marine_biology' ? 'MARINE_BIOLOGIST_VISIT' : target === 'discovery_agricultural' ? 'AGRICULTURAL_VISIT' : 'CLASS_RETURN');
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (target === 'discovery_vet') vetReducedMotionRef.current = Boolean(reducedMotion);
     if (target === 'discovery_pilot') pilotReducedMotion.current = Boolean(reducedMotion);
@@ -1620,6 +1648,7 @@ function WalkableCampusScene({
         beginPilot(profile?.id ?? null, profile?.selectedGrade ?? 3);
       }
       if (target === 'discovery_firefighter') beginFirefighterVisit();
+      if (target === 'discovery_agricultural') beginAgriVisit();
       if (target === 'discovery_archaeologist') resetGobekliDiscovery();
       if (target === 'discovery_architect') {
         setArchitectSessionKey((k) => k + 1);
@@ -1636,7 +1665,7 @@ function WalkableCampusScene({
       setIsTeleporting(false);
       vrTransitionLockRef.current = false;
     }, reducedMotion ? 140 : DISCOVERY_VR_CONFIG.fadeTransitionMs);
-  }, [beginDoctorVisit, beginFirefighterVisit, beginPilot, beginVetVisit, cancelDoctorSpeech, cancelFirefighterVoice, cancelGobekliSpeech, cancelVetVoice, prepareVetVoice, resetGobekliDiscovery]);
+  }, [beginAgriVisit, beginDoctorVisit, beginFirefighterVisit, beginPilot, beginVetVisit, cancelAgriVoice, cancelDoctorSpeech, cancelFirefighterVoice, cancelGobekliSpeech, cancelVetVoice, prepareAgriVoice, prepareVetVoice, resetGobekliDiscovery]);
 
   const handleExitClinic = useCallback(() => transitionClinicVisit('discovery_classroom'), [transitionClinicVisit]);
 
@@ -1711,7 +1740,8 @@ function WalkableCampusScene({
       career?.sceneId === 'discovery_firefighter' ||
       career?.sceneId === 'discovery_traffic_officer' ||
       career?.sceneId === 'discovery_scientist' ||
-      career?.sceneId === 'discovery_software_engineer'
+      career?.sceneId === 'discovery_software_engineer' ||
+      career?.sceneId === 'discovery_agricultural'
     ) {
       transitionClinicVisit(career.sceneId);
       return;
@@ -1933,7 +1963,8 @@ function WalkableCampusScene({
       currentScene !== 'discovery_architect' &&
       currentScene !== 'discovery_firefighter' &&
       currentScene !== 'discovery_software_engineer' &&
-      currentScene !== 'discovery_marine_biology'
+      currentScene !== 'discovery_marine_biology' &&
+      currentScene !== 'discovery_agricultural'
     ) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -2112,6 +2143,21 @@ function WalkableCampusScene({
         };
       }
 
+      if (scene === 'discovery_agricultural') {
+        return {
+          ...agriculturalSceneBase,
+          interactiveZones: agriculturalZones(agriStateRef.current, {
+            measure: (parcel) => {
+              if (engineRef.current) engineRef.current.player.direction = 'up';
+              measureAgriParcel(parcel);
+            },
+            openValve: openAgriValve,
+            closeValve: closeAgriValve,
+            valveInfo: showAgriValveInfo,
+            exit: handleExitClinic,
+          }),
+        };
+      }
       if (scene === 'discovery_firefighter') {
         return {
           width: FIREFIGHTER_STATION.width,
@@ -2786,6 +2832,10 @@ function WalkableCampusScene({
       openGobekliFoxCloseUp,
       readDoctorVisit,
       listenFirefighter,
+      measureAgriParcel,
+      openAgriValve,
+      closeAgriValve,
+      showAgriValveInfo,
       handleEnterObservatoryClassroom,
       handleExitObservatoryClassroom,
       handleExitInnerCourtyard,
@@ -2837,7 +2887,7 @@ function WalkableCampusScene({
 
     if (currentScene === 'discovery_moon') void preloadMoonAssets();
     const config = getSceneConfig(currentScene);
-    const cameraViewport = liftRoom ? canvas : container;
+    const cameraViewport = liftRoom || currentScene === 'discovery_agricultural' ? canvas : container;
     const lavender = currentScene === 'courtyard' ? createCourtyardLavenderLayer() : undefined;
     let careerOverlayScaleX = 1;
     let careerOverlayScaleY = 1;
@@ -2885,6 +2935,8 @@ function WalkableCampusScene({
                       ? PILOT_APRON.spawn
                       : currentScene === 'discovery_architect'
                         ? { x: 480, y: 520 }
+                        : currentScene === 'discovery_agricultural'
+                          ? agriculturalSceneBase.playerSpawn
                         : currentScene === 'discovery_firefighter'
                           ? FIREFIGHTER_STATION.spawn
                           : currentScene === 'discovery_archaeologist'
@@ -3068,6 +3120,8 @@ function WalkableCampusScene({
           } else if (currentScene === 'discovery_architect') {
             ctx.fillStyle = '#a9d7f0';
             ctx.fillRect(0, 0, config.width, config.height);
+          } else if (currentScene === 'discovery_agricultural') {
+            renderAgriculturalGardenBackground(ctx, config.interactiveZones, prefersReducedMotionRef.current);
           } else if (currentScene === 'discovery_firefighter') {
             renderFirefighterStationBackground(ctx);
           } else if (currentScene === 'discovery_archaeologist') {
@@ -3143,6 +3197,11 @@ function WalkableCampusScene({
             renderPilotApronActors(ctx, player, npc, pilotReducedMotion.current);
           } else if (currentScene === 'discovery_architect') {
             // Parça 1 kendi tek requestAnimationFrame döngüsüyle ArchitectExperienceView içinde çizilir
+          } else if (currentScene === 'discovery_agricultural') {
+            renderAgriculturalGardenEntities(
+              ctx, player, readAgriScene(player, prefersReducedMotionRef.current), agriLayerRef.current,
+              careerOverlayScaleX, careerOverlayScaleY, prefersReducedMotionRef.current,
+            );
           } else if (currentScene === 'discovery_firefighter') {
             renderFirefighterStationActors(ctx, player, prefersReducedMotionRef.current);
           } else if (currentScene === 'discovery_archaeologist') {
@@ -3329,6 +3388,8 @@ function WalkableCampusScene({
           } else if (currentScene === 'discovery_architect') {
             ctx.fillStyle = '#a9d7f0';
             ctx.fillRect(0, 0, config.width, config.height);
+          } else if (currentScene === 'discovery_agricultural') {
+            renderAgriculturalGardenBackground(ctx, config.interactiveZones, prefersReducedMotionRef.current);
           } else if (currentScene === 'discovery_firefighter') {
             renderFirefighterStationBackground(ctx);
           } else if (currentScene === 'discovery_archaeologist') {
@@ -3395,6 +3456,7 @@ function WalkableCampusScene({
       currentScene === 'discovery_pilot' ||
       currentScene === 'discovery_architect' ||
       currentScene === 'discovery_firefighter' ||
+      currentScene === 'discovery_agricultural' ||
       currentScene === 'observatory_classroom' ||
       (currentScene === 'sultanhani_square' && sultanhaniSquareEntryRef.current !== 'courtyard-exit') ||
       currentScene === 'sultanhani_inner'
@@ -3530,6 +3592,7 @@ function WalkableCampusScene({
     observeMosqueTap,
     updateMosqueActivityPosition,
     readVetScene,
+    readAgriScene,
     resetEncounterState,
   ]);
 
@@ -3552,6 +3615,19 @@ function WalkableCampusScene({
       engineRef.current?.updateInteractiveZones(getSceneConfig('discovery_doctor').interactiveZones);
     }
   }, [currentScene, doctorVisit.stage, getSceneConfig]);
+
+  useEffect(() => {
+    agriStateRef.current = agriVisit.state;
+    if (currentScene === 'discovery_agricultural') {
+      engineRef.current?.updateInteractiveZones(getSceneConfig('discovery_agricultural').interactiveZones);
+    }
+  }, [agriVisit.state, currentScene, getSceneConfig]);
+
+  useEffect(() => {
+    if (currentScene === 'discovery_agricultural') {
+      engineRef.current?.setInputDisabled(isTeleporting || Boolean(campus?.isProfileModalOpen));
+    }
+  }, [campus?.isProfileModalOpen, currentScene, isTeleporting]);
 
   useEffect(() => {
     if (currentScene === 'discovery_doctor' || currentScene === 'discovery_vet') {
@@ -3674,6 +3750,7 @@ function WalkableCampusScene({
     currentScene === 'discovery_architect' ||
     currentScene === 'discovery_software_engineer' ||
     currentScene === 'discovery_marine_biology' ||
+    (currentScene === 'discovery_agricultural' && ['recap', 'question', 'done'].includes(agriVisit.state.step)) ||
     (currentScene === 'discovery_archaeologist' && !gobekliDiscovery.isWalkAllowed);
 
   const activeBubbleAnchor =
@@ -3697,7 +3774,9 @@ function WalkableCampusScene({
         className={'block cursor-crosshair touch-none ' + (isRoomLiftOccupied
           ? 'w-full h-[calc(100%_-_var(--travel-lift-panel-height))] landscape:h-full landscape:w-[calc(100%_-_var(--travel-lift-panel-width))]' +
             ' [@media(orientation:portrait)_and_(max-height:620px)]:mt-24 [@media(orientation:portrait)_and_(max-height:620px)]:h-[calc(100%_-_var(--travel-lift-panel-height)_-_6rem)]'
-          : 'w-full h-full')}
+          : currentScene === 'discovery_agricultural'
+            ? 'w-full h-full portrait:mt-[7.75rem] portrait:h-[40dvh] [@media(orientation:landscape)_and_(max-height:500px)]:w-[calc(100%_-_18rem)]'
+            : 'w-full h-full')}
       />
 
       <Suspense fallback={null}>
@@ -3719,7 +3798,7 @@ function WalkableCampusScene({
       <WalkableControlsOverlay
         mosqueAudio={isMosqueScene(currentScene) ? mosqueAudio : undefined}
         mosqueNarration={isMosqueScene(currentScene) ? mosqueNarration : undefined}
-        activeZone={activeZone?.id === 'doctor-stethoscope' ||
+        activeZone={activeZone?.id === 'doctor-stethoscope' || activeZone?.id.startsWith('agri-') ||
           (activeZone && mosqueActivity && getMosqueActivity(activeZone.id) === mosqueActivity.kind) ? null : activeZone}
         courtyardDoorHintRef={courtyardDoorHintRef}
         courtyardDoorStatus={currentScene === 'courtyard' && activeZone &&
@@ -3739,7 +3818,8 @@ function WalkableCampusScene({
           currentScene === 'discovery_scientist' ||
           currentScene === 'discovery_archaeologist' ||
           currentScene === 'discovery_software_engineer' ||
-          currentScene === 'discovery_marine_biology'
+          currentScene === 'discovery_marine_biology' ||
+          currentScene === 'discovery_agricultural'
             ? handleExitClinic
             : currentScene === 'discovery_moon'
               ? handleRemoveGlasses
@@ -3930,6 +4010,20 @@ function WalkableCampusScene({
             onExit={handleExitClinic}
           />
         </Suspense>
+      )}
+
+      {currentScene === 'discovery_agricultural' && !isTeleporting && !campus?.isProfileModalOpen && (
+        <AgriculturalGardenOverlay
+          visit={agriVisit}
+          layerRef={agriLayerRef}
+          activeZone={activeZone}
+          onInteract={handleTriggerInteraction}
+          onRetry={() => {
+            engineRef.current?.setPosition(agriculturalSceneBase.playerSpawn);
+            resetAgriVisit();
+          }}
+          onExit={handleExitClinic}
+        />
       )}
 
       {currentScene === 'discovery_vet' && (

@@ -37,6 +37,9 @@ export const BACK_WALK_FALLBACK = {
   tilt: 0.025,
 } as const;
 
+/** Yürüyüşte sırayla gösterilen atlas sütunları. */
+export const ATLAS_WALK_CYCLE = [1, 2, 3, 2] as const;
+
 type AtlasSpriteState = Pick<PlayerCharacter, 'x' | 'y' | 'direction' | 'state' | 'walkFrame'>;
 
 function drawAtlasSprite(
@@ -46,6 +49,7 @@ function drawAtlasSprite(
   targetWidth?: number,
   targetHeight?: number,
   backWalkFrames = true,
+  morningTint = true,
 ) {
   const { x, y, direction, state, walkFrame } = character;
 
@@ -99,9 +103,7 @@ function drawAtlasSprite(
 
   let col = 0; // 0: idle
   if (isWalking && !useBackIdle) {
-    const walkCycle = [1, 2, 3, 2];
-    const cycleIndex = Math.floor(walkFrame) % walkCycle.length;
-    col = walkCycle[cycleIndex];
+    col = ATLAS_WALK_CYCLE[Math.floor(walkFrame) % ATLAS_WALK_CYCLE.length];
   }
 
   // Azaltılmış harekette yedek hareket de uygulanmaz: arkadan yürüme durağan kalır.
@@ -144,7 +146,7 @@ function drawAtlasSprite(
   ctx.drawImage(atlas, srcX, srcY, CELL_W, CELL_H, renderX, renderY, renderW, renderH);
 
   // Sabah Işığı ve Sıcak Ambiyans Uyum Tonlaması (Aşama 4.5)
-  if (typeof ctx.createLinearGradient === 'function') {
+  if (morningTint && typeof ctx.createLinearGradient === 'function') {
     ctx.save();
     ctx.globalCompositeOperation = 'source-atop';
     const warmLightGrad = ctx.createLinearGradient(
@@ -162,6 +164,18 @@ function drawAtlasSprite(
   }
 
   ctx.restore();
+}
+
+/** Öğrenci atlasıyla aynı düzendeki (4×4, 140×180) bir yetişkin atlasını çizer. */
+export function drawAtlasNpc(
+  ctx: CanvasRenderingContext2D,
+  atlas: HTMLImageElement,
+  npc: AtlasSpriteState,
+  width: number,
+  height: number,
+) {
+  // Tonlama hücrenin arkasındaki zemini de boyar; büyütülen figürde kutu gibi görünür.
+  drawAtlasSprite(ctx, atlas, npc, width, height, true, false);
 }
 
 /**
@@ -186,6 +200,7 @@ export function drawCharacter(
   ctx: CanvasRenderingContext2D,
   player: AtlasSpriteState & Pick<PlayerCharacter, 'characterId'>,
   missingAtlas: 'hide' | 'idle' = 'hide',
+  morningTint = true,
 ) {
   const { characterId, x, y, direction, state, walkFrame } = player;
   const atlas = getStudentCharacterAtlas(characterId);
@@ -199,6 +214,7 @@ export function drawCharacter(
       Math.round(CHARACTER_SCALES.scale15.width * scale),
       Math.round(CHARACTER_SCALES.scale15.height * scale),
       character?.backWalkFrames,
+      morningTint,
     );
     return;
   }

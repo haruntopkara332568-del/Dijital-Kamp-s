@@ -1,0 +1,156 @@
+/* Ziraat Mühendisi bahçesinin balon ve kartları. Filtre ve ağır gölge kullanılmaz. */
+.agri-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Değer balonları: konumunu sahne çizicisi her karede verir. */
+.agri-values { position: absolute; inset: 0; z-index: 15; overflow: hidden; pointer-events: none; }
+.agri-value {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2px 8px;
+  border: 2px solid var(--campus-surface);
+  border-radius: 10px;
+  color: var(--campus-surface);
+  font-size: 0.875rem;
+  font-weight: 800;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.agri-value-name { font-size: 0.75em; }
+.agri-value-reading { display: flex; align-items: center; gap: 4px; }
+.agri-value svg { width: 1.1em; height: 1.1em; }
+.agri-value[data-shown='true'] { outline: 4px solid var(--sandstone-gold); }
+
+.agri-value[data-zone='dry'], .agri-recap [data-zone='dry'] { background: var(--wood-warm); color: var(--campus-surface); }
+.agri-value[data-zone='ok'], .agri-recap [data-zone='ok'] { background: var(--courtyard-sage); color: var(--campus-surface); }
+.agri-value[data-zone='wet'], .agri-recap [data-zone='wet'] { background: var(--seljuk-teal-shade); color: var(--campus-surface); }
+
+/* Yatay ekran (tahta, bilgisayar): balon gökyüzünde durur, halkalar açıkta kalır. */
+.agri-panel {
+  position: absolute;
+  top: max(5rem, env(safe-area-inset-top));
+  left: 50%;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(38rem, calc(100% - 1rem));
+  max-height: calc(100% - 5.5rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  transform: translateX(-50%);
+  color: var(--seljuk-navy);
+  font-size: 1rem;
+}
+.agri-panel:focus { outline: none; }
+.agri-panel > * { flex-shrink: 0; }
+
+.agri-bubble, .agri-card, .agri-prompt {
+  border: 2px solid var(--seljuk-teal);
+  border-radius: 16px;
+  background: var(--campus-surface);
+  padding: 8px 12px;
+}
+.agri-bubble { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.agri-bubble > p { flex: 1 1 15rem; }
+.agri-bubble-actions { display: flex; gap: 8px; margin-left: auto; }
+
+.agri-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  min-width: 88px;
+  padding: 6px 14px;
+  border: 2px solid var(--seljuk-navy);
+  border-radius: 12px;
+  background: var(--seljuk-navy);
+  color: var(--campus-surface);
+  font-weight: 800;
+  cursor: pointer;
+}
+.agri-button svg { width: 1.2em; height: 1.2em; }
+.agri-button-quiet { background: var(--campus-surface); color: var(--seljuk-navy); }
+
+.agri-prompt { display: flex; align-self: center; align-items: center; gap: 12px; font-weight: 800; }
+.agri-flowing {
+  display: flex;
+  align-self: center;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: var(--seljuk-teal-shade);
+  color: var(--campus-surface);
+  font-weight: 800;
+}
+.agri-flowing svg { width: 1.2em; height: 1.2em; }
+
+.agri-choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.agri-choices .agri-button { flex: 1 1 6.5rem; }
+.agri-card h2 { margin-bottom: 6px; font-size: 1.05em; font-weight: 800; }
+.agri-recap { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.agri-recap li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  border: 3px solid transparent;
+  border-radius: 10px;
+  font-weight: 800;
+  text-align: center;
+}
+.agri-recap svg { width: 1.3em; height: 1.3em; }
+.agri-recap [data-active='true'] { border-color: var(--seljuk-navy-deep); outline: 3px solid var(--sandstone-gold); text-decoration: underline; }
+.agri-jobs { display: grid; gap: 2px; list-style: disc; padding-left: 1.2em; }
+.agri-jobs [data-active='true'] { font-weight: 800; background: var(--sandstone-gold-soft); }
+
+/* Büyük ekran (akıllı tahta) */
+@media (min-width: 1600px) and (min-height: 900px) {
+  .agri-panel { width: 48rem; font-size: 1.3rem; }
+  .agri-button { min-height: 62px; }
+  .agri-value { font-size: 1.2rem; }
+}
+
+/* Dik ekran: sahne üstte, balon ve kartlar altında (tuval ölçüsü WalkableCampusView içinde). */
+@media (orientation: portrait) {
+  .agri-panel { top: calc(7.75rem + 40dvh); bottom: 0.5rem; max-height: none; }
+}
+@media (orientation: portrait) and (max-width: 639px) {
+  /* Yön düğmeleri görünürken panel onların üstünde biter. */
+  .agri-panel[data-walk='true'] { bottom: 10.25rem; }
+  .agri-panel { font-size: 0.9375rem; gap: 6px; }
+  .agri-bubble > p { flex-basis: 100%; }
+  .agri-value { padding: 1px 4px; font-size: 0.6875rem; }
+  .agri-value-name { display: none; }
+}
+
+/* Kısa yatay ekran (telefon): sahne solda, balon sağ sütunda. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .agri-panel {
+    right: 0.5rem;
+    bottom: 0.5rem;
+    left: auto;
+    width: 17rem;
+    max-height: none;
+    transform: none;
+    font-size: 0.9375rem;
+  }
+  .agri-prompt { flex-direction: column; gap: 4px; align-self: stretch; }
+  .agri-value { font-size: 0.6875rem; padding: 1px 4px; }
+  .agri-value-name { display: none; }
+  /* Kapanışta kart ve düğmeler kaydırmadan sığar; konuşulan madde kartta vurgulanır, balon yalnız ekran okuyucuya kalır. */
+  .agri-panel[data-step='done'] .agri-bubble { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  .agri-panel[data-step='done'] .agri-bubble-actions { display: none; }
+  .agri-panel[data-step='done'] .agri-card { padding: 4px 10px; }
+  .agri-panel[data-step='done'] .agri-card h2 { margin-bottom: 2px; line-height: 1.25; }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 720px) {
+  .agri-panel { top: 7.75rem; }
+}
