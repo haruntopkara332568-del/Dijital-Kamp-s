@@ -1,3 +1,15 @@
+# Proje Durum Raporu — 8 Aralık 2026 (Yazılım Mühendisi)
+
+## Yazılım Mühendisi — Kampüs robotunu programla (Hayalden Gerçeğe, 9. meslek)
+
+- `CAREER_LIST` 9. sırasındaki (`id: 'software-developer'`, indeks `8`, `portrait: 8`) meslek **Yazılım Mühendisi** başlığı ve `discovery_software_engineer` sahne kimliğiyle etkinleştirildi.
+- Seviye verisi (`src/data/softwareEngineerContent.ts`) ve saf simülasyon modülü (`src/features/walkable/engine/robotProgram.ts`) bileşenden ayrı kuruldu: 5×5 ızgara, başlangıç `(x1, y4)` yukarı, bank `(x1, y2)`, hedef `(x2, y1)`. Birden fazla geçerli çözüm desteklenir.
+- Arayüz (`SoftwareEngineerExperience.tsx`, `SoftwareEngineerArtwork.tsx`, `useSoftwareEngineerExperience.ts`) yeni görsel dosyası üretilmeden mevcut `SeljukStarMotif`, `globals.css` renk belirteçleri ve kodla çizilmiş SVG/CSS bileşenleriyle oluşturuldu.
+- Sesli okuma `src/services/speech.ts` üzerinden bağlıdır; `aria-live="polite"`, klavye erişimi, en az 48 px dokunma hedefleri ve `prefers-reduced-motion` desteği eklendi.
+- [Test ayrıntıları](TEST_RAPORU.md#yazılım-mühendisi--kampüs-robotunu-programla)
+
+---
+
 # Proje Durum Raporu — 7 Aralık 2026 (Güneş Sistemi Kâşifi)
 
 ## Güneş Sistemi Kâşifi (gözlemevi, soldaki Güneş Sistemi girintisi)

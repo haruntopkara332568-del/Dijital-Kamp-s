@@ -1,4 +1,14 @@
-# Test ve Kalite Güvence Raporu — 5 Aralık 2026
+# Test ve Kalite Güvence Raporu — 8 Aralık 2026
+
+## Yazılım Mühendisi — Kampüs robotunu programla
+
+8 Aralık 2026.
+
+- `src/test/softwareEngineer.test.tsx` (8 test): saf simülasyon (`runRobotProgram` — 6 komutluk en kısa çözüm, düz ileri bank durağı, ızgara kenarı, dizi sonu, birden fazla geçerli çözüm ve `CAREER_LIST` 9. sıra kaydı) ile `SoftwareEngineerExperience` bileşen testi (açılış seslendirmesi açık/kapalı, komut ekleme/değiştirme, bank açıklaması ve durulan komut işareti, hedef tesliminde komut dizisi ile parlayan yol izinin birlikte ekranda kalması, `aria-live` bildirimleri ve yeniden deneme).
+- İlgili meslek testleri (`softwareEngineer`, `discoveryCareerPart1`, `discoveryCareerPart2`, `discoveryCareerPart3`, `discoveryVrClassroom`, `firefighterStage1`, `firefighterStage2`, `gobeklitepeArchaeologist`): **8 dosya, 63 / 63 test geçti**.
+- `npm run typecheck`: geçti (0 hata). `npm run build`: geçti (4,36 sn).
+- `npx eslint` (eklenen ve değiştirilen 9 dosya): 0 hata, 1 önceden mevcut uyarı (`WalkableCampusView.tsx:2730`).
+- Fiziksel telefon, Pardus akıllı tahta ve Playwright `e2e/` tarayıcı senaryoları bu turda çalıştırılmadı.
 
 ## Güneş Sistemi Kâşifi
 
