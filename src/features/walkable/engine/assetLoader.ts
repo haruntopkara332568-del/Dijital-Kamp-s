@@ -109,6 +109,11 @@ export const MOON_ASTRONAUT_WALK_LEFT_URLS = [
 export const TURKEY_FLAG_ASSET_URL = '/assets/walkable/flag_turkey.webp';
 export const OBSERVATORY_CLASSROOM_BG_ASSET_URL = '/assets/walkable/observatory_classroom_bg.webp';
 export const OBSERVATORY_SOLAR_TABLE_ASSET_URL = '/assets/walkable/observatory_solar_table.webp';
+export const AGRICULTURAL_ASSET_URLS = {
+  background: '/assets/walkable/ziraat/arka-plan.webp',
+  engineer: '/assets/walkable/ziraat/muhendis.webp',
+  farmer: '/assets/walkable/ziraat/ciftci.webp',
+} as const;
 export const SOFTWARE_ENGINEER_BG_ASSET_URL = '/assets/walkable/yazilim/arka-plan.webp';
 export const SOFTWARE_ENGINEER_STONE_ASSET_URL = '/assets/walkable/yazilim/tas-doku.webp';
 export const SOFTWARE_ENGINEER_BENCH_ASSET_URL = '/assets/walkable/yazilim/bank.webp';
@@ -365,6 +370,7 @@ export const isSultanhaniAssetsReady = () => sultanhaniAssets.every(isWalkableIm
 export const preloadScienceAssets = () => preloadWalkableImages(Object.values(SCIENCE_ASSET_URLS));
 export const preloadMoonAssets = () => preloadWalkableImages(moonAssets);
 export const isMoonAssetsReady = () => moonAssets.every(isWalkableImageReady);
+export const preloadAgriculturalAssets = () => preloadWalkableImages(Object.values(AGRICULTURAL_ASSET_URLS));
 export const preloadSoftwareEngineerAssets = () => preloadWalkableImages(softwareEngineerAssets);
 export const isSoftwareEngineerAssetsReady = () => softwareEngineerAssets.every(isWalkableImageReady);
 export function hasWalkableImageLoaded(url: string): boolean {

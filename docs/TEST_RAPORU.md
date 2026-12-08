@@ -1,3 +1,15 @@
+# Test ve Kalite Güvence Raporu — 8 Aralık 2026 (Ziraat Mühendisi)
+
+## Ziraat Mühendisi toprak nemi
+
+- `src/test/agriculturalEngineer.test.tsx` (11 test): üç ölçümden sonra sorunun açılması, Parsel 1 ile sulama, Parsel 2/3 ile sorunun yinelenmesi, ölçüm/vana/su ses çağrıları, ses kapalıyken efekt çalmaması, çıkışta konuşmanın kesilmesi.
+- `e2e/agricultural_engineer.spec.ts`: Chromium masaüstü ve Pixel 5 emülasyonunda **6/6 geçti** (yalnız klavyeyle baştan sona, fareyle ölçüm ve gözlük çıkarma, 390 px + azaltılmış hareket). Geliştirme sunucusu 3017 portunda geçici ayarla açıldı.
+- `npm run typecheck` ve `npm run build` başarılı. `npm test`: 29 dosyada 353/353. `npx eslint .`: 20 hata, 4 uyarı; görev dosyalarında yalnız `WalkableCampusView.tsx` içindeki önceden var olan bir uyarı.
+- Ekran görüntüsü kontrolü: 1920×1080, 1280×720, 768×1024, 390×844, 844×390, 667×375; görseller engellendiğinde yer tutucular. Dar yatay telefonda panelin alt kısmı için kaydırmak gerekir.
+- Fiziksel telefon, akıllı tahta, Pardus/ETAP, Safari, Firefox, gerçek Türkçe ses, ses efektlerinin duyulması ve ekran okuyucu denenmedi. Diğer `e2e/` senaryoları çalıştırılmadı.
+
+---
+
 # Test ve Kalite Güvence Raporu — 8 Aralık 2026
 
 ## Yazılım Mühendisi — Kampüs robotunu programla
