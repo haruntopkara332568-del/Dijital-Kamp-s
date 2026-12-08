@@ -109,6 +109,11 @@ export const MOON_ASTRONAUT_WALK_LEFT_URLS = [
 export const TURKEY_FLAG_ASSET_URL = '/assets/walkable/flag_turkey.webp';
 export const OBSERVATORY_CLASSROOM_BG_ASSET_URL = '/assets/walkable/observatory_classroom_bg.webp';
 export const OBSERVATORY_SOLAR_TABLE_ASSET_URL = '/assets/walkable/observatory_solar_table.webp';
+export const SOFTWARE_ENGINEER_BG_ASSET_URL = '/assets/walkable/yazilim/arka-plan.webp';
+export const SOFTWARE_ENGINEER_ROBOT_ASSET_URL = '/assets/walkable/yazilim/robot.webp';
+export const SOFTWARE_ENGINEER_BENCH_ASSET_URL = '/assets/walkable/yazilim/bank.webp';
+export const SOFTWARE_ENGINEER_PORTAL_ASSET_URL = '/assets/walkable/yazilim/atolye-kapi.webp';
+export const SOFTWARE_ENGINEER_STONE_ASSET_URL = '/assets/walkable/yazilim/tas-doku.webp';
 
 /**
  * Varlık getter fonksiyonları
@@ -299,6 +304,13 @@ const moonAssets = [
   ...MOON_ASTRONAUT_WALK_RIGHT_URLS,
   ...MOON_ASTRONAUT_WALK_LEFT_URLS,
 ];
+const softwareEngineerAssets = [
+  SOFTWARE_ENGINEER_BG_ASSET_URL,
+  SOFTWARE_ENGINEER_ROBOT_ASSET_URL,
+  SOFTWARE_ENGINEER_BENCH_ASSET_URL,
+  SOFTWARE_ENGINEER_PORTAL_ASSET_URL,
+  SOFTWARE_ENGINEER_STONE_ASSET_URL,
+] as const;
 
 function courtyardAssetsForCharacter(characterId?: StudentCharacterId) {
   const character = characterId ? getStudentCharacter(characterId) : STUDENT_CHARACTERS[0];
@@ -342,3 +354,9 @@ export const preloadSultanhaniAssets = () => preloadWalkableImages(sultanhaniAss
 export const isSultanhaniAssetsReady = () => sultanhaniAssets.every(isWalkableImageReady);
 export const preloadMoonAssets = () => preloadWalkableImages(moonAssets);
 export const isMoonAssetsReady = () => moonAssets.every(isWalkableImageReady);
+export const preloadSoftwareEngineerAssets = () => preloadWalkableImages(softwareEngineerAssets);
+export const isSoftwareEngineerAssetsReady = () => softwareEngineerAssets.every(isWalkableImageReady);
+export function hasWalkableImageLoaded(url: string): boolean {
+  const image = assetCache.get(url);
+  return !failedAssets.has(url) && Boolean(image?.complete && image.naturalWidth > 0);
+}

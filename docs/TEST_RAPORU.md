@@ -8,6 +8,7 @@
 - İlgili meslek testleri (`softwareEngineer`, `discoveryCareerPart1`, `discoveryCareerPart2`, `discoveryCareerPart3`, `discoveryVrClassroom`, `firefighterStage1`, `firefighterStage2`, `gobeklitepeArchaeologist`): **8 dosya, 63 / 63 test geçti**.
 - `npm run typecheck`: geçti (0 hata). `npm run build`: geçti (4,36 sn).
 - `npx eslint` (eklenen ve değiştirilen 9 dosya): 0 hata, 1 önceden mevcut uyarı (`WalkableCampusView.tsx:2730`).
+- Görsel yenileme sonrası tekrar doğrulama: `src/test/softwareEngineer.test.tsx` dokunulmadan **8 / 8 geçti**, `npm run typecheck` **0 hata**, `npx eslint` (değiştirilen 3 TS/TSX dosyası) **0 hata** (1 önceden mevcut uyarı), `npm run build` **1,91 sn** geçti.
 - Fiziksel telefon, Pardus akıllı tahta ve Playwright `e2e/` tarayıcı senaryoları bu turda çalıştırılmadı.
 
 ## Güneş Sistemi Kâşifi

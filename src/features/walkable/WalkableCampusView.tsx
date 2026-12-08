@@ -131,7 +131,7 @@ import {
   SULTANHANI_SQUARE,
 } from './engine/sultanhaniSceneRenderer';
 import {
-  getSultanhaniTouristAtlas, isCourtyardAssetsReady, preloadCourtyardAssets, preloadMoonAssets,
+  getSultanhaniTouristAtlas, isCourtyardAssetsReady, preloadCourtyardAssets, preloadMoonAssets, preloadSoftwareEngineerAssets,
 } from './engine/assetLoader';
 import { WalkableControlsOverlay } from './components/WalkableControlsOverlay';
 import {
@@ -1495,7 +1495,10 @@ function WalkableCampusScene({
       case 'discovery_architect': preloadArchitectAssets(); break;
       case 'discovery_firefighter': preloadFirefighterStation(); break;
       case 'discovery_traffic_officer': preloadTrafficOfficer(); break;
-      case 'discovery_software_engineer': void loadSoftwareEngineer().catch(() => {}); break;
+      case 'discovery_software_engineer':
+        void preloadSoftwareEngineerAssets();
+        void loadSoftwareEngineer().catch(() => {});
+        break;
     }
   }, []);
 
@@ -1523,7 +1526,10 @@ function WalkableCampusScene({
     if (target === 'discovery_architect') preloadArchitectAssets();
     if (target === 'discovery_firefighter') preloadFirefighterStation();
     if (target === 'discovery_traffic_officer') preloadTrafficOfficer();
-    if (target === 'discovery_software_engineer') void loadSoftwareEngineer().catch(() => {});
+    if (target === 'discovery_software_engineer') {
+      void preloadSoftwareEngineerAssets();
+      void loadSoftwareEngineer().catch(() => {});
+    }
     if (target === 'discovery_archaeologist') {
       preloadGobeklitepeAssets(characterIdRef.current ?? campusRef.current?.activeProfile?.characterId);
     }

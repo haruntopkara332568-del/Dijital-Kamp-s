@@ -4,8 +4,9 @@
 
 - `CAREER_LIST` 9. sırasındaki (`id: 'software-developer'`, indeks `8`, `portrait: 8`) meslek **Yazılım Mühendisi** başlığı ve `discovery_software_engineer` sahne kimliğiyle etkinleştirildi.
 - Seviye verisi (`src/data/softwareEngineerContent.ts`) ve saf simülasyon modülü (`src/features/walkable/engine/robotProgram.ts`) bileşenden ayrı kuruldu: 5×5 ızgara, başlangıç `(x1, y4)` yukarı, bank `(x1, y2)`, hedef `(x2, y1)`. Birden fazla geçerli çözüm desteklenir.
-- Arayüz (`SoftwareEngineerExperience.tsx`, `SoftwareEngineerArtwork.tsx`, `useSoftwareEngineerExperience.ts`) yeni görsel dosyası üretilmeden mevcut `SeljukStarMotif`, `globals.css` renk belirteçleri ve kodla çizilmiş SVG/CSS bileşenleriyle oluşturuldu.
-- Sesli okuma `src/services/speech.ts` üzerinden bağlıdır; `aria-live="polite"`, klavye erişimi, en az 48 px dokunma hedefleri ve `prefers-reduced-motion` desteği eklendi.
+- Görsel yenileme: `public/assets/walkable/yazilim/` altına 5 optimize WebP varlığı (`arka-plan.webp`, `robot.webp`, `bank.webp`, `atolye-kapi.webp`, `tas-doku.webp`, toplam 186,0 KB) eklendi ve `assetLoader.ts` içinde yalnız bu mesleğe girilirken yüklenen gruba (`preloadSoftwareEngineerAssets`) bağlandı. Görseller yüklenemezse kodla çizilmiş SVG/CSS yedek görünüm devreye girer.
+- Sahne: tam ekran Selçuklu avlusu, taş dokulu 5×5 karolar ve turkuaz çini bordür, hedef sütunu üstünde koddan yazılı `"Tasarım Atölyesi"` kapısı, CSS ile dönen robot, parlayan yol izi, karoların üstüne binmeyen `Başlangıç` / `Hedef` rozetleri ve oyma ahşap kontrol masası (krem kartlar, sarı çalışan komut vurgusu, ahşap çerçeveli yeşil `Çalıştır`).
+- Sesli okuma `src/services/speech.ts` üzerinden bağlıdır; `aria-live="polite"`, klavye erişimi, en az 48 px dokunma hedefleri ve `prefers-reduced-motion` desteği korunur.
 - [Test ayrıntıları](TEST_RAPORU.md#yazılım-mühendisi--kampüs-robotunu-programla)
 
 ---
