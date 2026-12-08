@@ -2,11 +2,13 @@
 
 ## Ziraat Mühendisi toprak nemi
 
-- `src/test/agriculturalEngineer.test.tsx` (11 test): üç ölçümden sonra sorunun açılması, Parsel 1 ile sulama, Parsel 2/3 ile sorunun yinelenmesi, ölçüm/vana/su ses çağrıları, ses kapalıyken efekt çalmaması, çıkışta konuşmanın kesilmesi.
-- `e2e/agricultural_engineer.spec.ts`: Chromium masaüstü ve Pixel 5 emülasyonunda **6/6 geçti** (yalnız klavyeyle baştan sona, fareyle ölçüm ve gözlük çıkarma, 390 px + azaltılmış hareket). Geliştirme sunucusu 3017 portunda geçici ayarla açıldı.
-- `npm run typecheck` ve `npm run build` başarılı. `npm test`: 29 dosyada 353/353. `npx eslint .`: 20 hata, 4 uyarı; görev dosyalarında yalnız `WalkableCampusView.tsx` içindeki önceden var olan bir uyarı.
-- Ekran görüntüsü kontrolü: 1920×1080, 1280×720, 768×1024, 390×844, 844×390, 667×375; görseller engellendiğinde yer tutucular. Dar yatay telefonda panelin alt kısmı için kaydırmak gerekir.
-- Fiziksel telefon, akıllı tahta, Pardus/ETAP, Safari, Firefox, gerçek Türkçe ses, ses efektlerinin duyulması ve ekran okuyucu denenmedi. Diğer `e2e/` senaryoları çalıştırılmadı.
+- `src/test/agriculturalEngineer.test.tsx` (19 test): üç ölçümden sonra sorunun açılması, Parsel 1 ile sulama, Parsel 2/3 ile sorunun yinelenmesi, ölçerlerin dikili kalması, açılışta mühendisin ölçeri elinde tutması, mühendisin yürüyüşte engele girmemesi ve öğrenciden uzak durması, ses dosyası/efekt çağrıları, kadın ses seçimi.
+- `e2e/agricultural_engineer.spec.ts`: Chromium masaüstü ve Pixel 5 emülasyonunda **8/8 geçti** (yalnız klavyeyle baştan sona, halkaya tıklayarak yürüme ve çıkış, 667×375'te kapanış, 390 px + azaltılmış hareket). Geliştirme sunucusu 3017 portunda geçici ayarla açıldı.
+- `npm run typecheck` ve `npm run build` başarılı. `npm test`: 29 dosyada 361/361. `npx eslint .`: 20 hata, 4 uyarı; görev öncesiyle aynı sayı.
+- Tüm `e2e/` takımı: bu dalda 42 geçti, 60 düştü, 6 çalışmadı. `main` (6b303f9) kopyasında aynı 60 test düştü; yalnız bu dalda düşen test yok. Bu 60 hata bu görevde incelenmedi.
+- Ekran görüntüsü kontrolü: 1920×1080, 1280×720, 390×844, 844×390, 667×375; görseller engellendiğinde yer tutucular.
+- Seslerin uygulamada çaldığı Chromium'da doğrulandı (ilk iki replik dosyadan, tarayıcı sesi devreye girmedi). Seslerin telaffuz ve tonu insan kulağıyla denetlenmedi.
+- Fiziksel telefon, akıllı tahta, Pardus/ETAP, Safari, Firefox, tarayıcı yedek sesi, efektlerin duyulması ve ekran okuyucu denenmedi.
 
 ---
 

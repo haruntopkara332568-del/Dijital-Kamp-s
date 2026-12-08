@@ -1,214 +1,74 @@
-/* Ziraat Mühendisi deneme bahçesi. Sahnede filtre ve ağır gölge kullanılmaz. */
-.agri {
-  position: absolute;
-  inset: 0;
-  z-index: 10;
-  display: flex;
-  overflow: auto;
-  overscroll-behavior: contain;
-  padding: max(4.875rem, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
-  background: var(--stone-cream);
-  color: var(--seljuk-navy);
-  font-size: 1.0625rem;
-}
+/* Ziraat Mühendisi bahçesinin balon ve kartları. Filtre ve ağır gölge kullanılmaz. */
 .agri-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-.agri-layout {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  margin: auto;
-}
-
-/* Görünür pencere ve içindeki 4:3 sahne; tüm konumlar sahnenin yüzdesidir. */
-.agri-view {
-  position: relative;
-  width: 100%;
-  max-width: 44rem;
-  flex-shrink: 0;
-  overflow: hidden;
-  border: 3px solid var(--wood-deep);
-  border-radius: 14px;
-}
-.agri-world {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 1600 / 1195;
-  container-type: inline-size;
-}
-.agri-world[data-art='false'] {
-  background: linear-gradient(var(--sky-warm-top) 0 38%, var(--courtyard-sage-mid) 38% 48%, var(--wood-warm) 48%);
-}
-.agri-background { position: absolute; inset: 0; width: 100%; height: 100%; }
-.agri-garden-name {
+/* Değer balonları: konumunu sahne çizicisi her karede verir. */
+.agri-values { position: absolute; inset: 0; z-index: 15; overflow: hidden; pointer-events: none; }
+.agri-value {
   position: absolute;
-  top: 28%;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 4px 10px;
-  border: 2px solid var(--wood-deep);
-  background: var(--stone-cream);
-  white-space: nowrap;
-  font-weight: 800;
-  font-size: 3cqw;
-}
-
-.agri-pipes { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.agri-pipes path { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.agri-pipe { stroke: var(--seljuk-navy-deep); stroke-width: 5px; }
-.agri-pipes g[data-watering='true'] .agri-pipe { stroke: var(--seljuk-turquoise-bright); stroke-width: 8px; }
-.agri-drops { stroke: var(--seljuk-teal-soft); stroke-width: 4px; stroke-dasharray: 3 16; }
-
-.agri-person {
-  position: absolute;
-  bottom: 4%;
-  height: 49%;
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  pointer-events: none;
-  transform-origin: bottom center;
-}
-.agri-person[data-person='engineer'] { left: 28%; width: 22%; }
-.agri-person[data-person='farmer'] { left: 52%; width: 21%; }
-.agri-person img { height: 100%; width: auto; max-width: none; }
-.agri-person[data-person='farmer'] img { height: 98%; }
-.agri-person-stub {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 80%;
-  height: 100%;
-  border-radius: 45% 45% 8px 8px;
-  background: var(--seljuk-teal-shade);
-  color: var(--campus-surface);
-  text-align: center;
-  font-weight: 700;
-  font-size: 2.4cqw;
-}
-.agri-person[data-person='farmer'] .agri-person-stub { background: var(--terracotta-shade); }
-/* Konuşan kişi ayağının altındaki ışık ve hafif yükselme ile belli olur. */
-.agri-person[data-speaking='true']::before {
-  content: '';
-  position: absolute;
-  bottom: -1%;
+  top: 0;
   left: 0;
-  right: 0;
-  height: 9%;
-  border: 3px solid var(--campus-surface);
-  border-radius: 50%;
-  background: rgb(255 214 102 / 0.55);
-  z-index: -1;
-}
-.agri-person[data-speaking='true'] { transform: scale(1.04); }
-
-/* Parsel düğmeleri levhaların üzerindedir. */
-.agri-parcel {
-  position: absolute;
-  top: 40%;
-  transform: translate(-50%, -50%);
+  visibility: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 2px;
-  min-width: 56px;
-  min-height: 48px;
-  padding: 4px 8px;
-  border: 3px solid var(--wood-deep);
+  padding: 2px 8px;
+  border: 2px solid var(--campus-surface);
   border-radius: 10px;
-  background: var(--stone-cream);
-  color: var(--seljuk-navy);
-  font-size: clamp(0.75rem, 2.3cqw, 1.25rem);
-  line-height: 1.2;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.agri-parcel:disabled { cursor: default; }
-.agri-parcel:not(:disabled) { border-color: var(--sandstone-gold); }
-.agri-parcel[data-shown='true'] { outline: 4px solid var(--seljuk-teal); outline-offset: 2px; }
-.agri-parcel[data-parcel='1'] { left: 10%; }
-.agri-parcel[data-parcel='2'] { left: 31%; }
-.agri-parcel[data-parcel='3'] { left: 80%; }
-.agri-chip { display: flex; align-items: center; gap: 3px; padding: 1px 5px; border-radius: 6px; font-weight: 700; }
-.agri-chip svg { width: 1.1em; height: 1.1em; }
-/* Dar sahnede (telefon) etiketler alt alta dizilir; komşu parseller çakışmaz. */
-@container (max-width: 560px) {
-  .agri-parcel { min-width: 52px; padding: 2px 3px; border-width: 2px; }
-  .agri-chip { flex-direction: column; gap: 0; padding: 1px 2px; font-size: 0.6875rem; line-height: 1.15; }
-}
-
-[data-zone='dry'] .agri-chip, .agri-gauge [data-zone='dry'], .agri-recap [data-zone='dry'] { background: var(--wood-warm); color: var(--campus-surface); }
-[data-zone='ok'] .agri-chip, .agri-gauge [data-zone='ok'], .agri-recap [data-zone='ok'] { background: var(--courtyard-sage); color: var(--campus-surface); }
-[data-zone='wet'] .agri-chip, .agri-gauge [data-zone='wet'], .agri-recap [data-zone='wet'] { background: var(--seljuk-teal-shade); color: var(--campus-surface); }
-
-.agri-valve {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: clamp(26px, 6cqw, 56px);
-  aspect-ratio: 1;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-}
-.agri-valve svg { width: 100%; height: 100%; }
-.agri-valve svg * { fill: none; stroke: var(--alert-rose); stroke-width: 5; }
-.agri-valve .agri-valve-hub { fill: var(--campus-surface); stroke-width: 3; }
-.agri-valve[data-open='true'] svg { transform: rotate(45deg); }
-button.agri-valve {
-  width: clamp(48px, 8cqw, 76px);
-  background: var(--campus-surface);
-  border: 3px solid var(--sandstone-gold);
-  cursor: pointer;
-  z-index: 1;
-}
-
-.agri-flowing {
-  position: absolute;
-  left: 3%;
-  bottom: 2%;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--seljuk-teal-shade);
   color: var(--campus-surface);
+  font-size: 0.875rem;
   font-weight: 800;
+  line-height: 1.25;
+  white-space: nowrap;
 }
-.agri-flowing svg { width: 1.1em; height: 1.1em; }
+.agri-value-name { font-size: 0.75em; }
+.agri-value-reading { display: flex; align-items: center; gap: 4px; }
+.agri-value svg { width: 1.1em; height: 1.1em; }
+.agri-value[data-shown='true'] { outline: 4px solid var(--sandstone-gold); }
 
-/* Konuşma ve kartlar */
-.agri-panel { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 44rem; }
-.agri-panel:focus { outline: none; }
-.agri-panel:focus-visible { outline: 3px solid var(--seljuk-teal); outline-offset: 2px; }
-.agri-bubble, .agri-card, .agri-device {
-  border: 2px solid var(--stone-dark);
-  border-radius: 18px;
-  background: var(--campus-surface);
-  padding: 10px 14px;
+.agri-value[data-zone='dry'], .agri-recap [data-zone='dry'] { background: var(--wood-warm); color: var(--campus-surface); }
+.agri-value[data-zone='ok'], .agri-recap [data-zone='ok'] { background: var(--courtyard-sage); color: var(--campus-surface); }
+.agri-value[data-zone='wet'], .agri-recap [data-zone='wet'] { background: var(--seljuk-teal-shade); color: var(--campus-surface); }
+
+/* Yatay ekran (tahta, bilgisayar): balon gökyüzünde durur, halkalar açıkta kalır. */
+.agri-panel {
+  position: absolute;
+  top: max(5rem, env(safe-area-inset-top));
+  left: 50%;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(38rem, calc(100% - 1rem));
+  max-height: calc(100% - 5.5rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  transform: translateX(-50%);
+  color: var(--seljuk-navy);
+  font-size: 1rem;
 }
-.agri-bubble[data-speaker='farmer'] { border-color: var(--terracotta); background: var(--terracotta-soft); }
-.agri-bubble[data-speaker='engineer'] { border-color: var(--seljuk-teal); }
-.agri-bubble-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 8px; }
-.agri-bubble-actions .agri-button:not(.agri-button-quiet) { margin-left: auto; }
+.agri-panel:focus { outline: none; }
+.agri-panel > * { flex-shrink: 0; }
+
+.agri-bubble, .agri-card, .agri-prompt {
+  border: 2px solid var(--seljuk-teal);
+  border-radius: 16px;
+  background: var(--campus-surface);
+  padding: 8px 12px;
+}
+.agri-bubble { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.agri-bubble > p { flex: 1 1 15rem; }
+.agri-bubble-actions { display: flex; gap: 8px; margin-left: auto; }
 
 .agri-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 52px;
-  min-width: 96px;
-  padding: 8px 18px;
+  min-height: 48px;
+  min-width: 88px;
+  padding: 6px 14px;
   border: 2px solid var(--seljuk-navy);
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--seljuk-navy);
   color: var(--campus-surface);
   font-weight: 800;
@@ -216,110 +76,81 @@ button.agri-valve {
 }
 .agri-button svg { width: 1.2em; height: 1.2em; }
 .agri-button-quiet { background: var(--campus-surface); color: var(--seljuk-navy); }
-.agri-choices { display: flex; flex-wrap: wrap; gap: 10px; }
-.agri-choices .agri-button { flex: 1 1 6.5rem; }
-.agri-choice { background: var(--stone-cream); color: var(--seljuk-navy); }
-.agri-valve-button { background: var(--alert-rose); border-color: var(--alert-rose); }
 
-.agri-device { background: var(--seljuk-navy-soft); }
-.agri-device-name { font-weight: 800; font-size: 0.875em; }
-.agri-device-screen {
+.agri-prompt { display: flex; align-self: center; align-items: center; gap: 12px; font-weight: 800; }
+.agri-flowing {
   display: flex;
-  flex-wrap: wrap;
+  align-self: center;
   align-items: center;
-  justify-content: space-between;
-  gap: 4px 12px;
-  min-height: 2.6em;
-  margin-block: 6px;
-  padding: 4px 12px;
-  border: 3px solid var(--seljuk-navy);
-  border-radius: 8px;
-  background: var(--campus-surface);
-  font-weight: 700;
+  gap: 6px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: var(--seljuk-teal-shade);
+  color: var(--campus-surface);
+  font-weight: 800;
 }
-.agri-device-screen strong { display: inline-flex; align-items: center; gap: 4px; font-size: 1.2em; }
-.agri-device-screen svg { width: 1.2em; height: 1.2em; }
-.agri-gauge, .agri-recap { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.agri-gauge span, .agri-recap li {
+.agri-flowing svg { width: 1.2em; height: 1.2em; }
+
+.agri-choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.agri-choices .agri-button { flex: 1 1 6.5rem; }
+.agri-card h2 { margin-bottom: 6px; font-size: 1.05em; font-weight: 800; }
+.agri-recap { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.agri-recap li {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  min-height: 34px;
-  padding: 2px 4px;
+  min-height: 56px;
   border: 3px solid transparent;
-  border-radius: 8px;
-  font-size: 0.875em;
-  font-weight: 700;
+  border-radius: 10px;
+  font-weight: 800;
   text-align: center;
 }
-.agri-recap li { min-height: 52px; flex-direction: column; }
-.agri-gauge svg, .agri-recap svg { width: 1.2em; height: 1.2em; flex-shrink: 0; }
-.agri-gauge [data-active='true'], .agri-recap [data-active='true'] {
-  border-color: var(--seljuk-navy-deep);
-  outline: 3px solid var(--sandstone-gold);
-  text-decoration: underline;
-}
-
-.agri-card h2 { margin-bottom: 8px; font-size: 1.1em; font-weight: 800; }
-.agri-jobs { display: grid; gap: 4px; list-style: disc; padding-left: 1.2em; }
+.agri-recap svg { width: 1.3em; height: 1.3em; }
+.agri-recap [data-active='true'] { border-color: var(--seljuk-navy-deep); outline: 3px solid var(--sandstone-gold); text-decoration: underline; }
+.agri-jobs { display: grid; gap: 2px; list-style: disc; padding-left: 1.2em; }
 .agri-jobs [data-active='true'] { font-weight: 800; background: var(--sandstone-gold-soft); }
-
-/* Yatay ekran (tahta, bilgisayar, yatay telefon): solda bahçe, sağda konuşma. */
-@media (min-width: 600px) and (orientation: landscape) {
-  .agri-layout {
-    --agri-panel: clamp(17rem, 28vw, 30rem);
-    flex-direction: row;
-    align-items: flex-start;
-    justify-content: center;
-    gap: 14px;
-  }
-  /* Üstteki gökyüzü kırpılır; bahçe yüksekliğe sığar. */
-  .agri-view {
-    width: min(100vw - var(--agri-panel) - 40px, (100dvh - 6.5rem) * 1.62);
-    max-width: none;
-    aspect-ratio: 1.62;
-    align-self: center;
-  }
-  .agri-world { transform: translateY(-15%); }
-  .agri-flowing { bottom: 4%; }
-  .agri-panel { width: var(--agri-panel); max-width: none; flex-shrink: 0; }
-}
 
 /* Büyük ekran (akıllı tahta) */
 @media (min-width: 1600px) and (min-height: 900px) {
-  .agri { font-size: 1.3rem; }
-  .agri-button { min-height: 64px; }
+  .agri-panel { width: 48rem; font-size: 1.3rem; }
+  .agri-button { min-height: 62px; }
+  .agri-value { font-size: 1.2rem; }
 }
 
-@media (max-width: 640px) {
-  .agri { padding-top: max(7.75rem, env(safe-area-inset-top)); font-size: 1rem; }
-  .agri-flowing { font-size: 0.8125rem; }
+/* Dik ekran: sahne üstte, balon ve kartlar altında (tuval ölçüsü WalkableCampusView içinde). */
+@media (orientation: portrait) {
+  .agri-panel { top: calc(7.75rem + 40dvh); bottom: 0.5rem; max-height: none; }
+}
+@media (orientation: portrait) and (max-width: 639px) {
+  /* Yön düğmeleri görünürken panel onların üstünde biter. */
+  .agri-panel[data-walk='true'] { bottom: 10.25rem; }
+  .agri-panel { font-size: 0.9375rem; gap: 6px; }
+  .agri-bubble > p { flex-basis: 100%; }
+  .agri-value { padding: 1px 4px; font-size: 0.6875rem; }
+  .agri-value-name { display: none; }
 }
 
+/* Kısa yatay ekran (telefon): sahne solda, balon sağ sütunda. */
 @media (orientation: landscape) and (max-height: 500px) {
-  .agri { font-size: 0.9375rem; }
-  .agri-bubble, .agri-card, .agri-device { padding: 6px 10px; }
-  .agri-button { min-height: 48px; padding-inline: 12px; }
-  .agri-gauge { display: none; }
-  /* Panel kaydırılırken bahçe görünür kalır. */
-  .agri-view { position: sticky; top: 0; align-self: flex-start; }
+  .agri-panel {
+    right: 0.5rem;
+    bottom: 0.5rem;
+    left: auto;
+    width: 17rem;
+    max-height: none;
+    transform: none;
+    font-size: 0.9375rem;
+  }
+  .agri-prompt { flex-direction: column; gap: 4px; align-self: stretch; }
+  .agri-value { font-size: 0.6875rem; padding: 1px 4px; }
+  .agri-value-name { display: none; }
+  /* Kapanışta kart ve düğmeler kaydırmadan sığar; konuşulan madde kartta vurgulanır, balon yalnız ekran okuyucuya kalır. */
+  .agri-panel[data-step='done'] .agri-bubble { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  .agri-panel[data-step='done'] .agri-bubble-actions { display: none; }
+  .agri-panel[data-step='done'] .agri-card { padding: 4px 10px; }
+  .agri-panel[data-step='done'] .agri-card h2 { margin-bottom: 2px; line-height: 1.25; }
 }
-
-/* Çok dar yatay ekranda üst çubuk ikinci satıra iner; sağ sütun onun altından başlar. */
 @media (orientation: landscape) and (max-height: 500px) and (max-width: 720px) {
-  .agri-view, .agri-panel { margin-top: 44px; }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .agri-person { transition: transform 180ms ease-out; }
-  .agri-drops { animation: agri-flow 600ms linear infinite; }
-}
-/* Azaltılmış harekette damla yoktur: boru düz mavi kalır ve "Su akıyor" yazar. */
-@media (prefers-reduced-motion: reduce) {
-  .agri-drops { display: none; }
-}
-@keyframes agri-flow {
-  from { stroke-dashoffset: 19; }
-  to { stroke-dashoffset: 0; }
+  .agri-panel { top: 7.75rem; }
 }

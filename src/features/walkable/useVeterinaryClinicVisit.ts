@@ -49,13 +49,15 @@ function getLine(visit: Visit): VetLine | null {
 type NarrationStatus = 'playing' | 'played' | 'text';
 type Narration = { line: VetLine; status: NarrationStatus };
 type Playback = { source: AudioBufferSourceNode | null; timeout: number };
-type VoiceAudio = {
+/** Klip önbelleği ve yükleyici ziraat mühendisi ziyaretiyle ortaktır. */
+export type ClipSource = { audioSrc: string };
+export type VoiceAudio = {
   context: AudioContext;
   controller: AbortController;
-  clips: Map<VetLine, Promise<AudioBuffer | null>>;
+  clips: Map<ClipSource, Promise<AudioBuffer | null>>;
 };
 
-function loadClip(audio: VoiceAudio, line: VetLine) {
+export function loadClip(audio: VoiceAudio, line: ClipSource) {
   const cached = audio.clips.get(line);
   if (cached) return cached;
 

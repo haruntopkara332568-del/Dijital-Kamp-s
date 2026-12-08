@@ -36,6 +36,19 @@ function findBestVoice(voices: SpeechSynthesisVoice[], lang: SpeechLang): Speech
   return voices.find((v) => v.lang.toLowerCase().startsWith(primaryPrefix)) ?? null;
 }
 
+const FEMALE_TURKISH_NAME = /emel|yelda|filiz|seda|female|kadın/i;
+const MALE_TURKISH_NAME = /ahmet|tolga|cem|\bmale\b|erkek/i;
+
+/** Türkçe sesler arasında kadın sesini öne alır; Türkçe ses yoksa null döner. */
+export function pickTurkishFemaleVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | null {
+  const score = ({ name }: SpeechSynthesisVoice) =>
+    (FEMALE_TURKISH_NAME.test(name) ? 100 : 0) + (/google/i.test(name) ? 30 : 0)
+    + (NATURAL_VOICE_NAME.test(name) ? 10 : 0) - (MALE_TURKISH_NAME.test(name) ? 200 : 0);
+  return voices
+    .filter((voice) => voice.lang.toLowerCase().startsWith('tr'))
+    .sort((a, b) => score(b) - score(a))[0] ?? null;
+}
+
 type SpeechVoices = Record<SpeechLang, SpeechSynthesisVoice | null>;
 const cachedVoices = new WeakMap<SpeechSynthesis, SpeechVoices>();
 

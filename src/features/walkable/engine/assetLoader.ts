@@ -110,9 +110,9 @@ export const TURKEY_FLAG_ASSET_URL = '/assets/walkable/flag_turkey.webp';
 export const OBSERVATORY_CLASSROOM_BG_ASSET_URL = '/assets/walkable/observatory_classroom_bg.webp';
 export const OBSERVATORY_SOLAR_TABLE_ASSET_URL = '/assets/walkable/observatory_solar_table.webp';
 export const AGRICULTURAL_ASSET_URLS = {
-  background: '/assets/walkable/ziraat/arka-plan.webp',
-  engineer: '/assets/walkable/ziraat/muhendis.webp',
-  farmer: '/assets/walkable/ziraat/ciftci.webp',
+  garden: '/assets/walkable/ziraat-bahce.webp',
+  engineer: '/assets/walkable/ziraat-muhendisi-atlas.webp',
+  meter: '/assets/walkable/nem-olcer.webp',
 } as const;
 export const SOFTWARE_ENGINEER_BG_ASSET_URL = '/assets/walkable/yazilim/arka-plan.webp';
 export const SOFTWARE_ENGINEER_STONE_ASSET_URL = '/assets/walkable/yazilim/tas-doku.webp';

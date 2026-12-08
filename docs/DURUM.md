@@ -1,12 +1,13 @@
 # Proje Durum Raporu — 8 Aralık 2026 (Ziraat Mühendisi)
 
-## Ziraat Mühendisi: "Toprak Nemi ve Sulama Kararı"
+## Ziraat Mühendisi: "Toprak Nemi ve Sulama Kararı" (yürünebilir sahne)
 
-- Hayalden Gerçeğe sınıfında "Ziraat Mühendisi" artık açılıyor (sahne kimliği `discovery_agricultural`). Akış: üç parseli ölç, suya ihtiyacı olanı seç, Parsel 1'i damla sulamayla sula. Puan, rozet ve "yanlış" dili yok; ilerleme kaydedilmez.
-- Metinler ve parsel modeli `src/data/agriculturalEngineerContent.ts`, saf akış `src/features/walkable/agriculturalFlow.ts` içinde. Sahne DOM ile kurulur; canvas motoru çalışmaz.
-- Görseller `public/assets/walkable/ziraat/`: `arka-plan.webp` 179 KB, `muhendis.webp` 46 KB, `ciftci.webp` 43 KB. Meslek seçilince önceden yüklenir; eksik olanın yerinde düz renkli yer tutucu görünür.
-- Sesler: Türkçe tarayıcı sesi ve Web Audio efektleri; ses dosyası yok.
-- Metin ve öğretmen notu: [ZIRAAT_ICERIK.md](referanslar/ziraat-muhendisi/ZIRAAT_ICERIK.md)
+- Hayalden Gerçeğe sınıfında "Ziraat Mühendisi" `discovery_agricultural` sahnesini açar. Önceki DOM sürümü, çiftçi karakteri ve görselleri kaldırıldı.
+- Öğrenci seçili karakteriyle yürür, üç parselde nem ölçeri toprağa diker, suya ihtiyacı olanı seçer ve Parsel 1 vanasını açıp kapatır. Kadın ziraat mühendisi waypoint'lerle sahnede yürür. Açılışta nem ölçeri elinde tanıtır; öğrenci ilk ölçeri toprağa dikince elinden bırakır (kullanıcı isteğiyle).
+- Veri ve sahne ölçüleri `src/data/agriculturalEngineerContent.ts`; saf akış `agriculturalFlow.ts`; mühendis yürüyüşü `agriculturalGuide.ts`; ziyaret ve ses `useAgriculturalEngineerVisit.ts`; çizim `engine/agriculturalGardenSceneRenderer.ts`.
+- Görseller `public/assets/walkable/`: `ziraat-bahce.webp` 177 KB, `ziraat-muhendisi-atlas.webp` 96 KB (560×720, öğrenci atlaslarıyla aynı düzen), `nem-olcer.webp` 4 KB.
+- Ses: `public/assets/walkable/ziraat-voice/` altında 22 MP3 (toplam yaklaşık 0,9 MB), Seslen TTS Ayşe kadın sesi. Dosya yüklenemezse tarayıcının Türkçe sesi okur.
+- Metinler: [ZIRAAT_ICERIK.md](referanslar/ziraat-muhendisi/ZIRAAT_ICERIK.md), [ZIRAAT_SES_METINLERI.md](referanslar/ziraat-muhendisi/ZIRAAT_SES_METINLERI.md)
 - [Test ayrıntıları](TEST_RAPORU.md#ziraat-mühendisi-toprak-nemi)
 
 ---

@@ -1,7 +1,20 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { COURTYARD_DOORS } from '../src/data/interactionPoints';
+import { AGRICULTURAL_GARDEN } from '../src/data/agriculturalEngineerContent';
 import { DISCOVERY_PEDESTAL_APPROACH } from '../src/data/discoveryCareerConfig';
+import { COURTYARD_DOORS, FEET_OFFSET } from '../src/data/interactionPoints';
+import type { InteractionRing } from '../src/features/walkable/types';
 import { finishWalkableEntry, setWalkablePosition } from './walkableEntry';
+
+const { parcels, exit } = AGRICULTURAL_GARDEN;
+/** Öğrencinin parseller önünde rahatça yürüdüğü yatay hat. */
+const CORRIDOR_Y = 548;
+
+interface EngineWindow {
+  __WALKABLE_ENGINE__: {
+    player: { x: number; y: number; direction: string };
+    getRenderTransform: () => { zoom: number; offsetX: number; offsetY: number };
+  };
+}
 
 async function enterGarden(page: Page) {
   await page.goto('/');
@@ -12,15 +25,39 @@ async function enterGarden(page: Page) {
   await page.getByRole('button', { name: 'Ziraat Mühendisi', exact: true }).first().dispatchEvent('click');
   await setWalkablePosition(page, DISCOVERY_PEDESTAL_APPROACH);
   await page.keyboard.press('e');
-  await expect(page.getByRole('region', { name: /Toprak Nemi ve Sulama Kararı/ })).toBeVisible({ timeout: 12000 });
+  await expect(page.locator('[data-scene="discovery_agricultural"]')).toBeVisible({ timeout: 12000 });
+  await expect(page.locator('.agri-panel')).toBeVisible();
 }
 
-/** Yalnız Tab ile hedefe gider ve verilen tuşla seçer. */
-async function pressWithKeyboard(page: Page, target: Locator, key: 'Enter' | 'Space' = 'Enter') {
+const position = (page: Page) =>
+  page.evaluate(() => ({ ...(window as unknown as EngineWindow).__WALKABLE_ENGINE__.player }));
+
+/** Ok tuşunu hedef eksene ulaşana kadar basılı tutar. */
+async function holdUntil(page: Page, axis: 'x' | 'y', target: number) {
+  const current = (await position(page))[axis];
+  if (Math.abs(current - target) < 4) return;
+  const forward = target > current;
+  const key = axis === 'x' ? (forward ? 'ArrowRight' : 'ArrowLeft') : forward ? 'ArrowDown' : 'ArrowUp';
+  await page.keyboard.down(key);
+  await page.waitForFunction(
+    ([name, value, sign]) => ((window as unknown as EngineWindow).__WALKABLE_ENGINE__.player[name as 'x'] - (value as number)) * (sign as number) >= -2,
+    [axis, target, forward ? 1 : -1] as const,
+  );
+  await page.keyboard.up(key);
+}
+
+/** Yalnız ok tuşlarıyla halkanın içine yürür. */
+async function walkTo(page: Page, ring: InteractionRing) {
+  await holdUntil(page, 'y', CORRIDOR_Y);
+  await holdUntil(page, 'x', ring.x);
+  await holdUntil(page, 'y', ring.y - FEET_OFFSET);
+}
+
+async function pressWithKeyboard(page: Page, target: Locator) {
   await expect(target).toBeEnabled({ timeout: 30000 });
-  for (let step = 0; step < 40; step += 1) {
+  for (let step = 0; step < 30; step += 1) {
     if (await target.evaluate((element) => element === document.activeElement)) {
-      await page.keyboard.press(key);
+      await page.keyboard.press('Enter');
       return;
     }
     await page.keyboard.press('Tab');
@@ -28,71 +65,86 @@ async function pressWithKeyboard(page: Page, target: Locator, key: 'Enter' | 'Sp
   throw new Error(`Klavye ile ulaşılamadı: ${target}`);
 }
 
-/** Düğme üst çubuğun altında kalmamalı, ekranın dışına taşmamalı ve en az 48 px olmalı. */
+/** Düğme ekranın içinde, açıkta ve en az 48 px olmalı. */
 async function expectTouchable(target: Locator) {
   await target.scrollIntoViewIfNeeded();
   const result = await target.evaluate((element) => {
     const box = element.getBoundingClientRect();
     const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
     return {
-      width: box.width,
       height: box.height,
-      inside: box.left >= 0 && box.right <= window.innerWidth + 0.5,
+      inside: box.left >= 0 && box.right <= window.innerWidth + 0.5 && box.bottom <= window.innerHeight + 0.5,
       uncovered: element === top || element.contains(top),
     };
   });
-  expect(result.width).toBeGreaterThanOrEqual(48);
+  expect(result).toMatchObject({ inside: true, uncovered: true });
   expect(result.height).toBeGreaterThanOrEqual(48);
-  expect(result.inside).toBe(true);
-  expect(result.uncovered).toBe(true);
+}
+
+/** Halkanın ekrandaki yeri; balon veya düğmelerin altında kalmamalıdır. */
+async function ringPoint(page: Page, ring: InteractionRing) {
+  return page.evaluate(({ x, y }) => {
+    const canvas = document.querySelector<HTMLCanvasElement>('canvas')!;
+    const box = canvas.getBoundingClientRect();
+    const { zoom, offsetX, offsetY } = (window as unknown as EngineWindow).__WALKABLE_ENGINE__.getRenderTransform();
+    const px = box.x + ((x * zoom + offsetX) * box.width) / canvas.width;
+    const py = box.y + ((y * zoom + offsetY) * box.height) / canvas.height;
+    return { x: px, y: py, uncovered: document.elementFromPoint(px, py) === canvas };
+  }, ring);
 }
 
 async function playThrough(page: Page) {
   const bubble = page.locator('.agri-bubble [role="status"]');
-  const button = (name: string | RegExp) => page.getByRole('button', { name, exact: typeof name === 'string' });
+  const button = (name: string) => page.getByRole('button', { name, exact: true });
+  const values = page.locator('.agri-value');
 
   await enterGarden(page);
   await expect(bubble).toContainText('Ziraat Mühendisi: Merhaba');
   await pressWithKeyboard(page, button('Devam'));
-  await expect(bubble).toContainText('Hasan Amca: Hoş geldin!');
+  await expect(bubble).toContainText('toprak nem ölçer');
   await pressWithKeyboard(page, button('Devam'));
-  await expect(bubble).toContainText('Bir parsel seç');
+  await expect(bubble).toContainText('Bir parselin yanına git');
 
-  for (const name of ['Parsel 1: ölç', 'Parsel 2: ölç', 'Parsel 3: ölç']) await expectTouchable(button(name));
-  await pressWithKeyboard(page, button('Parsel 3: ölç'));
+  for (const ring of [exit, ...Object.values(parcels).map((parcel) => parcel.measure)]) {
+    expect(await ringPoint(page, ring)).toMatchObject({ uncovered: true });
+  }
+
+  await walkTo(page, parcels[3].measure);
+  await expectTouchable(button('Ölç [E]'));
+  await page.keyboard.press('e');
   await expect(page.locator('.agri-sr')).toHaveText('Parsel 3: nem yüzde 80, Çok ıslak');
-  await pressWithKeyboard(page, button('Parsel 1: ölç'), 'Space');
-  await expect(page.locator('.agri-sr')).toHaveText('Parsel 1: nem yüzde 15, Kuru');
-  await pressWithKeyboard(page, button('Devam'));
+  expect((await position(page)).direction).toBe('up');
+  await walkTo(page, parcels[1].measure);
+  await page.keyboard.press('e');
   await expect(bubble).toContainText('Yapraklar da biraz sarkmış');
-  await pressWithKeyboard(page, button('Parsel 2: ölç'));
+  await walkTo(page, parcels[2].measure);
+  await pressWithKeyboard(page, button('Ölç [E]'));
+  // Üç ölçer toprakta dikili kalır.
+  await expect(values).toHaveCount(3);
   await pressWithKeyboard(page, button('Devam'));
   await expect(page.getByRole('heading', { name: 'Birlikte tekrar' })).toBeVisible();
 
   const question = page.getByRole('group', { name: 'Parsel seçenekleri' });
   await expect(question).toBeVisible({ timeout: 30000 });
-  await pressWithKeyboard(page, question.getByRole('button', { name: 'Parsel 3' }));
-  await expect(bubble).toContainText("Parsel 3'ün nemi daha fazlaydı");
+  await pressWithKeyboard(page, question.getByRole('button', { name: 'Parsel 2' }));
+  await expect(bubble).toContainText("Parsel 2'nin nemi daha uygundu");
   await pressWithKeyboard(page, button('Devam'));
   await expect(bubble).toContainText('suya ihtiyacı var?');
   await expectTouchable(question.getByRole('button', { name: 'Parsel 1' }));
   await pressWithKeyboard(page, question.getByRole('button', { name: 'Parsel 1' }));
   await pressWithKeyboard(page, button('Devam'));
+  await expect(bubble).toContainText('Vananın yanına git');
 
-  await expectTouchable(button('Parsel 1 vanasını aç'));
-  await expectTouchable(button('Vanayı aç'));
-  await pressWithKeyboard(page, button('Parsel 1 vanasını aç'));
+  expect(await ringPoint(page, parcels[1].valve)).toMatchObject({ uncovered: true });
+  await walkTo(page, parcels[1].valve);
+  await expectTouchable(button('Vanayı aç [E]'));
+  await page.keyboard.press('e');
   await expect(page.getByText('Su akıyor')).toBeVisible();
-  // Azaltılmış harekette ilerleyen damlalar yerine düz mavi boru görünür.
-  const reduced = await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
-  await expect(page.locator('.agri-drops')).toBeVisible({ visible: !reduced });
-
-  await expect(button('Vanayı kapat')).toBeVisible({ timeout: 30000 });
-  await expect(page.locator('.agri-sr')).toHaveText('Parsel 1: nem yüzde 45, Uygun');
-  await pressWithKeyboard(page, button('Vanayı kapat'));
+  await expect(button('Vanayı kapat [E]')).toBeVisible({ timeout: 30000 });
+  await expect(page.locator('.agri-value[data-anchor="1"]')).toContainText('%45 Uygun');
+  await page.keyboard.press('e');
   await expect(page.getByText('Su akıyor')).toHaveCount(0);
-  await pressWithKeyboard(page, button('Devam'));
-  await expect(bubble).toContainText('Hasan Amca: Sağ ol evladım');
+  await expect(bubble).toContainText('Bugün toprağı ölçtük');
   await pressWithKeyboard(page, button('Devam'));
   await expect(page.getByRole('heading', { name: 'Gerçek hayatta ziraat mühendisleri' })).toBeVisible();
   await expect(page.locator('.agri-jobs li')).toHaveCount(4);
@@ -102,35 +154,45 @@ async function playThrough(page: Page) {
 }
 
 test.describe('Ziraat Mühendisi · Toprak Nemi ve Sulama Kararı', () => {
-  test.setTimeout(120000);
+  test.setTimeout(150000);
 
-  test('yalnız klavyeyle baştan sona oynanır ve "Kampüse dön" ile çıkılır', async ({ page }) => {
+  test('klavyeyle yürüyüp baştan sona oynanır ve "Kampüse dön" ile çıkılır', async ({ page }) => {
     await playThrough(page);
-    await pressWithKeyboard(page, page.getByRole('button', { name: 'Kampüse dön' }));
+    await pressWithKeyboard(page, page.getByRole('button', { name: 'Kampüse dön', exact: true }));
     await expect(page.locator('[data-scene="discovery_classroom"]')).toBeVisible({ timeout: 12000 });
   });
 
-  test('fareyle ölçülür ve üst çubuktan gözlük çıkarılır', async ({ page }) => {
+  test('halkaya tıklayınca yürünür; kapı yanındaki çıkış sınıfa döndürür', async ({ page }) => {
     await enterGarden(page);
     const next = page.getByRole('button', { name: 'Devam', exact: true });
     await next.click();
     await next.click();
-    await page.getByRole('button', { name: 'Parsel 2: ölç' }).click();
-    await expect(page.locator('.agri-sr')).toHaveText('Parsel 2: nem yüzde 45, Uygun');
-    await page.getByRole('button', { name: 'Gözlüğü çıkar ve sınıfa dön' }).click();
+    for (const [ring, label] of [[parcels[2].measure, 'Ölç [E]'], [exit, 'Kampüse dön [E]']] as const) {
+      const point = await ringPoint(page, ring);
+      await page.mouse.click(point.x, point.y);
+      await page.getByRole('button', { name: label, exact: true }).click({ timeout: 20000 });
+    }
     await expect(page.locator('[data-scene="discovery_classroom"]')).toBeVisible({ timeout: 12000 });
+  });
+
+  test.describe('yatay telefon', () => {
+    test.use({ viewport: { width: 667, height: 375 } });
+
+    test('kapanış düğmeleri kaydırmadan görünür', async ({ page }) => {
+      await playThrough(page);
+      await expect(page.locator('.agri-panel')).toHaveJSProperty('scrollTop', 0);
+    });
   });
 
   test.describe('390 px telefon', () => {
     test.use({ viewport: { width: 390, height: 844 } });
 
-    test('azaltılmış harekette kartlar kesilmeden klavyeyle oynanır', async ({ page }) => {
+    test('azaltılmış harekette klavyeyle oynanır ve sahne sıfırlanır', async ({ page }) => {
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await playThrough(page);
-      const overflow = await page.locator('.agri').evaluate((element) => element.scrollWidth - element.clientWidth);
-      expect(overflow).toBeLessThanOrEqual(0);
-      await pressWithKeyboard(page, page.getByRole('button', { name: 'Tekrar ölç' }));
+      await pressWithKeyboard(page, page.getByRole('button', { name: 'Tekrar ölç', exact: true }));
       await expect(page.locator('.agri-bubble [role="status"]')).toContainText('Merhaba, ben ziraat mühendisiyim.');
+      await expect(page.locator('.agri-value')).toHaveCount(0);
     });
   });
 });
