@@ -84,6 +84,7 @@ import {
 import { preloadArchitectAssets } from './engine/architectPavilionRenderer';
 import { FIREFIGHTER_STATION } from '@/src/data/firefighterStationContent';
 import { TRAFFIC_OFFICER } from '@/src/data/trafficOfficerContent';
+import { SCIENCE_EXPERIMENT } from '@/src/data/scienceExperimentContent';
 import {
   GOBEKLI_COORDS,
   GOBEKLI_EXCAVATION_CONFIG,
@@ -185,6 +186,12 @@ const PilotCockpit = lazy(() => import('./components/PilotCockpit').then((module
 const loadTrafficOfficer = () => import('./components/TrafficOfficerExperience');
 const TrafficOfficerExperience = lazy(() => loadTrafficOfficer().then((module) => ({ default: module.TrafficOfficerExperience })));
 
+const loadScienceExperiment = () => import('./components/ScienceExperimentView');
+const ScienceExperimentView = lazy(() => loadScienceExperiment().then((module) => ({ default: module.ScienceExperimentView })));
+function preloadScienceExperiment() {
+  void loadScienceExperiment().catch(() => {});
+}
+
 function preloadTrafficOfficer() {
   void loadTrafficOfficer().then((module) => module.preloadTrafficOfficer()).catch(() => {});
 }
@@ -246,6 +253,7 @@ export interface WalkableCampusViewProps {
     | 'discovery_firefighter'
     | 'discovery_traffic_officer'
     | 'discovery_archaeologist'
+    | 'discovery_scientist'
     | 'observatory_classroom'
     | 'sultanhani_square'
     | 'sultanhani_inner'
@@ -1490,6 +1498,7 @@ function WalkableCampusScene({
       case 'discovery_architect': preloadArchitectAssets(); break;
       case 'discovery_firefighter': preloadFirefighterStation(); break;
       case 'discovery_traffic_officer': preloadTrafficOfficer(); break;
+      case 'discovery_scientist': preloadScienceExperiment(); break;
     }
   }, []);
 
@@ -1517,6 +1526,7 @@ function WalkableCampusScene({
     if (target === 'discovery_architect') preloadArchitectAssets();
     if (target === 'discovery_firefighter') preloadFirefighterStation();
     if (target === 'discovery_traffic_officer') preloadTrafficOfficer();
+    if (target === 'discovery_scientist') preloadScienceExperiment();
     if (target === 'discovery_archaeologist') {
       preloadGobeklitepeAssets(characterIdRef.current ?? campusRef.current?.activeProfile?.characterId);
     }
@@ -1551,7 +1561,9 @@ function WalkableCampusScene({
                   ? TRAFFIC_OFFICER.goToStreet
                   : target === 'discovery_archaeologist'
                     ? GOBEKLI_SCENE.transitionMessage
-                    : 'Gözlüğünü çıkarıp sınıfa dönüyorsun…',
+                    : target === 'discovery_scientist'
+                      ? SCIENCE_EXPERIMENT.transitionMessage
+                      : 'Gözlüğünü çıkarıp sınıfa dönüyorsun…',
     );
     setVrState(target === 'discovery_doctor' ? 'DOCTOR_VISIT'
       : target === 'discovery_vet' ? 'VETERINARY_VISIT'
@@ -1559,7 +1571,8 @@ function WalkableCampusScene({
           : target === 'discovery_architect' ? 'ARCHITECT_VISIT'
             : target === 'discovery_firefighter' ? 'FIREFIGHTER_VISIT'
               : target === 'discovery_traffic_officer' ? 'TRAFFIC_OFFICER_VISIT'
-                : target === 'discovery_archaeologist' ? 'ARCHAEOLOGIST_VISIT' : 'CLASS_RETURN');
+                : target === 'discovery_archaeologist' ? 'ARCHAEOLOGIST_VISIT'
+                  : target === 'discovery_scientist' ? 'SCIENTIST_VISIT' : 'CLASS_RETURN');
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (target === 'discovery_vet') vetReducedMotionRef.current = Boolean(reducedMotion);
     if (target === 'discovery_pilot') pilotReducedMotion.current = Boolean(reducedMotion);
@@ -1657,7 +1670,8 @@ function WalkableCampusScene({
       career?.sceneId === 'discovery_pilot' ||
       career?.sceneId === 'discovery_architect' ||
       career?.sceneId === 'discovery_firefighter' ||
-      career?.sceneId === 'discovery_traffic_officer'
+      career?.sceneId === 'discovery_traffic_officer' ||
+      career?.sceneId === 'discovery_scientist'
     ) {
       transitionClinicVisit(career.sceneId);
       return;
@@ -2765,7 +2779,7 @@ function WalkableCampusScene({
 
   // Motor başlatma ve sahne yükleme (Yalnızca sahne değiştiğinde çalışır, React durum güncellemelerinde motor sıfırlanmaz)
   useEffect(() => {
-    if (currentScene === 'discovery_traffic_officer') return;
+    if (currentScene === 'discovery_traffic_officer' || currentScene === 'discovery_scientist') return;
     const canvas = canvasRef.current;
     const container = containerRef.current;
     if (!canvas || !container) return;
@@ -3605,6 +3619,7 @@ function WalkableCampusScene({
     (currentScene === 'discovery_vet' && isVetVisitLocked) ||
     currentScene === 'discovery_pilot' ||
     currentScene === 'discovery_traffic_officer' ||
+    currentScene === 'discovery_scientist' ||
     currentScene === 'discovery_architect' ||
     (currentScene === 'discovery_archaeologist' && !gobekliDiscovery.isWalkAllowed);
 
@@ -3668,6 +3683,7 @@ function WalkableCampusScene({
           currentScene === 'discovery_architect' ||
           currentScene === 'discovery_firefighter' ||
           currentScene === 'discovery_traffic_officer' ||
+          currentScene === 'discovery_scientist' ||
           currentScene === 'discovery_archaeologist'
             ? handleExitClinic
             : currentScene === 'discovery_moon'
@@ -3825,6 +3841,15 @@ function WalkableCampusScene({
             speechEnabled={doctorSpeechEnabled}
             suspended={isTeleporting || Boolean(campus?.isProfileModalOpen)}
             onExit={handleExitClinic}
+          />
+        </Suspense>
+      )}
+
+      {currentScene === 'discovery_scientist' && (
+        <Suspense fallback={<p role="status" className="absolute inset-0 grid place-items-center">{SCIENCE_EXPERIMENT.loading}</p>}>
+          <ScienceExperimentView
+            speechEnabled={doctorSpeechEnabled}
+            suspended={isTeleporting || Boolean(campus?.isProfileModalOpen)}
           />
         </Suspense>
       )}

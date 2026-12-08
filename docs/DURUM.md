@@ -1,3 +1,14 @@
+# Proje Durum Raporu — 8 Aralık 2026
+
+## Bilim İnsanı: "Gölgeyi değiştiren ne?"
+
+- Hayalden Gerçeğe sınıfında 10. sıradaki "Bilim İnsanı" artık açılıyor (sahne kimliği `discovery_scientist`). Akış: tahmin, 1. ölçüm, lambayı kaydırma, 2. ölçüm, karşılaştırma. Puan ve doğru/yanlış yok; deney kaydedilmez.
+- Metinler ve ölçüler `src/data/scienceExperimentContent.ts`, saf mantık `src/features/walkable/scienceShadow.ts` içinde. Düzenek SVG/CSS ile çizilir; yeni görsel dosyası yok ve sahnede canvas motoru çalışmaz.
+- Eksik varlıklar (istenirse sonradan): Selçuklu salonu arka plan çizimi, kirpi oyuncak, lamba ve ray illüstrasyonları, açılış repliğinin ses kaydı.
+- [Test ayrıntıları](TEST_RAPORU.md#bilim-insanı-gölge-deneyi)
+
+---
+
 # Proje Durum Raporu — 7 Aralık 2026 (Güneş Sistemi Kâşifi)
 
 ## Güneş Sistemi Kâşifi (gözlemevi, soldaki Güneş Sistemi girintisi)

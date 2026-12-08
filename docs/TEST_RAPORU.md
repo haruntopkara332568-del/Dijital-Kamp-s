@@ -1,5 +1,15 @@
 # Test ve Kalite Güvence Raporu — 5 Aralık 2026
 
+## Bilim İnsanı gölge deneyi
+
+8 Aralık 2026.
+
+- `scienceExperiment.test.tsx` (9 test): durak genişlikleri 3, 4, 5, 6; lamba yaklaşınca gölgenin küçülmemesi; ±0,5 kare tolerans; sonuç cümlesi; tahminin kilitlenmesi; sesli/sessiz açılış; tahmin tutmasa da tamamlanma.
+- `npm run typecheck` ve `npm run build` başarılı. `npm test`: 26 dosyada 329/329. `npx eslint .`: önceden bulunan 20 hata ve 4 uyarı; yeni dosyalarda bulgu yok.
+- Chromium (geliştirme sunucusu), kampüs girişinden: fare, dokunma emülasyonu ve yalnız klavye ile deneyin tamamlanması, gözlüğü çıkarınca sınıfa dönüş ve karakterin yürümesi; konsol hatası ve uyarısı yok. Ekranlar: 1920×1080, 1366×768, 390×780, 360×640, 780×390, 667×375, 932×430, 1280×800.
+- Telefonda sonuç düğmeleri için aşağı kaydırmak gerekiyor.
+- Fiziksel telefon, akıllı tahta, Pardus/ETAP, Safari, Firefox, gerçek ses çıkışı ve ekran okuyucu denenmedi. Playwright `e2e/` senaryoları çalıştırılmadı.
+
 ## Güneş Sistemi Kâşifi
 
 7 Aralık 2026.

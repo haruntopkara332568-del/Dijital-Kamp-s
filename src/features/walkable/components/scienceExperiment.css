@@ -1,0 +1,276 @@
+/* Bilim İnsanı gölge deneyi. Selçuklu salonu kodla çizilir; görsel dosyası ve filtre kullanılmaz. */
+.science {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: max(4.875rem, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  color: var(--seljuk-navy);
+  font-size: 1.0625rem;
+  /* Taş duvar, sıcak ışık ve altta turkuaz çini kuşağı */
+  background:
+    linear-gradient(0deg, var(--seljuk-teal) 0 10px, var(--sandstone-gold-soft) 10px 13px, transparent 13px),
+    radial-gradient(ellipse at 30% 35%, var(--sandstone-gold-soft), transparent 60%),
+    repeating-linear-gradient(0deg, transparent 0 46px, var(--stone-light) 46px 48px),
+    var(--stone-cream);
+}
+
+.science-live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.science-layout {
+  --science-stage: min(100%, max(22rem, (100dvh - 11rem) * 1.12));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.science-bubble, .science-stage { width: var(--science-stage); }
+.science-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(100%, 22rem);
+}
+.science-panel h2 { margin: 0; font-size: 1.35rem; text-align: center; }
+
+.science-bubble {
+  padding: 10px 16px;
+  border: 2px solid var(--stone-mid);
+  border-radius: 18px;
+  background: var(--campus-surface);
+  text-align: center;
+  font-weight: 700;
+}
+.science-guidance { margin-top: 4px; color: var(--seljuk-teal-shade); }
+
+/* Taş kemerli, çini kenarlı perde */
+.science-screen-frame {
+  padding: 16px 52px 6px;
+  border: 8px solid var(--stone-mid);
+  border-bottom-width: 0;
+  border-radius: 30% 30% 0 0 / 7% 7% 0 0;
+  background: var(--stone-light);
+  box-shadow: inset 0 0 0 5px var(--seljuk-teal), inset 0 0 0 8px var(--sandstone-gold-soft);
+}
+.science-screen {
+  position: relative;
+  border: 3px solid var(--wood-warm);
+  background: var(--campus-surface);
+}
+.science-screen svg { display: block; width: 100%; height: auto; overflow: hidden; }
+.science-grid { stroke: var(--campus-border); stroke-width: 0.025; }
+.science-baseline { stroke: var(--wood-warm); stroke-width: 0.07; }
+.science-shadow { transform-origin: 0 0; }
+.science-shadow-soft { fill: none; stroke: var(--iso-shadow); stroke-width: 7; stroke-opacity: 0.14; stroke-linejoin: round; }
+.science-shadow-core { fill: var(--iso-shadow); fill-opacity: 0.68; }
+
+/* Ölçüm çizgileri: renkle birlikte çizgi biçimi de farklıdır (kesik / düz). */
+.science-dimension {
+  position: absolute;
+  top: 85%;
+  height: 0;
+  border-top: 3px dashed var(--terracotta-deep);
+  pointer-events: none;
+}
+.science-dimension[data-index='1'] { top: 93%; border-top-style: solid; border-color: var(--seljuk-teal-shade); }
+.science-dimension span {
+  position: absolute;
+  top: 0;
+  right: 100%;
+  transform: translateY(-50%);
+  padding: 0 4px;
+  background: var(--campus-surface);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.science-dimension[data-index='1'] span { right: auto; left: 100%; }
+
+/* İşaretin dokunma alanı çizginin dış yanındadır; iki işaret yan yana gelse de çakışmaz. */
+.science-marker {
+  position: absolute;
+  top: -8px;
+  bottom: -2px;
+  width: 52px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.science-marker::before { content: ''; position: absolute; top: 0; bottom: 0; width: 4px; background: var(--terracotta-deep); }
+.science-marker[data-side='0'] { transform: translateX(-100%); }
+.science-marker[data-side='0']::before { right: -2px; }
+.science-marker[data-side='1']::before { left: -2px; }
+.science-marker-knob {
+  position: absolute;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  min-height: 48px;
+  border-radius: 10px;
+  background: var(--terracotta-deep);
+  color: var(--campus-surface);
+  font-size: 0.8125rem;
+  font-weight: 800;
+}
+.science-marker[data-side='0'] .science-marker-knob { right: 0; }
+.science-marker[data-side='1'] .science-marker-knob { left: 0; }
+
+/* Ahşap masa ve ray (yandan) */
+.science-bench { position: relative; padding-bottom: 30px; background: var(--stone-light); border: 8px solid var(--stone-mid); border-top: 4px solid var(--wood-deep); border-radius: 0 0 16px 16px; }
+.science-bench svg { display: block; width: 100%; height: auto; }
+.science-wood { fill: var(--wood-warm); }
+.science-wood-deep { fill: var(--wood-deep); }
+.science-rail { stroke: var(--stone-light); stroke-width: 0.07; }
+.science-stop { fill: var(--sandstone-gold-soft); }
+.science-brass { fill: var(--sandstone-gold); }
+.science-bulb { fill: var(--sandstone-gold-soft); stroke: var(--sandstone-gold); stroke-width: 0.1; }
+.science-glow { fill: var(--sandstone-gold); fill-opacity: 0.18; }
+.science-light { fill: var(--sandstone-gold); fill-opacity: 0.16; }
+.science-side-screen { fill: var(--campus-surface); stroke: var(--wood-warm); stroke-width: 0.06; }
+.science-toy-body { fill: var(--wood-warm); stroke: var(--wood-deep); stroke-width: 4; stroke-linejoin: round; }
+.science-toy-face, .science-toy-ear { fill: var(--skin-warm); }
+.science-toy-ear { stroke: var(--wood-deep); stroke-width: 4; }
+.science-toy-dark { fill: var(--seljuk-navy-deep); }
+
+.science-lamp {
+  position: absolute;
+  top: 0;
+  bottom: 30px;
+  width: 56px;
+  min-height: 48px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--campus-surface);
+  font-size: 0.75rem;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.science-lamp[aria-disabled='true'] { cursor: default; }
+.science-lamp[aria-disabled='true'] span { visibility: hidden; }
+.science-lamp[data-highlight='true'] { border-color: var(--seljuk-teal); border-style: dashed; }
+.science-tag {
+  position: absolute;
+  bottom: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  transform: translateX(-50%);
+  padding: 1px 6px;
+  border-radius: 8px;
+  background: var(--campus-surface);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.science-tag svg { width: 12px; height: 12px; }
+.science-tag-screen { right: 2px; transform: none; }
+
+.science-predictions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px 6px; }
+.science-predictions > span { width: 100%; text-align: center; font-weight: 700; }
+.science-balloon,
+.science-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 52px;
+  min-width: 48px;
+  padding: 8px 16px;
+  border: 2px solid var(--stone-dark);
+  background: var(--sandstone-gold-soft);
+  color: var(--seljuk-navy);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+/* Konuşma balonu biçimli tahmin düğmeleri */
+.science-balloon { border-radius: 999px 999px 999px 8px; }
+.science-balloon svg, .science-button svg { width: 18px; height: 18px; flex-shrink: 0; }
+.science-balloon[aria-pressed='true'], .science-button[aria-pressed='true'] { border-width: 4px; border-color: var(--seljuk-navy); }
+.science-balloon:disabled, .science-button:disabled { cursor: default; }
+.science-balloon:disabled[aria-pressed='false'] { opacity: 0.5; border-style: dashed; }
+.science-button { border-radius: 14px; }
+.science-primary { background: var(--seljuk-teal); border-color: var(--seljuk-teal-shade); color: var(--campus-surface); }
+.science-quiet { background: var(--campus-surface); }
+.science-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.science-cards p { padding: 10px 6px; border: 2px solid var(--stone-mid); border-radius: 12px; background: var(--campus-surface); text-align: center; font-weight: 800; }
+.science-note { padding: 8px 12px; border-radius: 12px; background: var(--seljuk-teal-soft); font-size: 0.9375rem; font-weight: 600; text-align: center; }
+.science-result { display: flex; flex-direction: column; gap: 8px; }
+.science-result p { padding: 10px 12px; border-radius: 12px; background: var(--campus-surface); font-weight: 800; text-align: center; }
+.science button:focus-visible { outline: 3px solid var(--seljuk-navy); outline-offset: 2px; }
+
+/* Dar ekran (telefon) */
+@media (max-width: 640px) {
+  .science { padding-top: max(7.75rem, env(safe-area-inset-top)); font-size: 1rem; }
+  .science-screen-frame { padding-inline: 34px; }
+  .science-balloon { padding-inline: 12px; }
+  .science-dimension span { font-size: 0.75rem; padding-inline: 2px; }
+}
+
+/* Dar sahnede iki kilit etiketi üst üste binmesin. */
+@media (max-width: 640px), (max-height: 500px) {
+  .science-tag { padding-inline: 4px; font-size: 0.75rem; }
+  .science-tag:not(.science-tag-screen) { transform: translateX(-88%); }
+}
+
+/* Geniş ekranda (bilgisayar, akıllı tahta) denetimler sağda durur. */
+@media (min-width: 900px) and (orientation: landscape) {
+  .science-layout {
+    --science-stage: min(100vw - 24rem - 20px, max(34rem, (100dvh - 12rem) * 1.18));
+    display: grid;
+    grid-template-columns: var(--science-stage) 22rem;
+    grid-template-rows: auto 1fr;
+    grid-template-areas: 'bubble panel' 'stage panel';
+    justify-content: center;
+    align-items: start;
+    column-gap: 12px;
+  }
+  .science-bubble { grid-area: bubble; }
+  .science-stage { grid-area: stage; }
+  .science-panel { grid-area: panel; }
+}
+
+/* Kısa yatay ekran (telefon): düzenek ile gölge birlikte sığar; balon sağ sütuna geçer. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .science-layout {
+    --science-stage: clamp(16rem, (100dvh - 8rem) * 1.2, 24rem);
+    display: grid;
+    grid-template-columns: var(--science-stage) minmax(0, 22rem);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: 'stage bubble' 'stage panel';
+    justify-content: center;
+    align-items: start;
+    column-gap: 12px;
+  }
+  .science-stage { grid-area: stage; }
+  .science-bubble { grid-area: bubble; width: 100%; padding: 6px 10px; font-size: 0.9375rem; }
+  .science-panel { grid-area: panel; width: 100%; }
+  .science-panel h2 { display: none; }
+  .science-screen-frame { padding: 10px 26px 4px; }
+  .science-bench { padding-bottom: 22px; }
+  .science-bench .science-lamp { bottom: 22px; }
+  .science-bench .science-tag { bottom: 2px; }
+}
+
+/* Çok dar yatay ekranda üst çubuğun düğmeleri ikinci satıra iner; sağ sütun onların altından başlar. */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 720px) {
+  .science-layout .science-bubble { margin-top: 44px; }
+}
+
+/* Animasyon yalnız bir şey yer değiştirirken kısa bir geçiştir; sürekli çalışan döngü yoktur. */
+@media (prefers-reduced-motion: no-preference) {
+  .science-shadow, .science-lamp-art { transition: transform 160ms ease-out; }
+  /* Sürüklerken gecikme olmasın: gölge ve lamba parmağı anında izler. */
+  .science[data-dragging='true'] :is(.science-shadow, .science-lamp-art) { transition: none; }
+}
