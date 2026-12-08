@@ -12,7 +12,7 @@ import { getMosqueActivity, getMosquePanelActivity, MOSQUE_ROOMS, MOSQUE_STOP_PO
 import { OBSERVATORY_CLASSROOM, OBSERVATORY_CLASSROOM_OBSTACLES } from '@/src/data/observatoryClassroomConfig';
 import { PRESS_CLUB, PRESS_CLUB_FLOOR, PRESS_CLUB_FLOOR_OBSTACLES, PRESS_CLUB_OBSTACLES, PRESS_CLUB_SCREENS, PRESS_CLUB_TREADS } from '@/src/data/pressClub';
 import { PRODUCTION_HALL, PRODUCTION_HALL_FLOOR, PRODUCTION_HALL_OBSTACLES } from '@/src/data/productionCenter';
-import { DISCOVERY_CLASSROOM_OBSTACLES, DISCOVERY_NICHE_LAYOUT } from '@/src/features/walkable/engine/discoveryClassroomSceneRenderer';
+import { DISCOVERY_CLASSROOM_OBSTACLES } from '@/src/features/walkable/engine/discoveryClassroomSceneRenderer';
 import { DISCOVERY_MOON_OBSTACLES } from '@/src/features/walkable/engine/discoveryMoonSceneRenderer';
 import { DOCTOR_ROOM_OBSTACLES } from '@/src/features/walkable/engine/doctorRoomSceneRenderer';
 import { FIREFIGHTER_STATION_OBSTACLES } from '@/src/features/walkable/engine/firefighterStationSceneRenderer';
@@ -80,7 +80,6 @@ const SCENES: (readonly [string, RingScene])[] = [
   ['discovery_classroom', room960({
     exit: DISCOVERY_CLASSROOM_EXIT,
     glasses: standRing(DISCOVERY_VR_CONFIG.pedestalInteraction),
-    ...Object.fromEntries(DISCOVERY_NICHE_LAYOUT.map(({ approach }, slot) => [`niche-${slot}`, standRing(approach)])),
   }, DISCOVERY_CLASSROOM_OBSTACLES)],
   ['discovery_moon', room960(MOON_POINTS, DISCOVERY_MOON_OBSTACLES)],
   ['discovery_vet', room960({ exit: CLINIC_EXITS.vet }, VETERINARY_CLINIC_OBSTACLES)],

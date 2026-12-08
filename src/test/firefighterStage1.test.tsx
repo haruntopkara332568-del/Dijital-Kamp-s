@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, act, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { CampusProviders } from '@/src/app/CampusProviders';
-import { DISCOVERY_NICHE_LAYOUT } from '@/src/features/walkable/engine/discoveryClassroomSceneRenderer';
 import { prepareCourtyardInterior } from '@/src/features/walkable/engine/courtyardInteriorLoader';
 import { withReadyWalkableImages } from './walkableFixtures';
 import { WalkableCampusView } from '@/src/features/walkable/WalkableCampusView';
@@ -114,11 +113,11 @@ describe('Hayalden Gerçeğe — 6. Meslek: İtfaiyeci (Aşama 1)', () => {
     const root = container.firstElementChild as HTMLElement;
     expect(root.dataset.scene).toBe('discovery_classroom');
 
-    // 1. 6. kart "İtfaiyeci"yi seç ve VR gözlüğü masasının önüne gel
+    // 1. "İtfaiyeci" portresine tıkla ve VR gözlüğü masasının önüne gel
     const engine = (window as unknown as { __WALKABLE_ENGINE__?: WalkableCanvasEngine }).__WALKABLE_ENGINE__!;
+    const portrait = await vi.waitFor(() => screen.getByRole('button', { name: /İtfaiyeci/ }), { timeout: 5000 });
+    fireEvent.click(portrait);
     await act(async () => {
-      engine.setPosition(DISCOVERY_NICHE_LAYOUT[5].approach);
-      engine.triggerActiveInteraction();
       engine.setPosition(DISCOVERY_VR_CONFIG.pedestalInteraction);
       (engine as unknown as { update: (delta: number) => void }).update(0.05);
     });

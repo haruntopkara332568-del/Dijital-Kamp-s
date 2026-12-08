@@ -5,7 +5,7 @@
  * İleride yapılacak ince ayarlar için "ELLE AYARLANACAK" yorumları ile işaretlenmiştir.
  */
 
-export const DISCOVERY_PEDESTAL_APPROACH = { x: 480, y: 516 } as const;
+export const DISCOVERY_PEDESTAL_APPROACH = { x: 480, y: 494 } as const;
 
 /**
  * Durum Makinesi Durumları (Tüm akış için tek tip)

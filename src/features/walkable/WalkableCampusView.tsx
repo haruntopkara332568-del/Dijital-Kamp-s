@@ -2339,17 +2339,6 @@ function WalkableCampusScene({
             action: handlePutOnGlasses,
           });
         }
-        interiorRenderers.discovery!.DISCOVERY_NICHE_LAYOUT.forEach(({ approach }, slot) => {
-          const career = CAREER_LIST[slot];
-          if (!career) return;
-          interactiveZones.push({
-            id: 'discovery-career-' + career.id,
-            name: career.title,
-            prompt: 'Mesleği Seç',
-            ...ringZone(standRing(approach, approach.y < 500 ? (approach.x < 480 ? 'left' : 'right') : 'up')),
-            action: () => handleSelectCareerSlot(slot),
-          });
-        });
 
         return {
           width: interiorRenderers.discovery!.DISCOVERY_CLASSROOM.width,
@@ -2841,7 +2830,6 @@ function WalkableCampusScene({
       handleExitInnerCourtyard,
       handleExitSultanhani,
       handlePutOnGlasses,
-      handleSelectCareerSlot,
       handleTakeRockSample,
       handleCompleteMoonMission,
       handleLanderEarlyHint,
