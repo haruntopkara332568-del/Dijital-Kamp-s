@@ -328,7 +328,7 @@
 /* Deniz biyoloğu: kabinde öğrencinin yanında ayakta durur ve konuşmasını yapar */
 .mb-cabin-mentor {
   position: absolute;
-  transform: translate(-50%, -100%) scaleX(-1);
+  transform: translate(-50%, -100%);
   height: 58%;
   width: auto;
   display: block;
