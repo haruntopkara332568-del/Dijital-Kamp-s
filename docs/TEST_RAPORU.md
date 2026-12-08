@@ -1,3 +1,13 @@
+# Test ve Kalite Güvence Raporu — 9 Aralık 2026 (Avlu camisi ve VR sınıfı)
+
+## Avlu camisi ve VR sınıfı
+
+- `npm run typecheck` ve `npm run build` başarılı. `npm test`: 30 dosyada 367/367. `npx eslint .`: 20 hata, 4 uyarı (önceki sayıyla aynı).
+- Chromium: `agricultural_engineer.spec.ts` 4/4; `mosque.spec.ts` 4 geçti, 6 düştü. Aynı `mosque.spec.ts` bu değişiklikler olmadan (9348673) 10/10 düştü.
+- Diğer `e2e/` senaryoları ve gerçek cihaz denemesi yapılmadı.
+
+---
+
 # Test ve Kalite Güvence Raporu — 8 Aralık 2026 (Ziraat Mühendisi)
 
 ## Ziraat Mühendisi toprak nemi

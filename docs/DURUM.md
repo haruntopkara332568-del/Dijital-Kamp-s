@@ -1,3 +1,11 @@
+# Proje Durum Raporu — 9 Aralık 2026 (Avlu camisi ve VR sınıfı)
+
+- Avluda Kızıl Minareli Cami 60 birim yukarı alındı; kapı, halka, yol, bank ve çimen buna göre kaydı. Görseldeki kitabe adı kampüsteki adla eşitlendi.
+- Hayalden Gerçeğe sınıfında meslek portrelerinin önündeki halkalar kaldırıldı; meslek portreye tıklanarak seçilir. Gözlük masasının yaklaşma noktası güncellendi.
+- [Test ayrıntıları](TEST_RAPORU.md#avlu-camisi-ve-vr-sınıfı)
+
+---
+
 # Proje Durum Raporu — 8 Aralık 2026 (Ziraat Mühendisi)
 
 ## Ziraat Mühendisi: "Toprak Nemi ve Sulama Kararı" (yürünebilir sahne)
