@@ -1,3 +1,17 @@
+# Proje Durum Raporu — 8 Aralık 2026 (Deniz Biyoloğu)
+
+## Deniz Biyoloğu — Kayalık Kıyının Canlı Haritası (Hayalden Gerçeğe, 12. meslek)
+
+- `CAREER_LIST` 12. sırasındaki (`id: 'marine-biologist'`, indeks `11`, `portrait: 11`) meslek satırına `sceneId: 'discovery_marine_biology'` ve `buttonText: 'Araştırma Teknesine Geç'` eklendi; diğer mesleklere ve ilk açılış yüklemesine dokunulmadı.
+- İçerik ve veri (`src/data/marineBiologistContent.ts`), saf kamera/eşleştirme/harita mantığı (`src/features/walkable/engine/marineBiologistLogic.ts`), sıfır ses dosyalı Web Audio motoru (`src/features/walkable/engine/marineAudio.ts`), durum kancası (`src/features/walkable/useMarineBiologistVisit.ts`) ve arayüz (`src/features/walkable/components/MarineBiologistExperience.tsx`, `marineBiologistExperience.css`) ayrı modüller hâlinde kuruldu.
+- 3 gözlem alanı (`Kayalık yüzey`, `Kumluk zemin`, `Deniz çayırı`) ve 9 kıyı canlısı (tümü `kaynakDogrulandi: false`, öğretmen doğrulama listesi `docs/referanslar/deniz-biyologu/DENIZ_ICERIK.md` içinde) eklendi. Puan, rozet, damga, ilerleme çubuğu, "yanlış" dili ve yazı yazma alanı yok; fotoğraf kareleri (360×270) yalnız React belleğinde tutulur (`localStorage` kullanılmaz).
+- Öğrenci karakteri (`characterId`) mevcut `STUDENT_CHARACTERS` 4×4 atlasından (satır 3, sütun 0 — sola dönük duruş, `140×180`, `1.2×` ölçek, `imageSmoothingEnabled: true`) kabin sağ alt köşesine yerleştirildi; harita başlığı öğrencinin karakter adıyla (`<Ad>'ın Kıyı Gözlem Haritası`) üretilir.
+- Görsel varlıklar `public/assets/walkable/deniz/` altında WebP olarak hazırlandı ve `assetLoader.ts` içinde tembel yüklenen gruba (`preloadMarineBiologistAssets`) bağlandı (`kabin.webp` 157,5 KB, `harita.webp` 106,4 KB, `kayalik.webp` 89,4 KB, `kumluk.webp` 103,9 KB, `cayir.webp` 74,0 KB ve `canlilar/` altında 9 saydam canlı görseli toplam 131,1 KB). Görseller eksik olduğunda düz renk/gradyan yer tutucu devreye girer. Not: üç su altı panoraması (`1536×640`), yüklenen iki birleşik su altı suluboya görselinden türetildi; ayrı `2400×1000` WebP dosyaları aynı adlarla eklendiğinde kod değişikliği gerekmeden yerini alır.
+- Seslendirme `src/services/speech.ts` üzerinden Türkçe (`tr-TR`) çalışır; çıkışta konuşma ve Web Audio durdurulur.
+- [Test ayrıntıları](TEST_RAPORU.md#deniz-biyoloğu--kayalık-kıyının-canlı-haritası)
+
+---
+
 # Proje Durum Raporu — 8 Aralık 2026 (Yazılım Mühendisi)
 
 ## Yazılım Mühendisi — Kampüs robotunu programla (Hayalden Gerçeğe, 9. meslek)

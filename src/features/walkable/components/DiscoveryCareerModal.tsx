@@ -99,7 +99,11 @@ export function DiscoveryCareerModal({ isOpen, career, onStartCareer, onClose }:
 }) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const startRef = useRef<HTMLButtonElement>(null);
-  const canLaunch = isOpen && (career?.sceneId === 'discovery_moon' || career?.sceneId === 'discovery_archaeologist');
+  const canLaunch = isOpen && (
+    career?.sceneId === 'discovery_moon' ||
+    career?.sceneId === 'discovery_archaeologist' ||
+    career?.sceneId === 'discovery_marine_biology'
+  );
 
   useEffect(() => {
     if (!canLaunch) return;

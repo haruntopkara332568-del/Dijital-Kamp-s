@@ -115,6 +115,24 @@ export const SOFTWARE_ENGINEER_BENCH_ASSET_URL = '/assets/walkable/yazilim/bank.
 export const SOFTWARE_ENGINEER_ROBOT_BACK_ASSET_URL = '/assets/walkable/yazilim/robot-arka.webp';
 export const SOFTWARE_ENGINEER_ROBOT_SIDE_ASSET_URL = '/assets/walkable/yazilim/robot-yan.webp';
 export const SOFTWARE_ENGINEER_ROBOT_FRONT_ASSET_URL = '/assets/walkable/yazilim/robot-on.webp';
+export const MARINE_CABIN_ASSET_URL = '/assets/walkable/deniz/kabin.webp';
+export const MARINE_MAP_ASSET_URL = '/assets/walkable/deniz/harita.webp';
+export const MARINE_PANORAMA_ASSET_URLS = [
+  '/assets/walkable/deniz/kayalik.webp',
+  '/assets/walkable/deniz/kumluk.webp',
+  '/assets/walkable/deniz/cayir.webp',
+] as const;
+export const MARINE_CREATURE_ASSET_URLS = [
+  '/assets/walkable/deniz/canlilar/denizyildizi.webp',
+  '/assets/walkable/deniz/canlilar/deniz-kestanesi.webp',
+  '/assets/walkable/deniz/canlilar/midye.webp',
+  '/assets/walkable/deniz/canlilar/yengec.webp',
+  '/assets/walkable/deniz/canlilar/dil-baligi.webp',
+  '/assets/walkable/deniz/canlilar/deniz-salyangozu.webp',
+  '/assets/walkable/deniz/canlilar/igne-baligi.webp',
+  '/assets/walkable/deniz/canlilar/denizati.webp',
+  '/assets/walkable/deniz/canlilar/yavru-balik.webp',
+] as const;
 
 /** Bilim İnsanı gölge deneyi görselleri */
 export const SCIENCE_ASSET_URLS = {
@@ -321,6 +339,12 @@ const softwareEngineerAssets = [
   SOFTWARE_ENGINEER_ROBOT_SIDE_ASSET_URL,
   SOFTWARE_ENGINEER_ROBOT_FRONT_ASSET_URL,
 ] as const;
+const marineBiologistAssets = [
+  MARINE_CABIN_ASSET_URL,
+  MARINE_MAP_ASSET_URL,
+  ...MARINE_PANORAMA_ASSET_URLS,
+  ...MARINE_CREATURE_ASSET_URLS,
+] as const;
 
 function courtyardAssetsForCharacter(characterId?: StudentCharacterId) {
   const character = characterId ? getStudentCharacter(characterId) : STUDENT_CHARACTERS[0];
@@ -367,6 +391,8 @@ export const preloadMoonAssets = () => preloadWalkableImages(moonAssets);
 export const isMoonAssetsReady = () => moonAssets.every(isWalkableImageReady);
 export const preloadSoftwareEngineerAssets = () => preloadWalkableImages(softwareEngineerAssets);
 export const isSoftwareEngineerAssetsReady = () => softwareEngineerAssets.every(isWalkableImageReady);
+export const preloadMarineBiologistAssets = () => preloadWalkableImages(marineBiologistAssets);
+export const isMarineBiologistAssetsReady = () => marineBiologistAssets.every(isWalkableImageReady);
 export function hasWalkableImageLoaded(url: string): boolean {
   const image = assetCache.get(url);
   return !failedAssets.has(url) && Boolean(image?.complete && image.naturalWidth > 0);

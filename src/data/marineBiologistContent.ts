@@ -1,0 +1,314 @@
+export type MarineAreaId = 'kayalik' | 'kumluk' | 'cayir';
+
+export type MarineCreatureId =
+  | 'denizyildizi'
+  | 'deniz-kestanesi'
+  | 'midye'
+  | 'yengec'
+  | 'dil-baligi'
+  | 'deniz-salyangozu'
+  | 'igne-baligi'
+  | 'denizati'
+  | 'yavru-balik';
+
+export interface NormalizedBox {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface NormalizedPoint {
+  x: number;
+  y: number;
+}
+
+export interface MarineAreaDefinition {
+  id: MarineAreaId;
+  label: string;
+  shortLabel: string;
+  panoramaUrl: string;
+  placeholderGradient: string;
+  thumbnailCrop: { x: number; y: number };
+  mapRegion: NormalizedBox;
+  mapMarkerSlots: readonly [NormalizedPoint, NormalizedPoint, NormalizedPoint];
+}
+
+export interface MarineCreatureDefinition {
+  id: MarineCreatureId;
+  areaId: MarineAreaId;
+  name: string;
+  displayName: string;
+  info: string;
+  trait: string;
+  spriteUrl: string;
+  box: NormalizedBox;
+  kaynakDogrulandi: false;
+}
+
+/**
+ * Tekne kabini arka planı (kabin.webp) içindeki kamera ekranı oransal dikdörtgeni.
+ */
+export const CABIN_CAMERA_SCREEN_RECT: NormalizedBox = {
+  x: 0.14,
+  y: 0.14,
+  w: 0.72,
+  h: 0.66,
+};
+
+/**
+ * Kamera görüntü alanı ve fotoğraf koşulları.
+ */
+export const MARINE_CAMERA_CONFIG = {
+  baseViewportWidth: 0.56,
+  baseViewportHeight: 0.78,
+  minZoom: 1,
+  maxZoom: 2,
+  minPhotoZoom: 1.6,
+  minCreatureCoverage: 0.6,
+  panStep: 0.08,
+  idleHintDelayMs: 15000,
+  photoWidth: 360,
+  photoHeight: 270,
+} as const;
+
+export const MARINE_AREAS: readonly MarineAreaDefinition[] = [
+  {
+    id: 'kayalik',
+    label: 'Kayalık yüzey',
+    shortLabel: 'Kayalık',
+    panoramaUrl: '/assets/walkable/deniz/kayalik.webp',
+    placeholderGradient: 'linear-gradient(180deg, #4b8da6 0%, #2d5d73 55%, #5b6968 100%)',
+    thumbnailCrop: { x: 18, y: 58 },
+    mapRegion: { x: 0.11, y: 0.31, w: 0.3, h: 0.48 },
+    mapMarkerSlots: [
+      { x: 0.21, y: 0.44 },
+      { x: 0.29, y: 0.54 },
+      { x: 0.2, y: 0.67 },
+    ],
+  },
+  {
+    id: 'kumluk',
+    label: 'Kumluk zemin',
+    shortLabel: 'Kumluk',
+    panoramaUrl: '/assets/walkable/deniz/kumluk.webp',
+    placeholderGradient: 'linear-gradient(180deg, #62a7bd 0%, #3f7c91 52%, #d2b483 100%)',
+    thumbnailCrop: { x: 50, y: 65 },
+    mapRegion: { x: 0.42, y: 0.46, w: 0.22, h: 0.31 },
+    mapMarkerSlots: [
+      { x: 0.47, y: 0.54 },
+      { x: 0.54, y: 0.63 },
+      { x: 0.59, y: 0.72 },
+    ],
+  },
+  {
+    id: 'cayir',
+    label: 'Deniz çayırı',
+    shortLabel: 'Çayır',
+    panoramaUrl: '/assets/walkable/deniz/cayir.webp',
+    placeholderGradient: 'linear-gradient(180deg, #5ba5b8 0%, #2c6d75 50%, #3d7552 100%)',
+    thumbnailCrop: { x: 75, y: 62 },
+    mapRegion: { x: 0.65, y: 0.4, w: 0.23, h: 0.31 },
+    mapMarkerSlots: [
+      { x: 0.76, y: 0.48 },
+      { x: 0.71, y: 0.59 },
+      { x: 0.81, y: 0.61 },
+    ],
+  },
+] as const;
+
+export const MARINE_CREATURES: readonly MarineCreatureDefinition[] = [
+  // KAYALIK YÜZEY
+  {
+    id: 'denizyildizi',
+    areaId: 'kayalik',
+    name: 'denizyıldızı',
+    displayName: 'Denizyıldızı',
+    info: 'Denizyıldızının genellikle beş kolu vardır. Kayalara tutunarak yavaşça ilerler.',
+    trait: 'Bu canlının kolları yıldız gibi.',
+    spriteUrl: '/assets/walkable/deniz/canlilar/denizyildizi.webp',
+    box: { x: 0.14, y: 0.52, w: 0.1, h: 0.24 },
+    kaynakDogrulandi: false,
+  },
+  {
+    id: 'deniz-kestanesi',
+    areaId: 'kayalik',
+    name: 'deniz kestanesi',
+    displayName: 'Deniz kestanesi',
+    info: 'Deniz kestanesinin vücudu dikenlerle kaplıdır.',
+    trait: 'Bu canlının üzeri diken diken.',
+    spriteUrl: '/assets/walkable/deniz/canlilar/deniz-kestanesi.webp',
+    box: { x: 0.46, y: 0.56, w: 0.11, h: 0.22 },
+    kaynakDogrulandi: false,
+  },
+  {
+    id: 'midye',
+    areaId: 'kayalik',
+    name: 'midye',
+    displayName: 'Midye',
+    info: 'Midye iki kabuğu olan bir canlıdır ve kayalara tutunur.',
+    trait: 'Bu canlı iki kabuklu.',
+    spriteUrl: '/assets/walkable/deniz/canlilar/midye.webp',
+    box: { x: 0.76, y: 0.58, w: 0.12, h: 0.21 },
+    kaynakDogrulandi: false,
+  },
+
+  // KUMLUK ZEMİN
+  {
+    id: 'yengec',
+    areaId: 'kumluk',
+    name: 'yengeç',
+    displayName: 'Yengeç',
+    info: 'Yengeç kıskaçlarıyla ve bacaklarıyla yana doğru yürür.',
+    trait: 'Bu canlının kıskaçları var.',
+    spriteUrl: '/assets/walkable/deniz/canlilar/yengec.webp',
+    box: { x: 0.16, y: 0.62, w: 0.12, h: 0.19 },
+    kaynakDogrulandi: false,
+  },
+  {
+    id: 'dil-baligi',
+    areaId: 'kumluk',
+    name: 'dil balığı',
+    displayName: 'Dil balığı',
+    info: 'Dil balığı yassı bir balıktır; kumun üstünde kuma karışarak durur.',
+    trait: 'Bu canlı yassı ve kuma karışıyor.',
+    spriteUrl: '/assets/walkable/deniz/canlilar/dil-baligi.webp',
+    box: { x: 0.47, y: 0.64, w: 0.13, h: 0.19 },
+    kaynakDogrulandi: false,
+  },
+  {
+    id: 'deniz-salyangozu',
+    areaId: 'kumluk',
+    name: 'deniz salyangozu',
+    displayName: 'Deniz salyangozu',
+    info: 'Deniz salyangozu kabuğunu sırtında taşır ve yavaşça ilerler.',
+    trait: 'Bu canlının sırtında kabuğu var.',
+    spriteUrl: '/assets/walkable/deniz/canlilar/deniz-salyangozu.webp',
+    box: { x: 0.77, y: 0.62, w: 0.11, h: 0.18 },
+    kaynakDogrulandi: false,
+  },
+
+  // DENİZ ÇAYIRI
+  {
+    id: 'igne-baligi',
+    areaId: 'cayir',
+    name: 'iğne balığı',
+    displayName: 'İğne balığı',
+    info: 'İğne balığı uzun ve ince vücuduyla çayır yapraklarının arasında saklanır.',
+    trait: 'Bu canlı uzun ve ince.',
+    spriteUrl: '/assets/walkable/deniz/canlilar/igne-baligi.webp',
+    box: { x: 0.14, y: 0.48, w: 0.16, h: 0.12 },
+    kaynakDogrulandi: false,
+  },
+  {
+    id: 'denizati',
+    areaId: 'cayir',
+    name: 'denizatı',
+    displayName: 'Denizatı',
+    info: 'Denizatı kuyruğuyla çayır yapraklarına tutunur.',
+    trait: 'Bu canlının kıvrık bir kuyruğu var.',
+    spriteUrl: '/assets/walkable/deniz/canlilar/denizati.webp',
+    box: { x: 0.49, y: 0.44, w: 0.08, h: 0.28 },
+    kaynakDogrulandi: false,
+  },
+  {
+    id: 'yavru-balik',
+    areaId: 'cayir',
+    name: 'yavru balık sürüsü',
+    displayName: 'Yavru balık sürüsü',
+    info: 'Deniz çayırı yavru balıklara saklanacak yer olur.',
+    trait: 'Bunlar küçük balıklar, birlikte yüzüyorlar.',
+    spriteUrl: '/assets/walkable/deniz/canlilar/yavru-balik.webp',
+    box: { x: 0.74, y: 0.42, w: 0.14, h: 0.2 },
+    kaynakDogrulandi: false,
+  },
+] as const;
+
+const GENITIVE_BY_CHARACTER: Record<string, string> = {
+  Ece: "Ece'nin",
+  Deniz: "Deniz'in",
+  Elif: "Elif'in",
+  Mert: "Mert'in",
+  Zeynep: "Zeynep'in",
+  Arda: "Arda'nın",
+  Selin: "Selin'in",
+  Kerem: "Kerem'in",
+};
+
+export function formatStudentMapTitle(characterLabel?: string): string {
+  if (!characterLabel) return 'Kıyı Gözlem Haritam';
+  const genitive = GENITIVE_BY_CHARACTER[characterLabel] ?? `${characterLabel}'ın`;
+  return `${genitive} Kıyı Gözlem Haritası`;
+}
+
+export const MARINE_BIOLOGIST_TEXT = {
+  sceneTitle: 'Deniz Biyoloğu · Kayalık Kıyının Canlı Haritası',
+  activityTitle: 'Kayalık Kıyının Canlı Haritası',
+  mentorLabel: 'Deniz Biyoloğu:',
+  transitionMessage: 'Araştırma teknesine geçiyorsun…',
+  loadingLabel: 'Araştırma teknesi hazırlanıyor…',
+  openingLines: [
+    'Merhaba, ben deniz biyoloğuyum.',
+    'Su altı kamerasıyla kıyıyı incele. Gördüğün canlıları haritaya sen kaydet.',
+    'Soldan bir gözlem alanı seç, kamerayı oraya çevirelim.',
+  ] as const,
+  areaSelectedLine: (areaLabel: string) =>
+    `${areaLabel} alanına baktık. Kamerayı gezdir, bir canlıya yaklaşıp fotoğrafını çek.`,
+  noCreatureInFrame: 'Çerçevede henüz bir canlı yok. Kamerayı biraz gezdirelim.',
+  zoomNeeded: 'Biraz daha yakınlaşalım.',
+  hintLine: 'Şuralarda küçük bir hareket var gibi.',
+  identifyPrompt: 'Fotoğraftaki canlı hangisi? Kartlardan seçelim.',
+  identifyMatched: (name: string, info: string) => `Evet, bu bir ${name}! ${info}`,
+  identifyRetry: (trait: string) => `Fotoğrafa birlikte tekrar bakalım. ${trait}`,
+  repeatTogetherLabel: 'Birlikte tekrar:',
+  repeatSpeakButton: 'Adını dinle',
+  continueToMapButton: 'Haritaya yerleştir',
+  placePrompt: (areaLabel: string) =>
+    `Bu fotoğrafı haritada ${areaLabel} bölgesine yerleştirelim.`,
+  placeWrongZone: (areaLabel: string) =>
+    `Bu fotoğrafı ${areaLabel} alanında çekmiştik. Haritada onu arayalım.`,
+  placeSaved: (name: string) => `${name} kıyı gözlem haritasına kaydedildi.`,
+  duplicatePrompt: 'Bunu daha önce de görmüştük. Önceki fotoğrafına bakalım.',
+  duplicateOldLabel: 'Önceki fotoğrafın',
+  duplicateNewLabel: 'Yeni fotoğrafın',
+  saveNewPhotoButton: 'Yenisini kaydet',
+  keepOldPhotoButton: 'Eskisini koru',
+  mapClosingLine:
+    'Bugün kıyıdaki canlıları buldun, fotoğrafladın ve haritaya kaydettin. Deniz biyologları işte böyle gözlem yapar, belgeler ve yerini not eder.',
+  myMapButton: 'Haritam',
+  continueObservingButton: 'Gözleme devam et',
+  returnCampusButton: 'Kampüse dön',
+  takePhotoButton: 'Fotoğraf çek',
+  zoomInButton: 'Yakınlaş (2×)',
+  zoomOutButton: 'Uzaklaş (1×)',
+  hintButton: 'İpucu',
+  placeHereButton: 'Buraya yerleştir',
+  ambientOnLabel: 'Su sesi açık',
+  ambientOffLabel: 'Su sesi kapalı',
+  ambientToggleAria: 'Su altı ortam sesini aç veya kapat',
+  listenMentorAria: 'Deniz biyoloğunu yeniden dinle',
+  areasNavLabel: 'Gözlem alanları',
+  cameraControlsLabel: 'Su altı kamera kontrolleri',
+  cameraCanvasAria: 'Su altı kamera görüntüsü',
+  mapAriaLabel: 'Kıyı gözlem haritası',
+  closeCardButton: 'Kapat',
+  panLabels: {
+    up: 'Kamerayı yukarı kaydır',
+    down: 'Kamerayı aşağı kaydır',
+    left: 'Kamerayı sola kaydır',
+    right: 'Kamerayı sağa kaydır',
+  },
+  emptyAreaPrompt: 'Soldan bir gözlem alanı seçerek başlayabilirsin.',
+} as const;
+
+export function getMarineArea(id: MarineAreaId): MarineAreaDefinition {
+  return MARINE_AREAS.find((area) => area.id === id) ?? MARINE_AREAS[0];
+}
+
+export function getMarineCreature(id: MarineCreatureId): MarineCreatureDefinition {
+  return MARINE_CREATURES.find((creature) => creature.id === id) ?? MARINE_CREATURES[0];
+}
+
+export function getCreaturesInArea(areaId: MarineAreaId): MarineCreatureDefinition[] {
+  return MARINE_CREATURES.filter((creature) => creature.areaId === areaId);
+}

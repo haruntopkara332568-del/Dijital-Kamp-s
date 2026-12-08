@@ -86,6 +86,7 @@ import { FIREFIGHTER_STATION } from '@/src/data/firefighterStationContent';
 import { TRAFFIC_OFFICER } from '@/src/data/trafficOfficerContent';
 import { SCIENCE_EXPERIMENT } from '@/src/data/scienceExperimentContent';
 import { SOFTWARE_ENGINEER_TEXT } from '@/src/data/softwareEngineerContent';
+import { MARINE_BIOLOGIST_TEXT } from '@/src/data/marineBiologistContent';
 import {
   GOBEKLI_COORDS,
   GOBEKLI_EXCAVATION_CONFIG,
@@ -132,7 +133,7 @@ import {
   SULTANHANI_SQUARE,
 } from './engine/sultanhaniSceneRenderer';
 import {
-  getSultanhaniTouristAtlas, isCourtyardAssetsReady, preloadCourtyardAssets, preloadMoonAssets, preloadScienceAssets, preloadSoftwareEngineerAssets,
+  getSultanhaniTouristAtlas, isCourtyardAssetsReady, preloadCourtyardAssets, preloadMarineBiologistAssets, preloadMoonAssets, preloadScienceAssets, preloadSoftwareEngineerAssets,
 } from './engine/assetLoader';
 import { WalkableControlsOverlay } from './components/WalkableControlsOverlay';
 import {
@@ -199,6 +200,8 @@ function preloadTrafficOfficer() {
 }
 const loadSoftwareEngineer = () => import('./components/SoftwareEngineerExperience');
 const SoftwareEngineerExperience = lazy(() => loadSoftwareEngineer().then((module) => ({ default: module.SoftwareEngineerExperience })));
+const loadMarineBiologist = () => import('./components/MarineBiologistExperience');
+const MarineBiologistExperience = lazy(() => loadMarineBiologist().then((module) => ({ default: module.MarineBiologistExperience })));
 const ArchitectExperienceView = lazy(() => import('./components/ArchitectExperienceView').then((module) => ({ default: module.ArchitectExperienceView })));
 const GobeklitepeOverlay = lazy(() => import('./components/GobeklitepeOverlay').then((module) => ({ default: module.GobeklitepeOverlay })));
 const VeterinaryClinicOverlay = lazy(() => import('./components/VeterinaryClinicOverlay').then((module) => ({ default: module.VeterinaryClinicOverlay })));
@@ -259,6 +262,7 @@ export interface WalkableCampusViewProps {
     | 'discovery_archaeologist'
     | 'discovery_software_engineer'
     | 'discovery_scientist'
+    | 'discovery_marine_biology'
     | 'observatory_classroom'
     | 'sultanhani_square'
     | 'sultanhani_inner'
@@ -468,6 +472,7 @@ function WalkableCampusScene({
   const pilotReducedMotion = useRef(false);
   const [architectSessionKey, setArchitectSessionKey] = useState(0);
   const [softwareEngineerSessionKey, setSoftwareEngineerSessionKey] = useState(0);
+  const [marineBiologistSessionKey, setMarineBiologistSessionKey] = useState(0);
   const doctorSpeechEnabled = campus?.state.speechEnabled ?? false;
 
   useEffect(() => () => {
@@ -1509,6 +1514,10 @@ function WalkableCampusScene({
         void preloadSoftwareEngineerAssets();
         void loadSoftwareEngineer().catch(() => {});
         break;
+      case 'discovery_marine_biology':
+        void preloadMarineBiologistAssets();
+        void loadMarineBiologist().catch(() => {});
+        break;
     }
   }, []);
 
@@ -1540,6 +1549,10 @@ function WalkableCampusScene({
     if (target === 'discovery_software_engineer') {
       void preloadSoftwareEngineerAssets();
       void loadSoftwareEngineer().catch(() => {});
+    }
+    if (target === 'discovery_marine_biology') {
+      void preloadMarineBiologistAssets();
+      void loadMarineBiologist().catch(() => {});
     }
     if (target === 'discovery_archaeologist') {
       preloadGobeklitepeAssets(characterIdRef.current ?? campusRef.current?.activeProfile?.characterId);
@@ -1579,7 +1592,9 @@ function WalkableCampusScene({
                       ? SCIENCE_EXPERIMENT.transitionMessage
                       : target === 'discovery_software_engineer'
                         ? SOFTWARE_ENGINEER_TEXT.transitionMessage
-                        : 'Gözlüğünü çıkarıp sınıfa dönüyorsun…',
+                        : target === 'discovery_marine_biology'
+                          ? MARINE_BIOLOGIST_TEXT.transitionMessage
+                          : 'Gözlüğünü çıkarıp sınıfa dönüyorsun…',
     );
     setVrState(target === 'discovery_doctor' ? 'DOCTOR_VISIT'
       : target === 'discovery_vet' ? 'VETERINARY_VISIT'
@@ -1589,7 +1604,8 @@ function WalkableCampusScene({
               : target === 'discovery_traffic_officer' ? 'TRAFFIC_OFFICER_VISIT'
                 : target === 'discovery_archaeologist' ? 'ARCHAEOLOGIST_VISIT'
                   : target === 'discovery_scientist' ? 'SCIENTIST_VISIT'
-                    : target === 'discovery_software_engineer' ? 'SOFTWARE_ENGINEER_VISIT' : 'CLASS_RETURN');
+                    : target === 'discovery_software_engineer' ? 'SOFTWARE_ENGINEER_VISIT'
+                      : target === 'discovery_marine_biology' ? 'MARINE_BIOLOGIST_VISIT' : 'CLASS_RETURN');
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (target === 'discovery_vet') vetReducedMotionRef.current = Boolean(reducedMotion);
     if (target === 'discovery_pilot') pilotReducedMotion.current = Boolean(reducedMotion);
@@ -1610,6 +1626,9 @@ function WalkableCampusScene({
       }
       if (target === 'discovery_software_engineer') {
         setSoftwareEngineerSessionKey((k) => k + 1);
+      }
+      if (target === 'discovery_marine_biology') {
+        setMarineBiologistSessionKey((k) => k + 1);
       }
       if (!entering) lastDiscoveryClassroomPosRef.current = DISCOVERY_VR_CONFIG.returnClassroomSpawn;
       setCurrentScene(target);
@@ -1697,16 +1716,20 @@ function WalkableCampusScene({
       transitionClinicVisit(career.sceneId);
       return;
     }
-    if (career?.sceneId !== 'discovery_moon' && career?.sceneId !== 'discovery_archaeologist') return;
+    if (
+      career?.sceneId !== 'discovery_moon' &&
+      career?.sceneId !== 'discovery_archaeologist' &&
+      career?.sceneId !== 'discovery_marine_biology'
+    ) return;
     engineRef.current?.stopMoving();
     setVrState('CAREER_SELECT');
     setIsCareerModalOpen(true);
   }, [transitionClinicVisit]);
 
   const handleSelectCareer = useCallback((career: CareerDefinition) => {
-    if (career.sceneId === 'discovery_archaeologist') {
+    if (career.sceneId === 'discovery_archaeologist' || career.sceneId === 'discovery_marine_biology') {
       setIsCareerModalOpen(false);
-      transitionClinicVisit('discovery_archaeologist');
+      transitionClinicVisit(career.sceneId);
       return;
     }
     if (career.sceneId !== 'discovery_moon' || vrTransitionLockRef.current) return;
@@ -1909,7 +1932,8 @@ function WalkableCampusScene({
       currentScene !== 'discovery_pilot' &&
       currentScene !== 'discovery_architect' &&
       currentScene !== 'discovery_firefighter' &&
-      currentScene !== 'discovery_software_engineer'
+      currentScene !== 'discovery_software_engineer' &&
+      currentScene !== 'discovery_marine_biology'
     ) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -2804,7 +2828,8 @@ function WalkableCampusScene({
     if (
       currentScene === 'discovery_traffic_officer' ||
       currentScene === 'discovery_scientist' ||
-      currentScene === 'discovery_software_engineer'
+      currentScene === 'discovery_software_engineer' ||
+      currentScene === 'discovery_marine_biology'
     ) return;
     const canvas = canvasRef.current;
     const container = containerRef.current;
@@ -3648,6 +3673,7 @@ function WalkableCampusScene({
     currentScene === 'discovery_scientist' ||
     currentScene === 'discovery_architect' ||
     currentScene === 'discovery_software_engineer' ||
+    currentScene === 'discovery_marine_biology' ||
     (currentScene === 'discovery_archaeologist' && !gobekliDiscovery.isWalkAllowed);
 
   const activeBubbleAnchor =
@@ -3712,7 +3738,8 @@ function WalkableCampusScene({
           currentScene === 'discovery_traffic_officer' ||
           currentScene === 'discovery_scientist' ||
           currentScene === 'discovery_archaeologist' ||
-          currentScene === 'discovery_software_engineer'
+          currentScene === 'discovery_software_engineer' ||
+          currentScene === 'discovery_marine_biology'
             ? handleExitClinic
             : currentScene === 'discovery_moon'
               ? handleRemoveGlasses
@@ -3886,6 +3913,18 @@ function WalkableCampusScene({
         <Suspense fallback={<p role="status" className="absolute inset-0 grid place-items-center">{SOFTWARE_ENGINEER_TEXT.loadingLabel}</p>}>
           <SoftwareEngineerExperience
             key={`software-engineer-session-${softwareEngineerSessionKey}`}
+            speechEnabled={doctorSpeechEnabled}
+            suspended={isTeleporting || Boolean(campus?.isProfileModalOpen)}
+            onExit={handleExitClinic}
+          />
+        </Suspense>
+      )}
+
+      {currentScene === 'discovery_marine_biology' && (
+        <Suspense fallback={<p role="status" className="absolute inset-0 grid place-items-center">{MARINE_BIOLOGIST_TEXT.loadingLabel}</p>}>
+          <MarineBiologistExperience
+            key={`marine-biologist-session-${marineBiologistSessionKey}`}
+            characterId={characterId ?? campus?.activeProfile?.characterId}
             speechEnabled={doctorSpeechEnabled}
             suspended={isTeleporting || Boolean(campus?.isProfileModalOpen)}
             onExit={handleExitClinic}

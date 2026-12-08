@@ -1,5 +1,17 @@
 # Test ve Kalite Güvence Raporu — 8 Aralık 2026
 
+## Deniz Biyoloğu — Kayalık Kıyının Canlı Haritası
+
+8 Aralık 2026.
+
+- `src/test/marineBiologist.test.tsx` (6 test): `CAREER_LIST` indeks 11 bağlantısı ve 9 canlıda `kaynakDogrulandi: false`, fotoğraf yakalama koşulu (≥%60 canlı kapsamı ve ≥1,6× yakınlaştırma), kart eşleştirme ve "yanlış" dili olmadan özellik ipucu, harita bölge eşleştirme ve yumuşak parıltı, tekrar fotoğraf karşılaştırması (`Yenisini kaydet` / `Eskisini koru`), haritanın yalnız 3 alanda en az birer kayıt olunca açılması, sesli/sessiz açılış ve karakter adıyla harita başlığı doğrulandı (**6 / 6 geçti**).
+- `npm run test`: **29 dosya, 348 / 348 test geçti**.
+- `npm run typecheck`: geçti (**0 hata**).
+- `npx eslint` (eklenen ve değiştirilen 12 dosya): **0 hata**, 1 önceden mevcut uyarı (`WalkableCampusView.tsx:2775`).
+- `npm run build`: geçti (**2,42 sn**; `MarineBiologistExperience` ayrı tembel parça: `27,90 kB`, gzip `8,65 kB`).
+- Canlı Chromium (Playwright, `vite preview` üretim derlemesi, `1280×720` masaüstü ve `390×844` mobil, `0` konsol hatası, `0` başarısız ağ isteği): kampüs kapısından Ece seçimi → Hayalden Gerçeğe VR sınıfı → Deniz Biyoloğu → Araştırma Teknesi → klavye (`ArrowRight`, `ArrowLeft`, `ArrowDown`, `+`, `Space`, `Enter`) ve fare ile 3 gözlem alanında fotoğraf çekme, kart tanıma, "yanlış" dili olmadan tekrar deneme, haritaya yerleştirme, `Ece'nin Kıyı Gözlem Haritası` otomatik açılışı, işaretçi ayrıntısı, `Kampüse dön` ile sınıfa dönüş ve `390×844` mobil ekran düzeni (ekran görüntüsüyle kesilme/taşma olmadığı görülerek) doğrulandı.
+- Notlar ve denenmeyenler: `docs/referanslar/cami/CAMI_KURALLARI.md` depoda bulunmadığından yönergedeki ve `AGENTS.md`/`GEMINI.md` içindeki kurallar uygulandı; fiziksel Pardus akıllı tahta, fiziksel telefon, Safari/Firefox ve gerçek ses çıkışı donanımda denenmedi; 9 canlı metni öğretmen doğrulaması bekliyor (`kaynakDogrulandi: false`).
+
 ## Yazılım Mühendisi — Kampüs robotunu programla
 
 8 Aralık 2026.

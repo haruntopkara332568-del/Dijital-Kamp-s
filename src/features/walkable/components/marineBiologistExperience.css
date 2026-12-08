@@ -1,0 +1,829 @@
+/* Deniz Biyoloğu: Araştırma Teknesi Kabini ve Kıyı Gözlem Haritası */
+.mb-experience {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: linear-gradient(180deg, #dceef2 0%, #c6a57b 45%, #8c633b 100%);
+  color: var(--campus-ink);
+  padding: max(4.3rem, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+    max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 767px) {
+  .mb-experience {
+    padding-top: max(6.8rem, env(safe-area-inset-top));
+  }
+}
+
+.mb-cabin-bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.mb-shell {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 66rem);
+  margin: 0 auto;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 0;
+}
+
+/* Mentor konuşma balonu + portre + dinle + su altı ortam sesi */
+.mb-mentor-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.7rem;
+  border-radius: 16px;
+  background: rgba(255, 252, 244, 0.96);
+  border: 2.5px solid var(--seljuk-teal);
+  box-shadow: 0 4px 12px rgba(23, 43, 71, 0.22);
+}
+
+.mb-mentor-portrait {
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  border: 2px solid var(--seljuk-teal);
+  background-color: #2f4354;
+  background-repeat: no-repeat;
+}
+
+.mb-mentor-text {
+  margin: 0;
+  flex: 1 1 auto;
+  font-size: clamp(0.84rem, 1.45vw, 1.04rem);
+  line-height: 1.32;
+  color: var(--seljuk-navy);
+}
+
+.mb-mentor-label {
+  color: var(--seljuk-teal-shade);
+}
+
+.mb-mentor-actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.mb-icon-btn {
+  min-height: 48px;
+  min-width: 48px;
+  padding: 0.35rem 0.6rem;
+  border-radius: 12px;
+  border: 2px solid var(--campus-border);
+  background: var(--stone-cream);
+  color: var(--seljuk-navy);
+  font-size: 0.78rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.mb-icon-btn[aria-pressed='true'] {
+  background: var(--seljuk-teal-soft);
+  border-color: var(--seljuk-teal);
+  color: var(--seljuk-teal-shade);
+}
+
+.mb-btn-label-sm {
+  display: none;
+}
+
+@media (min-width: 720px) {
+  .mb-btn-label-sm {
+    display: inline;
+  }
+}
+
+/* Kabin içi kamera monitörü (referans düzeni: sol 3 küçük resim, sağ su altı ekranı) */
+.mb-monitor-frame {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.55rem;
+  padding: 0.6rem;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #273949 0%, #1a2835 100%);
+  border: 4px solid #4d3522;
+  box-shadow:
+    inset 0 0 0 2px rgba(173, 224, 238, 0.25),
+    0 10px 24px rgba(17, 29, 44, 0.42);
+}
+
+@media (min-width: 820px) {
+  .mb-monitor-frame {
+    grid-template-columns: 11.2rem minmax(0, 1fr);
+    padding: 0.75rem;
+    margin-right: 5.5rem;
+  }
+}
+
+/* Sol gözlem alanı küçük resimleri */
+.mb-area-sidebar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+  align-content: start;
+}
+
+@media (min-width: 820px) {
+  .mb-area-sidebar {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+}
+
+.mb-area-thumb-btn {
+  min-height: 54px;
+  padding: 0.3rem;
+  border-radius: 13px;
+  border: 2.5px solid #486b80;
+  background: #eff7fa;
+  color: var(--seljuk-navy);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.25rem;
+  cursor: pointer;
+  touch-action: manipulation;
+  text-align: center;
+}
+
+.mb-area-thumb-btn[aria-pressed='true'] {
+  border-color: #ffde73;
+  background: #fff9e0;
+  box-shadow: 0 0 0 2.5px #ffde73;
+}
+
+.mb-area-thumb-preview {
+  display: block;
+  width: 100%;
+  height: 36px;
+  border-radius: 8px;
+  background-size: cover;
+  background-repeat: no-repeat;
+  border: 1px solid rgba(27, 49, 82, 0.2);
+}
+
+@media (min-width: 820px) {
+  .mb-area-thumb-preview {
+    height: 62px;
+  }
+}
+
+.mb-area-thumb-label {
+  font-size: clamp(0.7rem, 1.15vw, 0.86rem);
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.mb-map-shortcut-btn {
+  grid-column: 1 / -1;
+  min-height: 48px;
+  padding: 0.45rem 0.6rem;
+  border-radius: 13px;
+  border: 2.5px solid #96e0b1;
+  background: linear-gradient(180deg, var(--courtyard-sage) 0%, var(--courtyard-sage-shade) 100%);
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.mb-map-shortcut-btn[aria-pressed='true'] {
+  box-shadow: 0 0 0 3px #ffde73;
+}
+
+/* Ana monitör içerik alanı */
+.mb-monitor-main {
+  min-width: 0;
+  min-height: 0;
+  border-radius: 14px;
+  background: #102635;
+  padding: 0.45rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* Açılış daveti */
+.mb-opening-panel {
+  flex: 1 1 auto;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 1.2rem;
+  text-align: center;
+  border-radius: 11px;
+  background: linear-gradient(180deg, #1d5771 0%, #143d52 100%);
+  color: #f4fbfe;
+}
+
+.mb-opening-icon {
+  color: #8ee4f4;
+}
+
+.mb-opening-title {
+  margin: 0;
+  font-size: clamp(1.1rem, 2.2vw, 1.5rem);
+  font-weight: 800;
+}
+
+.mb-opening-desc {
+  margin: 0;
+  font-size: clamp(0.9rem, 1.5vw, 1.06rem);
+  color: #d6f1f8;
+}
+
+/* ADIM 1: Su altı kamera görünümü ve kontroller */
+.mb-explore-view {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.mb-viewport-wrap {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 190px;
+  border-radius: 11px;
+  overflow: hidden;
+  border: 2px solid #59a8be;
+  background: #154055;
+}
+
+.mb-viewport-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  cursor: grab;
+  touch-action: none;
+}
+
+.mb-viewport-canvas:active {
+  cursor: grabbing;
+}
+
+.mb-shutter-flash {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.82);
+  pointer-events: none;
+}
+
+.mb-zoom-pill {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(16, 38, 53, 0.85);
+  border: 1.5px solid #8ee4f4;
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 800;
+  pointer-events: none;
+}
+
+.mb-hint-edge {
+  position: absolute;
+  z-index: 3;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: rgba(255, 236, 148, 0.92);
+  color: #1b3152;
+  border: 2.5px solid #ffffff;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  box-shadow: 0 0 14px rgba(255, 236, 148, 0.85);
+}
+
+.mb-hint-edge-left {
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.mb-hint-edge-right {
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.mb-hint-edge-up {
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.mb-hint-edge-down {
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* Kamera kontrol çubuğu */
+.mb-camera-toolbar {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.mb-pan-group,
+.mb-action-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.mb-ctrl-btn {
+  min-height: 48px;
+  min-width: 48px;
+  padding: 0.35rem 0.65rem;
+  border-radius: 12px;
+  border: 2px solid #7ab5c6;
+  background: #f5efe2;
+  color: var(--seljuk-navy);
+  font-size: 0.82rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.mb-ctrl-btn:hover {
+  background: #ffffff;
+}
+
+.mb-zoom-btn[aria-pressed='true'] {
+  background: #dcf0f3;
+  border-color: var(--seljuk-turquoise-bright);
+}
+
+.mb-hint-btn {
+  background: #fbf0d9;
+  border-color: #d6a244;
+}
+
+.mb-capture-btn,
+.mb-primary-btn {
+  min-height: 48px;
+  min-width: 48px;
+  padding: 0.45rem 1rem;
+  border-radius: 12px;
+  border: 2px solid #96e0b1;
+  background: linear-gradient(180deg, #2d8a5b 0%, #1e6540 100%);
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.mb-secondary-btn {
+  min-height: 48px;
+  min-width: 48px;
+  padding: 0.45rem 0.95rem;
+  border-radius: 12px;
+  border: 2px solid var(--campus-border);
+  background: var(--stone-cream);
+  color: var(--seljuk-navy);
+  font-size: 0.88rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* ADIM 2: Tanı */
+.mb-identify-view {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.55rem;
+  padding: 0.35rem;
+}
+
+.mb-photo-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.mb-captured-photo {
+  width: min(100%, 22rem);
+  max-height: 210px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 3px solid #f5efe2;
+  background: #173a4c;
+}
+
+.mb-trait-callout {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 12px;
+  background: #fbf0d9;
+  border: 2px solid var(--sandstone-gold);
+  color: var(--seljuk-navy);
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+.mb-creature-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+.mb-creature-card {
+  min-height: 82px;
+  padding: 0.45rem 0.35rem;
+  border-radius: 13px;
+  border: 2.5px solid var(--seljuk-turquoise-bright);
+  background: #fffdf8;
+  color: var(--seljuk-navy);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.mb-creature-card:hover {
+  background: #e8f7fa;
+}
+
+.mb-creature-card-img {
+  width: 66px;
+  height: 52px;
+  object-fit: contain;
+}
+
+.mb-creature-card-name {
+  font-size: clamp(0.76rem, 1.3vw, 0.94rem);
+  font-weight: 800;
+  text-align: center;
+}
+
+.mb-repeat-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.65rem;
+  border-radius: 13px;
+  background: #f5efe2;
+  border: 2px solid var(--seljuk-teal);
+}
+
+.mb-repeat-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.mb-repeat-tag {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--campus-ink-muted);
+}
+
+.mb-repeat-name {
+  font-size: 1.1rem;
+  color: var(--seljuk-teal-shade);
+  padding: 0.15rem 0.6rem;
+  border-radius: 8px;
+  background: #dcf0f3;
+}
+
+/* Tekrar fotoğraf karşılaştırması */
+.mb-duplicate-view {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.7rem;
+  padding: 0.45rem;
+}
+
+.mb-duplicate-photos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.mb-duplicate-card {
+  margin: 0;
+  padding: 0.4rem;
+  border-radius: 12px;
+  background: #f5efe2;
+  text-align: center;
+  color: var(--seljuk-navy);
+  font-size: 0.84rem;
+  font-weight: 800;
+}
+
+.mb-duplicate-img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-bottom: 0.3rem;
+}
+
+.mb-duplicate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.55rem;
+}
+
+/* ADIM 3 & Haritam */
+.mb-map-view {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.mb-map-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.6rem;
+  border-radius: 10px;
+  background: #f5efe2;
+  color: var(--seljuk-navy);
+}
+
+.mb-map-title {
+  margin: 0;
+  font-size: clamp(0.92rem, 1.6vw, 1.15rem);
+  font-weight: 800;
+}
+
+.mb-map-board {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 200px;
+  width: 100%;
+  max-height: 410px;
+  aspect-ratio: 4 / 3;
+  margin: 0 auto;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 2.5px solid #d7cab2;
+  background: #487990;
+}
+
+.mb-map-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.mb-map-placeholder {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #5d6e6c 0 34%, #d7bf8e 34% 64%, #458979 64% 100%);
+}
+
+.mb-map-zone-btn {
+  position: absolute;
+  min-width: 48px;
+  min-height: 48px;
+  border-radius: 14px;
+  border: 2.5px dashed rgba(255, 252, 240, 0.92);
+  background: rgba(16, 42, 58, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  padding: 4px;
+}
+
+.mb-map-zone-btn:hover,
+.mb-map-zone-btn:focus-visible {
+  background: rgba(14, 118, 138, 0.42);
+  border-style: solid;
+}
+
+.mb-map-zone-btn[data-highlighted='true'] {
+  background: rgba(255, 232, 128, 0.36);
+  border: 3px solid #ffe47a;
+  box-shadow: 0 0 14px rgba(255, 228, 122, 0.85);
+}
+
+.mb-map-zone-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 4px 7px;
+  border-radius: 10px;
+  background: rgba(255, 252, 244, 0.95);
+  color: var(--seljuk-navy);
+  font-size: clamp(0.66rem, 1.15vw, 0.82rem);
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.mb-map-zone-cta {
+  font-size: 0.65rem;
+  color: var(--seljuk-teal-shade);
+}
+
+.mb-map-pin-static,
+.mb-map-pin-btn {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.mb-map-pin-static {
+  pointer-events: none;
+  z-index: 2;
+}
+
+.mb-map-pin-btn {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 2px;
+  border-radius: 10px;
+  border: 2.5px solid #ffffff;
+  background: rgba(27, 49, 82, 0.9);
+  color: #ffffff;
+  cursor: pointer;
+  touch-action: manipulation;
+  z-index: 3;
+}
+
+.mb-map-pin-btn[data-selected='true'] {
+  border-color: #ffe47a;
+  box-shadow: 0 0 0 3px #ffe47a;
+}
+
+.mb-map-pin-thumb {
+  width: 42px;
+  height: 32px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1.5px solid #ffffff;
+}
+
+.mb-map-pin-name {
+  font-size: 0.62rem;
+  font-weight: 800;
+  line-height: 1.1;
+  max-width: 74px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mb-map-detail-card {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: 12px;
+  background: #fffdf8;
+  border: 2px solid var(--seljuk-teal);
+  color: var(--seljuk-navy);
+}
+
+.mb-map-detail-photo {
+  width: 84px;
+  height: 63px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1.5px solid var(--campus-border);
+  flex-shrink: 0;
+}
+
+.mb-map-detail-copy {
+  flex: 1 1 auto;
+}
+
+.mb-map-detail-name {
+  margin: 0 0 2px;
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.mb-map-detail-info {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.3;
+}
+
+.mb-map-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+/* Sağ alttaki seçili öğrenci karakter figürü (kabinde kamera ekranına bakar) */
+.mb-student-figure {
+  display: none;
+}
+
+@media (min-width: 820px) {
+  .mb-student-figure {
+    display: block;
+    position: fixed;
+    right: 10px;
+    bottom: 6px;
+    z-index: 4;
+    pointer-events: none;
+  }
+}
+
+.mb-student-canvas {
+  width: 112px;
+  height: 144px;
+  display: block;
+}
+
+.mb-experience :focus-visible {
+  outline: 3px solid #ffe47a;
+  outline-offset: 2px;
+}
+
+.mb-mentor-bar :focus-visible,
+.mb-map-detail-card :focus-visible {
+  outline: 3px solid var(--seljuk-teal);
+  outline-offset: 2px;
+}
