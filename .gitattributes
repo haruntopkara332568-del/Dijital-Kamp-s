@@ -1,0 +1,21 @@
+* text=auto eol=lf
+
+# İkili dosyalar
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.mp3 binary
+*.wav binary
+*.ogg binary
+*.webm binary
+*.mp4 binary
+*.woff binary
+*.woff2 binary
+
+# Windows betikleri
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf

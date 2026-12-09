@@ -79,7 +79,7 @@ export const COURTYARD_ENTRANCE_TREE_OBSTACLES: readonly SceneObstacle[] =
   });
 
 /** Kampüs avlusunun çarpışma alanları (sahne ve etkileşim halkası testleri aynı listeyi kullanır). */
-export const COURTYARD_OBSTACLES: readonly SceneObstacle[] = [
+export const COURTYARD_OBSTACLES: readonly SceneObstacle[] = [
   // İngilizce Öğreniyorum Binası
   { id: 'bldg-english', name: CAMPUS_BUILDING_NAMES.english, x: 860, y: 140, width: 220, height: 180 },
   // Hayalden Gerçeğe Binası
