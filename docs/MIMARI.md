@@ -133,14 +133,14 @@ SVG formatında üretilen 9 ana varlık dosyası:
 ### 7.4. Aşama 4.3 — Sinematik Avlu Dönüşümü ve Bağımsız Görsel Varlık Mimarisi
 Aşama 4.3 kapsamında, konsept görseli (`digital_campus_courtyard_concept.jpg`) referans alınarak kampüs avlusunun tüm temel unsurları 3D animasyon filmi estetiğinde bağımsız, şeffaf arka planlı PNG görsel varlıklarına dönüştürülmüş ve Canvas 2D render motoruna `drawImage` ile entegre edilmiştir:
 1. **Bağımsız PNG Varlıkları (`public/assets/walkable/` ve `src/features/walkable/assets/`)**:
-   - `building_english.png` (268×292 px render; Selçuklu turkuaz çinili dilimli kubbe, mukarnas taç kapı, asılı fener ve pirinç tokmaklı kapı).
-   - `building_discovery.png` (284×232 px render; Pişmiş toprak kiremit kubbe, Selçuklu zencerek kabartmalı portal ve sancak).
-   - `building_library.png` (276×280 px render; Altın kumtaşı sekizgen kümbet, piramidal külah, vitray pencereler ve mukarnas portal).
-   - `pavilion_journey.png` (235×260 px render; Açık Selçuklu çalışma köşkü, mermer sütunlar ve açık el yazması defter).
-   - `kiosk_missions.png` (210×270 px render; Oyma taş ayaklı, ahşap saçaklı görev bülten panosu ve balmumu mühürlü parşömenler).
-   - `plaza_star_fountain.png` (250×179 px render; Sekiz köşeli Selçuklu yıldız mermer havuzu, turkuaz çini bordürler ve kademeli şadırvan).
+   - `building_english.png` (`public/` kopyası 9 Aralık 2026'da silindi) (268×292 px render; Selçuklu turkuaz çinili dilimli kubbe, mukarnas taç kapı, asılı fener ve pirinç tokmaklı kapı).
+   - `building_discovery.png` (`public/` kopyası 9 Aralık 2026'da silindi) (284×232 px render; Pişmiş toprak kiremit kubbe, Selçuklu zencerek kabartmalı portal ve sancak).
+   - `building_library.png` (`public/` kopyası 9 Aralık 2026'da silindi) (276×280 px render; Altın kumtaşı sekizgen kümbet, piramidal külah, vitray pencereler ve mukarnas portal).
+   - `pavilion_journey.png` (`public/` kopyası 9 Aralık 2026'da silindi) (235×260 px render; Açık Selçuklu çalışma köşkü, mermer sütunlar ve açık el yazması defter).
+   - `kiosk_missions.png` (`public/` kopyası 9 Aralık 2026'da silindi) (210×270 px render; Oyma taş ayaklı, ahşap saçaklı görev bülten panosu ve balmumu mühürlü parşömenler).
+   - `plaza_star_fountain.png` (`public/` kopyası 9 Aralık 2026'da silindi) (250×179 px render; Sekiz köşeli Selçuklu yıldız mermer havuzu, turkuaz çini bordürler ve kademeli şadırvan).
    - `tree_cypress.png` (64×218 px render; Zengin katmanlı zümrüt serviler, sol kenar güneş vurgusu ve gölge).
-   - `tree_shade.png` (200×185 px render; Geniş gölgeli Akdeniz çınarı/ıhlamuru, hacimli yaprak öbekleri ve organik gövde).
+   - `tree_shade.png` (`public/` kopyası 9 Aralık 2026'da silindi) (200×185 px render; Geniş gölgeli Akdeniz çınarı/ıhlamuru, hacimli yaprak öbekleri ve organik gövde).
 2. **Asset Loader & Önbellek Mimarisi (`assetLoader.ts`)**:
    - `preloadWalkableAssets` fonksiyonu tüm varlıkları uygulama açılışında `new Image()` ile arka planda belleğe alır.
    - `getLoadedAsset` görselin `img.complete && img.naturalWidth > 0` durumunu denetleyerek tuvalde yarım/bozuk çizimi önler.
@@ -193,10 +193,10 @@ Aşama 4.5 kapsamında, 3D animasyon karakterinin kampüsün mimari unsurları, 
 ### 7.7. Aşama 4.7 — Sinematik İngilizce Dünyası Sınıfı Entegrasyon Mimarisi
 Aşama 4.7 kapsamında, onaylanan konsept görseli (`digital_campus_english_classroom_concept.png`) referans alınarak yürünebilir sınıf içi mekân, bağımsız 2,5B görsel varlıklar ve dinamik Y-Sorting katmanlarıyla yenilenmiştir:
 1. **Bağımsız Varlık Mimarisi (`src/features/walkable/assets/` & `public/assets/walkable/`)**:
-   - `classroom_background.png` (960 × 640 px): Mukarnas kemerli Selçuklu duvarları, vitraylı pencereler, ahşap tavan kirişleri ve sekiz köşeli yıldız kakmalı parke zemin.
-   - `classroom_teacher_podium.png` (902 × 641 px, şeffaf RGBA): Oyma ahşap öğretmen kürsüsü ve masası.
-   - `classroom_bookshelf.png` (882 × 983 px, şeffaf RGBA): Taş-ahşap kemerli kütüphane dolabı, dünya hikâye kitapları ve küre.
-   - `classroom_desk.png` ve `classroom_desk_mirrored.png` (868 × 553 px, şeffaf RGBA): İkili öğrenci masaları ve sandalyeleri.
+   - `classroom_background.png` (`public/` kopyası 9 Aralık 2026'da silindi) (960 × 640 px): Mukarnas kemerli Selçuklu duvarları, vitraylı pencereler, ahşap tavan kirişleri ve sekiz köşeli yıldız kakmalı parke zemin.
+   - `classroom_teacher_podium.png` (`public/` kopyası 9 Aralık 2026'da silindi) (902 × 641 px, şeffaf RGBA): Oyma ahşap öğretmen kürsüsü ve masası.
+   - `classroom_bookshelf.png` (`public/` kopyası 9 Aralık 2026'da silindi) (882 × 983 px, şeffaf RGBA): Taş-ahşap kemerli kütüphane dolabı, dünya hikâye kitapları ve küre.
+   - `classroom_desk.png` ve `classroom_desk_mirrored.png` (`public/` kopyası 9 Aralık 2026'da silindi) (868 × 553 px, şeffaf RGBA): İkili öğrenci masaları ve sandalyeleri.
    - `smartboard_screen_off.png`, `smartboard_screen_powering.png`, `smartboard_screen_active.png` (260 × 120 px): Akıllı tahtanın kapalı (yansımalı obsidyen cam), açılıyor (turkuaz enerji dalgası) ve aktif ("Welcome! Let's Explore!" arayüzü) durumları.
 2. **3 Katmanlı Render Mimarisi (`classroomSceneRenderer.ts`)**:
    - **Katman 1 (Arka Plan)**: `renderClassroomLayeredBackground(ctx, width, height, isActive, isPoweringOn)`

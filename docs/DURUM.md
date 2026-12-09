@@ -1,3 +1,12 @@
+# Proje Durum Raporu — 9 Aralık 2026 (Kullanılmayan görsellerin silinmesi)
+
+- Onaylanan 26 kullanılmayan görsel (`public/` altında, toplam 28,88 MB) silindi: WebP karşılığı kullanılan 20 eski PNG/JPG, üç `*_original_backup` dosyası ve yalnız belgelerde adı geçen üç PNG. Atlaslara ve `src/features/walkable/assets/` altına dokunulmadı.
+- Silmeden önce referans taraması yinelendi (kod, test, e2e, css, `public/` içi js/html, dinamik ad kalıpları); kodda referansı çıkan dosya olmadı. Orijinaller depo dışında `../gorsel-yedek` içinde.
+- `DURUM.md` ve `MIMARI.md` içindeki atıflara silindiğini belirten not eklendi.
+- [Test ayrıntıları](TEST_RAPORU.md#kullanılmayan-görsellerin-silinmesi)
+
+---
+
 # Proje Durum Raporu — 9 Aralık 2026 (Görsel optimizasyonu)
 
 - Samanyolu etkinliğindeki `ed.png` (7,09 MB) WebP'ye çevrildi (`ed.webp`, 0,70 MB); `content.js` ve `sw.js` güncellendi, önbellek anahtarı `samanyolu-standalone-v3` oldu (eski önbellek etkinleşmede silinir). `career-portraits.png` (2,67 MB) → `career-portraits.webp` (0,27 MB). Piksel ölçüleri değişmedi.
@@ -288,7 +297,7 @@
 
 ## 1. Kapsam ve Tamamlanan İşler
 - **Açılır Kapı Mekaniği (`courtyardSceneRenderer.ts`, `WalkableCampusView.tsx`)**:
-  - “Hayalden Gerçeğe” binası (`building_discovery.png`, `930×761`, avluda `w: 284, h: 232`) orijinal kapı sınırları (`X: 545..621, Y: 528..686`) tespit edildi.
+  - “Hayalden Gerçeğe” binası (`building_discovery.png` (`public/` kopyası 9 Aralık 2026'da silindi), `930×761`, avluda `w: 284, h: 232`) orijinal kapı sınırları (`X: 545..621, Y: 528..686`) tespit edildi.
   - Avluda kapı önüne yaklaşıldığında (`x: 290, y: 335, r: 75`) "Hayalden Gerçeğe Sınıfına Gir" etkileşim istemi (E tuşu veya ekrandaki buton) açılır.
   - Etkileşim tetiklendiğinde iki kanatlı Selçuklu ahşap kapısının dışa doğru açılma animasyonu (`t: 0..1`, derinlik perspektifi, altın/kehribar iç ışık ve kündekâri paneller) yürütülür; kapı kasası ve eşik sabit kalır.
   - Çift basma koruması (`discoveryDoorOpeningLockRef`): Açılma hareketi sırasında ardışık basışlar ikinci bir geçiş tetiklemez.
@@ -908,7 +917,7 @@ Aşağıdaki modeller proje için kesinleşmiş pedagojik çerçevedir (Bu aşam
   - Doğrusal ve kesintisiz akış: **GİRİŞ KAPISI → KARŞILAMA → SINIF SEÇİMİ → YÜRÜNEBİLİR KAMPÜS → BİNA GİRİŞİ → ÖĞRENME ETKİNLİĞİ**.
   - Eski `/harita` rotası doğrudan anasayfaya (`/`) yönlendirildi (`<Navigate to="/" replace />`); 404 hatası ve yönlendirme döngüleri engellendi.
 - **Sinematik 3D Selçuklu Taç Kapı Görseli (`CampusGateView`)**:
-  - Aksaray Sultanhanı Kervansarayı monumental taç kapısı ve onaylı kampüs avlusu estetiğine uygun sinematik 3D görsel varlık üretildi ve entegre edildi (`public/assets/entrance/campus_portal_gate.jpg` ve `docs/assets/campus_portal_gate_concept.jpg`).
+  - Aksaray Sultanhanı Kervansarayı monumental taç kapısı ve onaylı kampüs avlusu estetiğine uygun sinematik 3D görsel varlık üretildi ve entegre edildi (`public/assets/entrance/campus_portal_gate.jpg` (`public/` kopyası 9 Aralık 2026'da silindi) ve `docs/assets/campus_portal_gate_concept.jpg`).
   - Mukarnas, taş oyma kabartma ve geometrik rozet detaylarıyla donatılmış taç kapı aralanarak güneş ışığı huzmeleriyle kampüs avlusuna adım atma animasyonu sağlandı.
   - "Kapıyı Aç ve İçeri Gir", "Animasyonu Atla", `prefers-reduced-motion` desteği, odaklanabilir klavye kontrolleri ve sıfır kişisel veri gizlilik güvencesi korundu.
 - **Bütünleşik Avlu Etkileşimi (3 Öğrenme Alanı + 2 Yardımcı İşlev + Şadırvan)**:
@@ -949,10 +958,10 @@ Aşağıdaki modeller proje için kesinleşmiş pedagojik çerçevedir (Bu aşam
 - **Bağımsız 2,5B Görsel Varlık Mimarisi**:
   - Onaylanan İngilizce Dünyası sınıf konsept sanatı (`docs/assets/digital_campus_english_classroom_concept.png`) referans alınarak prosedürel düz Canvas çiziminden katmanlı, bağımsız PNG varlıklarına geçildi.
   - Hazırlanan ve önbelleğe alınan varlıklar (`public/assets/walkable/` ve `src/features/walkable/assets/`):
-    1. `classroom_background.png` (960 × 640 px): Selçuklu mukarnas kemerli duvarlar, pencereler, tavan kirişleri, Selçuklu sekiz köşeli yıldız kakmalı parke zemin ve halı dokusu.
-    2. `classroom_teacher_podium.png` (902 × 641 px): Oyma ahşap öğretmen masası ve kürsüsü, açık defter ve kitap detayları.
-    3. `classroom_bookshelf.png` (882 × 983 px): Selçuklu kemerli kitaplık, renkli dünya hikâye kitapları ve küre.
-    4. `classroom_desk.png` ve `classroom_desk_mirrored.png` (868 × 553 px): İki kişilik öğrenci sıraları, sandalyeler, defterler ve öğrenci gereçleri.
+    1. `classroom_background.png` (`public/` kopyası 9 Aralık 2026'da silindi) (960 × 640 px): Selçuklu mukarnas kemerli duvarlar, pencereler, tavan kirişleri, Selçuklu sekiz köşeli yıldız kakmalı parke zemin ve halı dokusu.
+    2. `classroom_teacher_podium.png` (`public/` kopyası 9 Aralık 2026'da silindi) (902 × 641 px): Oyma ahşap öğretmen masası ve kürsüsü, açık defter ve kitap detayları.
+    3. `classroom_bookshelf.png` (`public/` kopyası 9 Aralık 2026'da silindi) (882 × 983 px): Selçuklu kemerli kitaplık, renkli dünya hikâye kitapları ve küre.
+    4. `classroom_desk.png` ve `classroom_desk_mirrored.png` (`public/` kopyası 9 Aralık 2026'da silindi) (868 × 553 px): İki kişilik öğrenci sıraları, sandalyeler, defterler ve öğrenci gereçleri.
     5. `smartboard_screen_off.png` (260 × 120 px): Yansımalı obsidyen cam, Selçuklu yıldızı filigranı ve bekleme LED göstergesi.
     6. `smartboard_screen_powering.png` (260 × 120 px): Turkuaz enerji ışıması, Selçuklu yıldızı ve açılış yükleme çubuğu.
     7. `smartboard_screen_active.png` (260 × 120 px): Konsept tasarımına uygun "Welcome! Let's Explore!" aktif eğitim arayüzü.
@@ -1022,7 +1031,7 @@ Aşağıdaki modeller proje için kesinleşmiş pedagojik çerçevedir (Bu aşam
   - `student_character_before.png` (Önceki geometrik Canvas karakteri)
   - `student_character_after.png` (Yeni 3D animasyon filmi kalitesinde öğrenci karakteri)
   - `student_directions_4views.png` (Dört yön yan yana ön izleme)
-  - `student_turnaround_4views.png` (Saydam arka planlı 4 yön inceleme tablosu)
+  - `student_turnaround_4views.png` (`public/` kopyası 9 Aralık 2026'da silindi) (Saydam arka planlı 4 yön inceleme tablosu)
   - `character_student_atlas.png` (560×720 px tam sprite atlası)
   - `student_walk_in_game.png` (Yürünebilir kampüs içinde yürüme karesi)
   - `student_behind_fountain.png` (Şadırvanın arkasında çizim — Y-Sorting testi)
@@ -1031,14 +1040,14 @@ Aşağıdaki modeller proje için kesinleşmiş pedagojik çerçevedir (Bu aşam
 ## Aşama 4.3 — Sinematik Avlu Dönüşümü (`feat/campus-visual-upgrade`)
 - **Bağımsız Yüksek Kaliteli 2,5B Görsel Varlıklar ve `drawImage` Entegrasyonu**:
   - Onaylanmış 3D animasyon filmi konsept sanatı referansına (`docs/assets/digital_campus_courtyard_concept.jpg`) sadık kalınarak kampüs avlusunun tüm temel unsurları geometrik Canvas 2D çizimlerinden bağımsız, şeffaf arka planlı PNG görsel varlıklara dönüştürüldü:
-    1. **İngilizce Dünyası Binası** (`public/assets/walkable/building_english.png` - 268×292 px render).
-    2. **Gezi ve Keşif Binası** (`public/assets/walkable/building_discovery.png` - 284×232 px render).
-    3. **Kitap ve Hikâye Dünyası Binası** (`public/assets/walkable/building_library.png` - 276×280 px render).
-    4. **Kampüs Yolculuğum Köşkü** (`public/assets/walkable/pavilion_journey.png` - 235×260 px render).
-    5. **Keşif Görevleri Panosu** (`public/assets/walkable/kiosk_missions.png` - 210×270 px render).
-    6. **Merkez Şadırvan & Fıskiye Havuzu** (`public/assets/walkable/plaza_star_fountain.png` - 250×179 px render).
+    1. **İngilizce Dünyası Binası** (`public/assets/walkable/building_english.png` (`public/` kopyası 9 Aralık 2026'da silindi) - 268×292 px render).
+    2. **Gezi ve Keşif Binası** (`public/assets/walkable/building_discovery.png` (`public/` kopyası 9 Aralık 2026'da silindi) - 284×232 px render).
+    3. **Kitap ve Hikâye Dünyası Binası** (`public/assets/walkable/building_library.png` (`public/` kopyası 9 Aralık 2026'da silindi) - 276×280 px render).
+    4. **Kampüs Yolculuğum Köşkü** (`public/assets/walkable/pavilion_journey.png` (`public/` kopyası 9 Aralık 2026'da silindi) - 235×260 px render).
+    5. **Keşif Görevleri Panosu** (`public/assets/walkable/kiosk_missions.png` (`public/` kopyası 9 Aralık 2026'da silindi) - 210×270 px render).
+    6. **Merkez Şadırvan & Fıskiye Havuzu** (`public/assets/walkable/plaza_star_fountain.png` (`public/` kopyası 9 Aralık 2026'da silindi) - 250×179 px render).
     7. **Zarif Servi Ağaçları** (`public/assets/walkable/tree_cypress.png` - 64×218 px render).
-    8. **Geniş Gölgeli Akdeniz Ağaçları** (`public/assets/walkable/tree_shade.png` - 200×185 px render).
+    8. **Geniş Gölgeli Akdeniz Ağaçları** (`public/assets/walkable/tree_shade.png` (`public/` kopyası 9 Aralık 2026'da silindi) - 200×185 px render).
 - **Varlık Önbellekleme ve Yükleyici Mimarisi (`assetLoader.ts`)**:
   - `preloadWalkableAssets` sahne başlangıcında tüm görsel varlıkları tarayıcıda önceden belleğe alır.
   - Varlıkların yüklenemediği veya headless test durumlarında geriye dönük kusursuz vektörel çizim yedeği (fallback) devreye girer.
@@ -1140,7 +1149,7 @@ Aşağıdaki modeller proje için kesinleşmiş pedagojik çerçevedir (Bu aşam
 
 ## Doğrulama Durumu ve Sonraki Adım
 - Tüm doğrulama komutları (`npm run typecheck`, `npm run lint`, `npm run test` [69/69], `npm run build` ve `npm run test:e2e` [10/10 Chromium + Mobile Chrome]) çalıştırıldı ve geçti.
-- İngilizce Dünyası binası 3D animasyon filmi estetiğinde bağımsız şeffaf PNG varlığı (`building_english.png`) olarak üretilmiş ve `drawImage` render motoruna entegre edilmiştir.
+- İngilizce Dünyası binası 3D animasyon filmi estetiğinde bağımsız şeffaf PNG varlığı (`building_english.png` (`public/` kopyası 9 Aralık 2026'da silindi)) olarak üretilmiş ve `drawImage` render motoruna entegre edilmiştir.
 - Öncesi ve sonrası ekran görüntüleri (`docs/assets/english_building_before.png` ve `docs/assets/english_building_after.png`) kaydedilmiştir.
 - Çoklu ekran boyutu denetiminde (`360×740`, `390×844`, `768×1024`, `1280×840`) yatay taşma (`0`) ve mobil `390×844` görünümünde `44×44 px` altı etkileşimli hedef (`0`) doğrulandı.
 - Geliştirmeler `feat/campus-visual-upgrade` dalında tamamlanmış olup kullanıcı onayı için hazırdır.

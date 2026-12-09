@@ -1,3 +1,16 @@
+# Test ve Kalite Güvence Raporu — 9 Aralık 2026 (Kullanılmayan görsellerin silinmesi)
+
+## Kullanılmayan görsellerin silinmesi
+
+- Silinen: 26 dosya, 28.878.223 bayt (28,88 MB). `public/`: 59.133.407 → 30.255.270 bayt. `dist/` (`npm run build`): 61.190.397 → 32.312.260 bayt (−28,88 MB).
+- Referansı çıktığı için atlanan dosya yok.
+- `npm run typecheck` ve `npm run build` geçti; `npm run test` 30 dosyada 367/367; `npm run lint` 20 hata, 4 uyarı (değişmedi).
+- `vite preview` ile Chromium 1280×720: kampüs avlusu, Kızıl Minareli Cami avlusu, Hayalden Gerçeğe sınıfı, Keşif ve Üretim salonu ve Samanyolu etkinliği açıldı; 4xx isteği ve sayfa hatası yok, Samanyolu önbellek anahtarı yalnızca `samanyolu-standalone-v3`; ekranlar silmeden öncekiyle aynı görünüyor.
+- Bu görevde Playwright senaryoları yeniden çalıştırılmadı (önceki kayıttaki 9 başarısız senaryo bu dalda incelenmedi); mobil görünüm ve gerçek cihaz denenmedi.
+- Aşağıdaki tarihî kayıtlarda (`TEST_RAPORU.md`, eski test hata metinleri) dosya adları olduğu gibi bırakıldı.
+
+---
+
 # Test ve Kalite Güvence Raporu — 9 Aralık 2026 (Görsel optimizasyonu)
 
 ## Görsel optimizasyonu
@@ -15,7 +28,7 @@
 - Playwright (Chromium) `campus`, `mosque`, `marine_biologist`, `agricultural_engineer`: 12 geçti, 9 düştü (campus 1, marine_biologist 2, mosque 6). Aynı 9 test değişiklikler geri alınmış hâlde de düştü; yalnız bu dalda düşen test yok. Nedenleri incelenmedi.
 - Mobil Chrome projesi, Pardus akıllı tahta ve gerçek cihazda hız ölçümü yapılmadı.
 
-### Onay bekleyen silmeler (silinmedi)
+### Onay bekleyen silmeler (bu kayıt sırasında silinmemişti; sonradan onaylanıp silindi, yukarıdaki kayda bakın)
 - Aynı ölçüde `.webp` karşılığı olan ve kodda adıyla geçmeyen 20 PNG/JPG (toplam 22.908 KB; WebP karşılıkları toplam 3.972 KB): `kesif-ve-uretim-merkezi-salon.jpg`, `kizil_minare_camii_v2.png`, `basin-ve-yayin-kulubu.png`, `kampus_yolculugum_gozlem_evi.png`, `classroom_bookshelf.png`, `building_english.png`, `building_library.png`, `tree_shade.png`, `classroom_teacher_podium.png`, `plaza_star_fountain.png`, `building_discovery.png`, `classroom_background.png`, `sultanhani_inner_courtyard.jpg`, `classroom_desk_mirrored.png`, `classroom_desk.png`, `discovery-career-room.jpg`, `observatory_classroom_bg.jpg`, `pilot-apron.jpg`, `firefighter-station.jpg` (`public/assets/walkable/`) ve `campus_portal_gate.jpg` (`public/assets/entrance/`).
 - Üç `*_original_backup` dosyası (`building_english`, `building_discovery`, `campus_portal_gate`; yaklaşık 3,1 MB): hiçbir dosyayla birebir aynı değil, bu yüzden silinmedi.
 - Yalnız belgelerde adı geçen: `pavilion_journey.png`, `kiosk_missions.png`, `student_turnaround_4views.png` (toplam yaklaşık 2,9 MB).
