@@ -260,6 +260,9 @@ test.describe('Dijital Eğitim Kampüsü Uçtan Uca Yolculuk', () => {
     await expect(page.getByText('Yürünebilir Kampüs Avlusu')).toBeVisible();
 
     await page.setViewportSize({ width: 390, height: 844 });
+    // Dar ekranda yön tuşları varsayılan gizlidir; "Yön tuşları" düğmesiyle açılır.
+    await expect(page.getByRole('group', { name: /Dokunmatik yön kontrolleri/i })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Yön tuşları', exact: true }).click();
     await expect(page.getByRole('group', { name: /Dokunmatik yön kontrolleri/i })).toBeVisible();
   });
 });

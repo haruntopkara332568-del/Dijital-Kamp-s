@@ -1083,3 +1083,9 @@ Aynı test ve hata iki tarayıcı projesinde de görülüyorsa tek satırda gös
 - `npx tsc --noEmit`: hatasız. `eslint src`: 20 hata / 4 uyarı (önceki değerle aynı, yeni sorun yok).
 - `vitest run` (PowerShell): tüm dosyalar; eski "halka tam kendisidir" varsayımını sınayan üç test yeni sözleşmeye (halka + yaklaşma payı) göre güncellendi.
 - `e2e/halka_duvar.spec.ts` Chromium: geçti (yukarı ok basılı tut → ipucu kalır → E ile Kervansaray görevi açılır).
+
+## Telefonda Yön Tuşları — 10 Aralık 2026
+- typecheck temiz; lint 20 hata / 4 uyarı (değişmedi); build başarılı.
+- vitest 378/378 (yeni: `touchPadVisibility.test.tsx`; 17. test dar ekran + açma düğmesiyle güncellendi).
+- Chromium e2e (`--workers=2`): 61/61 (57 mevcut + `e2e/telefon_dpad.spec.ts` 4 senaryo). `campus.spec.ts` içindeki 390 px beklentisi "varsayılan gizli, düğmeyle açılır" olarak güncellendi.
+- Ekran görüntüleri (360×640, 390×844, 412×915, 844×390; kapalı/açık): `ekran-goruntuleri/telefon-dpad/` (depoya eklenmedi).

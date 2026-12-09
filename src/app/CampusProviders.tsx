@@ -62,6 +62,7 @@ interface CampusContextValue {
   replayWelcomeFlow: () => void;
   replayGuidedTour: () => void;
   setSpeechEnabled: (enabled: boolean) => void;
+  setTouchPadEnabled: (enabled: boolean) => void;
   saveMissionProgress: (progress: MissionProgress) => void;
   getMissionProgress: (missionId: string, grade?: GradeLevel) => MissionProgress | null;
   getLatestUnfinishedMission: () => MissionProgress | null;
@@ -248,6 +249,13 @@ export function CampusProviders({ children }: { children: React.ReactNode }) {
     [updateAndPersist],
   );
 
+  const setTouchPadEnabled = useCallback(
+    (enabled: boolean) => {
+      updateAndPersist((prev) => ({ ...prev, touchPadEnabled: enabled }));
+    },
+    [updateAndPersist],
+  );
+
   const saveMissionProgress = useCallback(
     (progress: MissionProgress) => {
       const key = getMissionProgressKey(progress.missionId, progress.grade);
@@ -326,6 +334,7 @@ export function CampusProviders({ children }: { children: React.ReactNode }) {
       replayWelcomeFlow,
       replayGuidedTour,
       setSpeechEnabled,
+      setTouchPadEnabled,
       saveMissionProgress,
       getMissionProgress,
       getLatestUnfinishedMission,
@@ -354,6 +363,7 @@ export function CampusProviders({ children }: { children: React.ReactNode }) {
       replayWelcomeFlow,
       replayGuidedTour,
       setSpeechEnabled,
+      setTouchPadEnabled,
       saveMissionProgress,
       getMissionProgress,
       getLatestUnfinishedMission,
