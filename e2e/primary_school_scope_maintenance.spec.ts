@@ -1,4 +1,5 @@
-import { enterEnglishClassroom, finishWalkableEntry } from './walkableEntry';
+import { enterEnglishClassroom, finishWalkableEntry, setWalkablePosition, ringStandPoint } from './walkableEntry';
+import { CLASSROOM_POINTS } from '../src/data/interactionPoints';
 import { test, expect } from '@playwright/test';
 
 
@@ -33,16 +34,7 @@ test.describe('ONARIM 01 — İlkokul Kapsamı (2, 3, 4. Sınıflar) ve 18 Senar
     await enterEnglishClassroom(page);
 
     // Sınıf panosuna git (x: 270, y: 160)
-    await page.evaluate(() => {
-      const engine = (
-        window as unknown as {
-          __WALKABLE_ENGINE__?: {
-            setPosition: (p: { x: number; y: number }) => void;
-          };
-        }
-      ).__WALKABLE_ENGINE__;
-      engine?.setPosition({ x: 270, y: 160 });
-    });
+    await setWalkablePosition(page, ringStandPoint(CLASSROOM_POINTS.gradeBoard));
     await page.waitForTimeout(400);
     await expect(page.getByText(/Sınıfını Seç \/ Değiştir/i)).toBeVisible({ timeout: 5000 });
 
@@ -74,9 +66,10 @@ test.describe('ONARIM 01 — İlkokul Kapsamı (2, 3, 4. Sınıflar) ve 18 Senar
     await expect(page.getByRole('button', { name: /6\. Sınıf/i })).toHaveCount(0);
     await expect(page.getByRole('button', { name: /7\. Sınıf/i })).toHaveCount(0);
 
-    // Sınıf seçilmemişken geçiş dönemi bilgilendirme uyarısı görünür
+    // Sınıf seçilmemişken bilgilendirme görünür. Yalnız 3. sınıf açıkken 2. ve 4. sınıf "Yakında" olduğundan
+    // 7 Aralık 2026'dan beri (9c9d07c) tüm sınıflar açık olmadıkça bu metin gösterilir.
     await expect(
-      page.getByText(/Kampüsümüz artık 2, 3 ve 4\. sınıflara yönelik çalışmalar sunuyor/i),
+      page.getByText(/Devam etmek için açık olan sınıfı seçebilirsin\. Diğer sınıflar yakında açılacak\./i),
     ).toBeVisible();
   });
 
@@ -220,16 +213,7 @@ test.describe('ONARIM 01 — İlkokul Kapsamı (2, 3, 4. Sınıflar) ve 18 Senar
     await enterEnglishClassroom(page);
 
     // Keşfet masasına yaklaş (x: 265, y: 288)
-    await page.evaluate(() => {
-      const engine = (
-        window as unknown as {
-          __WALKABLE_ENGINE__?: {
-            setPosition: (p: { x: number; y: number }) => void;
-          };
-        }
-      ).__WALKABLE_ENGINE__;
-      engine?.setPosition({ x: 265, y: 288 });
-    });
+    await setWalkablePosition(page, ringStandPoint(CLASSROOM_POINTS.tableKesfet));
     await page.waitForTimeout(400);
 
     await page.evaluate(() => {
@@ -270,16 +254,7 @@ test.describe('ONARIM 01 — İlkokul Kapsamı (2, 3, 4. Sınıflar) ve 18 Senar
     await enterEnglishClassroom(page);
 
     // Akıllı tahtaya git (x: 480, y: 160)
-    await page.evaluate(() => {
-      const engine = (
-        window as unknown as {
-          __WALKABLE_ENGINE__?: {
-            setPosition: (p: { x: number; y: number }) => void;
-          };
-        }
-      ).__WALKABLE_ENGINE__;
-      engine?.setPosition({ x: 480, y: 160 });
-    });
+    await setWalkablePosition(page, ringStandPoint(CLASSROOM_POINTS.smartBoard));
     await page.waitForTimeout(400);
 
     await page.evaluate(() => {
@@ -341,16 +316,7 @@ test.describe('ONARIM 01 — İlkokul Kapsamı (2, 3, 4. Sınıflar) ve 18 Senar
     await enterEnglishClassroom(page);
 
     // Akıllı tahtaya yaklaş (x: 480, y: 160)
-    await page.evaluate(() => {
-      const engine = (
-        window as unknown as {
-          __WALKABLE_ENGINE__?: {
-            setPosition: (p: { x: number; y: number }) => void;
-          };
-        }
-      ).__WALKABLE_ENGINE__;
-      engine?.setPosition({ x: 480, y: 160 });
-    });
+    await setWalkablePosition(page, ringStandPoint(CLASSROOM_POINTS.smartBoard));
     await page.waitForTimeout(400);
 
     await page.evaluate(() => {

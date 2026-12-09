@@ -1,3 +1,34 @@
+# Test ve Kalite Güvence Raporu — 9 Aralık 2026 (e2e triyajı)
+
+## E2E triyajı
+
+- `main` (64752ea) üzerinde tüm `e2e/` (Chromium masaüstü, 18 dosya): 25 geçti, 28 düştü, 3 koşmadı (`audit_stage48` zincirinde). Düzeltmelerden sonra: **56/56 geçti** (`--workers=2`; 4 işçili bir koşu makine takılması yüzünden zaman aşımı gürültüsü verdi, sayılmadı).
+- Uygulama koduna dokunulmadı. `npm run typecheck` geçti; `npm run test` 30 dosyada 367/367; `npm run lint` 20 hata, 4 uyarı (değişmedi). Mobil Chrome projesi bu görevde çalıştırılmadı.
+- Sınıflar: (a) test eski, (b) gerçek hata, (c) kararsız.
+
+| Spec | Düşen test | Hata / düştüğü adım | Sınıf ve kanıt |
+|---|---|---|---|
+| `campus` | Aşama 3 | "Büyük Görev: Kervansaray Macerası" görünmedi (akıllı tahta yaklaşma) | (a) `f0ecb74`: E yalnız halkanın içinde çalışır; test `(480,160)`'ta duruyordu, halka ayak hizası `y=160` (öğrenci `y=142`) |
+| `stage502_verify` | Aşama 5.0.2 | aynı; sonra "Kampüsten Çık" | (a) `f0ecb74`: akıllı tahta ve `COURTYARD_POINTS.exitGate` halkaları (`(700,860)` kapı halkası) |
+| `stage51_tables` | Aşama 5.1 | "Keşfet Masası'na Otur" görünmedi | (a) `f0ecb74`: masa halkaları `CLASSROOM_POINTS` (`y` 342/472) |
+| `brand_identity_maintenance` | Senaryo 5, 6 | "Sınıfını Seç / Değiştir" görünmedi | (a) `f0ecb74`: sınıf panosu halkası `(270,160)` |
+| `brand_identity_maintenance` | Senaryo 13, 14 | "Yakında Açılacak" görünmedi | (a) `7e8398d` (4 Aralık): cami açıldı. Ayrıca (c): `E` tuşu bazı koşularda kaçtı (grup koşusunda 2 kez düştü, tek başına geçti); düğme tıklamasına çevrilince 3/3 geçti |
+| `primary_school_scope_maintenance` | Senaryo 1 & 5 | pano açılmadı; sonra bilgilendirme metni bulunamadı | (a) `f0ecb74` (pano halkası) ve `9c9d07c` (7 Aralık): yalnız 3. sınıf açıkken metin "Devam etmek için açık olan sınıfı seçebilirsin…" |
+| `primary_school_scope_maintenance` | Senaryo 2 & 4, 3/13–17 | `sultanhani_square` / Keşfet masası bulunamadı | (a) `f0ecb74`: akıllı tahta ve masa halkaları |
+| `grade3_hello_garden`, `grade3_ogren_table`, `grade3_paylas_table`, `grade3_uret_table` | masa akışları | masa istemi / `dialog` görünmedi | (a) `f0ecb74`: masa halkaları |
+| `grade3_smartboard_adventure` | 4 test | "Büyük Görev" ve masa istemleri görünmedi | (a) `f0ecb74`; ayrıca sınıfa dönüşte öğrenci `(480,180)`'de belirir (halkanın 18 px altı) |
+| `grade3_sultanhani_walkable` | masaüstü/mobil | akıllı tahta istemi | (a) `f0ecb74`; (c) `ArrowUp` bırakma gecikmesi (~16 px) halka payından büyük, öğrenci halkanın dışında kalıyor |
+| `audit_stage48` | Senaryo D & E (3 test koşmadı) | "Büyük Görev" ve sınıf çıkışı | (a) `f0ecb74`: akıllı tahta ve `CLASSROOM_POINTS.exit` halkaları |
+| `marine_biologist` | 2 test | 30 sn zaman aşımı ("Gözlüğü Tak") | (a) `0d1f83d` (9 Aralık): `DISCOVERY_PEDESTAL_APPROACH` `y` 516 → 494; test sabit `516` kullanıyordu |
+| `mosque` | 6 test | `page.evaluate` "distanceTo" serileştirilemedi | (a) `f0ecb74`: `MOSQUE_DOORS.*` artık `distanceTo` işlevi taşıyor; test nesnenin tamamını geçiriyordu |
+| `mosque` | avludan harime… | `harim-avlu-cikis` görünmedi | (a) `f0ecb74`: çıkış halkası `(585,768)`; eski iniş noktası halkanın yaklaşık 2 px üstünde kalıyor |
+| `production_rooms` | 2 test | "Gir [E]" ve "Etkinlik seç" | (a) `f0ecb74` (`HALL_DOORS` halkaları) ve `e5a3909` (4 Aralık): Etkinlik Masası seçici açmaz, Kesirleri Kodluyorum'u doğrudan açar |
+
+- (b) Gerçek hata olarak sınıflanan test yok. Gözlem (düzeltilmedi, ürün kararı gerekir): sınıfta `ArrowUp` basılı tutulunca öğrenci ön duvarda `y ≈ 125`'te durur; akıllı tahta halkasının içi `y` 133–151 olduğundan klavyeyle yukarı yürüyen öğrenci halkanın 8 px üstünde kalır ve "Büyük Görev" istemi yalnızca geçerken kısa süre görünür. Yeniden üretme: sınıfa gir, `ArrowUp`'ı bırakmadan tahtaya yürü, öğrenci durduktan sonra istem görünmez; tıklayarak yürümek veya kısa `ArrowDown` istemi getirir.
+- Atölye iframe testi `page.route` ile dış site yanıtı taklit edilerek çalışır; gerçek `kesirleri-kodluyorum.vercel.app` bu görevde denenmedi.
+
+---
+
 # Test ve Kalite Güvence Raporu — 9 Aralık 2026 (Kullanılmayan görsellerin silinmesi)
 
 ## Kullanılmayan görsellerin silinmesi

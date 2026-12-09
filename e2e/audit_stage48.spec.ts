@@ -1,6 +1,6 @@
-import { enterEnglishClassroom, finishWalkableEntry, setWalkablePosition } from './walkableEntry';
+import { enterEnglishClassroom, finishWalkableEntry, ringStandPoint, setWalkablePosition } from './walkableEntry';
 import { test, expect } from '@playwright/test';
-import { COURTYARD_DOORS } from '../src/data/interactionPoints';
+import { CLASSROOM_POINTS, COURTYARD_DOORS } from '../src/data/interactionPoints';
 import fs from 'fs';
 
 interface EngineWindow extends Window {
@@ -216,13 +216,13 @@ test.describe('Aşama 4.8 — Bütünleşik İşlevsel Test ve Kalite Güvence',
     await expect(page.getByText('İngilizce Sınıfı')).toBeVisible();
 
     // 3.1. Akıllı Tahtaya Yaklaşma
-    await page.evaluate(() => {
+    await page.evaluate((board) => {
       const eng = (window as unknown as EngineWindow).__WALKABLE_ENGINE__;
       if (eng) {
-        eng.player.x = 480;
-        eng.player.y = 175;
+        eng.player.x = board.x;
+        eng.player.y = board.y;
       }
-    });
+    }, ringStandPoint(CLASSROOM_POINTS.smartBoard));
     await page.waitForTimeout(300);
 
     await expect(page.getByText(/Büyük Görev: Kervansaray Macerası/i)).toBeVisible();
@@ -238,7 +238,7 @@ test.describe('Aşama 4.8 — Bütünleşik İşlevsel Test ve Kalite Güvence',
     // Dış meydandan çık, ardından sınıfın gerçek kapı eşiğini kullan.
     await page.getByRole('button', { name: 'Sınıfa dön', exact: true }).click();
     await expect(page.locator('[data-scene="classroom"]')).toBeVisible();
-    await setWalkablePosition(page, { x: 480, y: 575 });
+    await setWalkablePosition(page, ringStandPoint(CLASSROOM_POINTS.exit));
     await page.getByRole('button', { name: 'Çık [E]', exact: true }).click();
     await expect(page.locator('[data-scene="courtyard"]')).toBeVisible();
     await expect.poll(() => page.evaluate(() => (window as EngineWindow).__WALKABLE_ENGINE__?.player.x))
@@ -434,13 +434,13 @@ test.describe('Aşama 4.8 — Bütünleşik İşlevsel Test ve Kalite Güvence',
     const heapHistory: number[] = [];
     for (let i = 0; i < 4; i++) {
       // Sınıf -> Avlu (Avluya dön düğmesiyle veya kapıdan)
-      await page.evaluate(() => {
+      await page.evaluate((exit) => {
         const eng = (window as unknown as EngineWindow).__WALKABLE_ENGINE__;
         if (eng) {
-          eng.player.x = 480;
-          eng.player.y = 575;
+          eng.player.x = exit.x;
+          eng.player.y = exit.y;
         }
-      });
+      }, ringStandPoint(CLASSROOM_POINTS.exit));
       await page.waitForTimeout(150);
       await page.keyboard.press('KeyE');
       await expect(page.getByText('Yürünebilir Kampüs Avlusu')).toBeVisible();

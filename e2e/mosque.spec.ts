@@ -109,7 +109,7 @@ async function walkTo(page: Page, target: Position) {
   await expect.poll(() => page.evaluate(({ x, y }) => {
     const engine = (window as unknown as EngineWindow).__WALKABLE_ENGINE__!;
     return Math.hypot(engine.player.x - x, engine.player.y - y) < 7 && engine.getPathWaypoints().length === 0;
-  }, target), { timeout: 12_000 }).toBe(true);
+  }, { x: target.x, y: target.y }), { timeout: 12_000 }).toBe(true);
 }
 
 function zoneAction(page: Page, id: string) {
@@ -126,8 +126,9 @@ async function interact(page: Page, id: string, isMobile: boolean) {
 }
 
 async function approachHallExit(page: Page, isMobile: boolean) {
-  // Üst basamağın görünen kenarı. Kapının veri merkezine yürümek eski hatayı gizliyordu.
-  const landing = { x: MOSQUE_ROOMS.harim.width / 2, y: 1548 * MOSQUE_ROOMS.harim.scale };
+  // Etkileşim 7 Aralık 2026'dan beri (f0ecb74) yalnız halkanın içinde çalışır. Eski iniş noktası (üst basamağın
+  // görünen kenarı, y = 1548 * ölçek) halkanın yaklaşık 2 px üstünde kalıyor; halkanın zemin merkezine tıklanır.
+  const landing = { x: MOSQUE_DOORS.courtyard.x, y: MOSQUE_DOORS.courtyard.y };
   const point = await page.getByTestId('walkable-canvas').evaluate((canvas: HTMLCanvasElement, target) => {
     const { __WALKABLE_ENGINE__: engine } = window as unknown as {
       __WALKABLE_ENGINE__: { getRenderTransform: () => { zoom: number; offsetX: number; offsetY: number } };

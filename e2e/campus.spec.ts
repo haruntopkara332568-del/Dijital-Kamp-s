@@ -1,4 +1,5 @@
-import { enterEnglishClassroom, finishWalkableEntry, setWalkablePosition } from './walkableEntry';
+import { enterEnglishClassroom, finishWalkableEntry, ringStandPoint, setWalkablePosition } from './walkableEntry';
+import { CLASSROOM_POINTS } from '../src/data/interactionPoints';
 import { test, expect } from '@playwright/test';
 
 test.describe('Dijital Eğitim Kampüsü Uçtan Uca Yolculuk', () => {
@@ -249,7 +250,7 @@ test.describe('Dijital Eğitim Kampüsü Uçtan Uca Yolculuk', () => {
     await expect(page.getByTestId('walkable-canvas')).toBeVisible();
 
     await enterEnglishClassroom(page);
-    await setWalkablePosition(page, { x: 480, y: 160 });
+    await setWalkablePosition(page, ringStandPoint(CLASSROOM_POINTS.smartBoard));
     await expect(page.getByText(/Büyük Görev: Kervansaray Macerası/i)).toBeVisible();
     await page.getByRole('button', { name: 'Etkileşimi Başlat [E]', exact: true }).click();
     await expect(page.locator('[data-scene="sultanhani_square"]')).toBeVisible();

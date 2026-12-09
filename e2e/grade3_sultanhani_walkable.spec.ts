@@ -1,5 +1,5 @@
-import { COURTYARD_DOORS } from '../src/data/interactionPoints';
-import { finishWalkableEntry } from './walkableEntry';
+import { CLASSROOM_POINTS, COURTYARD_DOORS } from '../src/data/interactionPoints';
+import { finishWalkableEntry, ringStandPoint } from './walkableEntry';
 import { test, expect, type Page } from '@playwright/test';
 import { buildSultanhaniDialogExchanges, buildSultanhaniInnerDialogExchanges } from '../src/data/sultanhaniDialogContent';
 import { PORTAL, SULTANHANI_INNER } from '../src/features/walkable/engine/sultanhaniSceneRenderer';
@@ -78,18 +78,25 @@ test.describe('Aşama 6.5: Sultanhanı Meydanında Aynı Karakterle Yürüyüş 
 
     await expect(page.getByText('İngilizce Sınıfına Gir', { exact: true })).toBeHidden();
     await expect.poll(async () => (await readScene(page)).y).toBeGreaterThan(500);
+    // Etkileşim 7 Aralık 2026'dan beri (f0ecb74) yalnız akıllı tahta halkasının içinde çalışır.
+    const board = ringStandPoint(CLASSROOM_POINTS.smartBoard);
+    const boardPrompt = page.getByText(/Büyük Görev: Kervansaray Macerası/);
     if (touch) {
-      await pointAtWorld(page, true, 480, 220);
-      await expect.poll(async () => (await readScene(page)).y).toBeLessThan(240);
+      await pointAtWorld(page, true, board.x, board.y);
+      await expect.poll(async () => (await readScene(page)).y).toBeLessThan(board.y + 10);
     } else {
+      // Yukarı yürüyüş ön duvarda (y ≈ 125) halkanın hemen üstünde durur: tuş bırakılınca öğrenci halkanın dışında
+      // kalır. Halkanın içine, tıklayıp yürüyerek girilir (tuş bırakma gecikmesi halka payından büyük).
       await page.keyboard.down('ArrowUp');
       try {
-        await expect.poll(async () => (await readScene(page)).y, { timeout: 15000 }).toBeLessThan(230);
+        await expect.poll(async () => (await readScene(page)).y, { timeout: 15000 }).toBeLessThan(board.y - 8);
       } finally {
         await page.keyboard.up('ArrowUp');
       }
+      await pointAtWorld(page, false, board.x, board.y);
+      await expect.poll(async () => (await readScene(page)).y).toBeLessThan(board.y + 10);
     }
-    await expect(page.getByText(/Büyük Görev: Kervansaray Macerası/)).toBeVisible();
+    await expect(boardPrompt).toBeVisible();
     await interaction.click();
 
     const teleport = page.getByTestId('teleport-overlay');

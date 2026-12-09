@@ -1,4 +1,5 @@
-import { enterEnglishClassroom } from './walkableEntry';
+import { enterEnglishClassroom, setWalkablePosition, ringStandPoint } from './walkableEntry';
+import { CLASSROOM_POINTS } from '../src/data/interactionPoints';
 import { test, expect } from '@playwright/test';
 
 test.describe('3. Sınıf Üret Masası — "Greetings (Cümlemi Oluştur)" Cümle Kurma & Doğru Cümleyi Bul', () => {
@@ -55,18 +56,7 @@ test.describe('3. Sınıf Üret Masası — "Greetings (Cümlemi Oluştur)" Cüm
     await enterEnglishClassroom(page);
 
     // 5. 3. ÜRET MASASINA DOĞRU YÜRÜ (x: 265, y: 418)
-    await page.evaluate(() => {
-      const engine = (
-        window as unknown as {
-          __WALKABLE_ENGINE__?: {
-            setPosition: (p: { x: number; y: number }) => void;
-          };
-        }
-      ).__WALKABLE_ENGINE__;
-      if (engine) {
-        engine.setPosition({ x: 265, y: 418 });
-      }
-    });
+    await setWalkablePosition(page, ringStandPoint(CLASSROOM_POINTS.tableUret));
     await page.waitForTimeout(300);
 
     // Üret Masası Etkileşimini Tetikle
