@@ -1,4 +1,4 @@
-import { RING_SIZES } from '@/src/data/interactionPoints';
+import { ACTIVATION_REACH, RING_SIZES } from '@/src/data/interactionPoints';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, act } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
@@ -115,7 +115,7 @@ describe('Hayalden Gerçeğe — VR Meslek Keşfi Parça 1 Doğrulaması', () =>
     // Halkanın içinde kaldıkça ipucu durur, dışına çıkınca kapanır.
     await place(RING_SIZES.small.y - 1);
     expect(screen.getByText('Gözlüğü Tak')).toBeInTheDocument();
-    await place(RING_SIZES.small.y + 1);
+    await place(RING_SIZES.small.y + ACTIVATION_REACH.front + 1);
     expect(screen.queryByText('Gözlüğü Tak')).not.toBeInTheDocument();
   });
 

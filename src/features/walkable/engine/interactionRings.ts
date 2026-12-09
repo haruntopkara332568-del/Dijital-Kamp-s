@@ -1,9 +1,9 @@
 /** Avlu ve tüm iç mekânların kullandığı tek zemin halkası çizimi. */
-import { RING_SIZES, ringContains } from '@/src/data/interactionPoints';
+import { RING_SIZES, ringActivates, ringActivatesAgainstWall } from '@/src/data/interactionPoints';
 import type { InteractionRing, InteractiveZone, Position, RingFacing } from '../types';
 
 const PULSE_MS = 1500;
-/** Nabızda halka yalnız büyür; etkileşim alanı hiçbir anda görünen halkadan büyük olmaz. */
+/** Nabızda halka yalnız büyür; etkileşim alanı en çok `ACTIVATION_REACH` payı kadar halkadan büyüktür. */
 const PULSE_GROWTH = 0.06;
 const OUTLINE = 'rgba(28, 62, 64, 0.34)';
 
@@ -102,10 +102,13 @@ export function drawZoneRings(
   zones: readonly InteractiveZone[],
   player: Position,
   time: number,
+  isBlocked?: (x: number, y: number) => boolean,
 ) {
   for (const zone of zones) {
     if (!zone.ring || zone.ringVisible?.() === false) continue;
-    drawInteractionRing(ctx, zone.ring, time, ringContains(zone.ring, player));
+    const active = ringActivates(zone.ring, player) ||
+      (isBlocked !== undefined && ringActivatesAgainstWall(zone.ring, player, isBlocked));
+    drawInteractionRing(ctx, zone.ring, time, active);
   }
 }
 

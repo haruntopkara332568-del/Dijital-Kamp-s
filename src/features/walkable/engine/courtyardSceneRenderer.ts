@@ -12,7 +12,7 @@ import type { InteractionRing, PlayerCharacter, SceneObstacle } from '../types';
 import { drawCharacter } from './characterRenderer';
 import { drawInteractionRing, isDebugView } from './interactionRings';
 import {
-  COURTYARD_DOORS, COURTYARD_MOSQUE, COURTYARD_MOSQUE_IMAGE, COURTYARD_POINTS, RING_SIZES, ringContains,
+  COURTYARD_DOORS, COURTYARD_MOSQUE, COURTYARD_MOSQUE_IMAGE, COURTYARD_POINTS, RING_SIZES, ringActivates,
 } from '@/src/data/interactionPoints';
 import { COURTYARD_GRASS_PLOTS, type CourtyardLavenderLayer } from './courtyardLavender';
 import { CAMPUS_BUILDING_NAMES } from '@/src/data/brandConfig';
@@ -77,6 +77,26 @@ export const COURTYARD_ENTRANCE_TREE_OBSTACLES: readonly SceneObstacle[] =
       height: 18,
     };
   });
+
+/** Kampüs avlusunun çarpışma alanları (sahne ve etkileşim halkası testleri aynı listeyi kullanır). */
+export const COURTYARD_OBSTACLES: readonly SceneObstacle[] = [
+  // İngilizce Öğreniyorum Binası
+  { id: 'bldg-english', name: CAMPUS_BUILDING_NAMES.english, x: 860, y: 140, width: 220, height: 180 },
+  // Hayalden Gerçeğe Binası
+  { id: 'bldg-discovery', name: CAMPUS_BUILDING_NAMES.discovery, x: 180, y: 140, width: 220, height: 180 },
+  // Hikâyeden Hayata Binası
+  { id: 'bldg-library', name: CAMPUS_BUILDING_NAMES.library, x: 580, y: 100, width: 240, height: 154 },
+  { id: 'bldg-library-front-left', name: CAMPUS_BUILDING_NAMES.library, x: 580, y: 254, width: 42, height: 16 },
+  { id: 'bldg-library-front-right', name: CAMPUS_BUILDING_NAMES.library, x: 672, y: 254, width: 148, height: 16 },
+  // Yerden Göklere gözlem evi
+  { id: 'pavilion-journey', name: CAMPUS_BUILDING_NAMES.observatory, x: 220, y: 560, width: 190, height: 140 },
+  // Keşif Görevleri Panosu
+  { id: 'kiosk-missions', name: CAMPUS_BUILDING_NAMES.missions, x: COURTYARD_MOSQUE.x, y: COURTYARD_MOSQUE.y, width: COURTYARD_MOSQUE.width, height: COURTYARD_MOSQUE.height },
+  // Merkez Havuz / Fıskiye
+  { id: 'fountain', name: 'Merkez Havuz', x: 670, y: 450, width: 60, height: 60 },
+  // Ana giriş yolunun iki yanındaki simetrik giriş ağaçlarının gövde çarpışma alanları
+  ...COURTYARD_ENTRANCE_TREE_OBSTACLES,
+];
 
 export interface DepthEntity {
   id: string;
@@ -173,7 +193,7 @@ export function renderCourtyardEntities(
         id: `interaction-ring-${index}`,
         baseY: Math.max(target.y - RING_SIZES[target.size].y, (groundLine as number) + 0.5),
         draw: (c: CanvasRenderingContext2D) =>
-          drawInteractionRing(c, target, now, ringContains(target, player)),
+          drawInteractionRing(c, target, now, ringActivates(target, player)),
       };
     }),
 

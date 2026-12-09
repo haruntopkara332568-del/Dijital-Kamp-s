@@ -57,7 +57,61 @@ export function ringContains(ring: InteractionRing, position: Position): boolean
   ) <= 1;
 }
 
-/** Halkalı bir etkileşim bölgesinin geometrisi: yalnız halkanın içinde etkinleşir. */
+/**
+ * Etkileşim alanının görünen halkadan taşabileceği pay (px). Halka çizimi değişmez.
+ * `front`: halkanın baktığı yön, yani hedefin (duvar, masa, kapı) olduğu taraf. Klavyeyle hedefe doğru
+ * yürüyen öğrenci duvara çarpıp halkanın az dışında durabilir; tuş bırakma gecikmesi (~16 px) de aynı
+ * yöne taşırır. `around`: diğer yönler. Üst sınır 12 px.
+ */
+export const ACTIVATION_REACH = { front: 12, around: 6 } as const;
+
+/** Öğrenci etkileşim alanında mı: görünen halka artı `ACTIVATION_REACH` payı. Nesne üretmez (her kare çağrılır). */
+export function ringActivates(ring: InteractionRing, position: Position): boolean {
+  const radii = RING_SIZES[ring.size];
+  const dx = position.x - ring.x;
+  const dy = position.y + FEET_OFFSET - ring.y;
+  const { front, around } = ACTIVATION_REACH;
+  let rx = radii.x + around;
+  let ry = radii.y + around;
+  if (ring.facing === 'up' && dy < 0) ry = radii.y + front;
+  else if (ring.facing === 'down' && dy > 0) ry = radii.y + front;
+  else if (ring.facing === 'left' && dx < 0) rx = radii.x + front;
+  else if (ring.facing === 'right' && dx > 0) rx = radii.x + front;
+  return (dx * dx) / (rx * rx) + (dy * dy) / (ry * ry) <= 1;
+}
+
+/**
+ * Duvara yaslanma: halkanın baktığı yönde, halka kenarından en çok `reach` px ötede bir engel (duvar, masa,
+ * bina) varsa ve öğrenci ona `probe` px kadar yaklaşmışsa etkileşim alanı sayılır. Klavyeyle hedefe doğru
+ * yürüyüp engele çarpan öğrenci halkanın dışında kalmasın diye. Engel daha uzaksa (kapı ve çıkış halkaları
+ * bilerek duvardan uzak durur) bu kural işlemez.
+ */
+export const WALL_BUMP = { reach: 28, probe: 8 } as const;
+
+/** `isBlocked(x, y)`: öğrencinin o noktada engele çarpıp çarpmadığı. Yalnız halkanın yakınında çağrılır. */
+export function ringActivatesAgainstWall(
+  ring: InteractionRing,
+  position: Position,
+  isBlocked: (x: number, y: number) => boolean,
+): boolean {
+  const radii = RING_SIZES[ring.size];
+  const dx = position.x - ring.x;
+  const dy = position.y + FEET_OFFSET - ring.y;
+  const horizontal = ring.facing === 'left' || ring.facing === 'right';
+  const sign = ring.facing === 'down' || ring.facing === 'right' ? 1 : -1;
+  const along = (horizontal ? dx : dy) * sign;
+  const across = horizontal ? dy : dx;
+  const radiusAlong = horizontal ? radii.x : radii.y;
+  const radiusAcross = horizontal ? radii.y : radii.x;
+  if (along <= 0 || along > radiusAlong + WALL_BUMP.reach) return false;
+  if (Math.abs(across) > radiusAcross + ACTIVATION_REACH.around) return false;
+  return isBlocked(
+    position.x + (horizontal ? sign * WALL_BUMP.probe : 0),
+    position.y + (horizontal ? 0 : sign * WALL_BUMP.probe),
+  );
+}
+
+/** Halkalı bir etkileşim bölgesinin geometrisi: halkanın ve `ACTIVATION_REACH` payının içinde etkinleşir. */
 export function ringZone(ring: InteractionRing): Pick<
   InteractiveZone,
   'ring' | 'x' | 'y' | 'radius' | 'exitRadius' | 'distanceTo'
@@ -68,7 +122,7 @@ export function ringZone(ring: InteractionRing): Pick<
     y: ring.y - FEET_OFFSET,
     radius: 0,
     exitRadius: 0,
-    distanceTo: (position) => (ringContains(ring, position) ? 0 : Infinity),
+    distanceTo: (position) => (ringActivates(ring, position) ? 0 : Infinity),
   };
 }
 

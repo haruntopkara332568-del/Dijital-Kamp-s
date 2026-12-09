@@ -2,7 +2,7 @@ import { openAllGrades } from './allGrades';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { COURTYARD_DOORS, FEET_OFFSET, courtyardDoorZone } from '@/src/data/interactionPoints';
+import { ACTIVATION_REACH, COURTYARD_DOORS, FEET_OFFSET, RING_SIZES, courtyardDoorZone } from '@/src/data/interactionPoints';
 import { CampusProviders } from '@/src/app/CampusProviders';
 import { WalkableCanvasEngine } from '@/src/features/walkable/engine/WalkableCanvasEngine';
 import {
@@ -905,10 +905,10 @@ describe('Aşama 3 — Yürünebilir Kampüs Motoru (WalkableCanvasEngine)', () 
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'e' }));
       expect(action).toHaveBeenCalledTimes(1);
 
-      engine.setPosition({ x: front.x + door.width, y: front.y });
+      engine.setPosition({ x: front.x + RING_SIZES.large.x + ACTIVATION_REACH.around + 1, y: front.y });
       expect(onActiveZoneChange).toHaveBeenLastCalledWith(null);
       engine.setPosition(front);
-      engine.setPosition({ x: front.x, y: door.thresholdY - FEET_OFFSET - 1 });
+      engine.setPosition({ x: front.x, y: door.thresholdY - FEET_OFFSET - ACTIVATION_REACH.front - 1 });
       expect(onActiveZoneChange).toHaveBeenLastCalledWith(null);
     } finally {
       engine.destroy();
