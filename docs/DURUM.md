@@ -1,3 +1,12 @@
+# Proje Durum Raporu — 9 Aralık 2026 (CI ve iframe güvenliği)
+
+- `.github/workflows/ci.yml` eklendi (pull request ve `main` push: typecheck, lint, test, build; Node sürümü `.nvmrc`'den). Lint şu an 20 hata ve 4 uyarıyla düştüğü için lint adımı `continue-on-error: true`; hatalar giderilince kaldırılmalı. `e2e.yml` yalnızca elle (`workflow_dispatch`) çalışır.
+- Atölye masası iframe'ine `sandbox="allow-scripts allow-same-origin allow-forms"` ve `referrerPolicy="no-referrer"` eklendi. Dış site (`kesirleri-kodluyorum.vercel.app`) bu kısıtla canlıda elle denenmedi.
+- README'deki "harici ağ isteği yapmaz" ifadeleri, dış siteleri çerçevede açan Rota Aksaray ve atölye etkinliklerini belirtecek biçimde düzeltildi.
+- [Ölçüm sonuçları](TEST_RAPORU.md#ci-ve-iframe-ölçümü)
+
+---
+
 # Proje Durum Raporu — 9 Aralık 2026 (Avlu camisi ve VR sınıfı)
 
 - Avluda Kızıl Minareli Cami 60 birim yukarı alındı; kapı, halka, yol, bank ve çimen buna göre kaydı. Görseldeki kitabe adı kampüsteki adla eşitlendi.

@@ -8,7 +8,7 @@ Türkiye'deki 2–7. sınıf öğrencilerine yönelik, Anadolu'nun kültürel mi
 - **Etkileşimli Kampüs Haritası**: Veri temelli 3 öğrenme alanı (`Gezi ve Keşif`, `İngilizce Dünyası`, `Kitap ve Hikâye Dünyası`) ve 2 yardımcı işlev (`Keşif Görevleri Panosu`, `Kampüs Yolculuğum`).
 - **Örnek Bütünleşik Görev — Kapıların Anlattığı Hikâye**: `KEŞFET → ÖĞREN → ÜRET → PAYLAŞ` aşamalarıyla İlkokul (2–4) ve Ortaokul (5–7) düzeylerine uyarlanmış görev akışı.
 - **Çizim ve Tasarım Stüdyosu**: Pointer Events tabanlı serbest çizim, hazır şekiller, klavyeyle şekil taşıma, geri alma ve tek PNG dosyasına Türkçe karakter destekli dışa aktarma.
-- **Gizlilik ve Veri Güvenliği**: Kişisel veri toplamaz, harici ağ isteği yapmaz; tüm kayıtlar tarayıcıda (`localStorage` + `IndexedDB`) tutulur ve iki adımlı "Verilerimi Sil" ile temizlenebilir.
+- **Gizlilik ve Veri Güvenliği**: Uygulamanın kendi içeriği kişisel veri toplamaz; tüm kayıtlar tarayıcıda (`localStorage` + `IndexedDB`) tutulur ve iki adımlı "Verilerimi Sil" ile temizlenebilir. "Rota Aksaray" ve atölye masasındaki bazı etkinlikler başka web sitelerini çerçeve içinde açar; o sitelerin veri davranışı ayrıca kontrol edilmelidir.
 
 ## Kurulum ve Komutlar
 ```bash
@@ -54,7 +54,7 @@ npm run test:e2e
 > **Not:** Bu bölüm, uygulamanın kamuya açık yayımı öncesinde ilgili alan uzmanları ve hukuk danışmanları tarafından incelenmesi gereken başlıkları listelemek amacıyla hazırlanmıştır. Burada yer alan maddeler kesinleşmiş bir hukuki uygunluk beyanı, resmî onay iddiası veya bağlayıcı mevzuat yorumu niteliği taşımaz.
 
 1. **Kişisel Verilerin Korunması**:
-   - Uygulama tasarım gereği öğrenci adı, soyadı, okul numarası, e-posta, telefon, adres, konum, kamera veya mikrofon verisi istemez; tercihler ve çalışmalar tarayıcı içinde (`localStorage` / `IndexedDB`) tutulur ve iki adımlı "Verilerimi Sil" işleviyle temizlenebilir.
+   - Uygulama tasarım gereği öğrenci adı, soyadı, okul numarası, e-posta, telefon, adres, konum, kamera veya mikrofon verisi istemez; tercihler ve çalışmalar tarayıcı içinde (`localStorage` / `IndexedDB`) tutulur ve iki adımlı "Verilerimi Sil" işleviyle temizlenebilir. Uygulamanın kendi içeriği kişisel veri toplamaz; ancak "Rota Aksaray" ve atölye masasındaki bazı etkinlikler başka web sitelerini çerçeve içinde açar ve o sitelerin veri davranışı ayrıca kontrol edilmelidir.
    - Buna karşın kamuya açık bir eğitim platformu yayını öncesinde; cihaz içi saklanan verilerin uygulanacak kişisel veri mevzuatı kapsamındaki durumu, aydınlatma metni gereksinimi ve ebeveyn/okul bilgilendirme süreçleri hukuk uzmanlarınca değerlendirilmelidir.
 2. **Çocukların Dijital Ortamda Güvenliği**:
    - Hedef kitle Türkiye'deki 2–7. sınıf öğrencileri olduğundan; yaş grubuna uygunluk, reklamsız ve izleyicisiz yapı, herkese açık paylaşım/mesajlaşma kanallarının kapalı tutulması, cihaz içi seslendirme (`speechSynthesis`) kullanımının erişilebilirlik ve güvenlik boyutu ile veli/öğretmen yönlendirme metinlerinin çocukların çevrim içi güvenliği ilkeleri açısından gözden geçirilmesi gerekir.
