@@ -1078,3 +1078,8 @@ Aynı test ve hata iki tarayıcı projesinde de görülüyorsa tek satırda gös
 ## Samanyolu’nda Yolculuk — 7 Aralık 2026
 
 - Önceki altı istasyonlu sürümün kayıtlarıdır; güncel sonuçlar belgenin başındadır.
+
+## Halka Kapsama Düzeltmesi — 9 Aralık 2026
+- `npx tsc --noEmit`: hatasız. `eslint src`: 20 hata / 4 uyarı (önceki değerle aynı, yeni sorun yok).
+- `vitest run` (PowerShell): tüm dosyalar; eski "halka tam kendisidir" varsayımını sınayan üç test yeni sözleşmeye (halka + yaklaşma payı) göre güncellendi.
+- `e2e/halka_duvar.spec.ts` Chromium: geçti (yukarı ok basılı tut → ipucu kalır → E ile Kervansaray görevi açılır).

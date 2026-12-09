@@ -10,7 +10,7 @@ import type {
 } from '../types';
 import { drawCharacter } from './characterRenderer';
 import { findPath, DEFAULT_HITBOX, isPositionBlocked } from './pathfinding';
-import { FEET_OFFSET } from '@/src/data/interactionPoints';
+import { FEET_OFFSET, ringActivatesAgainstWall } from '@/src/data/interactionPoints';
 import { drawZoneDebug, drawZoneRings, isDebugView } from './interactionRings';
 
 const NPC_APPROACH_REPATH_DISTANCE = 24;
@@ -1079,6 +1079,9 @@ export class WalkableCanvasEngine {
       separation < Math.hypot(this.player.x - this.npc.x, this.player.y - this.npc.y);
   }
 
+  /** Halka duvara yaslanma denetimi için tek kez oluşturulur (her kare yeni işlev üretilmez). */
+  private readonly isBlockedAt = (x: number, y: number) => this.checkObstacleCollision(x, y);
+
   private checkObstacleCollision(x: number, y: number): boolean {
     const { obstacles, width, height, walkableArea, walkableMask } = this.config;
     return isPositionBlocked(x, y, obstacles, width, height, DEFAULT_HITBOX, walkableArea, walkableMask);
@@ -1512,7 +1515,8 @@ export class WalkableCanvasEngine {
 
     for (const zone of this.config.interactiveZones) {
       if (zone.canInteractAt?.(this.player) === false) continue;
-      const dist = zone.distanceTo?.(this.player) ?? Math.hypot(this.player.x - zone.x, this.player.y - zone.y);
+      let dist = zone.distanceTo?.(this.player) ?? Math.hypot(this.player.x - zone.x, this.player.y - zone.y);
+      if (dist > zone.radius && zone.ring && ringActivatesAgainstWall(zone.ring, this.player, this.isBlockedAt)) dist = 0;
       const isSpace = this.callbacks.onSpaceZoneChange !== undefined && zone.interactionKey === 'space';
       const previous = isSpace ? this.activeSpaceZone : this.activeZone;
       const radius = previous?.id === zone.id ? zone.exitRadius ?? zone.radius : zone.radius;
@@ -1538,7 +1542,7 @@ export class WalkableCanvasEngine {
 
   private drawRings(ctx: CanvasRenderingContext2D) {
     if (!this.config.interactiveZones.some((zone) => zone.ring)) return;
-    drawZoneRings(ctx, this.config.interactiveZones, this.player, this.reducedMotion?.matches ? 0 : performance.now());
+    drawZoneRings(ctx, this.config.interactiveZones, this.player, this.reducedMotion?.matches ? 0 : performance.now(), this.isBlockedAt);
   }
 
   private drawPathOverlay(ctx: CanvasRenderingContext2D) {

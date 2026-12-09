@@ -1165,3 +1165,10 @@ Aşağıdaki modeller proje için kesinleşmiş pedagojik çerçevedir (Bu aşam
 
 
 
+
+## Halka Kapsama Düzeltmesi — 9 Aralık 2026 (`fix/halka-kapsama`)
+- Sorun: Sınıfta yukarı ok ile akıllı tahtaya yürüyen öğrenci duvarda y≈125'te duruyordu; halkanın etkin aralığı y 133–151 olduğundan "Büyük Görev" ipucu yalnız geçerken yanıp sönüyordu.
+- Çözüm: Görünen halka büyütülmedi. Etkinleşme alanı halka + kısa yaklaşma payıdır (`ACTIVATION_REACH`: bakılan yönde 12 px, yanlarda 6 px) ve halkanın baktığı yönde ≤28 px içinde engel varsa öğrenci duvara dayandığında halka etkin sayılır (`WALL_BUMP`). Kapı (`ringContains`) ve dokunma alanları değişmedi.
+- Duvardan 28 px'ten uzak duran bilinçli halkalar (sınıf çıkış, cami avlusu kampüs, gözlemevi, keşif sınıfı, Göbeklitepe masa, Sultanhanı portal, avlu çeşme) değiştirilmedi; yalnız listelenir.
+- Kampüs avlusu engelleri test edilebilmesi için `COURTYARD_OBSTACLES` olarak dışa aktarıldı.
+- Test: `src/test/ringReach.test.tsx` (tüm sahnelerdeki halkaların taraması) ve `e2e/halka_duvar.spec.ts`.
