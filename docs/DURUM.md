@@ -1,3 +1,13 @@
+# Proje Durum Raporu — 9 Aralık 2026 (Görsel optimizasyonu)
+
+- Samanyolu etkinliğindeki `ed.png` (7,09 MB) WebP'ye çevrildi (`ed.webp`, 0,70 MB); `content.js` ve `sw.js` güncellendi, önbellek anahtarı `samanyolu-standalone-v3` oldu (eski önbellek etkinleşmede silinir). `career-portraits.png` (2,67 MB) → `career-portraits.webp` (0,27 MB). Piksel ölçüleri değişmedi.
+- İki `*_inscribed.png` kopyası, yazısız hallerle birebir aynı ve kodda kullanılmadığı için silindi.
+- Not: görev tanımındaki büyük PNG/JPG'lerin çoğunun aynı ölçüde WebP karşılığı zaten vardı ve kod onları kullanıyordu; eski PNG/JPG'ler kullanılmayan artıktı. Silinmeleri onay bekliyor (ayrıntı test raporunda).
+- Betikler: `scripts/gorsel-envanter.py`, `scripts/gorsel-webp.py`. Orijinaller depo dışında `../gorsel-yedek` içinde.
+- [Test ayrıntıları](TEST_RAPORU.md#görsel-optimizasyonu)
+
+---
+
 # Proje Durum Raporu — 9 Aralık 2026 (Avlu camisi ve VR sınıfı)
 
 - Avluda Kızıl Minareli Cami 60 birim yukarı alındı; kapı, halka, yol, bank ve çimen buna göre kaydı. Görseldeki kitabe adı kampüsteki adla eşitlendi.

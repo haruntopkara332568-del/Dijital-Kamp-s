@@ -1,3 +1,28 @@
+# Test ve Kalite Güvence Raporu — 9 Aralık 2026 (Görsel optimizasyonu)
+
+## Görsel optimizasyonu
+
+| Dosya | Eski KB | Yeni KB | Not |
+|---|---|---|---|
+| `public/samanyolu/ed.png` → `ed.webp` | 7.091 | 702 | 2752×1417, kalite 85; PSNR 39,4 dB |
+| `public/assets/walkable/career-portraits.png` → `.webp` | 2.668 | 270 | 1448×1086, kalite 82; PSNR 35,2 dB |
+| `building_english_inscribed.png` | 1.136 | silindi | `building_english.png` ile aynı özet değeri |
+| `building_discovery_inscribed.png` | 929 | silindi | `building_discovery.png` ile aynı özet değeri |
+
+- `public/`: 69.984.634 → 59.133.407 bayt. `dist/` (`npm run build`): 72.041.623 → 61.190.397 bayt (yaklaşık −10,85 MB).
+- `npm run typecheck` geçti; `npm run test` 30 dosyada 367/367; `npm run build` geçti. `npm run lint`: 20 hata, 4 uyarı (değişmedi).
+- Gerçek tarayıcı (`vite preview`, Chromium 1280×720): kampüs avlusu, Kızıl Minareli Cami avlusu, Hayalden Gerçeğe sınıfı (portre atlası WebP olarak çiziliyor), Keşif ve Üretim salonu ve Samanyolu etkinliği açıldı; gözle görünür bozulma yok, 4xx isteği ve sayfa hatası yok, Samanyolu önbellek anahtarı yalnızca `samanyolu-standalone-v3`.
+- Playwright (Chromium) `campus`, `mosque`, `marine_biologist`, `agricultural_engineer`: 12 geçti, 9 düştü (campus 1, marine_biologist 2, mosque 6). Aynı 9 test değişiklikler geri alınmış hâlde de düştü; yalnız bu dalda düşen test yok. Nedenleri incelenmedi.
+- Mobil Chrome projesi, Pardus akıllı tahta ve gerçek cihazda hız ölçümü yapılmadı.
+
+### Onay bekleyen silmeler (silinmedi)
+- Aynı ölçüde `.webp` karşılığı olan ve kodda adıyla geçmeyen 20 PNG/JPG (toplam 22.908 KB; WebP karşılıkları toplam 3.972 KB): `kesif-ve-uretim-merkezi-salon.jpg`, `kizil_minare_camii_v2.png`, `basin-ve-yayin-kulubu.png`, `kampus_yolculugum_gozlem_evi.png`, `classroom_bookshelf.png`, `building_english.png`, `building_library.png`, `tree_shade.png`, `classroom_teacher_podium.png`, `plaza_star_fountain.png`, `building_discovery.png`, `classroom_background.png`, `sultanhani_inner_courtyard.jpg`, `classroom_desk_mirrored.png`, `classroom_desk.png`, `discovery-career-room.jpg`, `observatory_classroom_bg.jpg`, `pilot-apron.jpg`, `firefighter-station.jpg` (`public/assets/walkable/`) ve `campus_portal_gate.jpg` (`public/assets/entrance/`).
+- Üç `*_original_backup` dosyası (`building_english`, `building_discovery`, `campus_portal_gate`; yaklaşık 3,1 MB): hiçbir dosyayla birebir aynı değil, bu yüzden silinmedi.
+- Yalnız belgelerde adı geçen: `pavilion_journey.png`, `kiosk_missions.png`, `student_turnaround_4views.png` (toplam yaklaşık 2,9 MB).
+- Atlaslar (`character_*_atlas.png`, `*-atlas.png`, `npc_tourist_atlas.png`) kurala göre değiştirilmedi.
+
+---
+
 # Test ve Kalite Güvence Raporu — 9 Aralık 2026 (Avlu camisi ve VR sınıfı)
 
 ## Avlu camisi ve VR sınıfı

@@ -1,7 +1,7 @@
 // Samanyolu etkinliğinin metinleri ve keşif noktaları.
-// x ve y, ed.png çiziminin genişliğine ve yüksekliğine oranlıdır (0–1).
+// x ve y, ed.webp çiziminin genişliğine ve yüksekliğine oranlıdır (0–1).
 globalThis.samanyoluIcerik = {
-  gorsel: './ed.png',
+  gorsel: './ed.webp',
   bolgeler: [
     {
       id: 'merkez', ad: 'Parlak merkez', x: 0.5, y: 0.45,
