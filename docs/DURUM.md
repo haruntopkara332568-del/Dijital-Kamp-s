@@ -1172,3 +1172,8 @@ Aşağıdaki modeller proje için kesinleşmiş pedagojik çerçevedir (Bu aşam
 - Duvardan 28 px'ten uzak duran bilinçli halkalar (sınıf çıkış, cami avlusu kampüs, gözlemevi, keşif sınıfı, Göbeklitepe masa, Sultanhanı portal, avlu çeşme) değiştirilmedi; yalnız listelenir.
 - Kampüs avlusu engelleri test edilebilmesi için `COURTYARD_OBSTACLES` olarak dışa aktarıldı.
 - Test: `src/test/ringReach.test.tsx` (tüm sahnelerdeki halkaların taraması) ve `e2e/halka_duvar.spec.ts`.
+
+## Satır Sonu Normalizasyonu — 10 Aralık 2026 (`chore/satir-sonu`)
+- `.gitattributes` eklendi (`* text=auto eol=lf`; görsel/ses/video ikili; `.ps1/.bat/.cmd` CRLF).
+- Depodaki metin dosyaları zaten LF'ti. Yalnızca `courtyardSceneRenderer.ts` karışık satır sonu (`\r\r\n` + tek LF) içerdiği için git tarafından ikili sayılıyor ve diff'i şişiriyordu; LF'e çevrildi. İkili dosya değişmedi.
+- Yerel klonlarda `git config core.autocrlf false` önerilir.
