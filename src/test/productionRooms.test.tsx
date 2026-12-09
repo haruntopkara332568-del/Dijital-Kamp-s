@@ -27,7 +27,9 @@ it('Etkinlik Masası doğrudan Kesirleri Kodluyorum oyununu iframe ile açar, Es
     const iframe = within(dialog).getByTitle('Kesirleri Kodluyorum') as HTMLIFrameElement;
     expect(iframe).toHaveAttribute('src', 'https://kesirleri-kodluyorum.vercel.app/');
     expect(iframe).toHaveAttribute('allow', 'fullscreen; autoplay');
-    expect(iframe).not.toHaveAttribute('sandbox');
+    const sandbox = (iframe.getAttribute('sandbox') ?? '').split(/\s+/);
+    expect(sandbox).toEqual(expect.arrayContaining(['allow-scripts', 'allow-same-origin', 'allow-forms']));
+    expect(iframe).toHaveAttribute('referrerpolicy', 'no-referrer');
 
     // Esc (cancel) kampüs penceresini kapatmaz
     fireEvent(dialog, new Event('cancel', { cancelable: true }));
