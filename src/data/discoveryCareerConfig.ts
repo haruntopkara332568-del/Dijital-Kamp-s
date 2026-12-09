@@ -215,7 +215,7 @@ export const DISCOVERY_VR_CONFIG = {
   },
 } as const;
 
-export const CAREER_ATLAS = { url: '/assets/walkable/career-portraits.png', columns: 4, rows: 3 } as const;
+export const CAREER_ATLAS = { url: '/assets/walkable/career-portraits.webp', columns: 4, rows: 3 } as const;
 
 export const CAREER_LIST: readonly CareerDefinition[] = [
   { id: 'astronaut', title: 'Astronot', portrait: 0, sceneId: 'discovery_moon', buttonText: 'Ay Görevine Başla' },
