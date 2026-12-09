@@ -1,5 +1,5 @@
-import { enterEnglishClassroom, finishWalkableEntry, setWalkablePosition } from './walkableEntry';
-import { COURTYARD_DOORS } from '../src/data/interactionPoints';
+import { enterEnglishClassroom, finishWalkableEntry, setWalkablePosition, ringStandPoint } from './walkableEntry';
+import { COURTYARD_DOORS, CLASSROOM_POINTS } from '../src/data/interactionPoints';
 import { test, expect } from '@playwright/test';
 
 
@@ -146,16 +146,7 @@ test.describe('ONARIM 02 — Marka Kimliği, Mimari Kitabeler ve 20 Senaryo Doğ
     await enterEnglishClassroom(page);
 
     // Sınıf seçim panosuna yaklaş ve aç (x: 270, y: 160)
-    await page.evaluate(() => {
-      const engine = (
-        window as unknown as {
-          __WALKABLE_ENGINE__?: {
-            setPosition: (p: { x: number; y: number }) => void;
-          };
-        }
-      ).__WALKABLE_ENGINE__;
-      engine?.setPosition({ x: 270, y: 160 });
-    });
+    await setWalkablePosition(page, ringStandPoint(CLASSROOM_POINTS.gradeBoard));
 
     await page.waitForTimeout(400);
     await expect(page.getByText(/Sınıfını Seç \/ Değiştir/i)).toBeVisible({ timeout: 5000 });
@@ -190,9 +181,11 @@ test.describe('ONARIM 02 — Marka Kimliği, Mimari Kitabeler ve 20 Senaryo Doğ
     await page.goto('/');
     await finishWalkableEntry(page);
     await setWalkablePosition(page, COURTYARD_DOORS.mosque.approach);
-    await expect(page.getByText('Yakında Açılacak', { exact: true })).toBeVisible();
-    await page.getByRole('button', { name: 'Etkileşimi Başlat [E]' }).click();
-    await expect(page.getByText(/Görev panosu yakında açılacak/)).toBeVisible();
+    // Cami 4 Aralık 2026'da açıldı (7e8398d): artık "Yakında" değil, cami avlusuna geçilir.
+    await page.locator('#walkable-zone-prompt-enter-kiosk + button').click();
+    await expect(page.locator('[data-scene="cami_avlusu"]')).toBeVisible({ timeout: 12000 });
+    await page.getByRole('button', { name: 'Kampüse Dön', exact: true }).click();
+    await expect(page.locator('[data-scene="courtyard"]')).toBeVisible();
 
     await setWalkablePosition(page, COURTYARD_DOORS.discovery.approach);
     await expect(page.getByText('Hayalden Gerçeğe Sınıfına Gir', { exact: true })).toBeVisible();

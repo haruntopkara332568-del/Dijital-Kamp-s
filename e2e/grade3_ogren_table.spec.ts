@@ -1,4 +1,5 @@
-import { enterEnglishClassroom } from './walkableEntry';
+import { enterEnglishClassroom, setWalkablePosition, ringStandPoint } from './walkableEntry';
+import { CLASSROOM_POINTS } from '../src/data/interactionPoints';
 import { test, expect } from '@playwright/test';
 
 test.describe('3. Sınıf Öğren Masası — "Greetings (Dinle ve Anla)" Dinle-Bul & Sesleri Ayırt Et', () => {
@@ -55,18 +56,7 @@ test.describe('3. Sınıf Öğren Masası — "Greetings (Dinle ve Anla)" Dinle-
     await enterEnglishClassroom(page);
 
     // 5. 2. ÖĞREN MASASINA DOĞRU YÜRÜ (x: 665, y: 288)
-    await page.evaluate(() => {
-      const engine = (
-        window as unknown as {
-          __WALKABLE_ENGINE__?: {
-            setPosition: (p: { x: number; y: number }) => void;
-          };
-        }
-      ).__WALKABLE_ENGINE__;
-      if (engine) {
-        engine.setPosition({ x: 665, y: 288 });
-      }
-    });
+    await setWalkablePosition(page, ringStandPoint(CLASSROOM_POINTS.tableOgren));
     await page.waitForTimeout(300);
 
     // Öğren Masası Etkileşimini Tetikle

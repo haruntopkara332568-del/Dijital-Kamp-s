@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
-import { COURTYARD_DOORS } from '../src/data/interactionPoints';
+import { COURTYARD_DOORS, HALL_DOORS } from '../src/data/interactionPoints';
 import { LIFT_ROOMS } from '../src/data/liftRooms';
-import { PRODUCTION_ROOMS, ROTA_AKSARAY_URL } from '../src/data/productionCenter';
-import { finishWalkableEntry, setWalkablePosition } from './walkableEntry';
+import { ROTA_AKSARAY_URL } from '../src/data/productionCenter';
+import { finishWalkableEntry, ringStandPoint, setWalkablePosition } from './walkableEntry';
 
 async function enterRoom(page: Page, room: 'production_travel' | 'production_workshop') {
   await page.goto('/');
@@ -12,7 +12,7 @@ async function enterRoom(page: Page, room: 'production_travel' | 'production_wor
   await page.getByRole('button', { name: 'Etkileşimi Başlat [E]', exact: true }).click();
   await expect(page.locator('[data-scene="production_center"]')).toBeVisible({ timeout: 12000 });
   await expect(page.getByRole('button', { name: 'Avluya dön', exact: true })).toBeVisible();
-  await setWalkablePosition(page, PRODUCTION_ROOMS[room].entrance);
+  await setWalkablePosition(page, ringStandPoint(HALL_DOORS[room]));
   await page.getByRole('button', { name: 'Gir [E]', exact: true }).click();
   await expect(page.locator(`[data-scene="${room}"]`)).toBeVisible({ timeout: 10000 });
   await expect(page.getByRole('button', { name: 'Salona dön', exact: true })).toBeVisible();
@@ -53,7 +53,11 @@ test('Gezi masaları ayrı kiplerle açılır ve iki geri dönüş yolu kulübe 
   }
 });
 
-test('Atölye kaldırılan koltuktan iki etkinliği seçtirir ve kapanınca koltuk yukarıda kalır', async ({ page }) => {
+test('Atölye kaldırılan koltuktan Kesirleri Kodluyorum oyununu doğrudan açar ve kapanınca koltuk yukarıda kalır', async ({ page }) => {
+  await page.route('https://kesirleri-kodluyorum.vercel.app/**', (route) => route.fulfill({
+    contentType: 'text/html; charset=utf-8',
+    body: '<main><h1>Kesirleri Kodluyorum örnek yanıtı</h1></main>',
+  }));
   await enterRoom(page, 'production_workshop');
   const table = LIFT_ROOMS.production_workshop.tables[0];
   await setWalkablePosition(page, table.lift.approach);
@@ -63,11 +67,16 @@ test('Atölye kaldırılan koltuktan iki etkinliği seçtirir ve kapanınca kolt
   await lift.getByRole('button', { name: 'Yukarı', exact: true }).click();
   await lift.getByRole('button', { name: 'Etkinlikleri Aç', exact: true }).click();
 
-  const picker = page.getByRole('dialog', { name: 'Etkinlik seç' });
-  await expect(picker.getByRole('button', { name: /^Motifi Tamamla/ })).toBeVisible();
-  await expect(picker.getByRole('button', { name: /^Gezi Rotamı Oluştur/ })).toBeVisible();
+  // Etkinlik Masası 4 Aralık 2026'dan beri (e5a3909) seçici açmaz; Kesirleri Kodluyorum'u doğrudan açar.
+  const game = page.getByRole('dialog', { name: 'Kesirleri Kodluyorum' });
+  await expect(game).toBeVisible();
+  await expect(game.getByRole('button', { name: /^Motifi Tamamla/ })).toHaveCount(0);
+  await expect(game.getByRole('button', { name: /^Gezi Rotamı Oluştur/ })).toHaveCount(0);
+  await expect(game.locator('iframe[title="Kesirleri Kodluyorum"]')).toHaveAttribute('src', 'https://kesirleri-kodluyorum.vercel.app/');
   await page.keyboard.press('Escape');
-  await expect(picker).toBeHidden();
+  await expect(game).toBeVisible();
+  await game.getByRole('button', { name: 'Masadan ayrıl', exact: true }).click();
+  await expect(game).toBeHidden();
   await expect(lift.getByRole('button', { name: 'Aşağı', exact: true })).toBeEnabled();
   await lift.getByRole('button', { name: 'Aşağı', exact: true }).click();
   await lift.getByRole('button', { name: 'Kalk [E]', exact: true }).click();

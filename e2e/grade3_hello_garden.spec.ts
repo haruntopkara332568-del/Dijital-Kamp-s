@@ -1,4 +1,5 @@
-import { enterEnglishClassroom } from './walkableEntry';
+import { enterEnglishClassroom, setWalkablePosition, ringStandPoint } from './walkableEntry';
+import { CLASSROOM_POINTS } from '../src/data/interactionPoints';
 import { test, expect } from '@playwright/test';
 
 test.describe('3. Sınıf Keşfet Masası — "Greetings (Selamlaşma)" Görsel Destekli Öğrenme ve Eşleştirme', () => {
@@ -14,19 +15,7 @@ test.describe('3. Sınıf Keşfet Masası — "Greetings (Selamlaşma)" Görsel 
     await enterEnglishClassroom(page);
 
     // 6. 1. KEŞFET MASASI'na Yürü (x: 265, y: 240)
-    await page.evaluate(() => {
-      const engine = (
-        window as unknown as {
-          __WALKABLE_ENGINE__?: {
-            setPosition: (p: { x: number; y: number }) => void;
-            triggerActiveInteraction: () => void;
-          };
-        }
-      ).__WALKABLE_ENGINE__;
-      if (engine) {
-        engine.setPosition({ x: 265, y: 240 });
-      }
-    });
+    await setWalkablePosition(page, ringStandPoint(CLASSROOM_POINTS.tableKesfet));
     await page.waitForTimeout(300);
     await expect(page.getByText(/Keşfet Masası'na Otur/i)).toBeVisible();
 

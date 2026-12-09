@@ -1,5 +1,5 @@
-import { COURTYARD_DOORS } from '../src/data/interactionPoints';
-import { finishWalkableEntry } from './walkableEntry';
+import { CLASSROOM_POINTS, COURTYARD_DOORS } from '../src/data/interactionPoints';
+import { finishWalkableEntry, ringStandPoint } from './walkableEntry';
 import { test, expect, type Page } from '@playwright/test';
 import { SULTANHANI_TOURIST_NPC } from '../src/data/sultanhaniNpc';
 import { buildSultanhaniInnerDialogExchanges } from '../src/data/sultanhaniDialogContent';
@@ -61,7 +61,7 @@ async function enterClassroomWithNewStudent(page: Page, isMobile: boolean) {
   await page.getByRole('button', { name: /Etkileşimi Başlat/i }).click();
   await expect(page.locator('[data-scene="classroom"]')).toBeVisible();
 
-  await walkOnCanvas(page, { x: 480, y: 202 }, isMobile);
+  await walkOnCanvas(page, ringStandPoint(CLASSROOM_POINTS.smartBoard), isMobile);
   await expect(page.getByText(/Büyük Görev: Kervansaray Macerası/i)).toBeVisible();
 }
 
@@ -278,7 +278,8 @@ test.describe('3. Sınıf Akıllı Tahta — Sultanhanı Kervansarayı Macerası
 
       const classroom = page.locator('[data-scene="classroom"]');
       const visitSmartBoard = async () => {
-        await interact(480, 180, /Büyük Görev: Kervansaray Macerası/i);
+        const board = ringStandPoint(CLASSROOM_POINTS.smartBoard);
+        await interact(board.x, board.y, /Büyük Görev: Kervansaray Macerası/i);
         await expect(page.locator('[data-scene="sultanhani_square"]')).toBeVisible();
         await page.getByRole('button', { name: 'Sınıfa dön', exact: true }).click();
         await expect(classroom).toBeVisible();
@@ -291,7 +292,8 @@ test.describe('3. Sınıf Akıllı Tahta — Sultanhanı Kervansarayı Macerası
       const desk = page.getByRole('dialog');
       const stageGroup = desk.getByRole('group', { name: 'Etkinlik aşamaları' });
       for (const stage of [1, 2, 3, 4]) {
-        await interact(265, 240, /Keşfet Masası'na Otur/i);
+        const kesfet = ringStandPoint(CLASSROOM_POINTS.tableKesfet);
+        await interact(kesfet.x, kesfet.y, /Keşfet Masası'na Otur/i);
         const button = stageGroup.getByRole('button', { name: new RegExp('^' + stage + '\\. Aşama') });
         await button.click();
         await expect(button).toHaveAttribute('aria-pressed', 'true');
@@ -300,10 +302,12 @@ test.describe('3. Sınıf Akıllı Tahta — Sultanhanı Kervansarayı Macerası
       }
 
       if (completedStages.length > 0) {
-        await interact(665, 240, /Öğren Masası'na Otur/i);
+        const ogren = ringStandPoint(CLASSROOM_POINTS.tableOgren);
+        await interact(ogren.x, ogren.y, /Öğren Masası'na Otur/i);
         await expect(desk).toBeVisible();
       } else {
-        await interact(665, 240, /Önce Keşfet Masası/i);
+        const ogrenLocked = ringStandPoint(CLASSROOM_POINTS.tableOgren);
+        await interact(ogrenLocked.x, ogrenLocked.y, /Önce Keşfet Masası/i);
         await expect(page.getByText("Önce Keşfet Masası'ndaki etkinliği tamamlamalısın.")).toBeVisible();
       }
 
@@ -426,6 +430,8 @@ test.describe('3. Sınıf Akıllı Tahta — Sultanhanı Kervansarayı Macerası
     await returnToClassroom(page);
     await expect(panel).toHaveCount(0);
 
+    // Sınıfa dönüşte öğrenci (480, 180) noktasında belirir; bu nokta halkanın biraz altında. Halkaya girilir.
+    await walkOnCanvas(page, ringStandPoint(CLASSROOM_POINTS.smartBoard), isMobile);
     await expect(page.getByText(/Büyük Görev: Kervansaray Macerası/i)).toBeVisible();
     await enterSquareFromBoard(page);
     await walkOnCanvas(page, { x: 733, y: 721 }, isMobile);
@@ -444,6 +450,8 @@ test.describe('3. Sınıf Akıllı Tahta — Sultanhanı Kervansarayı Macerası
     await returnToClassroom(page);
     await expect(bubble).toHaveCount(0);
 
+    // Sınıfa dönüşte öğrenci (480, 180) noktasında belirir; bu nokta halkanın biraz altında. Halkaya girilir.
+    await walkOnCanvas(page, ringStandPoint(CLASSROOM_POINTS.smartBoard), isMobile);
     await expect(page.getByText(/Büyük Görev: Kervansaray Macerası/i)).toBeVisible();
     await enterSquareFromBoard(page);
     await expect(panel.getByRole('button', { name: 'Hello!', exact: true })).toBeVisible();

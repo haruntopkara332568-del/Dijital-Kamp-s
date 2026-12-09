@@ -1,12 +1,13 @@
 import { expect, test } from '@playwright/test';
-import { enterEnglishClassroom, setWalkablePosition } from './walkableEntry';
+import { enterEnglishClassroom, ringStandPoint, setWalkablePosition } from './walkableEntry';
+import { CLASSROOM_POINTS } from '../src/data/interactionPoints';
 
 test('Aşama 5.1: dört masa, masa ön koşulları ve akıllı tahtaya doğrudan erişim', async ({ page }) => {
   await page.goto('/');
   await enterEnglishClassroom(page);
 
   const interact = page.getByRole('button', { name: 'Etkileşimi Başlat [E]', exact: true });
-  await setWalkablePosition(page, { x: 265, y: 239 });
+  await setWalkablePosition(page, ringStandPoint(CLASSROOM_POINTS.tableKesfet));
   await expect(page.getByText("Keşfet Masası'na Otur", { exact: true })).toBeVisible();
   await interact.click();
   const dialog = page.getByRole('dialog');
@@ -15,9 +16,9 @@ test('Aşama 5.1: dört masa, masa ön koşulları ve akıllı tahtaya doğrudan
   await expect(dialog).not.toBeVisible();
 
   for (const [position, prompt] of [
-    [{ x: 665, y: 239 }, 'Önce Keşfet Masası'],
-    [{ x: 265, y: 379 }, 'Önce Öğren Masası'],
-    [{ x: 665, y: 379 }, 'Önce Üret Masası'],
+    [ringStandPoint(CLASSROOM_POINTS.tableOgren), 'Önce Keşfet Masası'],
+    [ringStandPoint(CLASSROOM_POINTS.tableUret), 'Önce Öğren Masası'],
+    [ringStandPoint(CLASSROOM_POINTS.tablePaylas), 'Önce Üret Masası'],
   ] as const) {
     await setWalkablePosition(page, position);
     await expect(page.getByText(prompt, { exact: true })).toBeVisible();
@@ -26,7 +27,7 @@ test('Aşama 5.1: dört masa, masa ön koşulları ve akıllı tahtaya doğrudan
     await expect(dialog).not.toBeVisible();
   }
 
-  await setWalkablePosition(page, { x: 480, y: 160 });
+  await setWalkablePosition(page, ringStandPoint(CLASSROOM_POINTS.smartBoard));
   await expect(page.getByText(/Büyük Görev: Kervansaray Macerası/)).toBeVisible();
   await interact.click();
   await expect(page.locator('[data-scene="sultanhani_square"]')).toBeVisible();

@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test';
-import { COURTYARD_DOORS } from '../src/data/interactionPoints';
+import { COURTYARD_DOORS, FEET_OFFSET } from '../src/data/interactionPoints';
 import type { WalkableCanvasEngine } from '../src/features/walkable/engine/WalkableCanvasEngine';
 import type { Position } from '../src/features/walkable/types';
 
@@ -31,6 +31,11 @@ export async function finishWalkableEntry(page: Page, character = 'Ece') {
 
 interface EngineWindow {
   __WALKABLE_ENGINE__?: WalkableCanvasEngine;
+}
+
+/** Halkanın zemin merkezinden öğrencinin duracağı konumu üretir (halkalar ayak hizasıyla tanımlıdır). */
+export function ringStandPoint(ring: Position): Position {
+  return { x: ring.x, y: ring.y - FEET_OFFSET };
 }
 
 export async function setWalkablePosition(page: Page, position: Position) {

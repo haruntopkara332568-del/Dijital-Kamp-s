@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { DISCOVERY_PEDESTAL_APPROACH } from '../src/data/discoveryCareerConfig';
 import { COURTYARD_DOORS } from '../src/data/interactionPoints';
 import { finishWalkableEntry, setWalkablePosition } from './walkableEntry';
 
@@ -11,7 +12,7 @@ async function enterMarineBiologist(page: Page) {
   await expect(page.locator('[data-scene="discovery_classroom"]')).toBeVisible({ timeout: 10000 });
 
   await page.getByRole('button', { name: 'Deniz Biyoloğu' }).click();
-  await setWalkablePosition(page, { x: 480, y: 516 });
+  await setWalkablePosition(page, DISCOVERY_PEDESTAL_APPROACH);
   await page.getByRole('button', { name: /Gözlüğü Tak|Etkileşimi Başlat/i }).click();
 
   await page.getByRole('button', { name: 'Araştırma Teknesine Geç' }).click();

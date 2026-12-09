@@ -1,4 +1,5 @@
-import { enterEnglishClassroom } from './walkableEntry';
+import { enterEnglishClassroom, setWalkablePosition, ringStandPoint } from './walkableEntry';
+import { CLASSROOM_POINTS } from '../src/data/interactionPoints';
 import { test, expect } from '@playwright/test';
 
 test.describe('3. Sınıf Paylaş Masası — "Greetings (Birlikte Konuşalım)" Karşılık Ver & Sen Başlat', () => {
@@ -56,18 +57,7 @@ test.describe('3. Sınıf Paylaş Masası — "Greetings (Birlikte Konuşalım)"
     await enterEnglishClassroom(page);
 
     // 5. 4. PAYLAŞ MASASINA DOĞRU YÜRÜ (x: 665, y: 418)
-    await page.evaluate(() => {
-      const engine = (
-        window as unknown as {
-          __WALKABLE_ENGINE__?: {
-            setPosition: (p: { x: number; y: number }) => void;
-          };
-        }
-      ).__WALKABLE_ENGINE__;
-      if (engine) {
-        engine.setPosition({ x: 665, y: 418 });
-      }
-    });
+    await setWalkablePosition(page, ringStandPoint(CLASSROOM_POINTS.tablePaylas));
     await page.waitForTimeout(300);
 
     console.log('>>> [E2E] Step 5: Triggering interaction at Paylas table...');
