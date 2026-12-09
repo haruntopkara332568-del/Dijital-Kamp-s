@@ -95,6 +95,8 @@ export function WorkshopTablePanel({ panelRef, onLeave }: WorkshopTablePanelProp
             title={activeActivity.name}
             allowFullScreen
             allow="fullscreen; autoplay"
+            sandbox="allow-scripts allow-same-origin allow-forms"
+            referrerPolicy="no-referrer"
             onLoad={handleIframeLoad}
             onError={handleIframeError}
             className="workshop-game-frame"
