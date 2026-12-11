@@ -375,6 +375,8 @@ export interface AccessibilitySettings {
   /** null: işletim sisteminin "hareketi azalt" ayarı geçerli; true/false: kullanıcı seçimi. */
   calmMode: boolean | null;
   speechRate: SpeechRateSetting;
+  /** Etkin kullanımdan sonra nazik mola önerisi gösterilsin mi (varsayılan açık). */
+  breakReminder: boolean;
 }
 
 export interface CampusStudentState {

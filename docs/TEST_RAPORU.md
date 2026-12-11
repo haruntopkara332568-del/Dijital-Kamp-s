@@ -1,3 +1,15 @@
+# Test ve Kalite Güvence Raporu — 11 Aralık 2026 (Mola önerisi)
+
+## Mola önerisi
+
+- Birim (`src/test/breakReminder.test.tsx`, 16 test; sahte saatle): 15 dakikalık etkin süre sayımı (14 dk'da çıkmaz, 15 dk + birkaç sn'de çıkar), gizli sekmede ve 2 dakikadan uzun etkileşimsizlikte durma, büyük zaman sıçramalarının sınırlanması, etkinlik/diyalog/görev sayfası açıkken erteleme ve kapanınca birkaç sn sonra çıkma, "Devam et" ve "Biraz dinleneyim"/"Hazırım" sonrası sayaç sıfırlanması, ayar kapalıyken çıkmama, kart/dinlenme ekranının metin, odak, Esc, `aria-modal`, `inert` ve ilerleme/süre göstermemesi, ayarın eski kayıtta varsayılan açık gelmesi, sayaç değerinin `localStorage`/IndexedDB/ağa yazılmaması.
+- E2E (`e2e/mola_onerisi.spec.ts`, 5 test; `page.clock` ile): kartın 15 dakikada çıkışı ve 48 px düğmeler, "Devam et" (15 dk sonra yeniden), Esc, "Biraz dinleneyim"/"Hazırım" akışı, etkileşimsiz sürenin sayılmaması, panelden kapatma + yeniden yüklemede ayarın kalması + kullanım süresinin saklanmaması, sınıf panosu açıkken ertelenme ve kapanınca kartın çıkıp oyunu duraklatması, 412×915'te kompakt kart ve tam ekran dinlenme. Süre sabiti test için değiştirilmedi; üretim kodunda URL parametresi veya gizli kapı yok.
+- Not: oyun görünümünde `page.clock.runFor` her kareyi sahte saatle çalıştırdığı için 15 dakika çok yavaştır (10 dakikayı aştı, iptal edildi); bu yüzden süre sayımı senaryoları oyun dışı sayfada (`/yolculugum`), erteleme senaryosu ise oyun içinde çalıştırıldı. Ekran görüntüleri için motor duraklatılıp saat ilerletildi.
+- Build farkı (önceki main 97327fe'ye göre): ilk yüklemede index.html'in çektiği JS/CSS 567.250 → 579.699 bayt (+12,4 KB; gzip +3,9 KB). Tüm JS/CSS +9,2 KB (gzip +2,4 KB).
+- `npm run typecheck` geçti; `npx vitest run` 38 dosyada 427/427; `npx eslint .` 20 hata, 4 uyarı (değişmedi); `npm run build` geçti; `npx playwright test --project=chromium --workers=2` 73/73 geçti. Mobil Chrome projesi, gerçek akıllı tahta, Pardus ve ekran okuyucu denenmedi.
+
+---
+
 # Test ve Kalite Güvence Raporu — 11 Aralık 2026 (Erişilebilirlik paneli)
 
 ## Erişilebilirlik paneli

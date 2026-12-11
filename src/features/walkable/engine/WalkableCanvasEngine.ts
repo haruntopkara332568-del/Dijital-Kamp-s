@@ -547,6 +547,14 @@ export class WalkableCanvasEngine {
     this.config.obstacles = obstacles;
   }
 
+  /**
+   * Çocuk bir etkinliğin, diyaloğun veya konuşma balonunun ortasında mı (mola kartı bu sırada ertelenir):
+   * motor duraklatılmış, girdi kilitli, bir karakter konuşuyor ya da birlikte yürünüyor.
+   */
+  public isBusyForBreak(): boolean {
+    return this.isPaused || this.isInputDisabled || this.isNpcTalking || this.walkTogetherState !== null;
+  }
+
   private isInputFocused(): boolean {
     const el = document.activeElement;
     if (!el) return false;

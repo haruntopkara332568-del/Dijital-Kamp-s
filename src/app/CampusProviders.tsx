@@ -37,6 +37,7 @@ import type {
 } from '@/src/types/campus';
 import { getGradeProfile } from '@/src/data/gradeProfiles';
 import { openGradeFor } from '@/src/data/gradeSelectionConfig';
+import { BreakReminder } from '@/src/components/BreakReminder';
 import { ProfileSelectionModal } from '@/src/features/profile/ProfileSelectionModal';
 
 interface CampusContextValue {
@@ -397,6 +398,7 @@ export function CampusProviders({ children }: { children: React.ReactNode }) {
       <CampusContext.Provider value={value}>
         {children}
         <ProfileSelectionModal open={isProfileModalOpen} onClose={closeProfileModal} />
+        <BreakReminder enabled={state.accessibility.breakReminder} />
       </CampusContext.Provider>
     </MotionConfig>
   );

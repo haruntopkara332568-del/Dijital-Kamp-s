@@ -56,7 +56,7 @@ describe('Erişilebilirlik ayarlarının kaydı ve eski kayıt göçü', () => {
     ).toEqual(defaults);
     expect(
       normalizeAccessibilitySettings({ textSize: 'xlarge', easyReading: true, highContrast: true, calmMode: false, speechRate: 'slow' }),
-    ).toEqual({ textSize: 'xlarge', easyReading: true, highContrast: true, calmMode: false, speechRate: 'slow' });
+    ).toEqual({ textSize: 'xlarge', easyReading: true, highContrast: true, calmMode: false, speechRate: 'slow', breakReminder: true });
   });
 
   it('ayarlar dek_campus_v1_state içinde ayrı "accessibility" nesnesi olarak saklanır ve geri okunur', () => {

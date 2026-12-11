@@ -426,7 +426,7 @@ export function saveStudentStateForProfile(
 }
 
 export function createDefaultAccessibilitySettings(): AccessibilitySettings {
-  return { textSize: 'normal', easyReading: false, highContrast: false, calmMode: null, speechRate: 'normal' };
+  return { textSize: 'normal', easyReading: false, highContrast: false, calmMode: null, speechRate: 'normal', breakReminder: true };
 }
 
 /** Eski veya bozuk kayıtları varsayılanlarla tamamlar; tanınmayan değerler varsayılana döner. */
@@ -440,6 +440,7 @@ export function normalizeAccessibilitySettings(raw: unknown): AccessibilitySetti
     highContrast: value.highContrast === true,
     calmMode: typeof value.calmMode === 'boolean' ? value.calmMode : null,
     speechRate: value.speechRate === 'slow' ? 'slow' : base.speechRate,
+    breakReminder: value.breakReminder !== false,
   };
 }
 

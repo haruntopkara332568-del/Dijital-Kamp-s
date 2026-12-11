@@ -1,3 +1,14 @@
+# Proje Durum Raporu — 11 Aralık 2026 (Mola önerisi)
+
+- Kampüs sekmesi görünürken ve çocuk etkinken (son 2 dakikada tuş/dokunma/fare hareketi) toplam 15 dakika dolunca nazik bir mola kartı gösterilir (`services/breakReminder.ts`, `components/BreakReminder.tsx`). Sayaç yalnızca bellektedir, 5 sn aralıkla çalışır; süre hiçbir yere (localStorage, IndexedDB, sunucu) yazılmaz, yalnızca ayar saklanır.
+- Kart bir etkinliğin, diyaloğun veya konuşmanın ortasında çıkmaz: yürüme motoru duraklatılmış/girdisi kilitli/bir karakter konuşuyor/birlikte yürünüyor, sayfada açık diyalog (`role="dialog"`, `aria-modal`) var, sesli okuma sürüyor, `/gorev/` ve `/alan/` sayfalarındayız ya da karşılama, karakter seçimi ve giriş sinematiği sürüyor. Çocuk bu durumlardan çıktıktan sonra ardışık iki denetimde (yaklaşık 5–10 sn) meşgul değilse kart çıkar.
+- Kart: "Biraz dinlenelim mi?" / "Gözlerini ekrandan ayırıp etrafına bakabilirsin, bir yudum su içebilirsin." / "Devam et" (sayaç sıfırlanır, 15 dk sonra yeniden) ve "Biraz dinleneyim" (süre, geri sayım ve ilerleme çubuğu göstermeyen tam ekran sakin ekran, tek düğme "Hazırım"). Kart ve dinlenme ekranı açıkken oyun duraklar, arka sayfa `inert` olur. Esc kartta "Devam et", dinlenme ekranında "Hazırım" gibi çalışır.
+- Ayar: Erişilebilirlik paneline "Mola önerisi" anahtarı (varsayılan açık); `accessibility.breakReminder` olarak saklanır, eski kayıtlarda alan yoksa açık gelir.
+- Yapılmayanlar: veli/öğretmen kılavuz metni (sonraki iş, "Öğretmen için" sayfası). Motoru kilitlemeyen, `role="dialog"` kullanmayan bir etkinlik ekranı varsa kart orada ertelenmez; böyle bir ekran bilinmiyor ama tüm sahneler tek tek denenmedi.
+- [Test ayrıntıları](TEST_RAPORU.md#mola-önerisi)
+
+---
+
 # Proje Durum Raporu — 11 Aralık 2026 (Erişilebilirlik paneli)
 
 - Enter ve Boşluk, E gibi halka içinde etkileşimi başlatır (`engine/interactionKeys.ts`). Odak düğme, form alanı veya açık diyalogdayken Enter/Boşluk o öğeye kalır; konuşma balonu açıkken Boşluk balona ayrılır. Asansörlü odalarda da Enter/Boşluk etkileşimi başlatır.
