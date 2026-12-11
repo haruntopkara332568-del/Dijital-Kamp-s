@@ -12,6 +12,7 @@ import {
   HelpCircle,
   DoorOpen,
   GraduationCap,
+  Gamepad2,
 } from 'lucide-react';
 import { useOptionalCampus } from '@/src/app/CampusProviders';
 import { FullscreenButton } from '@/src/components/FullscreenButton';
@@ -32,6 +33,7 @@ import { MARINE_BIOLOGIST_TEXT } from '@/src/data/marineBiologistContent';
 import { AGRICULTURAL_ENGINEER } from '@/src/data/agriculturalEngineerContent';
 import { STUDENT_AVATARS } from '@/src/types/campus';
 import type { InteractiveZone } from '../types';
+import { isTouchPadVisible, useIsCoarsePointer, useIsNarrowViewport } from '../touchPadVisibility';
 import type { MosqueAudio } from '../useMosqueAudio';
 import type { MosqueNarration } from '../useMosqueNarration';
 
@@ -117,6 +119,16 @@ export function WalkableControlsOverlay({
   const returnLabel = currentScene === 'cami_avlusu' ? MOSQUE_TEXT.toCampus
     : isProductionScene && currentScene !== 'production_center' ? 'Salona Dön' : MOSQUE_TEXT.toCourtyard;
   const hasLiftRoom = Boolean(getLiftRoom(currentScene));
+  const narrow = useIsNarrowViewport();
+  const coarse = useIsCoarsePointer();
+  const touchPadVisible = isTouchPadVisible({
+    narrow,
+    enabled: campus?.state.touchPadEnabled ?? false,
+    coarse,
+    needsPad: currentScene === 'production_press' || hasLiftRoom,
+  });
+  // Kapı ipucu kendi konumunu bu sarmalayıcıya göre alır; sarmalayıcı konumlandırılırsa kayar.
+  const hasWalkTargetZone = Boolean(activeZone?.walkTarget || spaceZone?.walkTarget);
   const liftAtBottom = roomLift?.phase === 'seated';
   const liftAtTop = roomLift?.phase === 'raised';
   const raisedAction = liftAtTop ? roomLift.raisedAction : undefined;
@@ -299,6 +311,22 @@ export function WalkableControlsOverlay({
             </button>
           )}
 
+          {narrow && !isEncounterLocked && (
+            <button
+              type="button"
+              onClick={() => campus?.setTouchPadEnabled(!campus.state.touchPadEnabled)}
+              aria-label="Yön tuşları"
+              aria-pressed={campus?.state.touchPadEnabled ?? false}
+              title="Yön tuşları"
+              className={'min-h-12 min-w-12 shrink-0 inline-flex items-center justify-center rounded-lg border shadow-xs cursor-pointer transition-colors ' +
+                (campus?.state.touchPadEnabled
+                  ? 'bg-[var(--seljuk-teal)] text-white border-[var(--seljuk-teal)]'
+                  : 'bg-[var(--stone-cream)] hover:bg-[var(--campus-surface-muted)] text-[var(--seljuk-navy)] border-[var(--campus-border)]')}
+            >
+              <Gamepad2 className="w-5 h-5" aria-hidden="true" />
+            </button>
+          )}
+
           <FullscreenButton showText={false} />
 
           {/* Sesli Anlatım Açma / Kapatma */}
@@ -393,6 +421,8 @@ export function WalkableControlsOverlay({
         ? 'absolute bottom-3 right-3 flex max-w-[calc(100%_-_10rem)] flex-col items-end gap-2 sm:bottom-16 sm:max-w-xs [@media(orientation:landscape)_and_(max-height:360px)]:bottom-[4.5rem]'
         : currentScene === 'discovery_classroom' || currentScene === 'discovery_doctor' || currentScene === 'discovery_vet' || currentScene === 'discovery_pilot' || currentScene === 'discovery_architect' || currentScene === 'discovery_firefighter' || currentScene === 'discovery_archaeologist'
         ? 'absolute inset-x-3 bottom-[24dvh] flex flex-col items-center gap-2'
+        : narrow && !hasWalkTargetZone
+        ? 'absolute bottom-3 flex flex-col items-center gap-2 ' + (touchPadVisible ? 'left-40 right-3' : 'inset-x-3')
         : 'flex flex-col items-center gap-2'}>
         {unreachableMessage && (
           <div
@@ -476,14 +506,14 @@ export function WalkableControlsOverlay({
       {/* Alt Çubuk: Klavye Yardım İpucu ve Mobil Dokunmatik D-Pad */}
       {!isEncounterLocked && (
       <footer className="flex items-end justify-between gap-4">
-        {/* Sol Alt: Mobil Dokunmatik D-Pad (Touch-friendly 44x44+ hedefler) */}
+        {/* Sol Alt: Yön tuşları (dar ekranda öğrenci açarsa). Yalnızca dört düğme dokunmayı yakalar;
+            köşeler ve orta boşluk sahneye geçirgendir. */}
+        {touchPadVisible && (
         <div
-          className={'pointer-events-auto grid grid-cols-3 gap-1.5 w-36 h-36 bg-[var(--campus-surface)]/90 backdrop-blur-xs p-2 rounded-2xl border border-[var(--campus-border)] shadow-md sm:hidden touch-none' +
-            (currentScene === 'production_press' || hasLiftRoom ? ' sm:[@media(pointer:coarse)]:grid' : '')}
+          className="pointer-events-none grid grid-cols-3 grid-rows-3 w-36 h-36 opacity-75 touch-none"
           role="group"
           aria-label="Dokunmatik yön kontrolleri"
         >
-          <div />
           <button
             type="button"
             onPointerDown={(e) => handlePointerDownDir(e, 0, -1)}
@@ -491,13 +521,11 @@ export function WalkableControlsOverlay({
             onPointerLeave={handlePointerUpDir}
             onPointerCancel={handlePointerUpDir}
             onLostPointerCapture={handlePointerUpDir}
-            className="min-h-[44px] min-w-[44px] rounded-xl bg-[var(--stone-cream)] active:bg-[var(--seljuk-teal)] active:text-white flex items-center justify-center text-[var(--seljuk-navy)] border border-[var(--campus-border)] cursor-pointer touch-none select-none"
+            className="pointer-events-auto col-start-2 row-start-1 min-h-12 min-w-12 rounded-xl bg-[var(--campus-surface)] active:bg-[var(--seljuk-teal)] active:text-white flex items-center justify-center text-[var(--seljuk-navy)] border border-[var(--campus-border)] shadow-md cursor-pointer touch-none select-none"
             aria-label="Yukarı"
           >
-            <ArrowUp className="w-5 h-5" />
+            <ArrowUp className="w-6 h-6" />
           </button>
-          <div />
-
           <button
             type="button"
             onPointerDown={(e) => handlePointerDownDir(e, -1, 0)}
@@ -505,14 +533,11 @@ export function WalkableControlsOverlay({
             onPointerLeave={handlePointerUpDir}
             onPointerCancel={handlePointerUpDir}
             onLostPointerCapture={handlePointerUpDir}
-            className="min-h-[44px] min-w-[44px] rounded-xl bg-[var(--stone-cream)] active:bg-[var(--seljuk-teal)] active:text-white flex items-center justify-center text-[var(--seljuk-navy)] border border-[var(--campus-border)] cursor-pointer touch-none select-none"
+            className="pointer-events-auto col-start-1 row-start-2 min-h-12 min-w-12 rounded-xl bg-[var(--campus-surface)] active:bg-[var(--seljuk-teal)] active:text-white flex items-center justify-center text-[var(--seljuk-navy)] border border-[var(--campus-border)] shadow-md cursor-pointer touch-none select-none"
             aria-label="Sol"
           >
-            <ArrowLeft className="w-5 h-5" />
+            <ArrowLeft className="w-6 h-6" />
           </button>
-          <div className="flex items-center justify-center text-[10px] font-bold text-[var(--campus-ink-muted)] select-none">
-            D-PAD
-          </div>
           <button
             type="button"
             onPointerDown={(e) => handlePointerDownDir(e, 1, 0)}
@@ -520,13 +545,11 @@ export function WalkableControlsOverlay({
             onPointerLeave={handlePointerUpDir}
             onPointerCancel={handlePointerUpDir}
             onLostPointerCapture={handlePointerUpDir}
-            className="min-h-[44px] min-w-[44px] rounded-xl bg-[var(--stone-cream)] active:bg-[var(--seljuk-teal)] active:text-white flex items-center justify-center text-[var(--seljuk-navy)] border border-[var(--campus-border)] cursor-pointer touch-none select-none"
+            className="pointer-events-auto col-start-3 row-start-2 min-h-12 min-w-12 rounded-xl bg-[var(--campus-surface)] active:bg-[var(--seljuk-teal)] active:text-white flex items-center justify-center text-[var(--seljuk-navy)] border border-[var(--campus-border)] shadow-md cursor-pointer touch-none select-none"
             aria-label="Sağ"
           >
-            <ArrowRight className="w-5 h-5" />
+            <ArrowRight className="w-6 h-6" />
           </button>
-
-          <div />
           <button
             type="button"
             onPointerDown={(e) => handlePointerDownDir(e, 0, 1)}
@@ -534,13 +557,13 @@ export function WalkableControlsOverlay({
             onPointerLeave={handlePointerUpDir}
             onPointerCancel={handlePointerUpDir}
             onLostPointerCapture={handlePointerUpDir}
-            className="min-h-[44px] min-w-[44px] rounded-xl bg-[var(--stone-cream)] active:bg-[var(--seljuk-teal)] active:text-white flex items-center justify-center text-[var(--seljuk-navy)] border border-[var(--campus-border)] cursor-pointer touch-none select-none"
+            className="pointer-events-auto col-start-2 row-start-3 min-h-12 min-w-12 rounded-xl bg-[var(--campus-surface)] active:bg-[var(--seljuk-teal)] active:text-white flex items-center justify-center text-[var(--seljuk-navy)] border border-[var(--campus-border)] shadow-md cursor-pointer touch-none select-none"
             aria-label="Aşağı"
           >
-            <ArrowDown className="w-5 h-5" />
+            <ArrowDown className="w-6 h-6" />
           </button>
-          <div />
         </div>
+        )}
 
         {/* Sağ Alt / Masaüstü Yardımcı İpucu */}
         <div className={'hidden sm:flex pointer-events-auto items-center gap-2 bg-[var(--campus-surface)]/90 backdrop-blur-xs px-4 py-2 rounded-xl border border-[var(--campus-border)] text-xs text-[var(--campus-ink-muted)]' + (hasLiftRoom ? ' ml-auto' : '')}>

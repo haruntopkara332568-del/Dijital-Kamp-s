@@ -1177,3 +1177,9 @@ Aşağıdaki modeller proje için kesinleşmiş pedagojik çerçevedir (Bu aşam
 - `.gitattributes` eklendi (`* text=auto eol=lf`; görsel/ses/video ikili; `.ps1/.bat/.cmd` CRLF).
 - Depodaki metin dosyaları zaten LF'ti. Yalnızca `courtyardSceneRenderer.ts` karışık satır sonu (`\r\r\n` + tek LF) içerdiği için git tarafından ikili sayılıyor ve diff'i şişiriyordu; LF'e çevrildi. İkili dosya değişmedi.
 - Yerel klonlarda `git config core.autocrlf false` önerilir.
+
+## Telefonda Yön Tuşları — 10 Aralık 2026 (`fix/telefon-dpad`)
+- Dar ekranda (görüntü alanı < 768 px) ekran üstü yön tuşları (D-PAD) varsayılan olarak gizlidir; üst çubuktaki "Yön tuşları" düğmesiyle (48×48 px) açılıp kapanır. Tercih `dek_campus_v1_state` içinde `touchPadEnabled` olarak saklanır (varsayılan kapalı).
+- Açıkken panel küçüktür: dört 48 px düğme, boşluklar sahneye geçirgen (toplam kaplanan alan eskinin yaklaşık %44'ü), %75 saydamlık, sol altta. Etkileşim düğmesi (≥48 px) dar ekranda altta; yön tuşları açıksa sağ tarafta durur.
+- Dokunarak yürüme tüm yürünebilir sahnelerde motor düzeyinde çalışır (tek `WalkableCanvasEngine`, tıkla-yürü ve halkaya dokunma). Deniz biyoloğu kabininde yön tuşu ve düğme gizlidir (kabin kendi kontrollerini kullanır).
+- Masaüstü, klavye ve akıllı tahta davranışı değişmedi; ≥768 px'te dokunmatik basın/asansör odası paneli eskisi gibidir.

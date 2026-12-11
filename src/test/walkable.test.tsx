@@ -127,6 +127,7 @@ describe('Aşama 3 — Yürünebilir Kampüs Motoru (WalkableCanvasEngine)', () 
 
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it('1. Karakter yön tuşlarıyla ve W, A, S, D ile doğru yönde hareket eder', () => {
@@ -453,17 +454,30 @@ describe('Aşama 3 — Yürünebilir Kampüs Motoru (WalkableCanvasEngine)', () 
 
   it('17. Mobilde pointercancel ve lostpointercapture sonrasında hareket tamamen durur', () => {
     const handleVirtualDir = vi.fn();
+    // Dar ekran: yön tuşları varsayılan gizlidir, "Yön tuşları" düğmesiyle açılır.
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query.includes('max-width'),
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
     render(
-      <WalkableControlsOverlay
-        activeZone={null}
-        onTriggerInteraction={vi.fn()}
-        onVirtualDirection={handleVirtualDir}
-        onBackToMap={vi.fn()}
-        unreachableMessage={null}
-        currentScene="courtyard"
-      />,
+      <MemoryRouter>
+        <CampusProviders>
+          <WalkableControlsOverlay
+            activeZone={null}
+            onTriggerInteraction={vi.fn()}
+            onVirtualDirection={handleVirtualDir}
+            onBackToMap={vi.fn()}
+            unreachableMessage={null}
+            currentScene="courtyard"
+          />
+        </CampusProviders>
+      </MemoryRouter>,
     );
 
+    expect(screen.queryByLabelText('Yukarı')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Yön tuşları' }));
     const upButton = screen.getByLabelText('Yukarı');
 
     // Basma

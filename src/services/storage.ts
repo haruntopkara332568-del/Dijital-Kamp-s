@@ -423,6 +423,7 @@ export function createInitialStudentState(): CampusStudentState {
     selectedGrade: null,
     hasCompletedGuidedTour: false,
     speechEnabled: true,
+    touchPadEnabled: false,
     missionProgressByKey: {},
     lastActiveMissionKey: null,
     updatedAt: new Date().toISOString(),
@@ -521,6 +522,7 @@ function migrateOrValidateState(raw: unknown): { ok: true; state: CampusStudentS
       selectedGrade: safeGrade,
       hasCompletedGuidedTour: Boolean(candidate.hasCompletedGuidedTour),
       speechEnabled: candidate.speechEnabled !== false,
+      touchPadEnabled: candidate.touchPadEnabled === true,
       missionProgressByKey: progressMap,
       lastActiveMissionKey:
         typeof candidate.lastActiveMissionKey === 'string' ? candidate.lastActiveMissionKey : null,

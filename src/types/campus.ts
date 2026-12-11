@@ -371,6 +371,8 @@ export interface CampusStudentState {
   selectedGrade: GradeLevel | null;
   hasCompletedGuidedTour: boolean;
   speechEnabled: boolean;
+  /** Dar ekranda (<768 px) ekran üstü yön tuşları paneli açık mı; varsayılan kapalı. */
+  touchPadEnabled: boolean;
   missionProgressByKey: Record<string, MissionProgress>;
   lastActiveMissionKey: string | null;
   updatedAt: string;
