@@ -14,6 +14,7 @@ import {
   type RobotSimulationStep,
   type RobotStopReason,
 } from './engine/robotProgram';
+import { reducedMotionQuery } from '@/src/services/accessibilityRuntime';
 
 export type SoftwareEngineerPhase = 'editing' | 'running' | RobotStopReason;
 
@@ -30,7 +31,7 @@ function readReducedMotion(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
     return false;
   }
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return reducedMotionQuery().matches;
 }
 
 export function useSoftwareEngineerExperience({
@@ -82,7 +83,7 @@ export function useSoftwareEngineerExperience({
   // Hareket azaltma tercihini canlı izle
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const mq = reducedMotionQuery();
     const onChange = (event: MediaQueryListEvent) => setReducedMotion(event.matches);
     mq.addEventListener?.('change', onChange);
     return () => mq.removeEventListener?.('change', onChange);

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { useReducedMotion } from 'motion/react';
 import { TRAFFIC_OFFICER as content, type TrafficEquipment } from '@/src/data/trafficOfficerContent';
+import { applySpeechPlaybackRate } from '@/src/services/accessibilityRuntime';
 
 type Round = 0 | 1 | 2;
 type Phase = 'opening' | 'approach' | 'hold' | 'brake' | 'stopped' | 'cross' | 'depart' | 'dress' | 'walk' | 'finish' | 'done';
@@ -131,6 +132,7 @@ export function useTrafficOfficer(active: boolean, speechEnabled: boolean) {
 
     if (speechEnabled && !playedNarration.current.has(narration)) {
       recording = new Audio(content.voice[narration]);
+      applySpeechPlaybackRate(recording);
       recording.onended = () => settle(true);
       recording.onerror = () => settle(false);
       timeout = window.setTimeout(() => settle(false), 4000);

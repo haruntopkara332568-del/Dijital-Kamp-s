@@ -152,7 +152,7 @@ export function SmartBoardModal({
               <h2 id="smartboard-title" className="text-xs sm:text-sm font-bold tracking-wide">
                 İngilizce Sınıfı — Etkileşimli Akıllı Tahta
               </h2>
-              <p id="smartboard-desc" className="text-[10px] text-[var(--stone-cream)] opacity-90 hidden sm:block">
+              <p id="smartboard-desc" className="text-[length:calc(10px*var(--a11y-text-scale,1))] text-[var(--stone-cream)] opacity-90 hidden sm:block">
                 Etkinlik tamamlandığında veya kapatıldığında doğrudan sınıfa döneceksin.
               </p>
             </div>

@@ -45,7 +45,7 @@ export function ObservatoryArchitecturalLabels({
         className="absolute text-center"
       >
         <h1
-          className="font-serif text-[15.5px] font-extrabold tracking-[0.07em] text-[#f7df9d] uppercase leading-[1.06]"
+          className="font-serif text-[length:calc(15.5px*var(--a11y-text-scale,1))] font-extrabold tracking-[0.07em] text-[#f7df9d] uppercase leading-[1.06]"
           style={{
             textShadow: '0 2px 5px rgba(9, 18, 42, 0.96), 0 0 10px rgba(247, 223, 157, 0.25)',
           }}
@@ -68,7 +68,7 @@ export function ObservatoryArchitecturalLabels({
         }}
         className="absolute text-center"
       >
-        <p className="whitespace-nowrap font-serif text-[11.5px] font-bold tracking-[0.02em] text-[#172747] leading-none">
+        <p className="whitespace-nowrap font-serif text-[length:calc(11.5px*var(--a11y-text-scale,1))] font-bold tracking-[0.02em] text-[#172747] leading-none">
           {subtitle}
         </p>
       </div>
@@ -115,7 +115,7 @@ export function ObservatoryArchitecturalLabels({
         className="absolute text-center"
       >
         <span
-          className="block text-[12.5px] font-extrabold tracking-wide text-[#f8f3e3]"
+          className="block text-[length:calc(12.5px*var(--a11y-text-scale,1))] font-extrabold tracking-wide text-[#f8f3e3]"
           style={{ textShadow: '0 1px 3px rgba(7, 17, 38, 0.95)' }}
         >
           Güneş Sistemi
@@ -131,7 +131,7 @@ export function ObservatoryArchitecturalLabels({
         }}
         className="absolute text-center"
       >
-        <span className="inline-block rounded-full border border-[#f6dc9b]/50 bg-[#0d1f44]/85 px-2 py-[1px] text-[7.5px] font-semibold tracking-wide text-[#f7e7ba]">
+        <span className="inline-block rounded-full border border-[#f6dc9b]/50 bg-[#0d1f44]/85 px-2 py-[1px] text-[length:calc(7.5px*var(--a11y-text-scale,1))] font-semibold tracking-wide text-[#f7e7ba]">
           {centerPodiumPlacement.representativeLabel}
         </span>
       </div>
@@ -220,7 +220,7 @@ export function ObservatoryStationCard({ station, onClose }: ObservatoryStationC
               )}
             </div>
             <div>
-              <span className="text-[11px] font-bold tracking-wider text-[#f3cc7a] uppercase">
+              <span className="text-[length:calc(11px*var(--a11y-text-scale,1))] font-bold tracking-wider text-[#f3cc7a] uppercase">
                 {station.badgeLabel}
               </span>
               <h2

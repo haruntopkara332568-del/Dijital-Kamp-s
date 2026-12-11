@@ -10,6 +10,7 @@ import {
   type MoonSceneBody,
 } from '../engine/moonExplorerScene';
 import { MoonLoadingIndicator } from './MoonLoadingIndicator';
+import { reducedMotionQuery } from '@/src/services/accessibilityRuntime';
 
 const CONTROL = 'inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-sky-200/30 bg-slate-950/90 px-3 text-sm font-bold text-sky-50 hover:border-sky-200/70 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-200 disabled:cursor-default disabled:opacity-40';
 const SPACE = 'relative isolate overflow-hidden rounded-2xl border border-sky-200/15 bg-[radial-gradient(ellipse_at_center,_#172942_0%,_#091325_57%,_#050a15_100%)]';
@@ -105,7 +106,7 @@ function useAnimatedZoom(goal: number) {
   const [zoom, setZoom] = useState(goal);
   const current = useRef(goal);
   useEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduced = reducedMotionQuery().matches;
     let frameId = 0;
     function frame() {
       const delta = goal - current.current;

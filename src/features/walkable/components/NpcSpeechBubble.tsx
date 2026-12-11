@@ -107,7 +107,7 @@ export function NpcSpeechBubble({
               className="mb-2.5 flex items-center justify-between gap-2 rounded-xl border border-[var(--seljuk-teal)]/35 bg-[var(--stone-cream)]/95 px-3 py-2 text-xs text-[var(--seljuk-navy)]"
             >
               <div className="min-w-0 flex-1">
-                <span className="inline-block rounded-md bg-[var(--seljuk-teal)]/15 px-1.5 py-0.5 text-[11px] font-bold text-[var(--seljuk-teal)]">
+                <span className="inline-block rounded-md bg-[var(--seljuk-teal)]/15 px-1.5 py-0.5 text-[length:calc(11px*var(--a11y-text-scale,1))] font-bold text-[var(--seljuk-teal)]">
                   {SULTANHANI_FEEDBACK_COPY.newPatternBadge}
                 </span>{' '}
                 <span lang="en" className="font-bold">
@@ -117,7 +117,7 @@ export function NpcSpeechBubble({
                   {' '}
                   — {choicePrompt.learningNote.explanationTr}
                 </span>
-                <p className="mt-0.5 text-[11px] text-[var(--campus-ink-muted)]">
+                <p className="mt-0.5 text-[length:calc(11px*var(--a11y-text-scale,1))] text-[var(--campus-ink-muted)]">
                   Örnek:{' '}
                   <span lang="en" className="font-semibold text-[var(--seljuk-navy)]">
                     {choicePrompt.learningNote.exampleEn}

@@ -116,7 +116,7 @@ function DenizCharacter({ action, isSpeaking, isWavingProminently }: DenizCharac
   return (
     <div className="relative flex flex-col items-center select-none">
       {/* Karakter İsim Rozeti */}
-      <span className="mb-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-700 text-white shadow-md border border-emerald-300">
+      <span className="mb-1 px-2.5 py-0.5 rounded-full text-[length:calc(10px*var(--a11y-text-scale,1))] font-extrabold bg-emerald-700 text-white shadow-md border border-emerald-300">
         🎒 Deniz (Kampüs Öğrencisi)
       </span>
 
@@ -337,7 +337,7 @@ function TouristKid({ action, isSpeaking, isWavingProminently }: TouristKidProps
   return (
     <div className="relative flex flex-col items-center select-none">
       {/* Karakter İsim Rozeti */}
-      <span className="mb-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-600 text-white shadow-md border border-amber-300 flex items-center gap-1">
+      <span className="mb-1 px-2.5 py-0.5 rounded-full text-[length:calc(10px*var(--a11y-text-scale,1))] font-extrabold bg-amber-600 text-white shadow-md border border-amber-300 flex items-center gap-1">
         <Compass className="w-2.5 h-2.5 text-amber-200" />
         <span>Leo (Gezgin Arkadaş)</span>
       </span>
@@ -504,7 +504,7 @@ function SeljukStoneThreshold({ isCrossing }: { isCrossing: boolean }) {
         </div>
 
         {/* Taş Eşik Bilgi Rozeti */}
-        <div className="absolute top-2 px-3 py-0.5 rounded-full text-[10px] sm:text-[11px] font-extrabold bg-amber-950/90 text-amber-300 border border-amber-500/60 shadow-lg backdrop-blur-xs flex items-center gap-1.5 z-20">
+        <div className="absolute top-2 px-3 py-0.5 rounded-full text-[length:calc(10px*var(--a11y-text-scale,1))] sm:text-[length:calc(11px*var(--a11y-text-scale,1))] font-extrabold bg-amber-950/90 text-amber-300 border border-amber-500/60 shadow-lg backdrop-blur-xs flex items-center gap-1.5 z-20">
           <Footprints className="w-3.5 h-3.5 text-amber-400" />
           <span>Selçuklu Taç Kapı Taş Eşiği</span>
         </div>
@@ -922,14 +922,14 @@ export function Grade3SmartBoardAdventureView({ onExitToClassroom }: Grade3Smart
           </div>
           <div>
             <div className="flex items-center gap-1.5 sm:gap-2">
-              <span className="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-amber-400 bg-amber-950/70 px-1.5 py-0.5 rounded border border-amber-600/40">
+              <span className="text-[length:calc(10px*var(--a11y-text-scale,1))] sm:text-[length:calc(11px*var(--a11y-text-scale,1))] font-extrabold uppercase tracking-wider text-amber-400 bg-amber-950/70 px-1.5 py-0.5 rounded border border-amber-600/40">
                 Büyük Görev • 3. Sınıf
               </span>
               <span className="text-xs sm:text-sm font-bold text-amber-100 hidden md:inline">
                 Kervansarayın Gölgesinde Macera
               </span>
             </div>
-            <p className="text-[9px] sm:text-[10px] text-amber-200/80 truncate max-w-[200px] sm:max-w-none">
+            <p className="text-[length:calc(9px*var(--a11y-text-scale,1))] sm:text-[length:calc(10px*var(--a11y-text-scale,1))] text-amber-200/80 truncate max-w-[200px] sm:max-w-none">
               Aksaray Sultanhanı Kervansarayı • Greetings (Selamlaşma)
             </p>
           </div>
@@ -937,7 +937,7 @@ export function Grade3SmartBoardAdventureView({ onExitToClassroom }: Grade3Smart
 
         {/* Sahne Adım Göstergesi */}
         {!isCompletedScene && (
-          <div className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-slate-900/80 border border-slate-700/60 text-[11px] sm:text-xs">
+          <div className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-0.5 sm:py-1 rounded-full bg-slate-900/80 border border-slate-700/60 text-[length:calc(11px*var(--a11y-text-scale,1))] sm:text-xs">
             <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-400" />
             <span className="text-amber-200 font-bold">{currentConfig.sceneTitle}</span>
             <span className="text-slate-400 mx-1 hidden sm:inline">•</span>
@@ -1015,7 +1015,7 @@ export function Grade3SmartBoardAdventureView({ onExitToClassroom }: Grade3Smart
         </div>
 
         {voiceMissing && speechEnabled && (
-          <p role="status" className="pointer-events-none absolute left-1/2 top-1 z-40 w-max max-w-[94%] -translate-x-1/2 rounded-full border border-amber-400/60 bg-slate-950/90 px-3 py-1 text-center text-[11px] font-semibold text-amber-200">
+          <p role="status" className="pointer-events-none absolute left-1/2 top-1 z-40 w-max max-w-[94%] -translate-x-1/2 rounded-full border border-amber-400/60 bg-slate-950/90 px-3 py-1 text-center text-[length:calc(11px*var(--a11y-text-scale,1))] font-semibold text-amber-200">
             {ENGLISH_VOICE_MISSING_NOTICE}
           </p>
         )}
@@ -1030,7 +1030,7 @@ export function Grade3SmartBoardAdventureView({ onExitToClassroom }: Grade3Smart
                 {selectedOptionId && feedback && !feedback.isError && (
                   <div className="p-3 sm:p-4 rounded-2xl bg-white/95 text-slate-900 border-2 border-emerald-500 shadow-xl animate-in zoom-in-95 duration-200">
                     <div className="flex items-center gap-1.5 pb-1 border-b border-emerald-100">
-                      <span className="text-[11px] font-extrabold text-emerald-800 uppercase tracking-wider">
+                      <span className="text-[length:calc(11px*var(--a11y-text-scale,1))] font-extrabold text-emerald-800 uppercase tracking-wider">
                         🎒 Deniz (Sen):
                       </span>
                     </div>
@@ -1054,7 +1054,7 @@ export function Grade3SmartBoardAdventureView({ onExitToClassroom }: Grade3Smart
                     <div className="flex items-center justify-between gap-2 pb-1 border-b border-amber-100">
                       <div className="flex items-center gap-1.5">
                         <Compass className="w-3.5 h-3.5 text-amber-600" />
-                        <span className="text-[11px] font-extrabold text-amber-900 uppercase tracking-wider">
+                        <span className="text-[length:calc(11px*var(--a11y-text-scale,1))] font-extrabold text-amber-900 uppercase tracking-wider">
                           {currentConfig.speakerName}:
                         </span>
                       </div>
@@ -1066,7 +1066,7 @@ export function Grade3SmartBoardAdventureView({ onExitToClassroom }: Grade3Smart
                           onClick={() => replay(currentConfig.speakerExpression, 'leo')}
                           disabled={!speechEnabled}
                           title={speechEnabled ? undefined : 'Ses kapalı'}
-                          className="disabled:cursor-default disabled:opacity-50 px-2 py-0.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] inline-flex items-center gap-1 shadow-xs cursor-pointer"
+                          className="disabled:cursor-default disabled:opacity-50 px-2 py-0.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-[length:calc(11px*var(--a11y-text-scale,1))] inline-flex items-center gap-1 shadow-xs cursor-pointer"
                           aria-label={`${currentConfig.speakerName} konuşmasını dinle`}
                         >
                           <Volume2 className="w-3 h-3" />
@@ -1077,7 +1077,7 @@ export function Grade3SmartBoardAdventureView({ onExitToClassroom }: Grade3Smart
                           onClick={() => replay(currentConfig.speakerExpression, 'leo', true)}
                           disabled={!speechEnabled}
                           title={speechEnabled ? undefined : 'Ses kapalı'}
-                          className="disabled:cursor-default disabled:opacity-50 px-1.5 py-0.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-[11px] inline-flex items-center gap-0.5 shadow-xs cursor-pointer"
+                          className="disabled:cursor-default disabled:opacity-50 px-1.5 py-0.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-[length:calc(11px*var(--a11y-text-scale,1))] inline-flex items-center gap-0.5 shadow-xs cursor-pointer"
                           aria-label={`${currentConfig.speakerName} konuşmasını yavaş dinle`}
                         >
                           <span>🐢</span>
@@ -1182,7 +1182,7 @@ export function Grade3SmartBoardAdventureView({ onExitToClassroom }: Grade3Smart
                     <Footprints className="w-4 h-4 text-amber-400" />
                     <span>{currentConfig.sceneTitle}</span>
                   </div>
-                  <span className="text-[10px] text-amber-200/70">{currentConfig.timeLabel}</span>
+                  <span className="text-[length:calc(10px*var(--a11y-text-scale,1))] text-amber-200/70">{currentConfig.timeLabel}</span>
                 </div>
 
                 <p className="text-xs sm:text-sm text-slate-200 font-medium pt-2 leading-relaxed">
@@ -1275,7 +1275,7 @@ export function Grade3SmartBoardAdventureView({ onExitToClassroom }: Grade3Smart
                   <div key={scene.id} className="p-2.5 rounded-xl bg-slate-900 border border-amber-500/40 flex flex-col items-center">
                     <span className="text-lg" aria-hidden="true">{scene.timeOfDay === 'night' ? '🌙' : '👋'}</span>
                     <span className="text-xs font-black text-amber-300 mt-1">{scene.speakerExpression}</span>
-                    <span className="text-[10px] text-slate-400">{scene.speakerTurkish}</span>
+                    <span className="text-[length:calc(10px*var(--a11y-text-scale,1))] text-slate-400">{scene.speakerTurkish}</span>
                     <button
                       type="button"
                       onClick={() => replay(scene.speakerExpression, 'leo')}

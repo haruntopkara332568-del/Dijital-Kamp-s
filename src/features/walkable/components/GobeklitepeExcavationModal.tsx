@@ -14,6 +14,7 @@ import {
   traceStonePath,
 } from '../engine/gobeklitepeDigLayers';
 import type { GobekliPhase } from '../useGobeklitepeDiscovery';
+import { reducedMotionQuery } from '@/src/services/accessibilityRuntime';
 
 interface GobeklitepeExcavationModalProps {
   phase: GobekliPhase;
@@ -175,7 +176,7 @@ export function GobeklitepeExcavationModal({
     const end = { x: 234, y: 148 };
     const reduced =
       typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      reducedMotionQuery().matches;
 
     if (reduced) {
       eraseAt(end.x, end.y, start);

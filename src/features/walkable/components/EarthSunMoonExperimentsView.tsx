@@ -511,7 +511,7 @@ function ExperimentDock({ hint, children }: { hint: string; children: ReactNode 
     <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 px-0.5">
       <div className="flex min-w-0 grow flex-wrap items-center gap-x-3 text-xs leading-tight text-[#d5e5fc] sm:text-sm">
         <p role="status" className="font-semibold">{hint}</p>
-        <span className="text-[11px] text-sky-200/80">{ACTIVE_DISCOVERY_UI_COPY.representativeBadge}</span>
+        <span className="text-[length:calc(11px*var(--a11y-text-scale,1))] text-sky-200/80">{ACTIVE_DISCOVERY_UI_COPY.representativeBadge}</span>
       </div>
       <div className="flex min-w-0 flex-wrap items-center gap-1.5">{children}</div>
     </div>

@@ -106,7 +106,7 @@ export function VeterinaryClinicActivities({ layerRef, placed, reachItem, moveIt
             if (event.detail === 0 && reachItem(item.source)) setSelected({ item, keyboard: true });
           }}
         >
-          <span className="pointer-events-none absolute left-1/2 top-full mt-0.5 -translate-x-1/2 whitespace-nowrap rounded-md bg-white/95 px-1.5 py-0.5 text-[11px] font-bold text-teal-950 shadow-sm">
+          <span className="pointer-events-none absolute left-1/2 top-full mt-0.5 -translate-x-1/2 whitespace-nowrap rounded-md bg-white/95 px-1.5 py-0.5 text-[length:calc(11px*var(--a11y-text-scale,1))] font-bold text-teal-950 shadow-sm">
             {item.label}
           </span>
         </button>
@@ -130,7 +130,7 @@ export function VeterinaryClinicActivities({ layerRef, placed, reachItem, moveIt
             }
           }}
         >
-          <span className="text-[11px]">Bırak</span>
+          <span className="text-[length:calc(11px*var(--a11y-text-scale,1))]">Bırak</span>
         </button>
       )}
     </div>

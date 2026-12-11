@@ -1,3 +1,16 @@
+# Proje Durum Raporu — 11 Aralık 2026 (Erişilebilirlik paneli)
+
+- Enter ve Boşluk, E gibi halka içinde etkileşimi başlatır (`engine/interactionKeys.ts`). Odak düğme, form alanı veya açık diyalogdayken Enter/Boşluk o öğeye kalır; konuşma balonu açıkken Boşluk balona ayrılır. Asansörlü odalarda da Enter/Boşluk etkileşimi başlatır.
+- Üst çubuklarda (yürünebilir kampüs ve sayfa üst çubuğu) "Erişilebilirlik" düğmesi (48×48 px, `aria-expanded`). Panel klavyeyle açılır, odak ilk seçeneğe girer, Esc ve "Kapat" kapatır, odak düğmeye döner. Dar ekranda alt sayfa (en çok %60 yükseklik), geniş ekranda küçük açılır pencere.
+- Ayarlar: Yazı boyutu (Normal/Büyük/Çok büyük; 1,15 ve 1,3 çarpan), Okumayı kolaylaştır (Lexend + geniş harf/satır aralığı), Yüksek kontrast, Sakin mod, Konuşma hızı (Normal/Yavaş = 0,8), dar ekranda Yön tuşları (üst çubuktaki düğmeyle aynı ayar).
+- Saklama: `dek_campus_v1_state` (ve profil kaydı) içinde `accessibility` nesnesi; eski kayıtlar varsayılanlarla açılır. Sunucuya bir şey gönderilmez.
+- Sakin mod tek bayraktan (`services/accessibilityRuntime.ts`) okunur: CSS animasyon/geçişleri, Motion, canvas motoru ve sahne çizimleri (önceden `prefers-reduced-motion` okuyan 43 yer) ile cami çeşme/harim ortam sesi ve tamamlama çınlaması. Seçim yoksa işletim sisteminin ayarı geçerlidir.
+- Lexend depoda (`public/fonts/lexend/`, 18,9 KB woff2, OFL); yalnızca "Okumayı kolaylaştır" açılınca indirilir.
+- Yapılmayanlar: canvas içine çizilen yazılar (tabela, halka etiketleri) büyümez; Web Audio tamponuyla çalınan anlatımlar (doktor, veteriner, ziraat) yavaşlamaz (ton korunamıyor); iframe içindeki ayrı etkinlikler (Güneş Sistemi, Gökyüzünün Ressamı, Samanyolu) ve Pannellum ayarlardan etkilenmez.
+- [Test ayrıntıları](TEST_RAPORU.md#erişilebilirlik-paneli)
+
+---
+
 # Proje Durum Raporu — 11 Aralık 2026 (Gözlemevi yükleme hızı)
 
 - Gözlemevi sahnesi hazır olunca boşta kalan zamanda ön yükleme başlar (`engine/observatoryWarmup.ts`, `requestIdleCallback`, yoksa `setTimeout`): önce Güneş Sistemi sayfası ve JS/CSS dosyaları HTTP önbelleğine, sonra Ay dokuları, en son `getMoonSceneTextures()`. `saveData` açıksa ya da bağlantı 2g/3g ise hiç başlamaz; sahneden çıkınca `AbortController` ile iptal edilir; oturumda aynı dosya iki kez indirilmez. Her dosya ayrı boşta kalma diliminde, düşük öncelikle (`priority: 'low'`) iner.

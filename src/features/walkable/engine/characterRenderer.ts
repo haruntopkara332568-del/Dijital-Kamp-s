@@ -1,6 +1,7 @@
 import { getStudentCharacter, STUDENT_ATLAS_FRAME, STUDENT_CHARACTERS } from '@/src/data/studentCharacters';
 import type { NpcCharacter, PlayerCharacter } from '../types';
 import { getStudentCharacterAtlas, getSultanhaniTouristAtlas, hasStudentCharacterAtlasFailed } from './assetLoader';
+import { reducedMotionQuery } from '@/src/services/accessibilityRuntime';
 
 /**
  * Karakter ölçek seçenekleri ve referans ölçüleri (Aşama 4.5).
@@ -55,7 +56,7 @@ function drawAtlasSprite(
 
   const isReducedMotion =
     typeof window !== 'undefined' &&
-    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    reducedMotionQuery().matches;
 
   const now = isReducedMotion ? 0 : performance.now();
   const isWalking = state === 'walk';
@@ -222,7 +223,7 @@ export function drawCharacter(
 
   const isReducedMotion =
     typeof window !== 'undefined' &&
-    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    reducedMotionQuery().matches;
 
   const now = isReducedMotion ? 0 : performance.now();
   const isWalking = !characterId && state === 'walk';

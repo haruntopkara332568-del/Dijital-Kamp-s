@@ -219,7 +219,7 @@ export function GobeklitepeOverlay({
               <h2 className="font-serif text-sm sm:text-base font-bold leading-tight">
                 {GOBEKLI_EXCAVATION_CONFIG.title}
               </h2>
-              <p className="text-[11px] sm:text-xs text-[#6b4d30]">
+              <p className="text-[length:calc(11px*var(--a11y-text-scale,1))] sm:text-xs text-[#6b4d30]">
                 {GOBEKLI_EXCAVATION_CONFIG.educationalNote}
               </p>
             </div>

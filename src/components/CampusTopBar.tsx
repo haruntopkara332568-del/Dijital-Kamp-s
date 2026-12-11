@@ -7,6 +7,7 @@ import { SINIF_SECIMI_ACIK } from '@/src/data/gradeSelectionConfig';
 import { CAMPUS_BRAND } from '@/src/data/brandConfig';
 import { STUDENT_AVATARS, type GradeLevel } from '@/src/types/campus';
 import { DeleteDataModal } from './DeleteDataModal';
+import { AccessibilityButton } from '@/src/components/AccessibilityPanel';
 import { FullscreenButton } from './FullscreenButton';
 
 interface CampusTopBarProps {
@@ -104,6 +105,7 @@ export function CampusTopBar({ onBeforeNavigate }: CampusTopBarProps) {
 
           {/* Bölge 3: Aktif Öğrenci Profili ve Ayarlar Paneli */}
           <div className="ml-auto flex items-center gap-2 shrink-0">
+            <AccessibilityButton />
             <FullscreenButton showText={false} />
             {activeProfile ? (
               <button
@@ -118,7 +120,7 @@ export function CampusTopBar({ onBeforeNavigate }: CampusTopBarProps) {
                 </span>
                 <span className="truncate max-w-[90px] sm:max-w-[130px]">{activeProfile.alias}</span>
                 {SINIF_SECIMI_ACIK && (
-                  <span className="text-[11px] font-bold text-[var(--seljuk-teal)] bg-[var(--seljuk-teal)]/10 px-1.5 py-0.5 rounded-md inline-block tabular-nums">
+                  <span className="text-[length:calc(11px*var(--a11y-text-scale,1))] font-bold text-[var(--seljuk-teal)] bg-[var(--seljuk-teal)]/10 px-1.5 py-0.5 rounded-md inline-block tabular-nums">
                     {state.selectedGrade || activeProfile.selectedGrade}. Sınıf
                   </span>
                 )}

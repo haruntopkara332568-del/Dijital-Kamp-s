@@ -212,7 +212,7 @@ export function ProfileSelectionModal({
                               {p.alias}
                             </span>
                             {isActive && (
-                              <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[var(--seljuk-teal)] text-white shrink-0">
+                              <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[length:calc(10px*var(--a11y-text-scale,1))] font-bold bg-[var(--seljuk-teal)] text-white shrink-0">
                                 Aktif
                               </span>
                             )}
@@ -336,7 +336,7 @@ export function ProfileSelectionModal({
                       >
                         <span className="text-xl" aria-hidden="true">{av.emoji}</span>
                         {isSelected && (
-                          <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[var(--seljuk-teal)] text-white flex items-center justify-center text-[9px]">
+                          <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[var(--seljuk-teal)] text-white flex items-center justify-center text-[length:calc(9px*var(--a11y-text-scale,1))]">
                             ✓
                           </span>
                         )}

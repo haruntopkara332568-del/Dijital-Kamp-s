@@ -51,6 +51,7 @@ import {
   isDoorInteriorReady, prefetchDoorInterior, prepareDoorEntry, prepareCourtyardInterior, type CourtyardInterior, type DoorInterior,
 } from './engine/courtyardInteriorLoader';
 import { startObservatoryWarmup } from './engine/observatoryWarmup';
+import { isKeyOwnedByFocusedElement } from './engine/interactionKeys';
 import {
   COURTYARD_OBSTACLES,
   renderCourtyardBackground,
@@ -180,6 +181,7 @@ import type { StudentCharacterId } from '@/src/data/studentCharacters';
 import { useOptionalCampus } from '../../app/CampusProviders';
 import type { CharacterDirection, InteractiveZone, Position, SceneObstacle, WalkableSceneConfig } from './types';
 import type { MissionStageId } from '@/src/types/campus';
+import { reducedMotionQuery } from '@/src/services/accessibilityRuntime';
 
 const ObservatoryArchitecturalLabels = lazy(() => import('./components/ObservatoryClassroomOverlay').then((module) => ({ default: module.ObservatoryArchitecturalLabels })));
 const ObservatoryStationCard = lazy(() => import('./components/ObservatoryClassroomOverlay').then((module) => ({ default: module.ObservatoryStationCard })));
@@ -859,7 +861,7 @@ function WalkableCampusScene({
       setActiveZone(null);
       const reducedMotion =
         typeof window !== 'undefined' &&
-        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        reducedMotionQuery().matches;
       const delay = reducedMotion
         ? SULTANHANI_TIMINGS.reducedMotionTransitionMs
         : SULTANHANI_TIMINGS.transitionFadeMs;
@@ -1171,7 +1173,7 @@ function WalkableCampusScene({
 
     const isReducedMotion =
       typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      reducedMotionQuery().matches;
     const durationMs = isReducedMotion ? 160 : 620;
     const holdOpenMs = isReducedMotion ? 60 : 160;
     const startedAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
@@ -1358,7 +1360,7 @@ function WalkableCampusScene({
     const rising = action === 'raise';
     if (phase !== (rising ? 'seated' : 'raised')) return;
     const next = { phase: rising ? 'raised' : 'seated', tableId } as const;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (reducedMotionQuery().matches) {
       updateRoomLift(next);
       return;
     }
@@ -1377,9 +1379,13 @@ function WalkableCampusScene({
         campusRef.current?.isProfileModalOpen || event.ctrlKey || event.altKey || event.metaKey) return;
 
       const key = event.key.toLowerCase();
+      // Enter/Boşluk odaktaki düğmeye, oklar açık paneldeki seçeneklere kalır.
+      const focused = document.activeElement;
+      if ((key === 'enter' || key === ' ') && isKeyOwnedByFocusedElement(focused)) return;
+      if (key !== 'e' && focused?.closest?.('[role="dialog"], input, select, textarea')) return;
       const action = key === 'arrowup' || key === 'w' ? 'raise'
         : key === 'arrowdown' || key === 's' ? 'lower'
-          : key === 'e' ? 'interact' : null;
+          : key === 'e' || key === 'enter' || key === ' ' ? 'interact' : null;
       if (!action) return;
       event.preventDefault();
       event.stopPropagation();
@@ -1646,7 +1652,7 @@ function WalkableCampusScene({
                   : target === 'discovery_scientist' ? 'SCIENTIST_VISIT'
                     : target === 'discovery_software_engineer' ? 'SOFTWARE_ENGINEER_VISIT'
                       : target === 'discovery_marine_biology' ? 'MARINE_BIOLOGIST_VISIT' : target === 'discovery_agricultural' ? 'AGRICULTURAL_VISIT' : 'CLASS_RETURN');
-    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const reducedMotion = reducedMotionQuery().matches;
     if (target === 'discovery_vet') vetReducedMotionRef.current = Boolean(reducedMotion);
     if (target === 'discovery_pilot') pilotReducedMotion.current = Boolean(reducedMotion);
     clinicTransitionRef.current = window.setTimeout(() => {
@@ -1900,7 +1906,7 @@ function WalkableCampusScene({
     if (currentScene === 'discovery_moon') {
       const prefersReduced =
         typeof window !== 'undefined' &&
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        reducedMotionQuery().matches;
       prefersReducedMotionRef.current = prefersReduced;
       moonAnimStartTimeRef.current = performance.now();
       isMoonLandingCompleteRef.current = false;
@@ -2973,7 +2979,7 @@ function WalkableCampusScene({
     let courtyardDoor: InteractiveZone | null = null;
     let nearbyMosqueActivity: MosqueActivity | undefined;
     let mosquePreviewStartedAt = 0;
-    const mosqueMotion = isMosqueScene(currentScene) ? window.matchMedia?.('(prefers-reduced-motion: reduce)') : undefined;
+    const mosqueMotion = isMosqueScene(currentScene) ? reducedMotionQuery() : undefined;
     let doorPreloadTimer: number | undefined;
     let doorPreloadVersion = 0;
     const scheduleDoorPreload = (interior: DoorInterior | undefined) => {
@@ -4221,7 +4227,7 @@ function WalkableCampusScene({
             >
               <DoorOpen className="w-5 h-5 text-stone-950" />
               <span>Gözlüğü Çıkar</span>
-              <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] rounded bg-amber-600/30 border border-amber-700/50 text-stone-900 font-mono">
+              <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[length:calc(10px*var(--a11y-text-scale,1))] rounded bg-amber-600/30 border border-amber-700/50 text-stone-900 font-mono">
                 Esc
               </kbd>
             </button>
@@ -4239,7 +4245,7 @@ function WalkableCampusScene({
           >
             <DoorOpen className="w-5 h-5 text-stone-950" aria-hidden="true" />
             <span>Gözlüğü Çıkar</span>
-            <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[10px] rounded bg-amber-600/30 border border-amber-700/50 text-stone-900 font-mono">
+            <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[length:calc(10px*var(--a11y-text-scale,1))] rounded bg-amber-600/30 border border-amber-700/50 text-stone-900 font-mono">
               Esc
             </kbd>
           </button>

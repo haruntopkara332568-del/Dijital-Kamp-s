@@ -265,17 +265,17 @@ function EarthSunMoonModalInner({ onClose }: { onClose: () => void }) {
                 >
                   {showSun ? 'Güneş’i Keşfediyorum' : showMoon ? 'Ay’ı Keşfediyorum' : EARTH_SUN_MOON_UI_COPY.modalTitle}
                 </h2>
-                <span className="rounded-full border border-[#f3cc7a]/40 bg-[#183061] px-2.5 py-0.5 text-[11px] font-bold text-[#fbe4a8]">
+                <span className="rounded-full border border-[#f3cc7a]/40 bg-[#183061] px-2.5 py-0.5 text-[length:calc(11px*var(--a11y-text-scale,1))] font-bold text-[#fbe4a8]">
                   {activeGrade}. Sınıf
                 </span>
                 {!showFullGlobe && (
-                  <span className="rounded-full border border-sky-300/35 bg-sky-950/80 px-2.5 py-0.5 text-[11px] font-semibold text-sky-200">
+                  <span className="rounded-full border border-sky-300/35 bg-sky-950/80 px-2.5 py-0.5 text-[length:calc(11px*var(--a11y-text-scale,1))] font-semibold text-sky-200">
                     {EARTH_SUN_MOON_UI_COPY.representativeBadge}
                   </span>
                 )}
               </div>
               {!showFullGlobe && (
-                <p className="text-[11px] text-[#c7d4ec] sm:text-xs">
+                <p className="text-[length:calc(11px*var(--a11y-text-scale,1))] text-[#c7d4ec] sm:text-xs">
                   İncelenen: <strong className="text-[#f7df9d]">{inspectedIds.length}/3</strong> •
                   Eşleştirme: <strong className="text-[#f7df9d]">{matchedIds.length}/3</strong>
                   {isActivityCompleted && (
@@ -378,7 +378,7 @@ function EarthSunMoonModalInner({ onClose }: { onClose: () => void }) {
                       />
                     )}
                   </div>
-                  {!showFullGlobe && <span className="block truncate text-[11px] text-[#bfd0ee]">{body.categoryLabel}</span>}
+                  {!showFullGlobe && <span className="block truncate text-[length:calc(11px*var(--a11y-text-scale,1))] text-[#bfd0ee]">{body.categoryLabel}</span>}
                 </div>
               </button>
             );
@@ -404,7 +404,7 @@ function EarthSunMoonModalInner({ onClose }: { onClose: () => void }) {
                 {EARTH_SUN_MOON_UI_COPY.reinforcementTabLabel}
               </span>
               {!showFullGlobe && (
-                <span className="block text-[11px] opacity-85">
+                <span className="block text-[length:calc(11px*var(--a11y-text-scale,1))] opacity-85">
                   {allMatched ? '3/3 Tamamlandı' : `${matchedIds.length}/3 Eşleştirme`}
                 </span>
               )}
@@ -539,7 +539,7 @@ function EarthSunMoonModalInner({ onClose }: { onClose: () => void }) {
                 </div>
               )}
 
-              <p className="text-center text-[11px] text-[#a9bce0]">
+              <p className="text-center text-[length:calc(11px*var(--a11y-text-scale,1))] text-[#a9bce0]">
                 {EARTH_SUN_MOON_UI_COPY.representativeFootnote}
               </p>
             </section>

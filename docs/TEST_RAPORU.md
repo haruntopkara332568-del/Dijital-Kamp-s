@@ -1,3 +1,14 @@
+# Test ve Kalite Güvence Raporu — 11 Aralık 2026 (Erişilebilirlik paneli)
+
+## Erişilebilirlik paneli
+
+- Birim (`src/test/accessibilitySettings.test.tsx`, 14 test): eski kayıt göçü ve bozuk değerler, `accessibility` nesnesinin kaydı ve paneldeki seçimin kaydedilip uygulanması, Enter/Boşluk/E kuralları (düğme, input, select ve diyalog odağında tetiklememe), hız çarpanı (TTS `rate`, kayıtlı seste `playbackRate` + `preservesPitch`), sakin modun işletim sistemi ayarına göre önceliği.
+- E2E (`e2e/erisilebilirlik_paneli.spec.ts`, 5 test): paneli klavyeyle açma/kapama ve odak dönüşü, "Çok büyük" yazının uygulanması ve yeniden yüklemede kalması, sakin mod (canvas motoru da görür, yeniden yüklemede kalır), Enter ile kapıdan giriş (odak düğmedeyken tetiklememe), 412×915'te alt sayfa ve yön tuşları anahtarı.
+- Build farkı (main 5938d94'e göre): ilk yüklemede index.html'in çektiği JS/CSS 549.405 → 567.250 bayt (+17,8 KB; gzip +5,8 KB). Tüm JS/CSS +19,5 KB (gzip +6,2 KB). Lexend (18,9 KB) varsayılan açılışta indirilmez; Playwright'ta istek sayısı ayar açılmadan önce 0, açılınca 1.
+- `npm run typecheck` geçti; `npx vitest run` 37 dosyada 411/411; `npx eslint .` 20 hata, 4 uyarı (değişmedi); `npm run build` geçti; `npx playwright test --project=chromium --workers=2` 68/68 geçti. Mobil Chrome projesi, gerçek akıllı tahta, Pardus ve ekran okuyucu denenmedi.
+
+---
+
 # Test ve Kalite Güvence Raporu — 11 Aralık 2026 (Gözlemevi yükleme hızı)
 
 ## Gözlemevi yükleme hızı

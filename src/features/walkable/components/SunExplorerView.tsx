@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { ArrowLeft, ArrowRight, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
 import { createCanvasSun, createSunProminences, createWebGlSun, type SunPose } from '../engine/sunExplorerScene';
+import { reducedMotionQuery } from '@/src/services/accessibilityRuntime';
 
 const initialPose: SunPose = { yaw: 0.18, pitch: 0.13, zoom: 1, offsetX: 0, offsetY: 0 };
 const minZoom = 0.62;
@@ -43,7 +44,7 @@ function wrap(angle: number) {
 
 const buttonClass = [
   'inline-flex min-h-12 min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border',
-  'border-sky-200/25 bg-[#102545] px-1.5 py-2 text-center text-[11px] font-extrabold leading-tight text-sky-50',
+  'border-sky-200/25 bg-[#102545] px-1.5 py-2 text-center text-[length:calc(11px*var(--a11y-text-scale,1))] font-extrabold leading-tight text-sky-50',
   'outline-offset-2 hover:bg-[#1a365b] focus-visible:outline-2 focus-visible:outline-sky-200',
   'disabled:cursor-default disabled:opacity-45 sm:min-h-13 sm:flex-row sm:px-4 sm:text-sm',
 ].join(' ');
@@ -68,7 +69,7 @@ export function SunExplorerView() {
     const glow = prominences.current;
     if (!element || !gpu || !canvas || !glow) return;
 
-    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    const reducedMotion = reducedMotionQuery();
     let software = false;
     let renderer = createWebGlSun(gpu);
     const arcs = createSunProminences(glow);
@@ -293,7 +294,7 @@ export function SunExplorerView() {
               <RotateCcw size={19} aria-hidden="true" /><span>Başa Dön</span>
             </button>
           </div>
-          <p id={hintId} className="mt-1.5 text-center text-[11px] text-sky-100/80 sm:text-xs">
+          <p id={hintId} className="mt-1.5 text-center text-[length:calc(11px*var(--a11y-text-scale,1))] text-sky-100/80 sm:text-xs">
             Sürükleyerek döndür. Tekerlekle veya iki parmakla yakınlaş.
           </p>
         </div>

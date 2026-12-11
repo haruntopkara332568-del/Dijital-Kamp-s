@@ -14,6 +14,7 @@ import { stopSpeaking } from '@/src/services/speech';
 import type { Position } from './types';
 import { GobeklitepePitDigSurface } from './engine/gobeklitepeDigLayers';
 import type { GobekliRenderState } from './engine/gobeklitepeSceneRenderer';
+import { applySpeechPlaybackRate, reducedMotionQuery } from '@/src/services/accessibilityRuntime';
 
 export type GobekliPhase =
   | 'INTRO'
@@ -214,6 +215,7 @@ export function useGobeklitepeDiscovery(
     if (!activeSpeechAudioSrc || typeof Audio === 'undefined') return;
     try {
       const audio = new Audio(activeSpeechAudioSrc);
+      applySpeechPlaybackRate(audio);
       activeAudioRef.current = audio;
       audio.onended = () => {
         if (activeAudioRef.current === audio) activeAudioRef.current = null;
@@ -246,7 +248,7 @@ export function useGobeklitepeDiscovery(
     if (prevStop === nextStop) return;
     const reduced =
       typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      reducedMotionQuery().matches;
     if (reduced) {
       selinFadeRef.current = null;
       selinStopRef.current = nextStop;
@@ -390,7 +392,7 @@ export function useGobeklitepeDiscovery(
 
     const reduced =
       typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      reducedMotionQuery().matches;
 
     if (reduced) {
       const res = surface.brushAt(end.x, end.y, brushRadiusWorld, start, true);
@@ -444,7 +446,7 @@ export function useGobeklitepeDiscovery(
       brushCursorRef.current = { x: worldX, y: worldY };
       const reduced =
         typeof window !== 'undefined' &&
-        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        reducedMotionQuery().matches;
       const res = surface.brushAt(worldX, worldY, brushRadiusWorld, fromWorld, Boolean(reduced));
       if (!res.erased) return false;
       checkDigCompletion(res.revealPercent);
@@ -461,7 +463,7 @@ export function useGobeklitepeDiscovery(
       brushRadiusWorldRef.current = brushRadiusWorld;
       const reduced =
         typeof window !== 'undefined' &&
-        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        reducedMotionQuery().matches;
       const res = surface.applyKeyboardSweep(brushRadiusWorld, Boolean(reduced));
       brushCursorRef.current = res.cursor;
       checkDigCompletion(res.revealPercent);

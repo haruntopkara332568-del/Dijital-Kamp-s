@@ -11,6 +11,7 @@ import {
 } from '../engine/pilotFlightEngine';
 import { PILOT_COCKPIT_FRAME, renderPilotCockpit } from '../engine/pilotCockpitSceneRenderer';
 import { usePilotSpeech, type PilotMilestone } from '../usePilotExperience';
+import { reducedMotionQuery } from '@/src/services/accessibilityRuntime';
 
 type Stage = 'intro' | 'course' | 'landing-preview' | 'approach' | 'flare' | 'landed';
 type FlightEvent = 'checkpoint' | 'aligned' | 'landed';
@@ -89,7 +90,7 @@ function RouteMap({ points, point, side }: { points: readonly PilotCheckpoint[];
       {points.map((gate, index) => (
         <span
           key={gate.label}
-          className={'absolute grid size-4 -translate-x-1/2 place-items-center rounded-full text-[10px] font-bold ' + (index === point ? 'bg-amber-300 text-slate-950' : index < point ? 'bg-emerald-700 text-white' : 'bg-slate-700 text-white')}
+          className={'absolute grid size-4 -translate-x-1/2 place-items-center rounded-full text-[length:calc(10px*var(--a11y-text-scale,1))] font-bold ' + (index === point ? 'bg-amber-300 text-slate-950' : index < point ? 'bg-emerald-700 text-white' : 'bg-slate-700 text-white')}
           style={{ left: markerX(gate.x) + '%', top: 4 + (points.length - index - 1) * 12 }}
         >
           {index + 1}
@@ -193,7 +194,7 @@ export function PilotCockpit({ milestone, grade, characterId, speechEnabled, sus
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const reduced = reducedMotionQuery().matches ?? false;
     const isControlled = () => !runtime.current.suspended && (runtime.current.mode === 'course' || runtime.current.mode === 'approach');
     const keydown = (event: KeyboardEvent) => {
       if (!keys[event.key] || !isControlled() || event.altKey || event.ctrlKey || event.metaKey) return;

@@ -1,3 +1,4 @@
+import { isReducedMotion, useCalmMode } from '@/src/services/accessibilityRuntime';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 type MosqueOutput = { context: AudioContext; gain: GainNode };
@@ -101,6 +102,8 @@ function resumeAfterGesture(context: AudioContext) {
 export function useMosqueAudio(active: boolean, fountainFlowing: boolean, dropInterval: number) {
   const [enabled, setEnabled] = useState(() => mosqueSoundEnabled);
   const [running, setRunning] = useState(false);
+  // Sakin modda sürekli ortam sesleri ve tamamlama çınlaması susar; etkinlik tonu çalmaya devam eder.
+  const calm = useCalmMode();
   const [blocked, setBlocked] = useState(false);
   const output = useRef<MosqueOutput | null>(null);
   const narrationBlocked = useRef(false);
@@ -189,9 +192,9 @@ export function useMosqueAudio(active: boolean, fountainFlowing: boolean, dropIn
 
   useEffect(() => {
     const current = output.current;
-    if (!active || !enabled || blocked || !running || !fountainFlowing || !current || current.context.state !== 'running') return;
+    if (!active || !enabled || calm || blocked || !running || !fountainFlowing || !current || current.context.state !== 'running') return;
     return startFountain(current, dropInterval);
-  }, [active, blocked, dropInterval, enabled, fountainFlowing, running]);
+  }, [active, blocked, calm, dropInterval, enabled, fountainFlowing, running]);
 
   const toggle = useCallback(() => {
     mosqueSoundEnabled = !mosqueSoundEnabled;
@@ -226,7 +229,7 @@ export function useMosqueAudio(active: boolean, fountainFlowing: boolean, dropIn
 
   const complete = useCallback(() => {
     const current = output.current;
-    if (!mosqueSoundEnabled || !current) return;
+    if (!mosqueSoundEnabled || !current || isReducedMotion()) return;
     stopTone();
     const request = toneRequest.current;
     const play = () => {
@@ -245,7 +248,7 @@ export function useMosqueAudio(active: boolean, fountainFlowing: boolean, dropIn
     let canceled = false;
     let cleanup: (() => void) | undefined;
     void unlock().then((current) => {
-      if (!canceled && current?.context.state === 'running' && narrationBlocked.current) {
+      if (!canceled && !isReducedMotion() && current?.context.state === 'running' && narrationBlocked.current) {
         cleanup = startHallAmbience(current.context);
       }
     }).catch(() => {});

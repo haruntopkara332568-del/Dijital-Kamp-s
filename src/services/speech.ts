@@ -1,5 +1,6 @@
 import type { DialogueSegment, SpeechLang } from '@/src/types/campus';
 import { prepareTurkishForSpeech } from './turkishSpeechText';
+import { applySpeechPlaybackRate, scaleSpeechRate } from '@/src/services/accessibilityRuntime';
 
 /** Aynı dildeki sesler arasında daha doğal okuyanların adlarında geçen ifadeler. */
 const NATURAL_VOICE_NAME = /natural|neural|online|google|enhanced|premium/i;
@@ -141,6 +142,7 @@ function playAudioFile(src: string): Promise<boolean> {
   return new Promise((resolve) => {
     try {
       const audio = new Audio(src);
+      applySpeechPlaybackRate(audio);
       activeAudioElement = audio;
       audio.onended = () => {
         if (activeAudioElement === audio) activeAudioElement = null;
@@ -190,7 +192,7 @@ function speakUtterance(segment: DialogueSegment, queued?: QueuedSpeech): Promis
       );
       utterance.lang = queued ? segment.lang : matchedVoice?.lang ?? segment.lang;
       if (matchedVoice) utterance.voice = matchedVoice;
-      utterance.rate = queued?.rates[segment.lang] ?? (segment.lang === 'en-US' ? 0.92 : 0.98);
+      utterance.rate = scaleSpeechRate(queued?.rates[segment.lang] ?? (segment.lang === 'en-US' ? 0.92 : 0.98));
       utterance.pitch = queued?.pitch ?? 1.02;
 
       let settled = false;

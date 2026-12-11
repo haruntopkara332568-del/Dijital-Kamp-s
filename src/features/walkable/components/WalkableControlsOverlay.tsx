@@ -15,6 +15,7 @@ import {
   Gamepad2,
 } from 'lucide-react';
 import { useOptionalCampus } from '@/src/app/CampusProviders';
+import { AccessibilityButton } from '@/src/components/AccessibilityPanel';
 import { FullscreenButton } from '@/src/components/FullscreenButton';
 import { CAMPUS_BUILDING_NAMES } from '@/src/data/brandConfig';
 import { isMosqueScene, MOSQUE_NARRATION_TEXT, MOSQUE_ROOMS, MOSQUE_TEXT, type MosqueScene } from '@/src/data/mosque';
@@ -216,7 +217,7 @@ export function WalkableControlsOverlay({
               <span className="text-base" aria-hidden="true">{currentAvatar.emoji}</span>
               <span className="truncate max-w-[80px] sm:max-w-[120px]">{activeProfile.alias}</span>
               {SINIF_SECIMI_ACIK && (
-                <span className="text-[10px] font-bold text-[var(--seljuk-teal)] bg-[var(--seljuk-teal)]/10 px-1.5 py-0.5 rounded-md inline-block tabular-nums">
+                <span className="text-[length:calc(10px*var(--a11y-text-scale,1))] font-bold text-[var(--seljuk-teal)] bg-[var(--seljuk-teal)]/10 px-1.5 py-0.5 rounded-md inline-block tabular-nums">
                   {selectedGrade || activeProfile.selectedGrade}. Sınıf
                 </span>
               )}
@@ -327,6 +328,8 @@ export function WalkableControlsOverlay({
             </button>
           )}
 
+          <AccessibilityButton />
+
           <FullscreenButton showText={false} />
 
           {/* Sesli Anlatım Açma / Kapatma */}
@@ -370,7 +373,7 @@ export function WalkableControlsOverlay({
             </button>
           </div>
 
-          <p className="text-[11px] text-[var(--campus-ink-muted)]">
+          <p className="text-[length:calc(11px*var(--a11y-text-scale,1))] text-[var(--campus-ink-muted)]">
             Kampüste dilediğin binaya yürüyerek ulaşabilir, kapısına yaklaştığında <strong className="text-[var(--seljuk-navy)]">[E]</strong> tuşu veya düğmeyle giriş yapabilirsin:
           </p>
 
@@ -379,35 +382,35 @@ export function WalkableControlsOverlay({
               <span className="w-2 h-2 rounded-full bg-[var(--seljuk-teal)] mt-1 shrink-0" />
               <div>
                 <strong className="text-[var(--seljuk-navy)]">İngilizce Öğreniyorum (Kuzeydoğu — AÇIK):</strong>
-                <span className="text-[var(--campus-ink-muted)] block text-[11px]">Sınıf seçim panosu, akıllı tahta ve kelime eşleştirme.</span>
+                <span className="text-[var(--campus-ink-muted)] block text-[length:calc(11px*var(--a11y-text-scale,1))]">Sınıf seçim panosu, akıllı tahta ve kelime eşleştirme.</span>
               </div>
             </li>
             <li className="flex items-start gap-2 p-1.5 rounded-lg bg-[var(--stone-cream)]">
               <span className="w-2 h-2 rounded-full bg-[var(--seljuk-gold)] mt-1 shrink-0" />
               <div>
                 <strong className="text-[var(--seljuk-navy)]">Kampüs Taç Kapısı (Güney — ÇIKIŞ):</strong>
-                <span className="text-[var(--campus-ink-muted)] block text-[11px]">Ana giriş kapısına dönerek kampüsten çıkış.</span>
+                <span className="text-[var(--campus-ink-muted)] block text-[length:calc(11px*var(--a11y-text-scale,1))]">Ana giriş kapısına dönerek kampüsten çıkış.</span>
               </div>
             </li>
             <li className="flex items-start gap-2 p-1.5 rounded-lg bg-[var(--stone-cream)]">
               <span className="w-2 h-2 rounded-full bg-[var(--seljuk-teal)] mt-1 shrink-0" />
               <div>
                 <strong className="text-[var(--seljuk-navy)]">Hayalden Gerçeğe (Kuzeybatı — AÇIK):</strong>
-                <span className="text-[var(--campus-ink-muted)] block text-[11px]">Selçuklu VR sınıfı ve sanal gerçeklik gözlüğü sergi alanı.</span>
+                <span className="text-[var(--campus-ink-muted)] block text-[length:calc(11px*var(--a11y-text-scale,1))]">Selçuklu VR sınıfı ve sanal gerçeklik gözlüğü sergi alanı.</span>
               </div>
             </li>
             <li className="flex items-start gap-2 p-1.5 rounded-lg bg-[var(--stone-cream)]">
               <span className="w-2 h-2 rounded-full bg-[var(--seljuk-teal)] mt-1 shrink-0" />
               <div>
                 <strong className="text-[var(--seljuk-navy)]">{CAMPUS_BUILDING_NAMES.observatory} (Güneybatı — AÇIK):</strong>
-                <span className="text-[var(--campus-ink-muted)] block text-[11px]">Gözlemevi sınıfı, dört keşif alanı, Güneş Sistemi ve teleskop.</span>
+                <span className="text-[var(--campus-ink-muted)] block text-[length:calc(11px*var(--a11y-text-scale,1))]">Gözlemevi sınıfı, dört keşif alanı, Güneş Sistemi ve teleskop.</span>
               </div>
             </li>
             <li className="flex items-start gap-2 p-1.5 rounded-lg bg-[var(--stone-cream)]">
               <span className="w-2 h-2 rounded-full bg-slate-400 mt-1 shrink-0" />
               <div>
                 <strong className="text-[var(--seljuk-navy)]">Diğer Binalar (Yakında):</strong>
-                <span className="text-[var(--campus-ink-muted)] block text-[11px]">
+                <span className="text-[var(--campus-ink-muted)] block text-[length:calc(11px*var(--a11y-text-scale,1))]">
                   {CAMPUS_BUILDING_NAMES.library} ile {CAMPUS_BUILDING_NAMES.missions}.
                 </span>
               </div>

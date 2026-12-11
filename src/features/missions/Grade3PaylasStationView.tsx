@@ -19,6 +19,7 @@ import {
   type GreetingId,
 } from './greetingsData';
 import { GreetingIllustration } from './GreetingIllustration';
+import { scaleSpeechRate } from '@/src/services/accessibilityRuntime';
 
 export interface Grade3PaylasStationViewProps {
   missionId?: string;
@@ -217,7 +218,7 @@ export function Grade3PaylasStationView({
 
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'en-US';
-    utterance.rate = speed === 'slow' ? 0.65 : 0.85;
+    utterance.rate = scaleSpeechRate(speed === 'slow' ? 0.65 : 0.85);
 
     utterance.onstart = () => {
       setIsSpeaking(true);
@@ -392,7 +393,7 @@ export function Grade3PaylasStationView({
                 <span className="text-xs font-bold uppercase tracking-wider text-rose-900 font-serif">
                   4. PAYLAŞ MASASI
                 </span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-semibold border border-rose-300">
+                <span className="text-[length:calc(10px*var(--a11y-text-scale,1))] px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-semibold border border-rose-300">
                   3. Sınıf İngilizce
                 </span>
               </div>
@@ -758,7 +759,7 @@ export function Grade3PaylasStationView({
                   <GreetingIllustration id={item.id} />
                 </div>
                 <span className="text-xs font-bold text-rose-950 font-serif">{item.english}</span>
-                <span className="text-[10px] text-rose-800">{item.turkish}</span>
+                <span className="text-[length:calc(10px*var(--a11y-text-scale,1))] text-rose-800">{item.turkish}</span>
               </div>
             ))}
           </div>

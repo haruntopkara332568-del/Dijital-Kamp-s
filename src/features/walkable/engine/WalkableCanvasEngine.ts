@@ -12,6 +12,8 @@ import { drawCharacter } from './characterRenderer';
 import { findPath, DEFAULT_HITBOX, isPositionBlocked } from './pathfinding';
 import { FEET_OFFSET, ringActivatesAgainstWall } from '@/src/data/interactionPoints';
 import { drawZoneDebug, drawZoneRings, isDebugView } from './interactionRings';
+import { reducedMotionQuery } from '@/src/services/accessibilityRuntime';
+import { canStartInteraction } from './interactionKeys';
 
 const NPC_APPROACH_REPATH_DISTANCE = 24;
 const COMPANION_REPLAN_DISTANCE = 18;
@@ -137,7 +139,7 @@ export class WalkableCanvasEngine {
     this.ctx = context;
     this.config = config;
     this.reducedMotion = typeof window !== 'undefined'
-      ? window.matchMedia?.('(prefers-reduced-motion: reduce)')
+      ? reducedMotionQuery()
       : undefined;
     this.callbacks = callbacks ?? {};
 
@@ -456,7 +458,7 @@ export class WalkableCanvasEngine {
   ) {
     const reduced =
       typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      reducedMotionQuery().matches;
     this.cameraFocus = focus;
     if (reduced || durationMs <= 0) {
       this.cameraTween = null;
@@ -558,15 +560,18 @@ export class WalkableCanvasEngine {
 
     const key = e.key.toLowerCase();
 
-    // Etkileşim tuşu (Konuşma balonu açıkken Boşluk tuşunu konuşma balonuna bırak)
+    // Etkileşim tuşları E, Enter ve Boşluk (Konuşma balonu açıkken Boşluk konuşma balonuna kalır;
+    // odak düğme, form alanı veya diyalogdayken Enter/Boşluk o öğenin kendi işine bırakılır).
     const zone = key === ' ' && this.callbacks.onSpaceZoneChange ? this.activeSpaceZone : this.activeZone;
-    const interactionKey = zone?.interactionKey;
-    const canInteract = interactionKey === 'space' ? key === ' '
-      : interactionKey === 'e' ? key === 'e'
-        : key === 'e' || (key === ' ' && !this.isNpcTalking);
+    const canInteract = canStartInteraction({
+      key,
+      interactionKey: zone?.interactionKey,
+      npcTalking: this.isNpcTalking,
+      focusTarget: document.activeElement,
+    });
     if (zone && canInteract) {
       e.preventDefault();
-      if (!e.repeat || (!interactionKey && !this.config.ignoreInteractionKeyRepeat)) zone.action();
+      if (!e.repeat || (!zone.interactionKey && !this.config.ignoreInteractionKeyRepeat)) zone.action();
       return;
     }
 
@@ -1449,7 +1454,7 @@ export class WalkableCanvasEngine {
 
     const prefersReducedMotion =
       typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      reducedMotionQuery().matches;
 
     if (prefersReducedMotion) {
       this.npc.state = 'idle';

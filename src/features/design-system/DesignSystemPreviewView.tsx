@@ -154,10 +154,10 @@ export function DesignSystemPreviewView() {
                         />
                         <div className="min-w-0">
                           <p className="text-xs font-bold text-[var(--campus-ink)]">{token.name}</p>
-                          <p className="text-[11px] font-mono text-[var(--seljuk-teal)]">
+                          <p className="text-[length:calc(11px*var(--a11y-text-scale,1))] font-mono text-[var(--seljuk-teal)]">
                             {token.cssVar} · {token.hex}
                           </p>
-                          <p className="text-[11px] text-[var(--campus-ink-muted)] truncate">
+                          <p className="text-[length:calc(11px*var(--a11y-text-scale,1))] text-[var(--campus-ink-muted)] truncate">
                             {token.role}
                           </p>
                         </div>

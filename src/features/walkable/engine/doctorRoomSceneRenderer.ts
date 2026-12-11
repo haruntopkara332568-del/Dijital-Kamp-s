@@ -6,6 +6,7 @@ import type { useDoctorVisit } from '../useDoctorVisit';
 import { drawCharacter } from './characterRenderer';
 import { getLoadedAsset } from './assetLoader';
 import type { PlayerCharacter, Position, SceneObstacle } from '../types';
+import { reducedMotionQuery } from '@/src/services/accessibilityRuntime';
 
 const roomUrl = '/assets/walkable/doctor-exam-room.webp';
 const guideUrl = '/assets/walkable/doctor-guide-atlas.png';
@@ -267,7 +268,7 @@ export function renderDoctorRoomEntities(
   scaleX: number,
   scaleY: number,
 ) {
-  const reduceMotion = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  const reduceMotion = Boolean(reducedMotionQuery().matches);
   const now = performance.now();
   const motionTime = reduceMotion ? 0 : now;
 

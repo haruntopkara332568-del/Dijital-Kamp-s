@@ -59,12 +59,12 @@ export function CampusLabelTag({
           aria-hidden="true"
           className={`w-2 h-2 rounded-xs shrink-0 ${disabled ? 'bg-[var(--stone-dark)]' : accentColors.dot}`}
         />
-        <span className="text-[11px] lg:text-sm font-bold text-[var(--seljuk-navy)] leading-tight whitespace-nowrap">
+        <span className="text-[length:calc(11px*var(--a11y-text-scale,1))] lg:text-sm font-bold text-[var(--seljuk-navy)] leading-tight whitespace-nowrap">
           {title}
         </span>
       </div>
       {subtitle && (
-        <p className={`text-[10px] font-semibold mt-0.5 pl-3.5 whitespace-nowrap ${disabled ? 'text-[var(--campus-ink-muted)]' : accentColors.subtitle}`}>
+        <p className={`text-[length:calc(10px*var(--a11y-text-scale,1))] font-semibold mt-0.5 pl-3.5 whitespace-nowrap ${disabled ? 'text-[var(--campus-ink-muted)]' : accentColors.subtitle}`}>
           {disabled ? 'Yakında' : subtitle}
         </p>
       )}

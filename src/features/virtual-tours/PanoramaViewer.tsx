@@ -7,6 +7,7 @@ import {
 } from '@/src/data/virtualTours';
 import { resolveStopImage } from './panoramaSource';
 import type { PannellumHotSpot, PannellumSceneConfig, PannellumViewer } from './pannellum';
+import { reducedMotionQuery } from '@/src/services/accessibilityRuntime';
 
 /** Her durak yaw 0° ve pitch 0° yönüne bakarak açılır. Dikey ekranda yatay açı daraltılır,
  * yoksa yerdeki ok ile bilgi noktası birbirine yaklaşır. */
@@ -38,7 +39,7 @@ interface PanoramaViewerProps {
   apiRef?: React.RefObject<PanoramaApi | null>;
 }
 
-const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+const reducedMotion = () => reducedMotionQuery().matches ?? false;
 
 /** Etkinleştirilebilir düğmelerin panorama sürüklemesini başlatmasını önler. */
 function isolatePointer(element: HTMLElement) {
