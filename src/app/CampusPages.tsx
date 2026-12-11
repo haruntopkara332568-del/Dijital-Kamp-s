@@ -29,6 +29,11 @@ const DesignSystemPreviewView = lazy(() =>
     default: m.DesignSystemPreviewView,
   })),
 );
+const TeacherGuideView = lazy(() =>
+  import('@/src/features/teacher-guide/TeacherGuideView').then((m) => ({
+    default: m.TeacherGuideView,
+  })),
+);
 const WalkableCampusView = lazy(() =>
   import('@/src/features/walkable/WalkableCampusView').then((m) => ({
     default: m.WalkableCampusView,
@@ -183,6 +188,14 @@ export function DesignSystemRoutePage() {
   return (
     <Suspense fallback={<RouteLoadingFallback />}>
       <DesignSystemPreviewView />
+    </Suspense>
+  );
+}
+
+export function TeacherGuideRoutePage() {
+  return (
+    <Suspense fallback={<RouteLoadingFallback />}>
+      <TeacherGuideView />
     </Suspense>
   );
 }

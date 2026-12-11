@@ -56,6 +56,7 @@ test.describe('Erişilebilirlik paneli (1366×768)', () => {
     const [popup] = await Promise.all([context.waitForEvent('page'), link.click()]);
     await popup.waitForLoadState();
     expect(new URL(popup.url()).pathname).toBe('/ogretmen');
+    await expect(popup.getByRole('heading', { level: 1, name: 'Öğretmenler ve Veliler İçin Kılavuz' })).toBeVisible();
     // Oyun sekmesi yerinde: konum ve açık panel korunur.
     await expect(page.getByTestId('walkable-canvas')).toBeVisible();
     await expect(panel(page)).toBeVisible();

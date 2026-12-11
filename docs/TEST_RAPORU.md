@@ -1,3 +1,14 @@
+# Test ve Kalite Güvence Raporu — 11 Aralık 2026 (Öğretmen sayfası)
+
+## Öğretmen sayfası
+
+- Birim (`src/test/teacherGuide.test.tsx`, 5 test): h1, "Kampüse dön" ve yeni sekme bağlantısının hedefi ile yönlendirme kaydı, her bölümün h2 olarak çizilmesi ve içindekiler bağlantıları, sahne tablosu satırları.
+- E2E (`e2e/ogretmen_sayfasi.spec.ts` + güncellenen `erisilebilirlik_paneli.spec.ts`): Yardım bağlantısı `/ogretmen` adresini yeni sekmede açar, sayfa başlığı, içindekiler bağlantıları, yazdırma düzeni (menü gizli, tablo sığar), telefonda kart görünümü, "Çok büyük" yazıda yatay taşma yok, 412×915'te Yardım paneli ekranı kaplamaz.
+- Build farkı (main 89f5eff'e göre, iki commit birlikte): ilk yüklemede JS/CSS 579.699 → 583.907 bayt (+4,2 KB; gzip +0,8 KB). Tüm JS/CSS 2.187.720 → 2.201.360 (+13,6 KB; gzip +4,2 KB). Kılavuz ayrı parça (`TeacherGuideView`, 10.190 bayt) ve yalnızca `/ogretmen` açılınca indirilir.
+- `npx tsc --noEmit` geçti (ilk denemede test dosyasındaki tip hatası düzeltildi); `npx vitest run` 39 dosyada 433/433; `npx eslint .` 20 hata, 4 uyarı (değişmedi); `npm run build` geçti; `npx playwright test --project=chromium --workers=2` 80/80 geçti. Mobil Chrome projesi, gerçek akıllı tahta, Pardus ve ekran okuyucu denenmedi.
+
+---
+
 # Test ve Kalite Güvence Raporu — 11 Aralık 2026 (Yardım düğmesi)
 
 ## Yardım düğmesi

@@ -1,3 +1,13 @@
+# Proje Durum Raporu — 11 Aralık 2026 (Öğretmen sayfası)
+
+- Yeni `/ogretmen` sayfası: "Öğretmenler ve Veliler İçin Kılavuz". Tek sütun, h1/h2 başlıklar, "Kampüse dön" bağlantısı, sayfa içi bağlantılı "İçindekiler" (7 bölüm). İçerik `src/data/ogretmenKilavuzu.ts` dosyasında, verilen metne sadık biçimde; sayfa tembel yüklenir (`TeacherGuideView`, ayrı ~10 KB parça), ana pakete girmez.
+- Sahne tablosu 768 px ve üstünde tablo, telefonda kart görünümüdür (ARIA tablo rolleri korunur). Yazdırmada üst çubuk gizlenir, tablo sayfaya sığar. Yardım paneli bu sayfada da açılır; yazı boyutu, kontrast, okumayı kolaylaştır ve sakin mod ayarları uygulanır.
+- Sayfa başlığı sekmede "Öğretmenler ve Veliler İçin Kılavuz — kampüs adı" olur. Yardım panelindeki bağlantı artık bu sayfayı açar.
+- Yapılmayanlar: içerik `src/content` yerine projenin kuralı gereği `src/data` altında tutuldu; kılavuzdaki içeriğe iç not veya doğrulama listesi eklenmedi (istenmedi).
+- [Test ayrıntıları](TEST_RAPORU.md#öğretmen-sayfası)
+
+---
+
 # Proje Durum Raporu — 11 Aralık 2026 (Yardım düğmesi)
 
 - Üst çubuktaki ayrı "Erişilebilirlik" düğmesi "Yardım" düğmesiyle değişti (48×48 px, `aria-label` "Yardım ve erişilebilirlik ayarları", `aria-expanded`, soru işareti simgesi; ≥640 px genişlikte "Yardım" yazısı da görünür, telefonda yalnızca simge, çubuk kalabalıklaşmasın diye). Panelin ayarları, davranışı ve klavye/odak kuralları aynı; yalnızca başlık "Yardım" oldu.
