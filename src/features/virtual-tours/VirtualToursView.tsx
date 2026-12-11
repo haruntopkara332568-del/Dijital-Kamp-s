@@ -1,0 +1,483 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Check, Compass, Copy, DoorOpen, Maximize, Minimize, Smartphone, Volume2, X } from 'lucide-react';
+import { useOptionalCampus } from '@/src/app/CampusProviders';
+import {
+  stopImageUrls, stopIndex, VIRTUAL_TOURS, type TourArrow, type TourInfo, type VirtualTour,
+} from '@/src/data/virtualTours';
+import {
+  emptyTourProgress, hasResumableProgress, loadTourProgress, saveTourProgress, type VirtualTourProgress,
+} from '@/src/services/virtualTourProgress';
+import { PanoramaViewer, type PanoramaApi } from './PanoramaViewer';
+import { useTourNarration } from './useTourNarration';
+
+type Screen =
+  | { kind: 'list' }
+  | { kind: 'resume'; tour: VirtualTour; progress: VirtualTourProgress }
+  | { kind: 'tour'; tour: VirtualTour }
+  | { kind: 'finish'; tour: VirtualTour };
+
+const BUTTON = 'inline-flex min-h-14 min-w-14 items-center justify-center gap-2 rounded-xl px-4 text-lg font-bold ' +
+  'focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-yellow-400 cursor-pointer';
+const PRIMARY = BUTTON + ' bg-teal-600 text-white hover:bg-teal-500';
+const SECONDARY = BUTTON + ' border-2 border-white/70 bg-black/40 text-white hover:bg-white/15';
+
+/** Alçak ekranda (telefon yatay) görev kartı küçük başlar; panoramayı örtmez. */
+const isShortScreen = () => window.matchMedia?.('(max-height: 500px)').matches ?? false;
+
+function isSettingsMode(): boolean {
+  return new URLSearchParams(window.location.search).get('gezi-ayar') === '1';
+}
+
+interface ExitButtonProps {
+  onExit: () => void;
+}
+
+function ExitButton({ onExit }: ExitButtonProps) {
+  return (
+    <button type="button" onClick={onExit} className={SECONDARY}>
+      <DoorOpen className="h-6 w-6" aria-hidden="true" />
+      <span>Masadan Çık</span>
+    </button>
+  );
+}
+
+function useFullscreen(target: React.RefObject<HTMLElement | null>) {
+  const [active, setActive] = useState(false);
+  const supported = typeof document !== 'undefined' && document.fullscreenEnabled === true;
+  useEffect(() => {
+    const update = () => setActive(document.fullscreenElement === target.current && target.current !== null);
+    document.addEventListener('fullscreenchange', update);
+    return () => document.removeEventListener('fullscreenchange', update);
+  }, [target]);
+  const toggle = useCallback(() => {
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+    else void target.current?.requestFullscreen().catch(() => {});
+  }, [target]);
+  return { supported, active, toggle };
+}
+
+/** Gezi Yap masası: sanal geziler listesi, 360° gezi ve bitiş ekranı. */
+export function VirtualToursView({ onExit }: { onExit: () => void }) {
+  const campus = useOptionalCampus();
+  const profileId = campus?.activeProfile?.id ?? null;
+  const [screen, setScreen] = useState<Screen>({ kind: 'list' });
+  const [progress, setProgress] = useState<VirtualTourProgress | null>(null);
+
+  const start = (tour: VirtualTour) => {
+    const saved = loadTourProgress(profileId, tour);
+    if (hasResumableProgress(tour, saved) && saved) {
+      setScreen({ kind: 'resume', tour, progress: saved });
+      return;
+    }
+    begin(tour, emptyTourProgress(tour));
+  };
+
+  const begin = (tour: VirtualTour, next: VirtualTourProgress) => {
+    setProgress(next);
+    saveTourProgress(profileId, tour, next);
+    setScreen({ kind: 'tour', tour });
+  };
+
+  const restart = (tour: VirtualTour) => {
+    const saved = loadTourProgress(profileId, tour);
+    // Rozet kalır; duraklar ve görevler sıfırlanır.
+    begin(tour, { ...emptyTourProgress(tour), badge: saved?.badge ?? false });
+  };
+
+  if (screen.kind === 'tour' && progress) {
+    return (
+      <TourScreen
+        tour={screen.tour}
+        progress={progress}
+        onProgress={(next) => {
+          setProgress(next);
+          saveTourProgress(profileId, screen.tour, next);
+        }}
+        onFinish={() => setScreen({ kind: 'finish', tour: screen.tour })}
+        onExit={onExit}
+      />
+    );
+  }
+
+  return (
+    <div className="fixed inset-0 z-40 overflow-y-auto bg-[#0f172a] text-white">
+      {screen.kind === 'list' && (
+        <main className="mx-auto flex min-h-full max-w-5xl flex-col gap-6 p-4 sm:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h1 className="text-3xl font-bold sm:text-4xl">Sanal Geziler</h1>
+            <ExitButton onExit={onExit} />
+          </div>
+          <ul className="grid gap-6 sm:grid-cols-2" aria-label="Sanal geziler">
+            {VIRTUAL_TOURS.map((tour) => {
+              const saved = loadTourProgress(profileId, tour);
+              return (
+                <li key={tour.id} className="overflow-hidden rounded-2xl border-2 border-white/20 bg-white/5">
+                  <TourCover tour={tour} />
+                  <div className="flex flex-col gap-3 p-5">
+                    <h2 className="text-2xl font-bold">{tour.title}</h2>
+                    <p className="text-lg text-white/85">{tour.stops.length} durak</p>
+                    {saved?.badge && (
+                      <p className="text-lg font-semibold text-yellow-300">Rozet: {tour.badge}</p>
+                    )}
+                    <button type="button" onClick={() => start(tour)} className={PRIMARY + ' self-start px-8'}
+                      aria-label={tour.title + ': Başla'}>
+                      Başla
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </main>
+      )}
+
+      {screen.kind === 'resume' && (
+        <main className="mx-auto flex min-h-full max-w-xl flex-col items-center justify-center gap-6 p-6 text-center">
+          <h1 className="text-3xl font-bold">{screen.tour.title}</h1>
+          <p className="text-lg text-white/85">
+            En son Durak {stopIndex(screen.tour, screen.progress.lastStopId) + 1}: {
+              screen.tour.stops[stopIndex(screen.tour, screen.progress.lastStopId)]?.title}
+          </p>
+          <div className="flex flex-wrap justify-center gap-4">
+            <button type="button" autoFocus className={PRIMARY + ' px-6'}
+              onClick={() => begin(screen.tour, screen.progress)}>
+              Kaldığın yerden devam et
+            </button>
+            <button type="button" className={SECONDARY + ' px-6'} onClick={() => restart(screen.tour)}>
+              Baştan başla
+            </button>
+          </div>
+          <ExitButton onExit={onExit} />
+        </main>
+      )}
+
+      {screen.kind === 'finish' && (
+        <main className="mx-auto flex min-h-full max-w-2xl flex-col items-center justify-center gap-6 p-6 text-center">
+          <h1 className="text-3xl font-bold sm:text-4xl">Geziyi Tamamladın!</h1>
+          <div role="img" aria-label={'Rozet: ' + screen.tour.badge}
+            className="flex h-40 w-40 flex-col items-center justify-center rounded-full border-8 border-yellow-300 bg-gradient-to-br from-pink-400 to-teal-600 shadow-xl">
+            <Compass className="h-14 w-14" aria-hidden="true" />
+            <span className="px-3 text-base font-extrabold leading-tight">{screen.tour.badge}</span>
+          </div>
+          <section className="w-full rounded-2xl bg-white/10 p-5 text-left" aria-labelledby="ogrendiklerim">
+            <h2 id="ogrendiklerim" className="mb-3 text-2xl font-bold">Öğrendiklerim</h2>
+            <ol className="space-y-2 text-lg">
+              {screen.tour.stops.map((stop, index) => (
+                <li key={stop.id}><strong>Durak {index + 1}:</strong> {stop.learned}</li>
+              ))}
+            </ol>
+          </section>
+          <div className="flex flex-wrap justify-center gap-4">
+            <button type="button" autoFocus className={PRIMARY + ' px-6'} onClick={() => restart(screen.tour)}>
+              Baştan Başla
+            </button>
+            <ExitButton onExit={onExit} />
+          </div>
+        </main>
+      )}
+    </div>
+  );
+}
+
+function TourCover({ tour }: { tour: VirtualTour }) {
+  const [missing, setMissing] = useState(false);
+  const standard = tour.coverImage ? tour.imageDir + tour.coverImage : stopImageUrls(tour, tour.coverStopId).standard;
+  return missing ? (
+    <div aria-hidden="true" className="aspect-[2/1] w-full"
+      style={{ background: `linear-gradient(${tour.placeholder.sky} 50%, ${tour.placeholder.ground} 50%)` }} />
+  ) : (
+    <img src={standard} alt="" loading="lazy" onError={() => setMissing(true)}
+      className="aspect-[2/1] w-full object-cover" />
+  );
+}
+
+interface TourScreenProps {
+  tour: VirtualTour;
+  progress: VirtualTourProgress;
+  onProgress: (progress: VirtualTourProgress) => void;
+  onFinish: () => void;
+  onExit: () => void;
+}
+
+function TourScreen({ tour, progress, onProgress, onFinish, onExit }: TourScreenProps) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const apiRef = useRef<PanoramaApi | null>(null);
+  const [stopId, setStopId] = useState(progress.lastStopId);
+  const [card, setCard] = useState<TourInfo | null>(null);
+  const [placeholder, setPlaceholder] = useState(false);
+  const [unavailable, setUnavailable] = useState(false);
+  const [taskOpen, setTaskOpen] = useState(() => !isShortScreen());
+  const [orientation, setOrientation] = useState(false);
+  const [pick, setPick] = useState<{ yaw: number; pitch: number } | null>(null);
+  const [copied, setCopied] = useState(false);
+  const settingsMode = useState(isSettingsMode)[0];
+  const fullscreen = useFullscreen(rootRef);
+  const narration = useTourNarration();
+  const index = stopIndex(tour, stopId);
+  const stop = tour.stops[index];
+  const done = progress.completed.includes(stopId);
+  const motionCapable = typeof window !== 'undefined' && 'DeviceOrientationEvent' in window &&
+    (window.matchMedia?.('(pointer: coarse)').matches ?? false);
+
+  const goTo = useCallback((target: string) => {
+    if (target === stopId) return;
+    narration.stop();
+    setStopId(target);
+    setTaskOpen(!isShortScreen());
+    onProgress({
+      ...progress,
+      lastStopId: target,
+      visited: progress.visited.includes(target) ? progress.visited : [...progress.visited, target],
+    });
+  }, [narration, onProgress, progress, stopId]);
+
+  const onArrow = useCallback((arrow: TourArrow) => goTo(arrow.to), [goTo]);
+  const onInfo = useCallback((info: TourInfo) => setCard(info), []);
+
+  const complete = () => {
+    const completed = done ? progress.completed : [...progress.completed, stopId];
+    const finished = index === tour.stops.length - 1;
+    onProgress({ ...progress, completed, badge: progress.badge || finished });
+    if (finished) {
+      narration.stop();
+      onFinish();
+    }
+  };
+
+  const copyPick = () => {
+    if (!pick) return;
+    const text = `yaw: ${pick.yaw}, pitch: ${pick.pitch}`;
+    void navigator.clipboard?.writeText(text).then(() => setCopied(true), () => setCopied(false));
+  };
+
+  if (!stop) return null;
+
+  return (
+    <div ref={rootRef} className="fixed inset-0 z-40 overflow-hidden bg-[#0f172a] text-white">
+      <PanoramaViewer
+        tour={tour}
+        stopId={stopId}
+        onArrow={onArrow}
+        onInfo={onInfo}
+        onPick={settingsMode ? (coords) => { setPick(coords); setCopied(false); } : undefined}
+        onPlaceholderChange={setPlaceholder}
+        onUnavailable={() => setUnavailable(true)}
+        apiRef={apiRef}
+      />
+
+      {/* Üst çubuk */}
+      <header className="pointer-events-none absolute inset-x-0 top-0 flex flex-wrap items-start justify-between gap-2 p-2 sm:p-3">
+        <div className="pointer-events-auto flex min-w-0 flex-col gap-1 rounded-2xl bg-black/70 px-4 py-2">
+          <h1 className="text-lg font-bold leading-tight sm:text-xl">{tour.title}</h1>
+          <p className="text-lg leading-tight" aria-live="polite">
+            Durak {index + 1} / {tour.stops.length} — {stop.title}
+          </p>
+          <ol className="flex flex-wrap" aria-label="Duraklar">
+            {tour.stops.map((item, dotIndex) => {
+              const visited = progress.visited.includes(item.id);
+              const completed = progress.completed.includes(item.id);
+              const current = item.id === stopId;
+              return (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    disabled={!visited || current}
+                    onClick={() => goTo(item.id)}
+                    aria-current={current ? 'step' : undefined}
+                    aria-label={`Durak ${dotIndex + 1}: ${item.title}` +
+                      (completed ? ', tamamlandı' : '') + (!visited ? ', henüz ziyaret edilmedi' : '')}
+                    className="flex h-14 w-14 items-center justify-center rounded-full enabled:cursor-pointer focus-visible:outline-4 focus-visible:outline-yellow-400"
+                  >
+                    <span aria-hidden="true" className={'block h-5 w-5 rounded-full border-[3px] ' +
+                      (current ? 'border-yellow-300 ' : 'border-white ') +
+                      (completed ? 'bg-white' : 'bg-transparent')} />
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+        <div className="pointer-events-auto flex flex-wrap justify-end gap-2">
+          {motionCapable && !unavailable && (
+            <button
+              type="button"
+              className={SECONDARY}
+              aria-pressed={orientation}
+              onClick={() => {
+                apiRef.current?.toggleOrientation();
+                // İzin akışı tarayıcıya bağlı; gerçek durum kısa süre sonra okunur.
+                window.setTimeout(() => setOrientation(apiRef.current?.orientationActive() ?? false), 600);
+              }}
+            >
+              <Smartphone className="h-6 w-6" aria-hidden="true" />
+              <span className="hidden sm:inline">Cihazı hareket ettirerek bak</span>
+              <span className="sr-only sm:hidden">Cihazı hareket ettirerek bak</span>
+            </button>
+          )}
+          {fullscreen.supported && (
+            <button type="button" className={SECONDARY} onClick={fullscreen.toggle}
+              aria-label={fullscreen.active ? 'Tam ekrandan çık' : 'Tam ekran'}>
+              {fullscreen.active
+                ? <Minimize className="h-6 w-6" aria-hidden="true" />
+                : <Maximize className="h-6 w-6" aria-hidden="true" />}
+            </button>
+          )}
+          <ExitButton onExit={onExit} />
+        </div>
+      </header>
+
+      {placeholder && (
+        <p role="status" className="pointer-events-none absolute left-1/2 top-1/3 w-max max-w-[90%] -translate-x-1/2 rounded-2xl bg-black/75 px-5 py-3 text-center text-lg font-semibold">
+          Bu durağın fotoğrafı yakında eklenecek
+        </p>
+      )}
+
+      {/* Görüntüleyici açılamazsa oklar ve bilgi noktaları düğme olarak sunulur. */}
+      {unavailable && (
+        <nav aria-label="Durak seçenekleri" className="absolute inset-x-2 top-1/2 flex -translate-y-1/2 flex-wrap justify-center gap-3">
+          {stop.arrows.map((arrow) => (
+            <button key={arrow.to} type="button" className={PRIMARY} onClick={() => goTo(arrow.to)}>
+              Durak {stopIndex(tour, arrow.to) + 1}: {tour.stops[stopIndex(tour, arrow.to)].title}
+            </button>
+          ))}
+          {stop.infos.map((info) => (
+            <button key={info.id} type="button" className={SECONDARY} onClick={() => setCard(info)}>
+              Bilgi: {info.title}
+            </button>
+          ))}
+        </nav>
+      )}
+
+      {/* Gözlem görevi */}
+      <aside aria-label="Gözlem görevi" className="absolute bottom-2 left-2 max-w-[min(26rem,calc(100%-1rem))] sm:bottom-4 sm:left-4">
+        {taskOpen ? (
+          <div className="flex flex-col gap-3 rounded-2xl bg-black/75 p-4">
+            <div className="flex items-start justify-between gap-2">
+              <h2 className="text-lg font-bold text-yellow-300">Gözlem görevi</h2>
+              <button type="button" onClick={() => setTaskOpen(false)} aria-label="Görevi küçült"
+                className="-m-2 inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-xl hover:bg-white/15 focus-visible:outline-4 focus-visible:outline-yellow-400">
+                <X className="h-6 w-6" aria-hidden="true" />
+              </button>
+            </div>
+            <p className="text-lg leading-snug">{stop.task}</p>
+            {done ? (
+              <p className="flex min-h-14 items-center gap-2 text-lg font-semibold text-teal-300">
+                <Check className="h-6 w-6" aria-hidden="true" /> Düşündün, harika!
+              </p>
+            ) : (
+              <button type="button" onClick={complete} className={PRIMARY + ' self-start'}>Düşündüm</button>
+            )}
+          </div>
+        ) : (
+          <button type="button" onClick={() => setTaskOpen(true)} className={SECONDARY + ' bg-black/75'}>
+            Gözlem görevi{done ? ' ✓' : ''}
+          </button>
+        )}
+      </aside>
+
+      {settingsMode && (
+        <div className="absolute bottom-2 right-2 flex flex-col gap-2 rounded-2xl bg-black/85 p-4 text-lg sm:bottom-4 sm:right-4">
+          <p className="font-bold text-yellow-300">Konum ayarı ({stop.id})</p>
+          <p className="font-mono" aria-live="polite">
+            {pick ? `yaw: ${pick.yaw}, pitch: ${pick.pitch}` : 'Panoramada bir noktaya tıkla.'}
+          </p>
+          <button type="button" disabled={!pick} onClick={copyPick} className={SECONDARY + ' disabled:opacity-50'}>
+            <Copy className="h-5 w-5" aria-hidden="true" /> {copied ? 'Kopyalandı' : 'Kopyala'}
+          </button>
+        </div>
+      )}
+
+      {card && (
+        <InfoCard
+          info={card}
+          speaking={narration.speakingId === card.id}
+          speechUnavailable={narration.unavailable}
+          onSpeak={() => narration.speak(card.id, card.title + '. ' + card.text)}
+          onClose={() => {
+            narration.stop();
+            setCard(null);
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+interface InfoCardProps {
+  info: TourInfo;
+  speaking: boolean;
+  speechUnavailable: boolean;
+  onSpeak: () => void;
+  onClose: () => void;
+}
+
+/** Bilgi kartı: açıkken arka plan panoramayı örter (sürüklenmez); Esc ile kapanır. */
+function InfoCard({ info, speaking, speechUnavailable, onSpeak, onClose }: InfoCardProps) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const returnFocus = useRef<Element | null>(null);
+
+  useEffect(() => {
+    returnFocus.current = document.activeElement;
+    dialogRef.current?.querySelector<HTMLButtonElement>('button')?.focus();
+    return () => {
+      const target = returnFocus.current;
+      if (target instanceof HTMLElement && target.isConnected) target.focus();
+    };
+  }, []);
+
+  const onKeyDown = (event: React.KeyboardEvent) => {
+    if (event.key === 'Escape') {
+      event.stopPropagation();
+      onClose();
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    const buttons = [...(dialogRef.current?.querySelectorAll<HTMLButtonElement>('button') ?? [])];
+    const first = buttons[0];
+    const last = buttons[buttons.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last?.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first?.focus();
+    }
+  };
+
+  return (
+    <div className="absolute inset-0 z-10 flex items-center justify-center bg-black/55 p-4" onPointerDown={(event) => {
+      if (event.target === event.currentTarget) onClose();
+    }}>
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="tour-info-title"
+        onKeyDown={onKeyDown}
+        className="flex w-full max-w-lg flex-col gap-4 rounded-2xl border-2 border-white/30 bg-[#0f172a]/95 p-6 shadow-2xl"
+      >
+        <h2 id="tour-info-title" className="text-2xl font-bold">{info.title}</h2>
+        <p className="text-lg leading-relaxed">{info.text}</p>
+        {speechUnavailable && (
+          <p id="tour-speech-note" role="status" className="text-lg text-yellow-300">
+            Bu cihazda Türkçe sesli okuma desteklenmiyor.
+          </p>
+        )}
+        <div className="flex flex-wrap gap-3">
+          {/* Pasifken odaklanabilir kalsın diye `disabled` yerine `aria-disabled`. */}
+          <button type="button" onClick={speechUnavailable ? undefined : onSpeak}
+            className={`${PRIMARY} ${speechUnavailable ? 'cursor-not-allowed opacity-50 grayscale' : ''}`}
+            aria-pressed={speechUnavailable ? undefined : speaking}
+            aria-disabled={speechUnavailable || undefined}
+            aria-describedby={speechUnavailable ? 'tour-speech-note' : undefined}>
+            <Volume2 className="h-6 w-6" aria-hidden="true" />
+            <span>{speaking ? 'Okunuyor…' : 'Sesli dinle'}</span>
+          </button>
+          <button type="button" onClick={onClose} className={SECONDARY}>Kapat</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default VirtualToursView;

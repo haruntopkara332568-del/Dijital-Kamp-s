@@ -1089,3 +1089,13 @@ Aynı test ve hata iki tarayıcı projesinde de görülüyorsa tek satırda gös
 - vitest 378/378 (yeni: `touchPadVisibility.test.tsx`; 17. test dar ekran + açma düğmesiyle güncellendi).
 - Chromium e2e (`--workers=2`): 61/61 (57 mevcut + `e2e/telefon_dpad.spec.ts` 4 senaryo). `campus.spec.ts` içindeki 390 px beklentisi "varsayılan gizli, düğmeyle açılır" olarak güncellendi.
 - Ekran görüntüleri (360×640, 390×844, 412×915, 844×390; kapalı/açık): `ekran-goruntuleri/telefon-dpad/` (depoya eklenmedi).
+
+## Tuz Gölü Sanal Gezisi — 11 Aralık 2026
+- typecheck temiz; lint 20 hata / 4 uyarı (değişmedi); build başarılı (gezi parçası `VirtualToursView` ≈ 80 kB, gzip ≈ 26 kB).
+- vitest 382/382 (yeni `virtualTours.test.tsx`: veri, açı dönüşümü, ilerleme kaydı/temizliği, liste ve görev ekranı).
+- Chromium e2e (`--workers=2`) 58/58. Yeni `e2e/tuz_golu_gezisi.spec.ts` (1920×1080): masadan açılış, klavyeyle 6 durak, tüm bilgi kartları ve sesli dinle (konuşma motoru taklit), bitiş ve rozet, geri ok, ilerleme noktası, Masadan Çık → masa önü, yeniden girişte devam. `production_rooms.spec.ts` Gezi Yap beklentisi "Sanal Geziler" olarak güncellendi.
+- Ekran görüntüleri (1920×1080, 390×844, 844×390; yer tutucu ve geçici örnek fotoğraflarla): `ekran-goruntuleri/tuz-golu/` (depoya eklenmedi). Örnek fotoğraflar denemeden sonra kaldırıldı.
+- Elle denenmedi: gerçek akıllı tahta (Pardus ETAP), gerçek telefon/tablet, jiroskop izin akışı (iOS), gerçek ses motoru, 8K görsel seçimi.
+- Gerçek fotoğraflarla (11 Aralık 2026, ikinci tur): typecheck temiz; lint 20 hata / 4 uyarı (hiçbiri bu dalın kodundan değil); build başarılı. `virtualTours.test.tsx` 7/7. `tuz_golu_gezisi.spec.ts` 2/2 (ana akış artık gerçek fotoğraflarla; yeni test: Türkçe ses yokken "Sesli dinle" pasif ve not görünür, fotoğraf 404 olunca yer tutucu görünür).
+- Arkada kalan (bakıştan 90°'den uzak) sıcak noktaları Pannellum gizler; Tab yalnız görünenlere ulaşır, öğrenci ok tuşlarıyla dönerek diğerlerini bulur. e2e bu yüzden ok tuşuyla döner.
+- Her durağın açılış ve sıcak nokta ekran görüntüleri: `ekran-goruntuleri/tuz-golu/{1920x1080,390x844,844x390}/` (depoya eklenmez). 1920×1080'de yalnız durak 6 geri ok görüntüsü alınamadı (otomatik döndürme yardımcısı hedefi ıskaladı); aynı ok telefon boyutlarında kontrol edildi.

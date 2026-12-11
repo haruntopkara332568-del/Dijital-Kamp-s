@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { Link, useLocation } from 'react-router';
+import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { isProductionTravelState, PRODUCTION_TRAVEL_STATE, ROTA_AKSARAY_URL } from '@/src/data/productionCenter';
 import { ArrowLeft, ArrowRight, ExternalLink, Play, Volume2 } from 'lucide-react';
 import { getCampusAreaById } from '@/src/data/campusAreas';
@@ -10,6 +10,9 @@ import { speakSegments } from '@/src/services/speech';
 import { CampusTopBar } from '@/src/components/CampusTopBar';
 import { DoorIllustrationSvg } from '@/src/components/svg/DoorIllustrationSvg';
 import { CampusBuildingSvg } from '@/src/components/svg/CampusBuildingSvg';
+
+// Gezi kodu ve 360° kütüphanesi yalnızca Gezi Yap masası açılınca yüklenir.
+const VirtualToursView = lazy(() => import('@/src/features/virtual-tours/VirtualToursView'));
 
 function subscribeToNetworkStatus(onChange: () => void) {
   window.addEventListener('online', onChange);
@@ -53,6 +56,8 @@ export function LearningAreaView({ areaId }: LearningAreaViewProps) {
   const { state: locationState } = useLocation();
   const enteredFromProductionCenter = areaId === 'gezi-ve-kesif' && isProductionTravelState(locationState);
   const isTravelPlanning = enteredFromProductionCenter && locationState?.travelMode === 'planla';
+  const isTravelDoing = enteredFromProductionCenter && locationState?.travelMode === 'yap';
+  const navigate = useNavigate();
   const { activeGradeProfile, getLatestUnfinishedMission, isProfileModalOpen } = useCampus();
   const area = getCampusAreaById(areaId);
   const activeMissions = getActiveMissions();
@@ -65,7 +70,7 @@ export function LearningAreaView({ areaId }: LearningAreaViewProps) {
   const clubReturnRef = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
-    if (!enteredFromProductionCenter || isProfileModalOpen) return;
+    if (!enteredFromProductionCenter || isTravelDoing || isProfileModalOpen) return;
     const handleClubReturn = (event: KeyboardEvent) => {
       if (event.defaultPrevented || event.repeat || event.key.toLowerCase() !== 'e' ||
           event.altKey || event.ctrlKey || event.metaKey) return;
@@ -77,7 +82,7 @@ export function LearningAreaView({ areaId }: LearningAreaViewProps) {
     };
     window.addEventListener('keydown', handleClubReturn);
     return () => window.removeEventListener('keydown', handleClubReturn);
-  }, [enteredFromProductionCenter, isProfileModalOpen]);
+  }, [enteredFromProductionCenter, isTravelDoing, isProfileModalOpen]);
 
   if (!area) {
     return (
@@ -109,6 +114,16 @@ export function LearningAreaView({ areaId }: LearningAreaViewProps) {
       {enteredFromProductionCenter && <kbd className="rounded bg-[var(--seljuk-teal)] px-1.5 py-0.5 text-white">E</kbd>}
     </Link>
   );
+
+  if (isTravelDoing) {
+    return (
+      <Suspense fallback={<div role="status" className="fixed inset-0 flex items-center justify-center bg-[#0f172a] text-lg text-white">Sanal geziler hazırlanıyor…</div>}>
+        <VirtualToursView
+          onExit={() => void navigate('/', { state: { ...PRODUCTION_TRAVEL_STATE, travelTable: 'yap' } })}
+        />
+      </Suspense>
+    );
+  }
 
   if (isTravelPlanning) {
     return (

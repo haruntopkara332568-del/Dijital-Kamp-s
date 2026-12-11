@@ -10,3 +10,8 @@ playwright-report/
 .env*
 !.env.example
 .vercel
+
+# Tuz Gölü kaynak panoramaları (yerel, repoya eklenmez)
+gezi-gorselleri/
+# Yerel ekran görüntüleri (repoya eklenmez)
+ekran-goruntuleri/

@@ -356,10 +356,14 @@ function WalkableCampusScene({
   const lastClassroomPosRef = useRef<Position>({ x: 480, y: 520 });
   const lastDiscoveryClassroomPosRef = useRef<Position | null>(null);
   const lastObservatoryClassroomPosRef = useRef<Position | null>(null);
+  // Gezi masasından "Masadan Çık" ile dönen öğrenci o masanın önünde belirir.
+  const returnTable = getLiftRoom(initialScene)?.tables.find(({ travel }) =>
+    travel && typeof locationState === 'object' && locationState !== null &&
+    (locationState as { travelTable?: unknown }).travelTable === travel.mode);
   const productionArrivalRef = useRef<{ position: Position; direction: CharacterDirection }>({
-    position: getLiftRoom(initialScene)?.spawn ??
+    position: returnTable?.lift.dismount ?? getLiftRoom(initialScene)?.spawn ??
       (initialScene === 'production_press' ? PRESS_CLUB.spawn : PRODUCTION_HALL.spawn),
-    direction: 'up',
+    direction: returnTable?.lift.direction ?? 'up',
   });
   const lastSultanhaniPosRef = useRef<Position>(SULTANHANI_SQUARE.spawn);
   const sultanhaniSquareEntryRef = useRef<'initial' | 'smart-board' | 'courtyard-exit'>('initial');

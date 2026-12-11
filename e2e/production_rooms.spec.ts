@@ -44,8 +44,8 @@ test('Gezi masaları ayrı kiplerle açılır ve iki geri dönüş yolu kulübe 
       await page.goBack();
     } else {
       await expect(planner).toHaveCount(0);
-      await expect(page.getByRole('heading', { name: 'Aksaray Kültürel Miras Durakları' })).toBeVisible();
-      await page.getByRole('link', { name: /Masadan Çık/ }).click();
+      await expect(page.getByRole('heading', { name: 'Sanal Geziler' })).toBeVisible();
+      await page.getByRole('button', { name: 'Masadan Çık' }).click();
     }
     await expect(page.locator('[data-scene="production_travel"]')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Salona dön', exact: true })).toBeVisible();

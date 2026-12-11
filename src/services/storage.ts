@@ -53,6 +53,11 @@ export function getArchaeologistProgressKey(profileId: string): string {
   return getProfileStateKey(profileId) + ':archaeologist-gobeklitepe-v1';
 }
 
+/** Sanal gezi ilerlemesi; tüm geziler aynı önekle başlar ve profil silinince temizlenir. */
+export function getVirtualTourProgressKey(profileId: string, tourId: string): string {
+  return getProfileStateKey(profileId) + ':virtual-tour-' + tourId + '-v1';
+}
+
 export function generateProfileId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
     return `prof_${crypto.randomUUID().replace(/-/g, '').slice(0, 12)}`;
@@ -310,6 +315,11 @@ export async function deleteStudentProfile(profileId: string): Promise<{
       window.localStorage.removeItem(getVeterinaryClinicProgressKey(profileId));
       window.localStorage.removeItem(getPilotExperienceProgressKey(profileId));
       window.localStorage.removeItem(getArchaeologistProgressKey(profileId));
+      const tourPrefix = getProfileStateKey(profileId) + ':virtual-tour-';
+      for (let index = window.localStorage.length - 1; index >= 0; index--) {
+        const key = window.localStorage.key(index);
+        if (key?.startsWith(tourPrefix)) window.localStorage.removeItem(key);
+      }
     } catch {
       // LocalStorage erişim engeli yoksayılır
     }

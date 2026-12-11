@@ -1,0 +1,133 @@
+/* Tuz Gölü ve sonraki sanal geziler: panorama üzerindeki ok ve bilgi noktaları. */
+
+.tour-panorama .pnlm-load-box,
+.tour-panorama .pnlm-about-msg {
+  display: none !important;
+}
+
+.tour-panorama:focus-visible {
+  outline: 4px solid #facc15;
+  outline-offset: -4px;
+}
+
+/* Pannellum noktanın sol üst köşesini açıya yerleştirir; içerik ortalanır. */
+.tour-panorama .tour-hotspot {
+  width: 0;
+  height: 0;
+  overflow: visible;
+}
+
+.tour-arrow,
+.tour-info {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tour-arrow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 96px;
+  min-height: 96px;
+  padding: 4px;
+  border: 0;
+  background: none;
+  color: #ffffff;
+}
+
+/* Ok yerde yatıyormuş gibi eğilir. */
+.tour-arrow-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 88px;
+  height: 88px;
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.45);
+  transform: perspective(240px) rotateX(48deg);
+  filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.45));
+  transition: transform 150ms ease, background-color 150ms ease;
+}
+
+.tour-arrow:hover .tour-arrow-icon,
+.tour-arrow:focus-visible .tour-arrow-icon {
+  background: rgba(13, 148, 136, 0.85);
+  transform: perspective(240px) rotateX(48deg) scale(1.08);
+}
+
+.tour-arrow-label {
+  white-space: nowrap;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.82);
+  padding: 6px 12px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.tour-info {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 9999px;
+  border: 3px solid #ffffff;
+  background: rgba(13, 148, 136, 0.92);
+  color: #ffffff;
+  font-size: 28px;
+  font-weight: 800;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7);
+  animation: tour-info-pulse 2.2s ease-out infinite;
+}
+
+.tour-arrow:focus-visible,
+.tour-info:focus-visible {
+  outline: 4px solid #facc15;
+  outline-offset: 4px;
+  border-radius: 16px;
+}
+
+.tour-info:focus-visible {
+  border-radius: 9999px;
+}
+
+@keyframes tour-info-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.65); }
+  70% { box-shadow: 0 0 0 16px rgba(255, 255, 255, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0); }
+}
+
+.tour-spinner {
+  width: 56px;
+  height: 56px;
+  border-radius: 9999px;
+  border: 6px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #ffffff;
+  animation: tour-spin 0.9s linear infinite;
+}
+
+@keyframes tour-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-info { animation: none; }
+  .tour-spinner { animation-duration: 2.4s; }
+  .tour-arrow-icon { transition: none; }
+}
+
+/* Telefon: ok simgesi biraz küçülür; yazı 18 px kalır. */
+@media (max-width: 480px) {
+  .tour-arrow-icon { width: 72px; height: 72px; }
+  .tour-arrow-icon svg { width: 52px; height: 52px; }
+  .tour-arrow-label { padding: 4px 10px; }
+}
