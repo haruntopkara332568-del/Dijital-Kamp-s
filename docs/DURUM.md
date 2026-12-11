@@ -1,3 +1,14 @@
+# Proje Durum Raporu — 11 Aralık 2026 (Gözlemevi yükleme hızı)
+
+- Gözlemevi sahnesi hazır olunca boşta kalan zamanda ön yükleme başlar (`engine/observatoryWarmup.ts`, `requestIdleCallback`, yoksa `setTimeout`): önce Güneş Sistemi sayfası ve JS/CSS dosyaları HTTP önbelleğine, sonra Ay dokuları, en son `getMoonSceneTextures()`. `saveData` açıksa ya da bağlantı 2g/3g ise hiç başlamaz; sahneden çıkınca `AbortController` ile iptal edilir; oturumda aynı dosya iki kez indirilmez. Her dosya ayrı boşta kalma diliminde, düşük öncelikle (`priority: 'low'`) iner.
+- Ay Gezgini boş alan yerine "Ay yükleniyor…" gösterir (`aria-live="polite"`, azaltılmış harekette dönme yok). Hata davranışı aynı ("Ay modeli açılamadı.").
+- Kademeli yükleme: önce `moon/surface-1k.webp` ile kabartmasız görünüm çizilir, 4096 yüzey ve yükseklik gelince dokular yerinde değiştirilir (`replaceTextures`). Doku dosyaları değişmedi.
+- `vercel.json`: `/gunes-sistemi/assets/(.*)` bir yıl `immutable`; `/assets/walkable/moon/(.*)` ve `/assets/walkable/earth/(.*)` 7 gün + `stale-while-revalidate=86400`.
+- Yapılmayanlar: Güneş Sistemi'nin ~8–9 sn'lik (CPU 4×) tek uzun görevi (JS çalıştırma + Three.js/WebGL kurulumu) düzeltilmedi, nedeni küçültülmüş pakette açık değil. 4096 dokunun `texImage2D` yüklemesi (~1,1–1,6 sn, ana iş parçacığında) `ImageBitmap`'e taşınmadı; yükseklik değerlerini bozma riski var. Küre dokuları hazır olana kadar çizimi geciktirmek yapılmadı; boş küre bırakır.
+- [Ölçüm ve test ayrıntıları](TEST_RAPORU.md#gözlemevi-yükleme-hızı)
+
+---
+
 # Proje Durum Raporu — 9 Aralık 2026 (Kullanılmayan görsellerin silinmesi)
 
 - Onaylanan 26 kullanılmayan görsel (`public/` altında, toplam 28,88 MB) silindi: WebP karşılığı kullanılan 20 eski PNG/JPG, üç `*_original_backup` dosyası ve yalnız belgelerde adı geçen üç PNG. Atlaslara ve `src/features/walkable/assets/` altına dokunulmadı.

@@ -3,11 +3,13 @@ import { Info, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
 import { getMoonPhase, MOON_ORBIT_START, MOON_PLACES } from '@/src/data/moonExplorer';
 import {
   createMoonScene,
+  getMoonPreviewTextures,
   getMoonSceneTextures,
   projectMoonPlace,
   type MoonScene,
   type MoonSceneBody,
 } from '../engine/moonExplorerScene';
+import { MoonLoadingIndicator } from './MoonLoadingIndicator';
 
 const CONTROL = 'inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-sky-200/30 bg-slate-950/90 px-3 text-sm font-bold text-sky-50 hover:border-sky-200/70 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-200 disabled:cursor-default disabled:opacity-40';
 const SPACE = 'relative isolate overflow-hidden rounded-2xl border border-sky-200/15 bg-[radial-gradient(ellipse_at_center,_#172942_0%,_#091325_57%,_#050a15_100%)]';
@@ -20,6 +22,8 @@ function useMoonCanvas(textureLimit = 4096) {
   const [scene, setScene] = useState<MoonScene | null>(null);
   const [failed, setFailed] = useState(false);
   const [size, setSize] = useState({ width: 0, height: 0 });
+  // Önizlemeden tam dokuya geçişte yeniden çizim için.
+  const [revision, setRevision] = useState(0);
 
   useEffect(() => {
     const element = canvas.current;
@@ -38,12 +42,33 @@ function useMoonCanvas(textureLimit = 4096) {
       setFailed(true);
     };
     element.addEventListener('webglcontextlost', onContextLost);
-    void getMoonSceneTextures().then((images) => {
-      if (!active) return;
+    // Kademeli yükleme: önce odaya girişte önbelleğe alınan 1k doku ile kabartmasız Ay,
+    // 4096 yüzey ve yükseklik gelince aynı çizim alanında dokular değişir.
+    let fullReady = false;
+    void getMoonPreviewTextures().then((images) => {
+      if (!active || fullReady || renderer) return;
       renderer = createMoonScene(element, images, textureLimit);
       setScene(renderer);
     }).catch(() => {
-      if (active) setFailed(true);
+      // Önizleme yoksa tam dokular beklenir; hata yalnız tam dokulardan gelir.
+    });
+    void getMoonSceneTextures().then((images) => {
+      fullReady = true;
+      if (!active) return;
+      if (renderer) {
+        renderer.replaceTextures(images);
+        setRevision((value) => value + 1);
+      } else {
+        renderer = createMoonScene(element, images, textureLimit);
+        setScene(renderer);
+      }
+    }).catch(() => {
+      if (!active) return;
+      // Hata davranışı önceki gibi: Ay modeli açılamadı (önizleme de kaldırılır).
+      renderer?.dispose();
+      renderer = undefined;
+      setScene(null);
+      setFailed(true);
     });
     return () => {
       active = false;
@@ -53,16 +78,16 @@ function useMoonCanvas(textureLimit = 4096) {
     };
   }, [textureLimit]);
 
-  return { canvas, scene, failed, ...size };
+  return { canvas, scene, failed, revision, ...size };
 }
 
 function useMoonDraw(target: ReturnType<typeof useMoonCanvas>, bodies: readonly MoonSceneBody[]) {
-  const { scene, width, height } = target;
+  const { scene, width, height, revision } = target;
   useEffect(() => {
     if (!scene || width <= 0 || height <= 0) return;
     const frameId = requestAnimationFrame(() => scene.draw(width, height, bodies));
     return () => cancelAnimationFrame(frameId);
-  }, [scene, width, height, bodies]);
+  }, [scene, width, height, bodies, revision]);
 }
 
 function clampZoom(value: number) {
@@ -196,11 +221,11 @@ function SurfaceView() {
           onLostPointerCapture={endPointer}
           onKeyDown={handleKeys}
         />
-        {!target.scene && (
+        {!target.scene && (target.failed ? (
           <p role="status" className="pointer-events-none absolute inset-0 grid place-items-center p-4 text-center text-sm text-sky-100">
-            {target.failed ? 'Ay modeli açılamadı.' : 'Ay yükleniyor…'}
+            Ay modeli açılamadı.
           </p>
-        )}
+        ) : <MoonLoadingIndicator className="absolute inset-0" />)}
         {target.scene && showLabels && zoom >= 1.32 && MOON_PLACES.map((place) => {
           const point = projectMoonPlace(place.longitude, place.latitude, camera.yaw, camera.pitch);
           const x = centerX + radius * point.x;
@@ -332,7 +357,9 @@ function OrbitView() {
           <h3 className="text-center text-sm font-bold text-sky-100 sm:text-base">Dünya’dan Görünüm</h3>
           <div className="relative min-h-28 flex-1">
             <canvas ref={observer.canvas} aria-hidden="true" className="absolute inset-0 h-full w-full" />
-            {!observer.scene && <p role="status" className="absolute inset-0 grid place-items-center text-center text-sm text-sky-100">{observer.failed ? 'Ay modeli açılamadı.' : 'Ay yükleniyor…'}</p>}
+            {!observer.scene && (observer.failed
+              ? <p role="status" className="absolute inset-0 grid place-items-center text-center text-sm text-sky-100">Ay modeli açılamadı.</p>
+              : <MoonLoadingIndicator className="absolute inset-0" />)}
           </div>
           <p className="text-center text-lg font-extrabold text-white sm:text-2xl">{phase}</p>
         </section>
