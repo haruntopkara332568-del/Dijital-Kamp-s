@@ -4,6 +4,7 @@ import { isProductionTravelState } from '@/src/data/productionCenter';
 import { useCampus } from '@/src/app/CampusProviders';
 import { isSupportedGrade } from '@/src/types/campus';
 import { CampusTopBar } from '@/src/components/CampusTopBar';
+import { useBreakGuard } from '@/src/services/breakReminder';
 import { getStudentCharacter, type StudentCharacterId } from '@/src/data/studentCharacters';
 import { CharacterSelectionView } from '@/src/features/walkable/CharacterSelectionView';
 
@@ -59,6 +60,12 @@ export function HomeRoutePage() {
   const profileId = activeProfile?.id;
   const character = getStudentCharacter(activeProfile?.characterId);
   const hasSeenCinematic = activeProfile?.hasSeenEntranceCinematic === true;
+
+  // Karşılama, karakter seçimi ve giriş sinematiği sürerken (kampüs görünümü açık değilken) mola kartı ertelenir.
+  const campusViewShown =
+    hydrated && Boolean(character) && enteredCourtyardProfileId === profileId &&
+    entry.step !== 'select' && entry.step !== 'cinematic';
+  useBreakGuard(!campusViewShown);
 
   const startEntry = () => {
     if (isProductionTravelState(locationState)) {

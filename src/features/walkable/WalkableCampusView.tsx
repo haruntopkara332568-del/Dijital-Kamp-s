@@ -52,6 +52,7 @@ import {
 } from './engine/courtyardInteriorLoader';
 import { startObservatoryWarmup } from './engine/observatoryWarmup';
 import { isKeyOwnedByFocusedElement } from './engine/interactionKeys';
+import { registerBreakGuard, useBreakPhase } from '@/src/services/breakReminder';
 import {
   COURTYARD_OBSTACLES,
   renderCourtyardBackground,
@@ -3665,6 +3666,13 @@ function WalkableCampusScene({
     }
   }, [campus?.isProfileModalOpen, currentScene, getSceneConfig, gobekliDiscovery.isWalkAllowed, gobekliDiscovery.phase, isTeleporting]);
 
+  // Mola kartı veya dinlenme ekranı açıkken oyun duraklar; etkinlik/diyalog sürerken kart ertelenir.
+  const breakPhase = useBreakPhase();
+  useEffect(
+    () => registerBreakGuard(() => engineRef.current?.isBusyForBreak() ?? false),
+    [],
+  );
+
   // Modallar açıldığında motoru duraklat
   useEffect(() => {
     if (!engineRef.current) return;
@@ -3676,7 +3684,8 @@ function WalkableCampusScene({
       isCareerModalOpen ||
       isMissionCompletedModalOpen ||
       activeObservatoryStation !== null ||
-      isEarthSunMoonOpen
+      isEarthSunMoonOpen ||
+      breakPhase !== 'idle'
     ) {
       engineRef.current.pause();
     } else {
@@ -3691,6 +3700,7 @@ function WalkableCampusScene({
     isMissionCompletedModalOpen,
     activeObservatoryStation,
     isEarthSunMoonOpen,
+    breakPhase,
   ]);
 
   const handleVirtualDirection = (vx: number, vy: number) => {

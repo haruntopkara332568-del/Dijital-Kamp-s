@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Accessibility, AudioLines, BookOpen, Contrast, Gamepad2, Leaf, Type, X } from 'lucide-react';
+import { Accessibility, AudioLines, BookOpen, Contrast, Coffee, Gamepad2, Leaf, Type, X } from 'lucide-react';
 import { useOptionalCampus } from '@/src/app/CampusProviders';
 import { ACCESSIBILITY_TEXT as T } from '@/src/data/accessibilityContent';
 import { useIsNarrowViewport } from '@/src/features/walkable/touchPadVisibility';
@@ -280,6 +280,15 @@ export function AccessibilitySettingsForm({
           options={T.speechRate.options}
           value={settings.speechRate}
           onChange={(speechRate) => set({ speechRate })}
+        />
+      </Section>
+      <Section icon={<Coffee className="w-5 h-5" />}>
+        <Toggle
+          label={T.breakReminder.label}
+          hint={T.breakReminder.hint}
+          checked={settings.breakReminder}
+          onChange={(breakReminder) => set({ breakReminder })}
+          testId="a11y-break-reminder"
         />
       </Section>
       {showTouchPad && (

@@ -120,6 +120,12 @@ let activeAudioElement: HTMLAudioElement | null = null;
 let activeUtterance: SpeechSynthesisUtterance | null = null;
 let activeCancelFlag = false;
 
+/** Şu anda sesli okuma veya kayıtlı anlatım çalıyor mu (mola kartı bu sırada ertelenir). */
+export function isSpeechActive(): boolean {
+  if (activeAudioElement || activeUtterance) return true;
+  return getSynthesis()?.speaking === true;
+}
+
 export function stopSpeaking(): void {
   activeCancelFlag = true;
   activeUtterance = null;

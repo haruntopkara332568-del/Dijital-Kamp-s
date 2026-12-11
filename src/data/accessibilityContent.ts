@@ -1,4 +1,5 @@
 import type { SpeechRateSetting, TextSizeSetting } from '@/src/types/campus';
+import { BREAK_REMINDER_TEXT } from '@/src/data/breakReminderContent';
 
 /** Erişilebilirlik panelinin çocuğa görünen metinleri (işleve göre adlandırılır). */
 export const ACCESSIBILITY_TEXT = {
@@ -33,6 +34,7 @@ export const ACCESSIBILITY_TEXT = {
       { value: 'slow', label: 'Yavaş' },
     ] satisfies { value: SpeechRateSetting; label: string }[],
   },
+  breakReminder: BREAK_REMINDER_TEXT.setting,
   touchPad: {
     label: 'Yön tuşları',
     hint: 'Ekranda yürümek için ok tuşları görünür.',
