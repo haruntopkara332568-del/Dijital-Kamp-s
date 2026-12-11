@@ -3,8 +3,9 @@ import { BREAK_REMINDER_TEXT } from '@/src/data/breakReminderContent';
 
 /** Erişilebilirlik panelinin çocuğa görünen metinleri (işleve göre adlandırılır). */
 export const ACCESSIBILITY_TEXT = {
-  button: 'Erişilebilirlik',
-  title: 'Erişilebilirlik',
+  button: 'Yardım ve erişilebilirlik ayarları',
+  buttonText: 'Yardım',
+  title: 'Yardım',
   intro: 'Kampüsü sana en rahat gelen biçimde ayarla.',
   close: 'Kapat',
   textSize: {
@@ -38,5 +39,10 @@ export const ACCESSIBILITY_TEXT = {
   touchPad: {
     label: 'Yön tuşları',
     hint: 'Ekranda yürümek için ok tuşları görünür.',
+  },
+  teacherLink: {
+    label: 'Öğretmen ve veliler için kılavuz',
+    note: '(yeni sekmede açılır)',
+    href: '/ogretmen',
   },
 } as const;

@@ -1,3 +1,31 @@
+# Proje Durum Raporu — 11 Aralık 2026 (Kampüs Yön Rehberi)
+
+- Avludaki "Kampüs Yön Rehberi" artık Keşif ve Üretim Merkezi ile Kızıl Minareli Cami'yi AÇIK olarak listeler; "Diğer Binalar (Yakında)" maddesi kaldırıldı. Sıra: İngilizce Öğreniyorum, Hayalden Gerçeğe, Yerden Göklere, Keşif ve Üretim Merkezi, Kızıl Minareli Cami, Kampüs Taç Kapısı (ÇIKIŞ). Bina adları `CAMPUS_BUILDING_NAMES`'ten gelir.
+- Yönler kapı koordinatlarından, 8 yönlü pusulayla (her yön ±22,5°, avlu merkezi havuz x 700 / y 574) hesaplandı: İngilizce Öğreniyorum 50,3° Kuzeydoğu; Hayalden Gerçeğe 304,1° Kuzeybatı; Yerden Göklere 250,2° Batı (eskiden "Güneybatı" yazıyordu; sınır 247,5°, 2,7° aşıyor); Keşif ve Üretim Merkezi 350,5° Kuzey; Kızıl Minareli Cami 103,3° Doğu (ilk sürümde "Güneydoğu" yazılmıştı, yanlıştı); Kampüs Taç Kapısı 180° Güney.
+- [Test ayrıntıları](TEST_RAPORU.md#kampüs-yön-rehberi)
+
+---
+
+# Proje Durum Raporu — 11 Aralık 2026 (Öğretmen sayfası)
+
+- Yeni `/ogretmen` sayfası: "Öğretmenler ve Veliler İçin Kılavuz". Tek sütun, h1/h2 başlıklar, "Kampüse dön" bağlantısı, sayfa içi bağlantılı "İçindekiler" (9 bölüm: Kampüs kısaca, Nasıl oynanır, Sahneler ve dersle ilişkisi, Keşif ve Üretim Merkezi, Cami, Sınıfta kullanım, Erişilebilirlik ve ayarlar, Dijital esenlik, Gizlilik ve ilkeler). İçerik `src/data/ogretmenKilavuzu.ts` dosyasında veri olarak durur, bileşende sabit metin yoktur; sayfa tembel yüklenir (`TeacherGuideView`, ayrı ~13,8 KB parça), ana pakete girmez.
+- Üç tablo (sahneler, Keşif ve Üretim Merkezi odaları, cami durakları) 768 px ve üstünde tablo, telefonda kart görünümüdür (ARIA tablo rolleri korunur). Yazdırmada üst çubuk gizlenir, tablolar sayfaya sığar. Yardım paneli bu sayfada da açılır; yazı boyutu, kontrast, okumayı kolaylaştır ve sakin mod uygulanır.
+- Sayfa başlığı sekmede "Öğretmenler ve Veliler İçin Kılavuz — kampüs adı" olur. `vercel.json` içindeki `/(.*)` → `/index.html` yönlendirmesi bu adresi karşılar (dosya okunarak doğrulandı; canlı dağıtımda denenmedi).
+- İçerik verilen metne sadıktır; iç not, doğrulama listesi veya "Yakında" notu eklenmedi. "Sahneler" bölümünün başındaki "kazanım kodları sonra eklenecektir" cümlesi verilen metindeki parantezden alındı.
+- Yapılmayanlar: içerik `src/content` yerine projenin kuralı gereği `src/data` altında tutuldu.
+- [Test ayrıntıları](TEST_RAPORU.md#öğretmen-sayfası)
+
+---
+
+# Proje Durum Raporu — 11 Aralık 2026 (Yardım düğmesi)
+
+- Üst çubuktaki ayrı "Erişilebilirlik" düğmesi "Yardım" düğmesiyle değişti (48×48 px, `aria-label` "Yardım ve erişilebilirlik ayarları", `aria-expanded`, soru işareti simgesi; ≥640 px genişlikte "Yardım" yazısı da görünür, telefonda yalnızca simge, çubuk kalabalıklaşmasın diye). Panelin ayarları, davranışı ve klavye/odak kuralları aynı; yalnızca başlık "Yardım" oldu.
+- Panelin en üstünde (başlığın hemen altında, ayarlardan önce; ≥48 px, kaydırmadan görünür) "Öğretmen ve veliler için kılavuz (yeni sekmede açılır)" bağlantısı `/ogretmen` adresini yeni sekmede açar (`target="_blank"`, `rel="noopener noreferrer"`); oyunun konumu ve açık panel bu sekmede korunur.
+- Bu commit `/ogretmen` sayfasını eklemez; sayfa bir sonraki commit'tedir (o gelene kadar bağlantı "Sayfa Bulunamadı" ekranını açar). `vercel.json` içindeki `/(.*)` → `/index.html` yönlendirmesi `/ogretmen` adresini de karşılar.
+- [Test ayrıntıları](TEST_RAPORU.md#yardım-düğmesi)
+
+---
+
 # Proje Durum Raporu — 11 Aralık 2026 (Mola önerisi)
 
 - Kampüs sekmesi görünürken ve çocuk etkinken (son 2 dakikada tuş/dokunma/fare hareketi) toplam 15 dakika dolunca nazik bir mola kartı gösterilir (`services/breakReminder.ts`, `components/BreakReminder.tsx`). Sayaç yalnızca bellektedir, 5 sn aralıkla çalışır; süre hiçbir yere (localStorage, IndexedDB, sunucu) yazılmaz, yalnızca ayar saklanır.

@@ -2,8 +2,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { finishWalkableEntry, setWalkablePosition } from './walkableEntry';
 import { COURTYARD_DOORS } from '../src/data/interactionPoints';
 
-const panel = (page: Page) => page.getByRole('dialog', { name: 'Erişilebilirlik' });
-const button = (page: Page) => page.getByRole('button', { name: 'Erişilebilirlik', exact: true });
+const panel = (page: Page) => page.getByRole('dialog', { name: 'Yardım' });
+const button = (page: Page) => page.getByRole('button', { name: 'Yardım ve erişilebilirlik ayarları', exact: true });
 
 async function openWithKeyboard(page: Page) {
   await button(page).focus();
@@ -39,6 +39,29 @@ test.describe('Erişilebilirlik paneli (1366×768)', () => {
     await panel(page).getByRole('button', { name: 'Kapat' }).click();
     await expect(panel(page)).toHaveCount(0);
     await expect(button(page)).toBeFocused();
+  });
+
+  test('"Yardım" düğmesi yazı gösterir; öğretmen bağlantısı /ogretmen adresini yeni sekmede açar, oyun yerinde kalır', async ({ page, context }) => {
+    await page.goto('/');
+    await finishWalkableEntry(page);
+    await expect(button(page)).toContainText('Yardım');
+    await button(page).click();
+    const link = panel(page).getByRole('link', { name: /Öğretmen ve veliler için kılavuz/ });
+    await expect(link).toContainText('(yeni sekmede açılır)');
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAttribute('rel', /noopener/);
+    const linkBox = await link.boundingBox();
+    expect(linkBox!.height).toBeGreaterThanOrEqual(48);
+
+    const [popup] = await Promise.all([context.waitForEvent('page'), link.click()]);
+    await popup.waitForLoadState();
+    expect(new URL(popup.url()).pathname).toBe('/ogretmen');
+    await expect(popup.getByRole('heading', { level: 1, name: 'Öğretmenler ve Veliler İçin Kılavuz' })).toBeVisible();
+    // Oyun sekmesi yerinde: konum ve açık panel korunur.
+    await expect(page.getByTestId('walkable-canvas')).toBeVisible();
+    await expect(panel(page)).toBeVisible();
+    expect(new URL(page.url()).pathname).toBe('/');
+    await popup.close();
   });
 
   test('büyük yazı uygulanır ve yeniden yüklemede kalır', async ({ page }) => {
@@ -120,6 +143,16 @@ test.describe('Erişilebilirlik paneli (412×915 telefon)', () => {
     expect(box!.width).toBeGreaterThanOrEqual(411);
     expect(box!.height).toBeLessThanOrEqual(915 * 0.6 + 1);
     expect(box!.y + box!.height).toBeGreaterThanOrEqual(914);
+
+    // Öğretmen bağlantısı kaydırmadan, panelin görünen alanında ve ayarlardan önce durur.
+    const teacher = panel(page).getByRole('link', { name: /Öğretmen ve veliler için kılavuz/ });
+    const linkBox = (await teacher.boundingBox())!;
+    expect(linkBox.height).toBeGreaterThanOrEqual(48);
+    expect(linkBox.y).toBeGreaterThanOrEqual(box!.y);
+    expect(linkBox.y + linkBox.height).toBeLessThanOrEqual(box!.y + box!.height);
+    expect(await panel(page).evaluate((el) => el.scrollTop)).toBe(0);
+    const firstRadio = (await panel(page).getByRole('radio').first().boundingBox())!;
+    expect(linkBox.y).toBeLessThan(firstRadio.y);
 
     const padSwitch = panel(page).getByRole('switch', { name: /Yön tuşları/ });
     await expect(padSwitch).not.toBeChecked();

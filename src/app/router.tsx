@@ -7,6 +7,7 @@ import {
   LearningAreaRoutePage,
   MissionRoutePage,
   NotFoundRoutePage,
+  TeacherGuideRoutePage,
   WalkableCampusRoutePage,
 } from '@/src/app/CampusPages';
 
@@ -20,6 +21,7 @@ export const campusRouter = createBrowserRouter([
   { path: '/alan/:id', element: <LearningAreaRoutePage /> },
   { path: '/gorev/:id', element: <MissionRoutePage /> },
   { path: '/yolculugum', element: <JourneyRoutePage /> },
+  { path: '/ogretmen', element: <TeacherGuideRoutePage /> },
   { path: '/tasarim-sistemi', element: <DesignSystemRoutePage /> },
   { path: '*', element: <NotFoundRoutePage /> },
 ]);

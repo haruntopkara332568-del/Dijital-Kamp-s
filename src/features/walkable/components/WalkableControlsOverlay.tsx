@@ -386,13 +386,6 @@ export function WalkableControlsOverlay({
               </div>
             </li>
             <li className="flex items-start gap-2 p-1.5 rounded-lg bg-[var(--stone-cream)]">
-              <span className="w-2 h-2 rounded-full bg-[var(--seljuk-gold)] mt-1 shrink-0" />
-              <div>
-                <strong className="text-[var(--seljuk-navy)]">Kampüs Taç Kapısı (Güney — ÇIKIŞ):</strong>
-                <span className="text-[var(--campus-ink-muted)] block text-[length:calc(11px*var(--a11y-text-scale,1))]">Ana giriş kapısına dönerek kampüsten çıkış.</span>
-              </div>
-            </li>
-            <li className="flex items-start gap-2 p-1.5 rounded-lg bg-[var(--stone-cream)]">
               <span className="w-2 h-2 rounded-full bg-[var(--seljuk-teal)] mt-1 shrink-0" />
               <div>
                 <strong className="text-[var(--seljuk-navy)]">Hayalden Gerçeğe (Kuzeybatı — AÇIK):</strong>
@@ -402,17 +395,29 @@ export function WalkableControlsOverlay({
             <li className="flex items-start gap-2 p-1.5 rounded-lg bg-[var(--stone-cream)]">
               <span className="w-2 h-2 rounded-full bg-[var(--seljuk-teal)] mt-1 shrink-0" />
               <div>
-                <strong className="text-[var(--seljuk-navy)]">{CAMPUS_BUILDING_NAMES.observatory} (Güneybatı — AÇIK):</strong>
+                <strong className="text-[var(--seljuk-navy)]">{CAMPUS_BUILDING_NAMES.observatory} (Batı — AÇIK):</strong>
                 <span className="text-[var(--campus-ink-muted)] block text-[length:calc(11px*var(--a11y-text-scale,1))]">Gözlemevi sınıfı, dört keşif alanı, Güneş Sistemi ve teleskop.</span>
               </div>
             </li>
             <li className="flex items-start gap-2 p-1.5 rounded-lg bg-[var(--stone-cream)]">
-              <span className="w-2 h-2 rounded-full bg-slate-400 mt-1 shrink-0" />
+              <span className="w-2 h-2 rounded-full bg-[var(--seljuk-teal)] mt-1 shrink-0" />
               <div>
-                <strong className="text-[var(--seljuk-navy)]">Diğer Binalar (Yakında):</strong>
-                <span className="text-[var(--campus-ink-muted)] block text-[length:calc(11px*var(--a11y-text-scale,1))]">
-                  {CAMPUS_BUILDING_NAMES.library} ile {CAMPUS_BUILDING_NAMES.missions}.
-                </span>
+                <strong className="text-[var(--seljuk-navy)]">{CAMPUS_BUILDING_NAMES.library} (Kuzey — AÇIK):</strong>
+                <span className="text-[var(--campus-ink-muted)] block text-[length:calc(11px*var(--a11y-text-scale,1))]">Gezi ve Keşif Kulübü (Geziyi Planla, Gezi Yap), Tasarım Atölyesi ve Basın ve Yayın Kulübü.</span>
+              </div>
+            </li>
+            <li className="flex items-start gap-2 p-1.5 rounded-lg bg-[var(--stone-cream)]">
+              <span className="w-2 h-2 rounded-full bg-[var(--seljuk-teal)] mt-1 shrink-0" />
+              <div>
+                <strong className="text-[var(--seljuk-navy)]">{CAMPUS_BUILDING_NAMES.missions} (Doğu — AÇIK):</strong>
+                <span className="text-[var(--campus-ink-muted)] block text-[length:calc(11px*var(--a11y-text-scale,1))]">Avlu ve harimde 11 duraklı konuşan cami gezisi ve Cami Haritası.</span>
+              </div>
+            </li>
+            <li className="flex items-start gap-2 p-1.5 rounded-lg bg-[var(--stone-cream)]">
+              <span className="w-2 h-2 rounded-full bg-[var(--seljuk-gold)] mt-1 shrink-0" />
+              <div>
+                <strong className="text-[var(--seljuk-navy)]">Kampüs Taç Kapısı (Güney — ÇIKIŞ):</strong>
+                <span className="text-[var(--campus-ink-muted)] block text-[length:calc(11px*var(--a11y-text-scale,1))]">Ana giriş kapısına dönerek kampüsten çıkış.</span>
               </div>
             </li>
           </ul>

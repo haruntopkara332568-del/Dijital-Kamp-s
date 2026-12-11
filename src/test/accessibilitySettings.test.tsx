@@ -73,11 +73,11 @@ describe('Erişilebilirlik ayarlarının kaydı ve eski kayıt göçü', () => {
         <AccessibilityButton />
       </CampusProviders>,
     );
-    const button = screen.getByRole('button', { name: 'Erişilebilirlik' });
+    const button = screen.getByRole('button', { name: 'Yardım ve erişilebilirlik ayarları' });
     expect(button).toHaveAttribute('aria-expanded', 'false');
     fireEvent.click(button);
     expect(button).toHaveAttribute('aria-expanded', 'true');
-    const panel = screen.getByRole('dialog', { name: 'Erişilebilirlik' });
+    const panel = screen.getByRole('dialog', { name: 'Yardım' });
     expect(panel.textContent).not.toMatch(/DEHB|otizm|disleksi/i);
 
     fireEvent.click(screen.getByRole('radio', { name: 'Büyük' }));
@@ -92,6 +92,31 @@ describe('Erişilebilirlik ayarlarının kaydı ve eski kayıt göçü', () => {
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(button).toHaveFocus();
+  });
+
+  it('"Yardım" düğmesi ve panelin en üstündeki öğretmen bağlantısı doğru etiket, hedef ve rel taşır', () => {
+    render(
+      <CampusProviders>
+        <AccessibilityButton />
+      </CampusProviders>,
+    );
+    const button = screen.getByRole('button', { name: 'Yardım ve erişilebilirlik ayarları' });
+    expect(button).toHaveTextContent('Yardım');
+    fireEvent.click(button);
+    const link = screen.getByRole('link', { name: /Öğretmen ve veliler için kılavuz/ });
+    expect(link).toHaveAttribute('href', '/ogretmen');
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link.getAttribute('rel')).toMatch(/noopener/);
+    expect(link.getAttribute('rel')).toMatch(/noreferrer/);
+    expect(link).toHaveTextContent('(yeni sekmede açılır)');
+    // Bağlantı başlığın hemen altında, ilk ayardan önce gelir.
+    const panel = screen.getByRole('dialog', { name: 'Yardım' });
+    const firstSetting = panel.querySelector('input');
+    expect(firstSetting).not.toBeNull();
+    expect(link.compareDocumentPosition(firstSetting!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(panel.querySelector('a, button, input')?.tagName).toBe('BUTTON'); // "Kapat"
+    expect(panel.querySelectorAll('a, button, input')[1]).toBe(link);
+    fireEvent.keyDown(window, { key: 'Escape' });
   });
 });
 

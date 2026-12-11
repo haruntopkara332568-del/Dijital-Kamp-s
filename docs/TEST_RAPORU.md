@@ -1,3 +1,32 @@
+# Test ve Kalite Güvence Raporu — 11 Aralık 2026 (Kampüs Yön Rehberi)
+
+## Kampüs Yön Rehberi
+
+- Birim (`src/test/campusGuide.test.tsx`, 4 test): "Yakında" ve "Diğer Binalar" kalmadığı, madde sırası, iki yeni maddenin metni ve yazılan yönlerin `COURTYARD_DOORS` koordinatlarından 8 yönlü (±22,5°) pusulayla hesaplanan yönlerle aynı olması. E2E (`e2e/kampus_rehberi.spec.ts`): rehber paneli 6 madde, iki yeni bina AÇIK, "Yakında" yok.
+- Bu commit için: `npx tsc --noEmit` geçti; `walkable.test.tsx` + `campusGuide.test.tsx` 80/80. Tam paket son commit'ten sonra çalıştırıldı (aşağıdaki kayda bakın).
+
+---
+
+# Test ve Kalite Güvence Raporu — 11 Aralık 2026 (Öğretmen sayfası)
+
+## Öğretmen sayfası
+
+- Birim (`src/test/teacherGuide.test.tsx`, 5 test): h1, "Kampüse dön" ve yeni sekme bağlantısının hedefi ile yönlendirme kaydı, 9 bölümün h2 olarak çizilmesi ve içindekiler bağlantıları, üç tablonun satır/sütun sayıları ve hücre metinleri, verilen metnin aynen yer alması ile "Yakında"/iç not içermemesi, Yardım düğmesinin sayfada bulunması. Yardım panelinde öğretmen bağlantısının başlığın altında, ilk ayardan önce olması `accessibilitySettings.test.tsx` içinde.
+- E2E (`e2e/ogretmen_sayfasi.spec.ts` + `erisilebilirlik_paneli.spec.ts`): Yardım bağlantısı `/ogretmen` adresini yeni sekmede açar, sayfa başlığı, içindekiler bağlantıları, yazdırma düzeni (menü gizli, üç tablo sığar), telefonda kart görünümü, "Çok büyük" yazı + okumayı kolaylaştır + yüksek kontrastta yatay taşma yok (1366, 700 ve 412 px), 412×915'te Yardım paneli ≤%60 ve öğretmen bağlantısı kaydırmadan görünür.
+- Build farkı (main 89f5eff'e göre, tüm commit'ler birlikte): ilk yüklemede JS/CSS 579.699 → 583.880 bayt (+4,2 KB; gzip +0,8 KB). Tüm JS/CSS 2.187.720 → 2.205.548 (+17,8 KB; gzip +6,1 KB). Kılavuz ayrı parça (`TeacherGuideView`, 13.785 bayt) ve yalnızca `/ogretmen` açılınca indirilir.
+- `npx tsc --noEmit` geçti; `npx vitest run` 40 dosyada 437/437; `npx eslint .` 20 hata, 4 uyarı (değişmedi); `npm run build` geçti; `npx playwright test --project=chromium --workers=2` 81/81 geçti. Mobil Chrome projesi, gerçek akıllı tahta, Pardus ve ekran okuyucu denenmedi.
+
+---
+
+# Test ve Kalite Güvence Raporu — 11 Aralık 2026 (Yardım düğmesi)
+
+## Yardım düğmesi
+
+- Eski "Erişilebilirlik" etiketine bakan testler (`accessibilitySettings.test.tsx`, `erisilebilirlik_paneli.spec.ts`, `mola_onerisi.spec.ts`) yeni etikete göre güncellendi. Yeni birim test: düğme etiketi/yazısı ve bağlantının `href`, `target`, `rel`, not metni ve panelde ilk ayardan önce (başlığın altında) olması. 412×915 e2e: bağlantı kaydırmadan panelin görünen alanında ve ≥48 px. Yeni e2e: "Yardım" yazısı, bağlantının yeni sekmede `/ogretmen` açması ve oyun sekmesinin yerinde kalması, bağlantı yüksekliği ≥48 px.
+- Bu commit için: `npx tsc --noEmit` geçti; `npx vitest run` 38 dosyada 428/428; `npx eslint .` 20 hata, 4 uyarı (değişmedi); `erisilebilirlik_paneli` ve `mola_onerisi` e2e dosyaları 11/11. Tüm e2e son commit'ten sonra çalıştırıldı (aşağıdaki kayda bakın).
+
+---
+
 # Test ve Kalite Güvence Raporu — 11 Aralık 2026 (Mola önerisi)
 
 ## Mola önerisi
