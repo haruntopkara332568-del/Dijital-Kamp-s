@@ -41,7 +41,7 @@ export const ACCESSIBILITY_TEXT = {
     hint: 'Ekranda yürümek için ok tuşları görünür.',
   },
   teacherLink: {
-    label: 'Öğretmen ve veliler için',
+    label: 'Öğretmen ve veliler için kılavuz',
     note: '(yeni sekmede açılır)',
     href: '/ogretmen',
   },

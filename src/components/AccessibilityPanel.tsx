@@ -236,6 +236,18 @@ export function AccessibilitySettingsForm({
           <span>{T.close}</span>
         </button>
       </div>
+      <a
+        href={T.teacherLink.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-testid="teacher-link"
+        className="mb-2 flex min-h-12 items-center gap-2 rounded-lg border-2 border-[var(--seljuk-teal)] bg-[var(--stone-cream)] px-3 py-1.5 text-sm font-bold text-[var(--seljuk-teal)] hover:bg-[var(--campus-surface-muted)]"
+      >
+        <ExternalLink className="size-5 shrink-0" aria-hidden="true" />
+        <span className="min-w-0 flex-1">
+          {T.teacherLink.label} <span className="text-xs font-normal">{T.teacherLink.note}</span>
+        </span>
+      </a>
       <p className="text-sm text-[var(--campus-ink-muted)] mb-2">{T.intro}</p>
 
       <Section icon={<Type className="w-5 h-5" />}>
@@ -303,20 +315,6 @@ export function AccessibilitySettingsForm({
           />
         </Section>
       )}
-      <div className="mt-1 border-t border-[var(--campus-border)] pt-3">
-        <a
-          href={T.teacherLink.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          data-testid="teacher-link"
-          className="inline-flex min-h-12 items-center gap-2 rounded-lg px-1 text-sm font-bold text-[var(--seljuk-teal)] underline underline-offset-4 hover:text-[var(--seljuk-teal-hover)]"
-        >
-          <ExternalLink className="size-4 shrink-0" aria-hidden="true" />
-          <span>
-            {T.teacherLink.label} <span className="font-normal">{T.teacherLink.note}</span>
-          </span>
-        </a>
-      </div>
     </div>
   );
 }

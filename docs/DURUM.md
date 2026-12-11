@@ -11,7 +11,7 @@
 # Proje Durum Raporu — 11 Aralık 2026 (Yardım düğmesi)
 
 - Üst çubuktaki ayrı "Erişilebilirlik" düğmesi "Yardım" düğmesiyle değişti (48×48 px, `aria-label` "Yardım ve erişilebilirlik ayarları", `aria-expanded`, soru işareti simgesi; ≥640 px genişlikte "Yardım" yazısı da görünür, telefonda yalnızca simge, çubuk kalabalıklaşmasın diye). Panelin ayarları, davranışı ve klavye/odak kuralları aynı; yalnızca başlık "Yardım" oldu.
-- Panelin en altında "Öğretmen ve veliler için (yeni sekmede açılır)" bağlantısı `/ogretmen` adresini yeni sekmede açar (`target="_blank"`, `rel="noopener noreferrer"`); oyunun konumu ve açık panel bu sekmede korunur.
+- Panelin en üstünde (başlığın hemen altında, ayarlardan önce; ≥48 px, kaydırmadan görünür) "Öğretmen ve veliler için kılavuz (yeni sekmede açılır)" bağlantısı `/ogretmen` adresini yeni sekmede açar (`target="_blank"`, `rel="noopener noreferrer"`); oyunun konumu ve açık panel bu sekmede korunur.
 - Bu commit `/ogretmen` sayfasını eklemez; sayfa bir sonraki commit'tedir (o gelene kadar bağlantı "Sayfa Bulunamadı" ekranını açar). `vercel.json` içindeki `/(.*)` → `/index.html` yönlendirmesi `/ogretmen` adresini de karşılar.
 - [Test ayrıntıları](TEST_RAPORU.md#yardım-düğmesi)
 

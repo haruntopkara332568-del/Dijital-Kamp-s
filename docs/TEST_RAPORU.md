@@ -13,7 +13,7 @@
 
 ## Yardım düğmesi
 
-- Eski "Erişilebilirlik" etiketine bakan testler (`accessibilitySettings.test.tsx`, `erisilebilirlik_paneli.spec.ts`, `mola_onerisi.spec.ts`) yeni etikete göre güncellendi. Yeni birim test: düğme etiketi/yazısı ve bağlantının `href`, `target`, `rel`, not metni ve panelin sonunda olması. Yeni e2e: "Yardım" yazısı, bağlantının yeni sekmede `/ogretmen` açması ve oyun sekmesinin yerinde kalması, bağlantı yüksekliği ≥48 px.
+- Eski "Erişilebilirlik" etiketine bakan testler (`accessibilitySettings.test.tsx`, `erisilebilirlik_paneli.spec.ts`, `mola_onerisi.spec.ts`) yeni etikete göre güncellendi. Yeni birim test: düğme etiketi/yazısı ve bağlantının `href`, `target`, `rel`, not metni ve panelde ilk ayardan önce (başlığın altında) olması. 412×915 e2e: bağlantı kaydırmadan panelin görünen alanında ve ≥48 px. Yeni e2e: "Yardım" yazısı, bağlantının yeni sekmede `/ogretmen` açması ve oyun sekmesinin yerinde kalması, bağlantı yüksekliği ≥48 px.
 - Bu commit için: `npx tsc --noEmit` geçti; `npx vitest run` 38 dosyada 428/428; `npx eslint .` 20 hata, 4 uyarı (değişmedi); `erisilebilirlik_paneli` ve `mola_onerisi` e2e dosyaları 11/11. Tüm e2e son commit'ten sonra çalıştırıldı (aşağıdaki kayda bakın).
 
 ---

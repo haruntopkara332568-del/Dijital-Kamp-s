@@ -46,7 +46,7 @@ test.describe('Erişilebilirlik paneli (1366×768)', () => {
     await finishWalkableEntry(page);
     await expect(button(page)).toContainText('Yardım');
     await button(page).click();
-    const link = panel(page).getByRole('link', { name: /Öğretmen ve veliler için/ });
+    const link = panel(page).getByRole('link', { name: /Öğretmen ve veliler için kılavuz/ });
     await expect(link).toContainText('(yeni sekmede açılır)');
     await expect(link).toHaveAttribute('target', '_blank');
     await expect(link).toHaveAttribute('rel', /noopener/);
@@ -143,6 +143,16 @@ test.describe('Erişilebilirlik paneli (412×915 telefon)', () => {
     expect(box!.width).toBeGreaterThanOrEqual(411);
     expect(box!.height).toBeLessThanOrEqual(915 * 0.6 + 1);
     expect(box!.y + box!.height).toBeGreaterThanOrEqual(914);
+
+    // Öğretmen bağlantısı kaydırmadan, panelin görünen alanında ve ayarlardan önce durur.
+    const teacher = panel(page).getByRole('link', { name: /Öğretmen ve veliler için kılavuz/ });
+    const linkBox = (await teacher.boundingBox())!;
+    expect(linkBox.height).toBeGreaterThanOrEqual(48);
+    expect(linkBox.y).toBeGreaterThanOrEqual(box!.y);
+    expect(linkBox.y + linkBox.height).toBeLessThanOrEqual(box!.y + box!.height);
+    expect(await panel(page).evaluate((el) => el.scrollTop)).toBe(0);
+    const firstRadio = (await panel(page).getByRole('radio').first().boundingBox())!;
+    expect(linkBox.y).toBeLessThan(firstRadio.y);
 
     const padSwitch = panel(page).getByRole('switch', { name: /Yön tuşları/ });
     await expect(padSwitch).not.toBeChecked();

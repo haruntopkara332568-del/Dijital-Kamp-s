@@ -94,7 +94,7 @@ describe('Erişilebilirlik ayarlarının kaydı ve eski kayıt göçü', () => {
     expect(button).toHaveFocus();
   });
 
-  it('"Yardım" düğmesi ve panelin altındaki öğretmen bağlantısı doğru etiket, hedef ve rel taşır', () => {
+  it('"Yardım" düğmesi ve panelin en üstündeki öğretmen bağlantısı doğru etiket, hedef ve rel taşır', () => {
     render(
       <CampusProviders>
         <AccessibilityButton />
@@ -103,15 +103,19 @@ describe('Erişilebilirlik ayarlarının kaydı ve eski kayıt göçü', () => {
     const button = screen.getByRole('button', { name: 'Yardım ve erişilebilirlik ayarları' });
     expect(button).toHaveTextContent('Yardım');
     fireEvent.click(button);
-    const link = screen.getByRole('link', { name: /Öğretmen ve veliler için/ });
+    const link = screen.getByRole('link', { name: /Öğretmen ve veliler için kılavuz/ });
     expect(link).toHaveAttribute('href', '/ogretmen');
     expect(link).toHaveAttribute('target', '_blank');
     expect(link.getAttribute('rel')).toMatch(/noopener/);
     expect(link.getAttribute('rel')).toMatch(/noreferrer/);
     expect(link).toHaveTextContent('(yeni sekmede açılır)');
-    // Bağlantı panelin en sonundadır.
+    // Bağlantı başlığın hemen altında, ilk ayardan önce gelir.
     const panel = screen.getByRole('dialog', { name: 'Yardım' });
-    expect(panel.lastElementChild?.contains(link)).toBe(true);
+    const firstSetting = panel.querySelector('input');
+    expect(firstSetting).not.toBeNull();
+    expect(link.compareDocumentPosition(firstSetting!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(panel.querySelector('a, button, input')?.tagName).toBe('BUTTON'); // "Kapat"
+    expect(panel.querySelectorAll('a, button, input')[1]).toBe(link);
     fireEvent.keyDown(window, { key: 'Escape' });
   });
 });
