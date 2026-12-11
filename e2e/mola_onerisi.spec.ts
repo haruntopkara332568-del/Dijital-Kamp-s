@@ -21,7 +21,7 @@ test.describe('Mola önerisi (1366×768)', () => {
   test('15 dakikalık etkin kullanımdan sonra kart çıkar; "Devam et" ve "Biraz dinleneyim" akışı', async ({ page }) => {
     await page.clock.install();
     await page.goto('/yolculugum');
-    await expect(page.getByRole('button', { name: 'Erişilebilirlik', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Yardım ve erişilebilirlik ayarları', exact: true })).toBeVisible();
 
     await useCampusFor(page, 14);
     await expect(card(page)).toHaveCount(0);
@@ -65,7 +65,7 @@ test.describe('Mola önerisi (1366×768)', () => {
   test('etkileşimsiz geçen süre sayılmaz', async ({ page }) => {
     await page.clock.install();
     await page.goto('/yolculugum');
-    await expect(page.getByRole('button', { name: 'Erişilebilirlik', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Yardım ve erişilebilirlik ayarları', exact: true })).toBeVisible();
     await page.clock.runFor(30 * MINUTE);
     await expect(card(page)).toHaveCount(0);
   });
@@ -73,7 +73,7 @@ test.describe('Mola önerisi (1366×768)', () => {
   test('panelden kapatılır; ayar yeniden yüklemede kalır ve kart çıkmaz', async ({ page }) => {
     await page.clock.install();
     await page.goto('/yolculugum');
-    await page.getByRole('button', { name: 'Erişilebilirlik', exact: true }).click();
+    await page.getByRole('button', { name: 'Yardım ve erişilebilirlik ayarları', exact: true }).click();
     const toggle = page.getByRole('switch', { name: /Mola önerisi/ });
     await expect(toggle).toBeChecked();
     await page.getByText('Mola önerisi', { exact: true }).click();
@@ -86,7 +86,7 @@ test.describe('Mola önerisi (1366×768)', () => {
     await expect(card(page)).toHaveCount(0);
 
     await page.reload();
-    await page.getByRole('button', { name: 'Erişilebilirlik', exact: true }).click();
+    await page.getByRole('button', { name: 'Yardım ve erişilebilirlik ayarları', exact: true }).click();
     await expect(page.getByRole('switch', { name: /Mola önerisi/ })).not.toBeChecked();
     await page.keyboard.press('Escape');
     await useCampusFor(page, 20);
@@ -131,7 +131,7 @@ test.describe('Mola önerisi (412×915 telefon)', () => {
   test('kart ekranı kapatmayacak kadar kompakt; dinlenme ekranı tam ekran', async ({ page }) => {
     await page.clock.install();
     await page.goto('/yolculugum');
-    await expect(page.getByRole('button', { name: 'Erişilebilirlik', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Yardım ve erişilebilirlik ayarları', exact: true })).toBeVisible();
     for (let i = 0; i < 16; i += 1) {
       await page.dispatchEvent('body', 'pointerdown');
       await page.clock.runFor(MINUTE);

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Accessibility, AudioLines, BookOpen, Contrast, Coffee, Gamepad2, Leaf, Type, X } from 'lucide-react';
+import { AudioLines, BookOpen, Contrast, Coffee, ExternalLink, Gamepad2, HelpCircle, Leaf, Type, X } from 'lucide-react';
 import { useOptionalCampus } from '@/src/app/CampusProviders';
 import { ACCESSIBILITY_TEXT as T } from '@/src/data/accessibilityContent';
 import { useIsNarrowViewport } from '@/src/features/walkable/touchPadVisibility';
@@ -83,14 +83,15 @@ export function AccessibilityButton({ className = '' }: { className?: string }) 
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         title={T.button}
-        data-testid="accessibility-button"
-        className={`${BUTTON_CLASS} ${
+        data-testid="help-button"
+        className={`${BUTTON_CLASS} gap-1.5 sm:px-3 ${
           open
             ? 'bg-[var(--seljuk-teal)] text-white border-[var(--seljuk-teal)]'
             : 'bg-[var(--stone-cream)] hover:bg-[var(--campus-surface-muted)] text-[var(--seljuk-navy)] border-[var(--campus-border)]'
         } ${className}`.trim()}
       >
-        <Accessibility className="w-5 h-5" aria-hidden="true" />
+        <HelpCircle className="w-5 h-5" aria-hidden="true" />
+        <span className="hidden text-xs font-semibold sm:inline">{T.buttonText}</span>
       </button>
       {open &&
         createPortal(
@@ -100,7 +101,7 @@ export function AccessibilityButton({ className = '' }: { className?: string }) 
             role="dialog"
             aria-modal="false"
             aria-labelledby={`${panelId}-title`}
-            data-testid="accessibility-panel"
+            data-testid="help-panel"
             className={
               'fixed z-[1000] pointer-events-auto overflow-y-auto overscroll-contain bg-[var(--campus-surface)] text-[var(--campus-ink)] border-[var(--seljuk-teal)] shadow-2xl ' +
               (narrow
@@ -223,7 +224,7 @@ export function AccessibilitySettingsForm({
     <div>
       <div className="flex items-start justify-between gap-2 mb-1">
         <h2 id={titleId} className="flex items-center gap-2 text-lg font-bold text-[var(--seljuk-navy)]">
-          <Accessibility className="w-5 h-5 text-[var(--seljuk-teal)]" aria-hidden="true" />
+          <HelpCircle className="w-5 h-5 text-[var(--seljuk-teal)]" aria-hidden="true" />
           {T.title}
         </h2>
         <button
@@ -302,6 +303,20 @@ export function AccessibilitySettingsForm({
           />
         </Section>
       )}
+      <div className="mt-1 border-t border-[var(--campus-border)] pt-3">
+        <a
+          href={T.teacherLink.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-testid="teacher-link"
+          className="inline-flex min-h-12 items-center gap-2 rounded-lg px-1 text-sm font-bold text-[var(--seljuk-teal)] underline underline-offset-4 hover:text-[var(--seljuk-teal-hover)]"
+        >
+          <ExternalLink className="size-4 shrink-0" aria-hidden="true" />
+          <span>
+            {T.teacherLink.label} <span className="font-normal">{T.teacherLink.note}</span>
+          </span>
+        </a>
+      </div>
     </div>
   );
 }
