@@ -8,10 +8,11 @@
 
 # Proje Durum Raporu — 11 Aralık 2026 (Öğretmen sayfası)
 
-- Yeni `/ogretmen` sayfası: "Öğretmenler ve Veliler İçin Kılavuz". Tek sütun, h1/h2 başlıklar, "Kampüse dön" bağlantısı, sayfa içi bağlantılı "İçindekiler" (7 bölüm). İçerik `src/data/ogretmenKilavuzu.ts` dosyasında, verilen metne sadık biçimde; sayfa tembel yüklenir (`TeacherGuideView`, ayrı ~10 KB parça), ana pakete girmez.
-- Sahne tablosu 768 px ve üstünde tablo, telefonda kart görünümüdür (ARIA tablo rolleri korunur). Yazdırmada üst çubuk gizlenir, tablo sayfaya sığar. Yardım paneli bu sayfada da açılır; yazı boyutu, kontrast, okumayı kolaylaştır ve sakin mod ayarları uygulanır.
-- Sayfa başlığı sekmede "Öğretmenler ve Veliler İçin Kılavuz — kampüs adı" olur. Yardım panelindeki bağlantı artık bu sayfayı açar.
-- Yapılmayanlar: içerik `src/content` yerine projenin kuralı gereği `src/data` altında tutuldu; kılavuzdaki içeriğe iç not veya doğrulama listesi eklenmedi (istenmedi).
+- Yeni `/ogretmen` sayfası: "Öğretmenler ve Veliler İçin Kılavuz". Tek sütun, h1/h2 başlıklar, "Kampüse dön" bağlantısı, sayfa içi bağlantılı "İçindekiler" (9 bölüm: Kampüs kısaca, Nasıl oynanır, Sahneler ve dersle ilişkisi, Keşif ve Üretim Merkezi, Cami, Sınıfta kullanım, Erişilebilirlik ve ayarlar, Dijital esenlik, Gizlilik ve ilkeler). İçerik `src/data/ogretmenKilavuzu.ts` dosyasında veri olarak durur, bileşende sabit metin yoktur; sayfa tembel yüklenir (`TeacherGuideView`, ayrı ~13,8 KB parça), ana pakete girmez.
+- Üç tablo (sahneler, Keşif ve Üretim Merkezi odaları, cami durakları) 768 px ve üstünde tablo, telefonda kart görünümüdür (ARIA tablo rolleri korunur). Yazdırmada üst çubuk gizlenir, tablolar sayfaya sığar. Yardım paneli bu sayfada da açılır; yazı boyutu, kontrast, okumayı kolaylaştır ve sakin mod uygulanır.
+- Sayfa başlığı sekmede "Öğretmenler ve Veliler İçin Kılavuz — kampüs adı" olur. `vercel.json` içindeki `/(.*)` → `/index.html` yönlendirmesi bu adresi karşılar (dosya okunarak doğrulandı; canlı dağıtımda denenmedi).
+- İçerik verilen metne sadıktır; iç not, doğrulama listesi veya "Yakında" notu eklenmedi. "Sahneler" bölümünün başındaki "kazanım kodları sonra eklenecektir" cümlesi verilen metindeki parantezden alındı.
+- Yapılmayanlar: içerik `src/content` yerine projenin kuralı gereği `src/data` altında tutuldu.
 - [Test ayrıntıları](TEST_RAPORU.md#öğretmen-sayfası)
 
 ---

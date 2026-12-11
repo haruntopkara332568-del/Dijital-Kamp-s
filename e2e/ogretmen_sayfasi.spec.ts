@@ -40,10 +40,16 @@ test.describe('/ogretmen sayfası (1366×768)', () => {
     await expect(page.getByRole('link', { name: 'Kampüse dön' })).toBeHidden();
     await expect(help(page)).toBeHidden();
     const table = page.getByRole('table', { name: 'Sahneler ve dersle ilişkisi' });
-    await expect(table.getByRole('columnheader', { name: 'Dersle ilişkisi' })).toBeVisible();
+    await expect(table.getByRole('columnheader', { name: 'Ders / tema' })).toBeVisible();
     expect(await noHorizontalScroll(page)).toBe(true);
     const box = await table.boundingBox();
     expect(box!.x + box!.width).toBeLessThanOrEqual(1366);
+    // Üç tablonun hepsi (sahneler, Keşif ve Üretim Merkezi odaları, cami durakları) sayfaya sığar.
+    await expect(page.getByRole('table')).toHaveCount(3);
+    for (const handle of await page.getByRole('table').elementHandles()) {
+      const tableBox = (await handle.boundingBox())!;
+      expect(tableBox.x + tableBox.width).toBeLessThanOrEqual(1366);
+    }
   });
 
   test('en büyük yazı, okumayı kolaylaştır ve yüksek kontrastla yatay taşma olmaz; ayarlar sayfada uygulanır', async ({ page }) => {
@@ -77,6 +83,9 @@ test.describe('/ogretmen sayfası (412×915 telefon)', () => {
     expect(display).toBe('block');
     const firstCell = table.getByRole('cell').first();
     await expect(firstCell).toContainText('Kervansaray görevi (Kapıların Anlattığı Hikâye)');
+    const mosque = page.getByRole('table', { name: 'Cami durakları ve değer alanları' });
+    await expect(mosque.getByRole('row')).toHaveCount(12);
+    await expect(mosque.getByRole('cell', { name: /Kapanış: Cami Haritası/ })).toBeVisible();
     expect(await noHorizontalScroll(page)).toBe(true);
 
     await setLargestReading(page);

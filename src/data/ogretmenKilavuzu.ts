@@ -4,22 +4,14 @@
  * ilgili tabloya satır ya da `sections` içine bölüm eklemek yeterlidir.
  */
 
-export interface GuideSceneRow {
-  /** Sahne veya görev adı. */
-  scene: string;
-  /** Öğrencinin ne yaptığını anlatan kısa cümle (isteğe bağlı). */
-  detail?: string;
-  /** Tema düzeyinde ders ilişkisi. */
-  subjects: string;
-}
-
 export type GuideBlock =
   | { type: 'paragraph'; text: string }
   | { type: 'list'; items: string[] }
   | { type: 'steps'; items: string[] }
   | { type: 'subheading'; text: string }
   | { type: 'note'; label?: string; text: string }
-  | { type: 'scenes'; caption: string; rows: GuideSceneRow[] };
+  /** Her satır, `columns` ile aynı sayıda hücre taşır; ilk hücre satırın adıdır. */
+  | { type: 'table'; caption: string; columns: string[]; rows: string[][] };
 
 export interface GuideSection {
   /** Sayfa içi bağlantı (içindekiler) için sabit kimlik. */
@@ -32,7 +24,6 @@ export const TEACHER_GUIDE = {
   title: 'Öğretmenler ve Veliler İçin Kılavuz',
   backLink: 'Kampüse dön',
   tocTitle: 'İçindekiler',
-  sceneColumns: { scene: 'Sahne', subjects: 'Dersle ilişkisi' },
   sections: [
     {
       id: 'kampus-kisaca',
@@ -61,6 +52,7 @@ export const TEACHER_GUIDE = {
             'Bilgisayar/akıllı tahta: ok tuşları ile yürüme; halkada E, Enter veya Boşluk ile etkileşim.',
             'Telefon/tablet: dokunarak yürüme, halkaya dokunma veya "Etkileşimi Başlat" düğmesi; yön tuşları isteğe bağlı, "Yardım" panelinden açılır.',
             'Kapıların halkasından odalara girilir, çıkış halkasından çıkılır.',
+            '"Kampüs Yön Rehberi" hangi binanın hangi yönde olduğunu gösterir.',
             'Derste sınıfın sesi açık olsun; bazı mesleklerde kayıtlı Türkçe anlatım vardır.',
           ],
         },
@@ -70,55 +62,99 @@ export const TEACHER_GUIDE = {
       id: 'sahneler',
       title: 'Sahneler ve dersle ilişkisi',
       blocks: [
+        { type: 'paragraph', text: 'Eşleştirme tema düzeyindedir; kazanım kodları sonra eklenecektir.' },
         {
-          type: 'scenes',
+          type: 'table',
           caption: 'Sahneler ve dersle ilişkisi',
+          columns: ['Sahne', 'Öğrenci ne yapar', 'Ders / tema'],
           rows: [
-            {
-              scene: 'Kervansaray görevi (Kapıların Anlattığı Hikâye)',
-              detail: 'Kapıları keşfeder, hikâyelerini dinler.',
-              subjects: 'Sosyal Bilgiler: kültürel miras; Türkçe: dinleme.',
-            },
-            {
-              scene: 'Sultanhanı, Göbeklitepe, Tuz Gölü sanal gezisi ("Gezi Yap" masası)',
-              subjects: 'Sosyal Bilgiler: yer ve kültür; Fen: Tuz Gölü ve canlılar.',
-            },
-            {
-              scene: 'Gözlemevi, Dünya-Güneş-Ay',
-              detail: "Ay Gezgini ile Ay'ın yüzeyi ve Dünya-Güneş-Ay ilişkisi.",
-              subjects: 'Fen Bilimleri.',
-            },
-            {
-              scene: 'Gözlemevi, Güneş Sistemi ve Samanyolu',
-              detail: 'Gezegenleri üç boyutlu keşfeder.',
-              subjects: 'Fen Bilimleri: uzay.',
-            },
-            {
-              scene: 'Ziraat Mühendisi',
-              detail: 'Toprak nemini ölçer, nem ölçeri toprağa yerleştirir.',
-              subjects: 'Fen: toprak ve bitki; Hayat Bilgisi: meslekler.',
-            },
-            {
-              scene: 'Deniz Biyoloğu',
-              detail: 'Kıyı canlılarını fotoğraflar, tanır, haritaya yerleştirir.',
-              subjects: 'Fen: canlılar ve yaşam alanları.',
-            },
-            {
-              scene: 'Yazılım Mühendisi',
-              detail: 'Basit bir işi adım adım kurar.',
-              subjects: 'Bilişim: algoritmik düşünme.',
-            },
-            {
-              scene: 'Doktor, Veteriner, İtfaiyeci, Bilim İnsanı, Astronot',
-              detail: 'Meslek sınıfında ilgili görevi yapar.',
-              subjects: 'Hayat Bilgisi/Sosyal Bilgiler: meslekler.',
-            },
+            ['Kervansaray görevi (Kapıların Anlattığı Hikâye)', 'Kapıları keşfeder, her kapının hikâyesini dinler', 'Sosyal Bilgiler: kültürel miras; Türkçe: dinleme.'],
+            ['Sultanhanı ve Göbeklitepe', 'Gezip bilgi noktalarını dinler', 'Sosyal Bilgiler: yer ve kültür.'],
+            ['Gözlemevi, Dünya-Güneş-Ay', "Ay Gezgini ile Ay'ın yüzeyini ve Dünya-Güneş-Ay ilişkisini inceler", 'Fen Bilimleri.'],
+            ['Gözlemevi, Güneş Sistemi ve Samanyolu', 'Gezegenleri üç boyutlu keşfeder', 'Fen Bilimleri: uzay.'],
+            ['Ziraat Mühendisi', 'Toprak nemini ölçer, nem ölçeri toprağa yerleştirir', 'Fen: toprak ve bitki; Hayat Bilgisi: meslekler.'],
+            ['Deniz Biyoloğu', 'Kıyı canlılarını fotoğraflar, tanır, haritaya yerleştirir', 'Fen: canlılar ve yaşam alanları.'],
+            ['Yazılım Mühendisi', 'Basit bir işi adım adım kurar', 'Bilişim: algoritmik düşünme.'],
+            ['Doktor, Veteriner, İtfaiyeci, Bilim İnsanı, Astronot', 'Meslek sınıfında ilgili görevi yapar', 'Hayat Bilgisi / Sosyal Bilgiler: meslekler.'],
           ],
         },
+      ],
+    },
+    {
+      id: 'kesif-uretim-merkezi',
+      title: 'Keşif ve Üretim Merkezi',
+      blocks: [
         {
-          type: 'note',
-          label: 'Not',
-          text: 'Keşif ve Üretim Merkezi şu an "Yakında"dır; yeni bölüm açılınca eklenecek.',
+          type: 'paragraph',
+          text: 'Merkez "Keşfet, Öğren, Üret, Paylaş" ilkesiyle kurulmuş üç odadan oluşur; iki oda çalışır, biri hazırlanıyor.',
+        },
+        {
+          type: 'table',
+          caption: 'Keşif ve Üretim Merkezi odaları',
+          columns: ['Oda', 'Ne var', 'Ders / tema'],
+          rows: [
+            [
+              'Gezi ve Keşif Kulübü, Geziyi Planla masası',
+              'Rota Aksaray: okul dışı öğrenme ortamları rotası. Sayfa uygulama içinde açılır, yeni sekmede de açılabilir. "Aksaray Kültürel Miras Rotası" görevinde öğrenci dört durağı malzeme ve biçim özelliklerine göre ayırt eder, "Arch" kelimesini "Kemer" ile eşleştirir ve seçtiği duraktan esinlenen özgün bir çalışma üretir (serbest çizim, hazır şekil ya da kısa yazı).',
+              'Sosyal Bilgiler: kültürel miras; İngilizce: sözcük eşleştirme; Görsel Sanatlar: üretim.',
+            ],
+            [
+              'Gezi ve Keşif Kulübü, Gezi Yap masası',
+              'Tuz Gölü 360° sanal gezisi, 6 durak: Bozkırdan Göle İlk Bakış, Beyaz Tuz Düzlüğü, Pembe Su, Tuzlada Hasat, Flamingo Gözlem Noktası, Gün Batımında Tuz Gölü. Her durakta yön okları, bilgi noktaları ve bir gözlem sorusu vardır (örn. "Tuz kabuğundaki desenler hangi geometrik şekle benziyor?"); gezi bitince "Öğrendiklerim" özeti gösterilir.',
+              'Fen Bilimleri: buharlaşma, tuzlu su, canlılar ve yaşam alanları, su tasarrufu; Sosyal Bilgiler: yer ve insan.',
+            ],
+            [
+              'Tasarım Atölyesi',
+              'Masada "Kesirleri Kodluyorum" etkinliği (kesirleri oyunla öğrenme). Diğer etkinlikler sonraki aşamada eklenecek.',
+              'Matematik: kesirler.',
+            ],
+            [
+              'Basın ve Yayın Kulübü',
+              '"e-Dergi ve e-Gazete" ekranı var, içerik hazırlanıyor.',
+              'Henüz açık değil.',
+            ],
+          ],
+        },
+      ],
+    },
+    {
+      id: 'cami',
+      title: 'Cami: Konuşan Cami ve değer alanları',
+      blocks: [
+        {
+          type: 'paragraph',
+          text: 'Cami, avlu ve harimde gezen öğrenciye kendi sesiyle eşlik eder. Her durak bir açılış, en fazla üç adım, kart seçerek yanıtlanan kısa bir soru ve "birlikte tekrar" ile ilerler. Yazı yazdırılmaz, "yanlış" denmez. Her durak bir değer alanıyla etiketlidir; MEB kazanım kodlarıyla eşleştirme henüz yapılmadı.',
+        },
+        {
+          type: 'table',
+          caption: 'Cami durakları ve değer alanları',
+          columns: ['Durak', 'Öğrenci ne yapar', 'Değer alanı'],
+          rows: [
+            ['1. Eşik', 'Ses halkalarıyla fısıltıyı ve sessiz gözlemi dener, içeride fark ettiği üç şeyi seçer', 'Aile ve sosyal çevre'],
+            ['2. Şadırvan', 'Musluk kapatır, su damlasının yolculuğunu sıralar, su tasarrufu için üç öneri seçer', 'Fiziksel çevre'],
+            ['3. Revak', 'Sütun ritmini sayar, üç gözlemi (üst örtü, sütun ve kemer, gölge) eşleştirir', 'Aile ve sosyal çevre'],
+            ['4. Harim', 'Bir dakika sessizce dinler, beş şeyi bulur, neler duyduğunu seçer', 'İnsan'],
+            ['5. Mihrap', 'Oku kıble (güney) yönüne çevirir, iyi bir hedef seçer', 'Aile ve sosyal çevre'],
+            ['6. Minber', 'Söz hakkını paylaşır, güzel sözleri davranışlarla eşleştirir (adalet, paylaşmak, dinlemek, nezaket)', 'Aile ve sosyal çevre'],
+            ['7. Vaaz Kürsüsü', 'Kısa bir hikâye dinler, soruları kart seçerek yanıtlar', 'Aile ve sosyal çevre'],
+            ['8. Kubbe', 'Şekilleri bulur (yuvarlak, kemer, tekrar, merkez, ışık), ışığın izini sürer', 'İnsan'],
+            ['9. Çini', 'Çinideki renklerden üçünü seçer, deseni tamamlar', 'Fiziksel çevre'],
+            ['10. Kitabe', 'Bir harf ve ona uyan güzel bir kelime seçer, harf çerçevesini seçer (süs panosudur, gerçek bir kitabe okuması değildir)', 'Fiziksel çevre'],
+            ['11. Minare', 'Sesin uzaklığını dinler, uzak bir noktaya mesaj gönderir, nazik bir iletişim yöntemi seçer', 'Fiziksel çevre'],
+            ['Kapanış: Cami Haritası', '11 sembolü durak sırasıyla haritaya dizer; puan ve doğru-yanlış yoktur; sonunda bir cümleyi tamamlar (örn. "Camiye girerken sessiz olurum")', 'Tamamı'],
+          ],
+        },
+        { type: 'subheading', text: 'Cami için öğretmen notları' },
+        {
+          type: 'list',
+          items: [
+            'Etkinlikleri ibadet alanının huzurunu bozmayacak ses düzeyinde uygulayın.',
+            'Eşyalara, çinilere ve hatlara dokundurmadan gözlem yaptırın.',
+            '"Doğru cevap" aramak yerine çocukların gördüklerini tarif etmelerine fırsat verin.',
+            'Namaz vakti veya ibadet sırasında etkinliği durdurun.',
+            'Küçük yaş gruplarında yazıdan çok seçme, eşleştirme ve dinleme kullanın.',
+            'Sınıfta akıllı tahtada ortak yürüyüş için uygundur.',
+          ],
         },
       ],
     },

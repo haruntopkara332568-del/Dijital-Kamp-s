@@ -3,49 +3,47 @@ import { Link } from 'react-router';
 import { ArrowLeft } from 'lucide-react';
 import { AccessibilityButton } from '@/src/components/AccessibilityPanel';
 import { CAMPUS_BRAND } from '@/src/data/brandConfig';
-import { TEACHER_GUIDE, type GuideBlock, type GuideSceneRow } from '@/src/data/ogretmenKilavuzu';
+import { TEACHER_GUIDE, type GuideBlock } from '@/src/data/ogretmenKilavuzu';
 
-function ScenesTable({ caption, rows }: { caption: string; rows: GuideSceneRow[] }) {
-  const { scene: sceneLabel, subjects: subjectsLabel } = TEACHER_GUIDE.sceneColumns;
+const CELL_BASE =
+  'block break-words text-sm before:mb-0.5 before:block before:text-xs before:font-bold before:text-[var(--campus-ink-muted)] before:content-[attr(data-label)] md:table-cell md:border-b md:border-[var(--campus-border)] md:px-3 md:py-3 md:align-top md:before:hidden print:table-cell';
+
+function GuideTable({ caption, columns, rows }: { caption: string; columns: string[]; rows: string[][] }) {
   // Dar ekranda kartlara dönüşür; rol özellikleri tablo anlamını korur.
   return (
-    <table
-      role="table"
-      className="block w-full border-collapse text-left md:table print:table"
-    >
+    <table role="table" className="block w-full border-collapse text-left md:table print:table">
       <caption className="sr-only">{caption}</caption>
       <thead role="rowgroup" className="hidden md:table-header-group print:table-header-group">
         <tr role="row" className="md:table-row">
-          <th role="columnheader" scope="col" className="border-b-2 border-[var(--seljuk-teal)] px-3 py-2 text-sm font-bold text-[var(--seljuk-navy)]">
-            {sceneLabel}
-          </th>
-          <th role="columnheader" scope="col" className="border-b-2 border-[var(--seljuk-teal)] px-3 py-2 text-sm font-bold text-[var(--seljuk-navy)]">
-            {subjectsLabel}
-          </th>
+          {columns.map((column) => (
+            <th
+              key={column}
+              role="columnheader"
+              scope="col"
+              className="border-b-2 border-[var(--seljuk-teal)] px-3 py-2 text-sm font-bold text-[var(--seljuk-navy)]"
+            >
+              {column}
+            </th>
+          ))}
         </tr>
       </thead>
       <tbody role="rowgroup" className="block md:table-row-group print:table-row-group">
         {rows.map((row) => (
           <tr
-            key={row.scene}
+            key={row[0]}
             role="row"
             className="mb-3 block break-inside-avoid rounded-xl border border-[var(--campus-border)] bg-[var(--campus-surface)] p-3 md:mb-0 md:table-row md:rounded-none md:border-0 md:bg-transparent md:p-0 print:table-row"
           >
-            <td
-              role="cell"
-              data-label={sceneLabel}
-              className="block break-words text-sm before:mb-0.5 before:block before:text-xs before:font-bold before:text-[var(--campus-ink-muted)] before:content-[attr(data-label)] md:table-cell md:border-b md:border-[var(--campus-border)] md:px-3 md:py-3 md:before:hidden print:table-cell"
-            >
-              <strong className="text-[var(--seljuk-navy)]">{row.scene}</strong>
-              {row.detail && <span className="mt-0.5 block text-[var(--campus-ink-muted)]">{row.detail}</span>}
-            </td>
-            <td
-              role="cell"
-              data-label={subjectsLabel}
-              className="mt-2 block break-words text-sm before:mb-0.5 before:block before:text-xs before:font-bold before:text-[var(--campus-ink-muted)] before:content-[attr(data-label)] md:mt-0 md:table-cell md:border-b md:border-[var(--campus-border)] md:px-3 md:py-3 md:before:hidden print:table-cell"
-            >
-              {row.subjects}
-            </td>
+            {row.map((cell, index) => (
+              <td
+                key={columns[index]}
+                role="cell"
+                data-label={columns[index]}
+                className={CELL_BASE + (index > 0 ? ' mt-2 md:mt-0' : '')}
+              >
+                {index === 0 ? <strong className="text-[var(--seljuk-navy)]">{cell}</strong> : cell}
+              </td>
+            ))}
           </tr>
         ))}
       </tbody>
@@ -82,8 +80,8 @@ function Block({ block }: { block: GuideBlock }) {
           {block.text}
         </p>
       );
-    case 'scenes':
-      return <ScenesTable caption={block.caption} rows={block.rows} />;
+    case 'table':
+      return <GuideTable caption={block.caption} columns={block.columns} rows={block.rows} />;
   }
 }
 

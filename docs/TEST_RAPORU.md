@@ -11,10 +11,10 @@
 
 ## Öğretmen sayfası
 
-- Birim (`src/test/teacherGuide.test.tsx`, 5 test): h1, "Kampüse dön" ve yeni sekme bağlantısının hedefi ile yönlendirme kaydı, her bölümün h2 olarak çizilmesi ve içindekiler bağlantıları, sahne tablosu satırları.
-- E2E (`e2e/ogretmen_sayfasi.spec.ts` + güncellenen `erisilebilirlik_paneli.spec.ts`): Yardım bağlantısı `/ogretmen` adresini yeni sekmede açar, sayfa başlığı, içindekiler bağlantıları, yazdırma düzeni (menü gizli, tablo sığar), telefonda kart görünümü, "Çok büyük" yazıda yatay taşma yok, 412×915'te Yardım paneli ekranı kaplamaz.
-- Build farkı (main 89f5eff'e göre, iki commit birlikte): ilk yüklemede JS/CSS 579.699 → 583.907 bayt (+4,2 KB; gzip +0,8 KB). Tüm JS/CSS 2.187.720 → 2.201.360 (+13,6 KB; gzip +4,2 KB). Kılavuz ayrı parça (`TeacherGuideView`, 10.190 bayt) ve yalnızca `/ogretmen` açılınca indirilir.
-- `npx tsc --noEmit` geçti (ilk denemede test dosyasındaki tip hatası düzeltildi); `npx vitest run` 39 dosyada 433/433; `npx eslint .` 20 hata, 4 uyarı (değişmedi); `npm run build` geçti; `npx playwright test --project=chromium --workers=2` 80/80 geçti. Mobil Chrome projesi, gerçek akıllı tahta, Pardus ve ekran okuyucu denenmedi.
+- Birim (`src/test/teacherGuide.test.tsx`, 5 test): h1, "Kampüse dön" ve yeni sekme bağlantısının hedefi ile yönlendirme kaydı, 9 bölümün h2 olarak çizilmesi ve içindekiler bağlantıları, üç tablonun satır/sütun sayıları ve hücre metinleri, verilen metnin aynen yer alması ile "Yakında"/iç not içermemesi, Yardım düğmesinin sayfada bulunması. Yardım panelinde öğretmen bağlantısının başlığın altında, ilk ayardan önce olması `accessibilitySettings.test.tsx` içinde.
+- E2E (`e2e/ogretmen_sayfasi.spec.ts` + `erisilebilirlik_paneli.spec.ts`): Yardım bağlantısı `/ogretmen` adresini yeni sekmede açar, sayfa başlığı, içindekiler bağlantıları, yazdırma düzeni (menü gizli, üç tablo sığar), telefonda kart görünümü, "Çok büyük" yazı + okumayı kolaylaştır + yüksek kontrastta yatay taşma yok (1366, 700 ve 412 px), 412×915'te Yardım paneli ≤%60 ve öğretmen bağlantısı kaydırmadan görünür.
+- Build farkı (main 89f5eff'e göre, tüm commit'ler birlikte): ilk yüklemede JS/CSS 579.699 → 583.880 bayt (+4,2 KB; gzip +0,8 KB). Tüm JS/CSS 2.187.720 → 2.205.548 (+17,8 KB; gzip +6,1 KB). Kılavuz ayrı parça (`TeacherGuideView`, 13.785 bayt) ve yalnızca `/ogretmen` açılınca indirilir.
+- `npx tsc --noEmit` geçti; `npx vitest run` 40 dosyada 437/437; `npx eslint .` 20 hata, 4 uyarı (değişmedi); `npm run build` geçti; `npx playwright test --project=chromium --workers=2` 81/81 geçti. Mobil Chrome projesi, gerçek akıllı tahta, Pardus ve ekran okuyucu denenmedi.
 
 ---
 
