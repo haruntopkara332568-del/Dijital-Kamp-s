@@ -1,7 +1,7 @@
 # Proje Durum Raporu — 11 Aralık 2026 (Kampüs Yön Rehberi)
 
 - Avludaki "Kampüs Yön Rehberi" artık Keşif ve Üretim Merkezi ile Kızıl Minareli Cami'yi AÇIK olarak listeler; "Diğer Binalar (Yakında)" maddesi kaldırıldı. Sıra: İngilizce Öğreniyorum, Hayalden Gerçeğe, Yerden Göklere, Keşif ve Üretim Merkezi, Kızıl Minareli Cami, Kampüs Taç Kapısı (ÇIKIŞ). Bina adları `CAMPUS_BUILDING_NAMES`'ten gelir.
-- Yönler kapı koordinatlarından hesaplandı (avlu merkezi: havuz, x 700 / y 574): Keşif ve Üretim Merkezi kapısı x≈647, y≈256 → Kuzey; Kızıl Minareli Cami kapısı x≈974, y≈639 → Güneydoğu. Mevcut maddelerin yönleri (Kuzeydoğu, Kuzeybatı, Güneybatı, Güney) aynı hesapla doğrulandı, değişmedi.
+- Yönler kapı koordinatlarından, 8 yönlü pusulayla (her yön ±22,5°, avlu merkezi havuz x 700 / y 574) hesaplandı: İngilizce Öğreniyorum 50,3° Kuzeydoğu; Hayalden Gerçeğe 304,1° Kuzeybatı; Yerden Göklere 250,2° Batı (eskiden "Güneybatı" yazıyordu; sınır 247,5°, 2,7° aşıyor); Keşif ve Üretim Merkezi 350,5° Kuzey; Kızıl Minareli Cami 103,3° Doğu (ilk sürümde "Güneydoğu" yazılmıştı, yanlıştı); Kampüs Taç Kapısı 180° Güney.
 - [Test ayrıntıları](TEST_RAPORU.md#kampüs-yön-rehberi)
 
 ---

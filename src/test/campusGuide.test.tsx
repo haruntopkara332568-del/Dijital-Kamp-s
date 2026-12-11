@@ -7,14 +7,17 @@ import { COURTYARD_DOORS, COURTYARD_POINTS } from '@/src/data/interactionPoints'
 import { WalkableControlsOverlay } from '@/src/features/walkable/components/WalkableControlsOverlay';
 
 // Avlunun merkezi: havuz (x 700, y 574). Yön, kapının bu merkeze göre yerinden hesaplanır.
+// 8 yönlü pusula: her yön ±22,5° aralıktır (Kuzey 0°, saat yönünde; ekranda yukarı = kuzey).
 const CENTER = { x: 700, y: 574 };
-const SIDE_BAND = 120; // merkezden bu kadar yakın yatay fark "tam kuzey/güney" sayılır
+const DIRECTIONS = ['Kuzey', 'Kuzeydoğu', 'Doğu', 'Güneydoğu', 'Güney', 'Güneybatı', 'Batı', 'Kuzeybatı'] as const;
+
+function bearing(door: { x: number; thresholdY: number }): number {
+  const degrees = (Math.atan2(door.x - CENTER.x, CENTER.y - door.thresholdY) * 180) / Math.PI;
+  return (degrees + 360) % 360;
+}
 
 function compass(door: { x: number; thresholdY: number }): string {
-  const north = door.thresholdY < CENTER.y ? 'Kuzey' : 'Güney';
-  const dx = door.x - CENTER.x;
-  if (Math.abs(dx) < SIDE_BAND) return north;
-  return north + (dx > 0 ? 'doğu' : 'batı');
+  return DIRECTIONS[Math.floor(((bearing(door) + 22.5) % 360) / 45)];
 }
 
 function openGuide() {
@@ -62,7 +65,7 @@ describe('Kampüs Yön Rehberi', () => {
     const items = within(panel).getAllByRole('listitem');
     expect(items[3]).toHaveTextContent('Keşif ve Üretim Merkezi (Kuzey — AÇIK):');
     expect(items[3]).toHaveTextContent('Gezi ve Keşif Kulübü (Geziyi Planla, Gezi Yap), Tasarım Atölyesi ve Basın ve Yayın Kulübü.');
-    expect(items[4]).toHaveTextContent('Kızıl Minareli Cami (Güneydoğu — AÇIK):');
+    expect(items[4]).toHaveTextContent('Kızıl Minareli Cami (Doğu — AÇIK):');
     expect(items[4]).toHaveTextContent('Avlu ve harimde 11 duraklı konuşan cami gezisi ve Cami Haritası.');
     expect(items[5]).toHaveTextContent('Kampüs Taç Kapısı (Güney — ÇIKIŞ):');
   });
@@ -78,6 +81,9 @@ describe('Kampüs Yön Rehberi', () => {
       [CAMPUS_BUILDING_NAMES.missions, COURTYARD_DOORS.mosque],
       ['Kampüs Taç Kapısı', { x: COURTYARD_POINTS.exitGate.x, thresholdY: COURTYARD_POINTS.exitGate.y }],
     ];
+    // Açılar: İngilizce ≈50°, Hayalden Gerçeğe ≈304°, Yerden Göklere ≈250°, Keşif ≈351°, Cami ≈103°, Taç Kapısı 180°.
+    expect(compass(COURTYARD_DOORS.library)).toBe('Kuzey');
+    expect(compass(COURTYARD_DOORS.mosque)).toBe('Doğu');
     for (const [name, door] of expected) {
       expect(text).toContain(`${name} (${compass(door)} —`);
     }
