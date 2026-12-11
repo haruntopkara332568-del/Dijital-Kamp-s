@@ -24,6 +24,7 @@ import {
   getSmartBoardScreenPoweringAsset,
   getSmartBoardScreenActiveAsset,
 } from './assetLoader';
+import { reducedMotionQuery } from '@/src/services/accessibilityRuntime';
 
 /**
  * Katman 1: Sınıf Arka Planı (Duvarlar, zemin, pencereler, akıllı tahta ve çıkış kapısı)
@@ -39,7 +40,7 @@ export function renderClassroomLayeredBackground(
 ) {
   const isReducedMotion =
     typeof window !== 'undefined' &&
-    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    reducedMotionQuery().matches;
 
   const now = isReducedMotion ? 0 : performance.now();
 
@@ -293,7 +294,7 @@ export function renderClassroomForeground(
   void height;
   const isReducedMotion =
     typeof window !== 'undefined' &&
-    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    reducedMotionQuery().matches;
 
   const now = isReducedMotion ? 0 : performance.now();
 

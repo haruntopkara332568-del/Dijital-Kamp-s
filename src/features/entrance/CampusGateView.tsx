@@ -4,6 +4,7 @@ import { CAMPUS_BRAND } from '@/src/data/brandConfig';
 import { FullscreenButton } from '@/src/components/FullscreenButton';
 import type { StudentCharacterId } from '@/src/data/studentCharacters';
 import { drawCharacter } from '@/src/features/walkable/engine/characterRenderer';
+import { reducedMotionQuery } from '@/src/services/accessibilityRuntime';
 
 interface CampusGateViewProps {
   onEnterCourtyard: (playedCinematic: boolean) => void;
@@ -54,7 +55,7 @@ export function CampusGateView({ onEnterCourtyard, characterId, canSkipCinematic
 
   useEffect(() => {
     if (!characterId) return;
-    const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    const motion = reducedMotionQuery();
     if (motion?.matches) {
       finishCinematic(false);
       return;

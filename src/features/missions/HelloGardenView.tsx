@@ -16,6 +16,7 @@ import {
   type GreetingItem,
 } from './greetingsData';
 import { GreetingIllustration } from './GreetingIllustration';
+import { scaleSpeechRate } from '@/src/services/accessibilityRuntime';
 
 export interface HelloGardenViewProps {
   missionId?: string;
@@ -81,7 +82,7 @@ export function HelloGardenView({
 
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'en-US';
-    utterance.rate = speed === 'slow' ? 0.65 : 0.85;
+    utterance.rate = scaleSpeechRate(speed === 'slow' ? 0.65 : 0.85);
     utterance.pitch = 1.05;
 
     const voices = window.speechSynthesis.getVoices();
@@ -286,7 +287,7 @@ export function HelloGardenView({
           <div>
             <h1 className="text-base sm:text-lg font-bold text-[var(--seljuk-navy)] flex items-center gap-2 font-serif">
               <span>1. KEŞFET MASASI: GREETINGS (SELAMLAŞMA)</span>
-              <span className="text-[10px] bg-sky-100 text-sky-800 border border-sky-300 px-2 py-0.5 rounded-full font-sans font-semibold">
+              <span className="text-[length:calc(10px*var(--a11y-text-scale,1))] bg-sky-100 text-sky-800 border border-sky-300 px-2 py-0.5 rounded-full font-sans font-semibold">
                 3. Sınıf
               </span>
             </h1>
@@ -352,7 +353,7 @@ export function HelloGardenView({
 
                     {/* İncelendi Rozeti */}
                     {isExplored && (
-                      <div className="absolute top-2.5 right-2.5 bg-emerald-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1 shadow-md">
+                      <div className="absolute top-2.5 right-2.5 bg-emerald-600 text-white text-[length:calc(10px*var(--a11y-text-scale,1))] font-bold px-2 py-0.5 rounded-full flex items-center gap-1 shadow-md">
                         <CheckCircle2 className="w-3 h-3 text-white" />
                         <span>Dinlendi</span>
                       </div>
@@ -486,7 +487,7 @@ export function HelloGardenView({
               <div className="flex items-center justify-between pb-1 border-b border-gray-200">
                 <h3 className="text-xs font-bold text-[var(--seljuk-navy)] uppercase tracking-wider flex items-center gap-1.5">
                   <span>1. Görseller</span>
-                  <span className="text-[10px] text-gray-500 font-normal">(Dokun ve seç)</span>
+                  <span className="text-[length:calc(10px*var(--a11y-text-scale,1))] text-gray-500 font-normal">(Dokun ve seç)</span>
                 </h3>
                 <span className="text-xs text-sky-700 font-semibold">
                   {matchedIds.length} / 4 Eşleşti
@@ -543,7 +544,7 @@ export function HelloGardenView({
               <div className="flex items-center justify-between pb-1 border-b border-gray-200">
                 <h3 className="text-xs font-bold text-[var(--seljuk-navy)] uppercase tracking-wider flex items-center gap-1.5">
                   <span>2. İngilizce İfadeler</span>
-                  <span className="text-[10px] text-gray-500 font-normal">(Dokun ve eşleştir)</span>
+                  <span className="text-[length:calc(10px*var(--a11y-text-scale,1))] text-gray-500 font-normal">(Dokun ve eşleştir)</span>
                 </h3>
               </div>
 
@@ -575,7 +576,7 @@ export function HelloGardenView({
                           <p className="text-lg sm:text-xl font-black text-[var(--seljuk-navy)] font-serif">
                             "{item.english}"
                           </p>
-                          <p className="text-[11px] text-gray-500">
+                          <p className="text-[length:calc(11px*var(--a11y-text-scale,1))] text-gray-500">
                             {isMatched ? item.turkish : 'Anlamı eşleştirince açılacak'}
                           </p>
                         </div>
@@ -633,7 +634,7 @@ export function HelloGardenView({
                 <div key={item.id} className="p-2 rounded-xl bg-gray-50 border border-gray-200 flex items-center justify-between">
                   <div>
                     <span className="font-bold text-gray-900">{item.english}</span>
-                    <p className="text-[11px] text-gray-500">{item.turkish}</p>
+                    <p className="text-[length:calc(11px*var(--a11y-text-scale,1))] text-gray-500">{item.turkish}</p>
                   </div>
                   <button
                     type="button"

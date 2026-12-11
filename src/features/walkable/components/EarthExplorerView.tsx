@@ -7,6 +7,7 @@ import {
   loadEarthMaps, type EarthPoint, type EarthPose,
 } from '../engine/earthExplorerScene';
 import { earthLayerAxis, traceEarthLayers, type LayerHit } from '../engine/earthLayerGeometry';
+import { reducedMotionQuery } from '@/src/services/accessibilityRuntime';
 
 const startPose: EarthPose = { rotY: -16 * TO_RADIANS, rotX: 19 * TO_RADIANS, zoom: 1 };
 const interiorStart: EarthPose = { rotY: -0.47, rotX: 0.17, zoom: 1 };
@@ -187,7 +188,7 @@ export function EarthExplorerView() {
 
   function moveTo(target: EarthPose) {
     stopAnimation();
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    if (reducedMotionQuery().matches) {
       pose.current = { ...target };
       requestDraw();
       return;
@@ -248,7 +249,7 @@ export function EarthExplorerView() {
       openingAnimation.current = 0;
       requestDraw();
     };
-    if (Math.abs(from - to) < 0.001 || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    if (Math.abs(from - to) < 0.001 || reducedMotionQuery().matches) {
       finish();
       return;
     }

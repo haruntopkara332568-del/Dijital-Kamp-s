@@ -37,8 +37,8 @@ export function DiscoveryCareerLayer({ activeSlot, onSelectSlot, layerRef }: {
       style={{ width: DISCOVERY_CLASSROOM.width, height: DISCOVERY_CLASSROOM.height }}
     >
       <header className="absolute flex flex-col justify-center text-center text-[#442615]" style={DISCOVERY_TITLE_LAYOUT}>
-        <h2 className="font-serif text-[20px] font-bold leading-tight">Hayalden Gerçeğe</h2>
-        <p className="mt-2 text-[11.5px] font-bold leading-tight">Büyüyünce ne olabilirim?</p>
+        <h2 className="font-serif text-[length:calc(20px*var(--a11y-text-scale,1))] font-bold leading-tight">Hayalden Gerçeğe</h2>
+        <p className="mt-2 text-[length:calc(11.5px*var(--a11y-text-scale,1))] font-bold leading-tight">Büyüyünce ne olabilirim?</p>
       </header>
 
       {DISCOVERY_NICHE_LAYOUT.map(({ portrait, plaque }, slot) => {
@@ -67,7 +67,7 @@ export function DiscoveryCareerLayer({ activeSlot, onSelectSlot, layerRef }: {
               <CareerPortrait career={career} className="w-full shrink-0" />
             </span>
             <span
-              className="absolute inset-x-0 flex items-center justify-center rounded-[2px] bg-[#33221bea] px-0.5 text-center text-[9.5px] font-bold leading-[1.05] shadow-[0_1px_3px_#452411] group-aria-pressed:text-[#ffedae]"
+              className="absolute inset-x-0 flex items-center justify-center rounded-[2px] bg-[#33221bea] px-0.5 text-center text-[length:calc(9.5px*var(--a11y-text-scale,1))] font-bold leading-[1.05] shadow-[0_1px_3px_#452411] group-aria-pressed:text-[#ffedae]"
               style={{ top: plaque.top - portrait.top, height: plaque.height }}
             >
               {career.title}
@@ -84,7 +84,7 @@ export function DiscoveryCareerLayer({ activeSlot, onSelectSlot, layerRef }: {
           style={DISCOVERY_PREVIEW_LAYOUT}
         >
           <CareerPortrait career={selected} className="w-[71px] shrink-0 rounded-md ring-1 ring-[#c89557]" />
-          {!selected.sceneId && <p className="text-[12px] font-semibold">Yakında</p>}
+          {!selected.sceneId && <p className="text-[length:calc(12px*var(--a11y-text-scale,1))] font-semibold">Yakında</p>}
         </section>
       )}
     </div>

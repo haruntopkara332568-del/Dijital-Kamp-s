@@ -35,6 +35,7 @@ import {
   type InteriorRenderMetrics,
 } from '../engine/architectPavilionRenderer';
 import { useArchitectExperience } from '../useArchitectExperience';
+import { reducedMotionQuery } from '@/src/services/accessibilityRuntime';
 
 export interface ArchitectExperienceViewProps {
   characterId?: StudentCharacterId;
@@ -266,7 +267,7 @@ export function ArchitectExperienceView({
 
     const reducedMotion =
       typeof window !== 'undefined' &&
-      (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
+      (reducedMotionQuery().matches ?? false);
 
     let cssWidth = Math.max(320, container.clientWidth);
     let cssHeight = Math.max(320, container.clientHeight);
@@ -566,7 +567,7 @@ export function ArchitectExperienceView({
           className="pointer-events-none absolute z-30 w-[min(276px,calc(100%-24px))] -translate-x-1/2 -translate-y-full rounded-2xl border-2 border-[#b98a4a] bg-[#fffaf0]/98 px-3.5 py-2.5 text-[#332011] shadow-xl"
           style={{ left: '28%', top: '42%' }}
         >
-          <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#0f766e]">
+          <p className="text-[length:calc(11px*var(--a11y-text-scale,1))] font-extrabold uppercase tracking-wide text-[#0f766e]">
             {ARCHITECT_UI_LABELS.architectSpeaker}
           </p>
           <p className="mt-0.5 text-sm font-bold leading-snug">{speechBubbleText}</p>
@@ -587,7 +588,7 @@ export function ArchitectExperienceView({
             className="h-12 w-12 shrink-0 rounded-full border-2 border-[#c69c5b] bg-[#d9eef8] object-cover object-top"
           />
           <div className="min-w-0">
-            <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#0f766e]">
+            <p className="text-[length:calc(11px*var(--a11y-text-scale,1))] font-extrabold uppercase tracking-wide text-[#0f766e]">
               {ARCHITECT_UI_LABELS.architectSpeaker}
             </p>
             <p className="mt-0.5 text-sm font-bold leading-snug">{speechBubbleText}</p>

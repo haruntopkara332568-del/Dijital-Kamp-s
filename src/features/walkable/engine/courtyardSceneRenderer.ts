@@ -26,6 +26,7 @@ import {
   getCypressTreeAsset,
   getShadeTreeAsset,
 } from './assetLoader';
+import { reducedMotionQuery } from '@/src/services/accessibilityRuntime';
 
 const PLAZA_RADIUS = 162;
 const STONE_PATH_WIDTH = 46;
@@ -117,7 +118,7 @@ export function renderCourtyardLayeredBackground(
 ) {
   const isReducedMotion =
     typeof window !== 'undefined' &&
-    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    reducedMotionQuery().matches;
   const now = isReducedMotion ? 0 : typeof performance !== 'undefined' ? performance.now() : 0;
 
   // 1. ZEMİN (Katmanlı Sıcak Taş Meydan & Bahçe Dokusu)
@@ -168,7 +169,7 @@ export function renderCourtyardEntities(
 ) {
   const isReducedMotion =
     typeof window !== 'undefined' &&
-    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    reducedMotionQuery().matches;
   const now = isReducedMotion ? 0 : performance.now();
 
   const centerX = width / 2; // 700
@@ -381,7 +382,7 @@ export function renderCourtyardBackground(
 ) {
   const isReducedMotion =
     typeof window !== 'undefined' &&
-    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    reducedMotionQuery().matches;
 
   const now = isReducedMotion ? 0 : performance.now();
 
@@ -1992,7 +1993,7 @@ function drawLushTree(
     ctx.save();
     const isReducedMotion =
       typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      reducedMotionQuery().matches;
     const sway = isReducedMotion ? 0 : Math.sin((now + x * 5) / 1200) * 2;
 
     // 1. Zemin Temas Gölgesi
@@ -2178,7 +2179,7 @@ function drawCypressTree(
     ctx.save();
     const isReducedMotion =
       typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      reducedMotionQuery().matches;
     const sway = isReducedMotion ? 0 : Math.sin((now + x * 3) / 1400) * 1.5;
 
     // 1. Zemin Temas Gölgesi
@@ -2205,7 +2206,7 @@ function drawCypressTree(
 
   const isReducedMotion =
     typeof window !== 'undefined' &&
-    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    reducedMotionQuery().matches;
   const sway = isReducedMotion ? 0 : Math.sin((now + x * 3) / 1400) * 1.2;
 
   // Zemin gölgesi

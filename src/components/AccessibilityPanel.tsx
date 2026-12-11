@@ -1,0 +1,298 @@
+import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Accessibility, AudioLines, BookOpen, Contrast, Gamepad2, Leaf, Type, X } from 'lucide-react';
+import { useOptionalCampus } from '@/src/app/CampusProviders';
+import { ACCESSIBILITY_TEXT as T } from '@/src/data/accessibilityContent';
+import { useIsNarrowViewport } from '@/src/features/walkable/touchPadVisibility';
+import { useCalmMode } from '@/src/services/accessibilityRuntime';
+
+const BUTTON_CLASS =
+  'min-h-12 min-w-12 shrink-0 inline-flex items-center justify-center rounded-lg border shadow-xs cursor-pointer transition-colors';
+
+interface Position {
+  top: number;
+  right: number;
+}
+
+/** Üst çubuktaki "Erişilebilirlik" düğmesi ve açılan ayar paneli. */
+export function AccessibilityButton({ className = '' }: { className?: string }) {
+  const campus = useOptionalCampus();
+  const [open, setOpen] = useState(false);
+  const [position, setPosition] = useState<Position | null>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const narrow = useIsNarrowViewport();
+  const panelId = useId();
+
+  const close = useCallback((returnFocus: boolean) => {
+    setOpen(false);
+    if (returnFocus) buttonRef.current?.focus();
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!open || narrow) return;
+    const place = () => {
+      const rect = buttonRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      setPosition({ top: rect.bottom + 8, right: Math.max(8, window.innerWidth - rect.right) });
+    };
+    place();
+    window.addEventListener('resize', place);
+    return () => window.removeEventListener('resize', place);
+  }, [open, narrow]);
+
+  // Açılınca odak panelin ilk seçeneğine girer.
+  useEffect(() => {
+    if (!open) return;
+    const first =
+      panelRef.current?.querySelector<HTMLElement>('input:checked') ??
+      panelRef.current?.querySelector<HTMLElement>('input, button');
+    first?.focus();
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      event.stopPropagation();
+      close(true);
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (panelRef.current?.contains(target) || buttonRef.current?.contains(target)) return;
+      close(false);
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    window.addEventListener('pointerdown', onPointerDown, true);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown, true);
+      window.removeEventListener('pointerdown', onPointerDown, true);
+    };
+  }, [open, close]);
+
+  if (!campus) return null;
+
+  return (
+    <>
+      <button
+        ref={buttonRef}
+        type="button"
+        onClick={() => (open ? close(false) : setOpen(true))}
+        aria-label={T.button}
+        aria-expanded={open}
+        aria-controls={open ? panelId : undefined}
+        title={T.button}
+        data-testid="accessibility-button"
+        className={`${BUTTON_CLASS} ${
+          open
+            ? 'bg-[var(--seljuk-teal)] text-white border-[var(--seljuk-teal)]'
+            : 'bg-[var(--stone-cream)] hover:bg-[var(--campus-surface-muted)] text-[var(--seljuk-navy)] border-[var(--campus-border)]'
+        } ${className}`.trim()}
+      >
+        <Accessibility className="w-5 h-5" aria-hidden="true" />
+      </button>
+      {open &&
+        createPortal(
+          <div
+            ref={panelRef}
+            id={panelId}
+            role="dialog"
+            aria-modal="false"
+            aria-labelledby={`${panelId}-title`}
+            data-testid="accessibility-panel"
+            className={
+              'fixed z-[1000] pointer-events-auto overflow-y-auto overscroll-contain bg-[var(--campus-surface)] text-[var(--campus-ink)] border-[var(--seljuk-teal)] shadow-2xl ' +
+              (narrow
+                ? 'inset-x-0 bottom-0 max-h-[60dvh] rounded-t-2xl border-t-2 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]'
+                : 'w-80 max-h-[min(70vh,560px)] rounded-2xl border-2 p-4')
+            }
+            style={!narrow && position ? { top: position.top, right: position.right } : undefined}
+          >
+            <AccessibilitySettingsForm titleId={`${panelId}-title`} onClose={() => close(true)} showTouchPad={narrow} />
+          </div>,
+          document.body,
+        )}
+    </>
+  );
+}
+
+function Section({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <div className="flex items-start gap-3 py-2 border-t border-[var(--campus-border)] first:border-t-0">
+      <span className="mt-1 text-[var(--seljuk-teal)]" aria-hidden="true">
+        {icon}
+      </span>
+      <div className="flex-1 min-w-0">{children}</div>
+    </div>
+  );
+}
+
+function ChoiceGroup<V extends string>({
+  name,
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  name: string;
+  label: string;
+  options: readonly { value: V; label: string }[];
+  value: V;
+  onChange: (value: V) => void;
+}) {
+  return (
+    <fieldset>
+      <legend className="text-sm font-bold text-[var(--seljuk-navy)] mb-1.5">{label}</legend>
+      <div className="flex flex-wrap gap-1.5">
+        {options.map((option) => (
+          <label key={option.value} className="relative">
+            <input
+              type="radio"
+              name={name}
+              value={option.value}
+              checked={value === option.value}
+              onChange={() => onChange(option.value)}
+              className="peer sr-only"
+            />
+            <span className="min-h-12 px-3 inline-flex items-center rounded-lg border-2 text-sm font-semibold cursor-pointer border-[var(--campus-border)] bg-[var(--stone-cream)] text-[var(--seljuk-navy)] peer-checked:border-[var(--seljuk-teal)] peer-checked:bg-[var(--seljuk-teal)] peer-checked:text-white peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--seljuk-teal)]">
+              {option.label}
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+function Toggle({
+  label,
+  hint,
+  checked,
+  onChange,
+  testId,
+}: {
+  label: string;
+  hint: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+  testId: string;
+}) {
+  const hintId = useId();
+  return (
+    <label className="flex items-center gap-3 min-h-12 cursor-pointer">
+      <span className="flex-1 min-w-0">
+        <span className="block text-sm font-bold text-[var(--seljuk-navy)]">{label}</span>
+        <span id={hintId} className="block text-xs text-[var(--campus-ink-muted)]">
+          {hint}
+        </span>
+      </span>
+      <input
+        type="checkbox"
+        role="switch"
+        checked={checked}
+        onChange={(event) => onChange(event.target.checked)}
+        aria-describedby={hintId}
+        data-testid={testId}
+        className="peer sr-only"
+      />
+      <span
+        aria-hidden="true"
+        className="relative inline-flex h-8 w-14 shrink-0 items-center rounded-full border-2 border-[var(--campus-border)] bg-[var(--campus-surface-muted)] transition-colors peer-checked:border-[var(--seljuk-teal)] peer-checked:bg-[var(--seljuk-teal)] peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--seljuk-teal)] after:absolute after:left-0.5 after:size-6 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-6"
+      />
+    </label>
+  );
+}
+
+export function AccessibilitySettingsForm({
+  titleId,
+  onClose,
+  showTouchPad,
+}: {
+  titleId: string;
+  onClose: () => void;
+  showTouchPad: boolean;
+}) {
+  const campus = useOptionalCampus();
+  const calm = useCalmMode();
+  if (!campus) return null;
+  const settings = campus.state.accessibility;
+  const set = campus.setAccessibility;
+
+  return (
+    <div>
+      <div className="flex items-start justify-between gap-2 mb-1">
+        <h2 id={titleId} className="flex items-center gap-2 text-lg font-bold text-[var(--seljuk-navy)]">
+          <Accessibility className="w-5 h-5 text-[var(--seljuk-teal)]" aria-hidden="true" />
+          {T.title}
+        </h2>
+        <button
+          type="button"
+          onClick={onClose}
+          className={`${BUTTON_CLASS} gap-1 px-2 bg-[var(--stone-cream)] hover:bg-[var(--campus-surface-muted)] text-[var(--seljuk-navy)] border-[var(--campus-border)] text-sm font-semibold`}
+        >
+          <X className="w-5 h-5" aria-hidden="true" />
+          <span>{T.close}</span>
+        </button>
+      </div>
+      <p className="text-sm text-[var(--campus-ink-muted)] mb-2">{T.intro}</p>
+
+      <Section icon={<Type className="w-5 h-5" />}>
+        <ChoiceGroup
+          name="a11y-text-size"
+          label={T.textSize.label}
+          options={T.textSize.options}
+          value={settings.textSize}
+          onChange={(textSize) => set({ textSize })}
+        />
+      </Section>
+      <Section icon={<BookOpen className="w-5 h-5" />}>
+        <Toggle
+          label={T.easyReading.label}
+          hint={T.easyReading.hint}
+          checked={settings.easyReading}
+          onChange={(easyReading) => set({ easyReading })}
+          testId="a11y-easy-reading"
+        />
+      </Section>
+      <Section icon={<Contrast className="w-5 h-5" />}>
+        <Toggle
+          label={T.highContrast.label}
+          hint={T.highContrast.hint}
+          checked={settings.highContrast}
+          onChange={(highContrast) => set({ highContrast })}
+          testId="a11y-high-contrast"
+        />
+      </Section>
+      <Section icon={<Leaf className="w-5 h-5" />}>
+        <Toggle
+          label={T.calmMode.label}
+          hint={T.calmMode.hint}
+          checked={calm}
+          onChange={(calmMode) => set({ calmMode })}
+          testId="a11y-calm-mode"
+        />
+      </Section>
+      <Section icon={<AudioLines className="w-5 h-5" />}>
+        <ChoiceGroup
+          name="a11y-speech-rate"
+          label={T.speechRate.label}
+          options={T.speechRate.options}
+          value={settings.speechRate}
+          onChange={(speechRate) => set({ speechRate })}
+        />
+      </Section>
+      {showTouchPad && (
+        <Section icon={<Gamepad2 className="w-5 h-5" />}>
+          <Toggle
+            label={T.touchPad.label}
+            hint={T.touchPad.hint}
+            checked={campus.state.touchPadEnabled}
+            onChange={(enabled) => campus.setTouchPadEnabled(enabled)}
+            testId="a11y-touch-pad"
+          />
+        </Section>
+      )}
+    </div>
+  );
+}

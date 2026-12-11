@@ -182,17 +182,17 @@ export function CourtyardSceneSvg() {
           className="grid grid-cols-3 gap-1.5 text-center"
         >
           <div className="rounded-lg border border-[var(--terracotta)]/35 bg-[var(--stone-cream)] px-1.5 py-1.5">
-            <span className="block text-[11px] font-bold text-[var(--seljuk-navy)] leading-tight">
+            <span className="block text-[length:calc(11px*var(--a11y-text-scale,1))] font-bold text-[var(--seljuk-navy)] leading-tight">
               {CAMPUS_BUILDING_NAMES.discovery}
             </span>
           </div>
           <div className="rounded-lg border border-[var(--seljuk-teal)]/40 bg-[var(--seljuk-teal-soft)]/55 px-1.5 py-1.5">
-            <span className="block text-[11px] font-bold text-[var(--seljuk-navy)] leading-tight">
+            <span className="block text-[length:calc(11px*var(--a11y-text-scale,1))] font-bold text-[var(--seljuk-navy)] leading-tight">
               {CAMPUS_BUILDING_NAMES.english}
             </span>
           </div>
           <div className="rounded-lg border border-[var(--courtyard-sage)]/35 bg-[var(--courtyard-sage-soft)]/60 px-1.5 py-1.5">
-            <span className="block text-[11px] font-bold text-[var(--seljuk-navy)] leading-tight">
+            <span className="block text-[length:calc(11px*var(--a11y-text-scale,1))] font-bold text-[var(--seljuk-navy)] leading-tight">
               {CAMPUS_BUILDING_NAMES.library}
             </span>
           </div>

@@ -2,6 +2,7 @@ import React, {
   createContext,
   useCallback,
   useContext,
+  useLayoutEffect,
   useMemo,
   useState,
   useSyncExternalStore,
@@ -24,7 +25,9 @@ import {
   saveStudentStateForProfile,
   type StorageStatus,
 } from '@/src/services/storage';
+import { applyAccessibilityRuntime } from '@/src/services/accessibilityRuntime';
 import type {
+  AccessibilitySettings,
   CampusStudentState,
   DiscoveryPreference,
   GradeLevel,
@@ -63,6 +66,7 @@ interface CampusContextValue {
   replayGuidedTour: () => void;
   setSpeechEnabled: (enabled: boolean) => void;
   setTouchPadEnabled: (enabled: boolean) => void;
+  setAccessibility: (changes: Partial<AccessibilitySettings>) => void;
   saveMissionProgress: (progress: MissionProgress) => void;
   getMissionProgress: (missionId: string, grade?: GradeLevel) => MissionProgress | null;
   getLatestUnfinishedMission: () => MissionProgress | null;
@@ -256,6 +260,17 @@ export function CampusProviders({ children }: { children: React.ReactNode }) {
     [updateAndPersist],
   );
 
+  const setAccessibility = useCallback(
+    (changes: Partial<AccessibilitySettings>) => {
+      updateAndPersist((prev) => ({ ...prev, accessibility: { ...prev.accessibility, ...changes } }));
+    },
+    [updateAndPersist],
+  );
+
+  useLayoutEffect(() => {
+    applyAccessibilityRuntime(state.accessibility);
+  }, [state.accessibility]);
+
   const saveMissionProgress = useCallback(
     (progress: MissionProgress) => {
       const key = getMissionProgressKey(progress.missionId, progress.grade);
@@ -335,6 +350,7 @@ export function CampusProviders({ children }: { children: React.ReactNode }) {
       replayGuidedTour,
       setSpeechEnabled,
       setTouchPadEnabled,
+      setAccessibility,
       saveMissionProgress,
       getMissionProgress,
       getLatestUnfinishedMission,
@@ -364,6 +380,7 @@ export function CampusProviders({ children }: { children: React.ReactNode }) {
       replayGuidedTour,
       setSpeechEnabled,
       setTouchPadEnabled,
+      setAccessibility,
       saveMissionProgress,
       getMissionProgress,
       getLatestUnfinishedMission,
@@ -372,7 +389,11 @@ export function CampusProviders({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig
+      reducedMotion={
+        state.accessibility.calmMode === null ? 'user' : state.accessibility.calmMode ? 'always' : 'never'
+      }
+    >
       <CampusContext.Provider value={value}>
         {children}
         <ProfileSelectionModal open={isProfileModalOpen} onClose={closeProfileModal} />

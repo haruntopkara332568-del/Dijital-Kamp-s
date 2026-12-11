@@ -5,6 +5,7 @@ import {
   getObservatorySolarTableAsset,
 } from './assetLoader';
 import { drawCharacter } from './characterRenderer';
+import { reducedMotionQuery } from '@/src/services/accessibilityRuntime';
 
 const DOME_TWINKLE_STARS = [
   { x: 266, y: 48, phase: 0.2 },
@@ -77,7 +78,7 @@ export function renderObservatoryClassroomLayeredBackground(
 ) {
   const isReducedMotion =
     typeof window !== 'undefined' &&
-    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    reducedMotionQuery().matches;
   const now = isReducedMotion ? 0 : typeof performance !== 'undefined' ? performance.now() : 0;
 
   const bg = getObservatoryClassroomBgAsset();
@@ -101,7 +102,7 @@ export function renderObservatoryClassroomEntities(
 ) {
   const isReducedMotion =
     typeof window !== 'undefined' &&
-    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    reducedMotionQuery().matches;
   const now = isReducedMotion ? 0 : typeof performance !== 'undefined' ? performance.now() : 0;
 
   const feetY = player.y + 18;

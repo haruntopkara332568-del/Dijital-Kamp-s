@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { pickTurkishFemaleVoice } from '@/src/services/speech';
 import { prepareTurkishForSpeech } from '@/src/services/turkishSpeechText';
+import { scaleSpeechRate } from '@/src/services/accessibilityRuntime';
 
 /**
  * Kızıl Minareli Cami anlatımıyla aynı yöntem: tarayıcının Web Speech API'si, tr-TR,
@@ -68,7 +69,7 @@ export function useTourNarration() {
       const utterance = new SpeechSynthesisUtterance(prepareTurkishForSpeech(sentence));
       utterance.lang = 'tr-TR';
       utterance.voice = voice;
-      utterance.rate = 0.92;
+      utterance.rate = scaleSpeechRate(0.92);
       let done = false;
       const advance = () => {
         if (done) return;

@@ -250,7 +250,7 @@ export function LearningAreaView({ areaId }: LearningAreaViewProps) {
                       <div className="space-y-2">
                         <DoorIllustrationSvg variant={stop.illustration} title={stop.title} />
                         {stop.periodBadge && (
-                          <p className="text-[11px] font-semibold text-[var(--seljuk-teal)]">
+                          <p className="text-[length:calc(11px*var(--a11y-text-scale,1))] font-semibold text-[var(--seljuk-teal)]">
                             {stop.periodBadge}
                           </p>
                         )}
@@ -258,7 +258,7 @@ export function LearningAreaView({ areaId }: LearningAreaViewProps) {
                         <p className="text-xs text-[var(--campus-ink-muted)]">{stop.shortDescription}</p>
                       </div>
                       {stop.sourceNote && (
-                        <p className="text-[11px] text-[var(--campus-ink-muted)] border-t border-[var(--campus-border)] pt-2">
+                        <p className="text-[length:calc(11px*var(--a11y-text-scale,1))] text-[var(--campus-ink-muted)] border-t border-[var(--campus-border)] pt-2">
                           Kaynak: {stop.sourceNote}
                         </p>
                       )}

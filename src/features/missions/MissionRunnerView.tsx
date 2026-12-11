@@ -612,7 +612,7 @@ function MissionRunnerInner({
                       <CheckCircle2 className="w-4 h-4 text-[var(--courtyard-sage)] shrink-0" aria-hidden="true" />
                     )}
                   </div>
-                  <p className="text-[11px] text-[var(--campus-ink-muted)] truncate mt-0.5">
+                  <p className="text-[length:calc(11px*var(--a11y-text-scale,1))] text-[var(--campus-ink-muted)] truncate mt-0.5">
                     {step.areaLabel}
                   </p>
                 </button>
@@ -692,7 +692,7 @@ function MissionRunnerInner({
                         <DoorIllustrationSvg variant={door.illustration} title={door.title} />
                         <div className="space-y-1">
                           {door.periodBadge && (
-                            <p className="text-[11px] font-semibold text-[var(--seljuk-teal)]">
+                            <p className="text-[length:calc(11px*var(--a11y-text-scale,1))] font-semibold text-[var(--seljuk-teal)]">
                               {door.periodBadge}
                             </p>
                           )}
@@ -708,7 +708,7 @@ function MissionRunnerInner({
                             {door.shortDescription}
                           </p>
                           {door.sourceNote && (
-                            <p className="text-[11px] text-[var(--campus-ink-muted)] pt-0.5">
+                            <p className="text-[length:calc(11px*var(--a11y-text-scale,1))] text-[var(--campus-ink-muted)] pt-0.5">
                               Kaynak: {door.sourceNote}
                             </p>
                           )}
@@ -787,7 +787,7 @@ function MissionRunnerInner({
                         <div className="space-y-2">
                           <DoorIllustrationSvg variant={stop.illustration} title={stop.title} className="w-full h-36" />
                           {stop.periodBadge && (
-                            <p className="text-[11px] font-semibold text-[var(--seljuk-teal)]">
+                            <p className="text-[length:calc(11px*var(--a11y-text-scale,1))] font-semibold text-[var(--seljuk-teal)]">
                               {stop.periodBadge}
                             </p>
                           )}
@@ -795,7 +795,7 @@ function MissionRunnerInner({
                           <p className="text-xs text-[var(--campus-ink-muted)]">{stop.shortDescription}</p>
                         </div>
                         {stop.sourceNote && (
-                          <p className="text-[11px] text-[var(--campus-ink-muted)] border-t border-[var(--campus-border)] pt-1.5">
+                          <p className="text-[length:calc(11px*var(--a11y-text-scale,1))] text-[var(--campus-ink-muted)] border-t border-[var(--campus-border)] pt-1.5">
                             Kaynak: {stop.sourceNote}
                           </p>
                         )}

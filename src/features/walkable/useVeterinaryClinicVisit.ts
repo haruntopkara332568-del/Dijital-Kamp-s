@@ -3,6 +3,7 @@ import { VET_CLOSING, VET_DOG_REDUCED_REST_MS, VET_DOG_REST_MS, VET_INTRO, VET_R
 import { getVeterinaryClinicProgressKey } from '@/src/services/storage';
 import type { SupportedGrade } from '@/src/types/campus';
 import type { Position } from './types';
+import { reducedMotionQuery } from '@/src/services/accessibilityRuntime';
 
 type Visit = {
   profileId: string | null;
@@ -226,7 +227,7 @@ export function useVeterinaryClinicVisit(
 
   useEffect(() => {
     if (!active || visit.phase !== 'settling' || visit.dogMovedAt === null) return;
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const reduced = reducedMotionQuery().matches;
     const restTime = reduced ? VET_DOG_REDUCED_REST_MS : VET_DOG_REST_MS;
     const timer = window.setTimeout(() => {
       if (visitRef.current !== visit) return;

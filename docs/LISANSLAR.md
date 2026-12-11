@@ -1,7 +1,9 @@
 # Lisanslar ve Varlık Kaynakları
 
 ## 1. Yazı Tipleri
-Uygulama çalışma zamanında Google Fonts veya başka bir harici yazı tipi servisine istek göndermez. İşletim sistemi üzerinde yer alan standart sans-serif yazı tipi ailesi (`Avenir Next`, `Segoe UI`, `SF Pro`, `system-ui`) kullanılır. Ek yazı tipi lisansı gerektirmez.
+Uygulama çalışma zamanında Google Fonts veya başka bir harici yazı tipi servisine istek göndermez. İşletim sistemi üzerinde yer alan standart sans-serif yazı tipi ailesi (`Avenir Next`, `Segoe UI`, `SF Pro`, `system-ui`) kullanılır.
+
+- **Lexend** (`public/fonts/lexend/lexend-latin-tr.woff2`, 18,9 KB): SIL Open Font License 1.1, lisans metni `public/fonts/lexend/OFL.txt`. Kaynak: google/fonts deposundaki `Lexend[wght].ttf`; ağırlık 400–700 aralığına daraltıldı ve Latin + Türkçe karakter alt kümesi alındı (fontTools). Yalnızca Erişilebilirlik panelinde "Okumayı kolaylaştır" açıkken kullanılır ve yalnızca o zaman indirilir; depodan sunulur, dış istek yapılmaz.
 
 ## 2. Görseller ve Çizimler
 - **Kampüs Giriş Kapısı, Avlu, Rehber Karakter, Örnek Görev Kapıları, Aksaray Durakları (`HeritageStopSvg.tsx`) ve Anadolu Motif Gösterimi (`AnatolianMotifSvg.tsx`)**: Tamamı bu proje kapsamında özgün SVG bileşenleri (`src/components/svg/`) olarak üretilmiştir. Tarihî yapılar birebir kopyalanmamış, geometrik esinlenmeyle sadeleştirilmiş özgün çizimler oluşturulmuştur.

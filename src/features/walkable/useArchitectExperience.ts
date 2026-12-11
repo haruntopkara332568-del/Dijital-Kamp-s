@@ -18,6 +18,7 @@ import type {
   WindowPatternId,
 } from '@/src/features/walkable/engine/seljukPatternGenerator';
 import { getSpeechVoices, speakSegments, stopSpeaking } from '@/src/services/speech';
+import { reducedMotionQuery } from '@/src/services/accessibilityRuntime';
 
 /**
  * Mimar kadın bir karakterdir: öncelikle doğal kadın ses kaydını (`mimar-intro.mp3` / `mimar-closing.mp3`)
@@ -349,7 +350,7 @@ export function useArchitectExperience(active: boolean, speechEnabled: boolean) 
     const token = sessionTokenRef.current;
     const reduced =
       typeof window !== 'undefined' &&
-      (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
+      (reducedMotionQuery().matches ?? false);
     const sweepDuration = reduced
       ? ARCHITECT_TIMINGS.buildDoneSweepReducedMs
       : ARCHITECT_TIMINGS.buildDoneSweepMs;
@@ -404,7 +405,7 @@ export function useArchitectExperience(active: boolean, speechEnabled: boolean) 
     const token = sessionTokenRef.current;
     const reduced =
       typeof window !== 'undefined' &&
-      (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
+      (reducedMotionQuery().matches ?? false);
     const walkDuration = reduced
       ? ARCHITECT_TIMINGS.enterWalkReducedMs
       : ARCHITECT_TIMINGS.enterWalkDurationMs;
@@ -484,7 +485,7 @@ export function useArchitectExperience(active: boolean, speechEnabled: boolean) 
 
     const reduced =
       typeof window !== 'undefined' &&
-      (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
+      (reducedMotionQuery().matches ?? false);
     const settleDuration = reduced
       ? ARCHITECT_TIMINGS.partSettleReducedMs
       : ARCHITECT_TIMINGS.partSettleDurationMs;

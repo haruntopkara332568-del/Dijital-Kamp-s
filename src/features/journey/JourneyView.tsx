@@ -335,7 +335,7 @@ export function JourneyView() {
                                 <CheckCircle2 className="w-3.5 h-3.5 text-[var(--courtyard-sage)] shrink-0" aria-hidden="true" />
                               )}
                             </div>
-                            <p className="text-[11px] mt-0.5">
+                            <p className="text-[length:calc(11px*var(--a11y-text-scale,1))] mt-0.5">
                               {isDone ? 'Geçildi' : isCurrent ? 'Şu anki adım' : 'Bekliyor'}
                             </p>
                           </div>

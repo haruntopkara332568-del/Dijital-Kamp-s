@@ -147,11 +147,11 @@ function GradeBoardDialog({
                     <span className="text-base sm:text-lg font-black tracking-tight font-serif">
                       {profile.grade}. Sınıf
                     </span>
-                    <span className="text-[10px] text-[#e2d5c0]/80">
+                    <span className="text-[length:calc(10px*var(--a11y-text-scale,1))] text-[#e2d5c0]/80">
                       {profile.grade === 2 ? 'Temel Seviye' : profile.grade === 3 ? 'Gelişim' : 'Mezuniyet'}
                     </span>
                     {!isOpenGrade && (
-                      <span className="rounded-full bg-[#e5e5e5] px-2 py-0.5 text-[11px] font-bold text-[#262626]">
+                      <span className="rounded-full bg-[#e5e5e5] px-2 py-0.5 text-[length:calc(11px*var(--a11y-text-scale,1))] font-bold text-[#262626]">
                         Yakında
                       </span>
                     )}

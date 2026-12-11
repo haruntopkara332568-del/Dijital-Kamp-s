@@ -2,6 +2,7 @@ import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { prepareTurkishForSpeech } from '@/src/services/turkishSpeechText';
 import type { MosqueScene } from '@/src/data/mosque';
 import { MOSQUE_TEACHER } from '@/src/data/mosqueContent';
+import { scaleSpeechRate } from '@/src/services/accessibilityRuntime';
 
 export type MosqueNarrationOwner = 'welcome' | 'courtyard' | 'panel' | 'minbar' | 'story' | 'listening' | 'teacher-notes' | 'courtyard-map' | 'answer';
 type NarrationOptions = {
@@ -94,7 +95,7 @@ export function useMosqueNarration(scene: MosqueScene | null, blockEffects: (blo
         utterance.lang = 'tr-TR';
         utterance.voice = voice;
         utterance.pitch = options.pitch ?? 1;
-        utterance.rate = typeof options.rate === 'function' ? options.rate() : options.rate ?? 0.92;
+        utterance.rate = scaleSpeechRate(typeof options.rate === 'function' ? options.rate() : options.rate ?? 0.92);
         current.utterance = utterance;
         setStatus({ owner: options.owner, paused: false, sentence: sentence.text });
         options.onLine?.(sentence.index);

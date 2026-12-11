@@ -363,6 +363,20 @@ export interface SavedArtifact {
   updatedAt: string;
 }
 
+export type TextSizeSetting = 'normal' | 'large' | 'xlarge';
+export type SpeechRateSetting = 'normal' | 'slow';
+
+/** Cihaz içinde saklanan erişilebilirlik tercihleri. */
+export interface AccessibilitySettings {
+  textSize: TextSizeSetting;
+  /** Lexend yazı tipi ve biraz daha geniş harf/satır aralığı. */
+  easyReading: boolean;
+  highContrast: boolean;
+  /** null: işletim sisteminin "hareketi azalt" ayarı geçerli; true/false: kullanıcı seçimi. */
+  calmMode: boolean | null;
+  speechRate: SpeechRateSetting;
+}
+
 export interface CampusStudentState {
   schemaVersion: number;
   hasSeenGate: boolean;
@@ -373,6 +387,7 @@ export interface CampusStudentState {
   speechEnabled: boolean;
   /** Dar ekranda (<768 px) ekran üstü yön tuşları paneli açık mı; varsayılan kapalı. */
   touchPadEnabled: boolean;
+  accessibility: AccessibilitySettings;
   missionProgressByKey: Record<string, MissionProgress>;
   lastActiveMissionKey: string | null;
   updatedAt: string;

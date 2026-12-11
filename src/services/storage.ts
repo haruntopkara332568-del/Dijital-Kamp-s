@@ -1,5 +1,6 @@
 import { getStudentCharacter } from '@/src/data/studentCharacters';
 import {
+  type AccessibilitySettings,
   type CampusStudentState,
   type DiscoveryPreference,
   type GradeLevel,
@@ -424,6 +425,24 @@ export function saveStudentStateForProfile(
   return lastStorageStatus;
 }
 
+export function createDefaultAccessibilitySettings(): AccessibilitySettings {
+  return { textSize: 'normal', easyReading: false, highContrast: false, calmMode: null, speechRate: 'normal' };
+}
+
+/** Eski veya bozuk kayıtları varsayılanlarla tamamlar; tanınmayan değerler varsayılana döner. */
+export function normalizeAccessibilitySettings(raw: unknown): AccessibilitySettings {
+  const base = createDefaultAccessibilitySettings();
+  if (!raw || typeof raw !== 'object') return base;
+  const value = raw as Partial<Record<keyof AccessibilitySettings, unknown>>;
+  return {
+    textSize: value.textSize === 'large' || value.textSize === 'xlarge' ? value.textSize : base.textSize,
+    easyReading: value.easyReading === true,
+    highContrast: value.highContrast === true,
+    calmMode: typeof value.calmMode === 'boolean' ? value.calmMode : null,
+    speechRate: value.speechRate === 'slow' ? 'slow' : base.speechRate,
+  };
+}
+
 export function createInitialStudentState(): CampusStudentState {
   return {
     schemaVersion: STORAGE_SCHEMA_VERSION,
@@ -434,6 +453,7 @@ export function createInitialStudentState(): CampusStudentState {
     hasCompletedGuidedTour: false,
     speechEnabled: true,
     touchPadEnabled: false,
+    accessibility: createDefaultAccessibilitySettings(),
     missionProgressByKey: {},
     lastActiveMissionKey: null,
     updatedAt: new Date().toISOString(),
@@ -533,6 +553,7 @@ function migrateOrValidateState(raw: unknown): { ok: true; state: CampusStudentS
       hasCompletedGuidedTour: Boolean(candidate.hasCompletedGuidedTour),
       speechEnabled: candidate.speechEnabled !== false,
       touchPadEnabled: candidate.touchPadEnabled === true,
+      accessibility: normalizeAccessibilitySettings(candidate.accessibility),
       missionProgressByKey: progressMap,
       lastActiveMissionKey:
         typeof candidate.lastActiveMissionKey === 'string' ? candidate.lastActiveMissionKey : null,

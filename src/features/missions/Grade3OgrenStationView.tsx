@@ -18,6 +18,7 @@ import {
   type GreetingItem,
 } from './greetingsData';
 import { GreetingIllustration } from './GreetingIllustration';
+import { scaleSpeechRate } from '@/src/services/accessibilityRuntime';
 
 export interface Grade3OgrenStationViewProps {
   missionId?: string;
@@ -102,7 +103,7 @@ export function Grade3OgrenStationView({
 
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'en-US';
-    utterance.rate = speed === 'slow' ? 0.65 : 0.85;
+    utterance.rate = scaleSpeechRate(speed === 'slow' ? 0.65 : 0.85);
     utterance.pitch = 1.05;
 
     const voices = window.speechSynthesis.getVoices();
@@ -304,7 +305,7 @@ export function Grade3OgrenStationView({
                 <span className="text-xs font-bold uppercase tracking-wider text-amber-900 font-serif">
                   2. ÖĞREN MASASI
                 </span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold border border-amber-300">
+                <span className="text-[length:calc(10px*var(--a11y-text-scale,1))] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-semibold border border-amber-300">
                   3. Sınıf İngilizce
                 </span>
               </div>
@@ -448,7 +449,7 @@ export function Grade3OgrenStationView({
                     <span className="text-xs sm:text-sm font-bold text-amber-950 block">
                       {item.visualTitle}
                     </span>
-                    <span className="text-[10px] text-amber-800 line-clamp-1 block">
+                    <span className="text-[length:calc(10px*var(--a11y-text-scale,1))] text-amber-800 line-clamp-1 block">
                       {item.visualDetail}
                     </span>
                   </div>
@@ -625,7 +626,7 @@ export function Grade3OgrenStationView({
                   <GreetingIllustration id={item.id} />
                 </div>
                 <span className="text-xs font-bold text-amber-950 font-serif">{item.english}</span>
-                <span className="text-[10px] text-amber-800">{item.turkish}</span>
+                <span className="text-[length:calc(10px*var(--a11y-text-scale,1))] text-amber-800">{item.turkish}</span>
               </div>
             ))}
           </div>

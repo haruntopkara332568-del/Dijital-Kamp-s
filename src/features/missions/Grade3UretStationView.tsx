@@ -18,6 +18,7 @@ import {
   type GreetingId,
 } from './greetingsData';
 import { GreetingIllustration } from './GreetingIllustration';
+import { scaleSpeechRate } from '@/src/services/accessibilityRuntime';
 
 export interface Grade3UretStationViewProps {
   missionId?: string;
@@ -191,7 +192,7 @@ export function Grade3UretStationView({
 
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'en-US';
-    utterance.rate = speed === 'slow' ? 0.65 : 0.85;
+    utterance.rate = scaleSpeechRate(speed === 'slow' ? 0.65 : 0.85);
     utterance.pitch = 1.05;
 
     const voices = window.speechSynthesis.getVoices();
@@ -457,7 +458,7 @@ export function Grade3UretStationView({
                 <span className="text-xs font-bold uppercase tracking-wider text-emerald-900 font-serif">
                   3. ÜRET MASASI
                 </span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold border border-emerald-300">
+                <span className="text-[length:calc(10px*var(--a11y-text-scale,1))] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold border border-emerald-300">
                   3. Sınıf İngilizce
                 </span>
               </div>
@@ -801,7 +802,7 @@ export function Grade3UretStationView({
                   <GreetingIllustration id={item.id} />
                 </div>
                 <span className="text-xs font-bold text-emerald-950 font-serif">{item.english}</span>
-                <span className="text-[10px] text-emerald-800">{item.turkish}</span>
+                <span className="text-[length:calc(10px*var(--a11y-text-scale,1))] text-emerald-800">{item.turkish}</span>
               </div>
             ))}
           </div>
