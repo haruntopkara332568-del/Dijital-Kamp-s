@@ -1,3 +1,36 @@
+# Test ve Kalite Güvence Raporu — 11 Aralık 2026 (Gözlemevi yükleme hızı)
+
+## Gözlemevi yükleme hızı
+
+Ölçüm: Playwright Chromium, CPU 4× yavaşlatma, `vite build` çıktısı `vercel.json` kurallarını uygulayan yerel sunucudan (ETag/304, gzip). Profiller: "wifi" (40 ms, 1,25 MB/sn) ve Fast 3G (562,5 ms, 180 KB/sn). Süreler tıklamadan itibaren ms; tek koşu.
+
+**Güneş Sistemi (iframe görünene kadar)**
+
+| Profil / ziyaret | Önce | Sonra | Not |
+|---|---|---|---|
+| wifi, ilk | 9332 | 8883 | sonra: JS önbellekten (aktarım 0, bitiş 687 → 120) |
+| wifi, ikinci | 9574 | 9036 | |
+| Fast 3G, ilk | 13430 | 13546 | ön yükleme 3g'de atlanır (JS indirme ~4,2 sn) |
+| Fast 3G, ikinci | 9486 | 9207 | sonra: `immutable`, istek yok |
+
+Sürenin ~8,1–9,2 sn'si tek uzun görev (JS çalıştırma + Three.js/WebGL kurulumu). Ön yükleme yalnız indirme süresini kazandırır.
+
+**Ay Gezgini**
+
+| Profil / ziyaret | Boş ekran (önce → sonra) | İlk Ay görüntüsü | Tam doku |
+|---|---|---|---|
+| wifi, ilk | 464 → 156 | 6287 → 2480 | 5598 → 1846 |
+| wifi, ikinci | 440 → 119 | 2479 → 2152 | 1873 → 1515 |
+| Fast 3G, ilk | 1104 → 152 | 31618 → **1425** (kademeli önizleme) | 30979 → 30931 |
+| Fast 3G, ikinci | 715 → 175 | 4032 → 3100 | 3210 → 2645 |
+
+- Döküm (önce, wifi ilk): yüzey indirme 3275, yükseklik 3863, `texImage2D` toplam 1709 (4096: 1208). Fast 3G ilk: yüzey indirme 24,6 sn. Sonra wifi ilkte tıklamada doku indirilmedi; Fast 3G ikincide 7 günlük önbellek sayesinde aktarım 0.
+- Ölçüm ortamı sınırı: bu bilgisayarda (büyük olasılıkla virüs koruması) tarayıcı trafiği sıkıştırılmadan geliyor; Güneş Sistemi JS'si 631 KB aktarıldı (gzip 161 KB). WebP'ler etkilenmez. Gerçek ağda JS indirme süresi daha kısadır.
+- Birim testleri (12 yeni): `observatoryWarmup.test.tsx` (saveData/3g ön yüklemeyi engeller, sıra, oturumda tekrar yok, sahneden çıkınca iptal), `moonExplorerLoading.test.tsx` (gösterge görünür, kademeli değiştirme, hata durumu aynı), `moonExplorerFallback.test.tsx` (Suspense yedeği).
+- `npm run typecheck` geçti; `npx vitest run` 36 dosyada 397/397; `npx eslint .` 20 hata, 4 uyarı (değişmedi); `npm run build` geçti; `npx playwright test --project=chromium --workers=2` 63/63 geçti. Mobil Chrome projesi ve gerçek Pardus cihazı denenmedi; Vercel üzerindeki başlıklar canlıda doğrulanmadı.
+
+---
+
 # Test ve Kalite Güvence Raporu — 9 Aralık 2026 (e2e triyajı)
 
 ## E2E triyajı

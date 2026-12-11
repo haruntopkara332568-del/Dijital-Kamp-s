@@ -26,6 +26,7 @@ import { CelestialGlobeCanvas } from './CelestialGlobeCanvas';
 import { preloadBodyTextures } from '../engine/celestialBodyTextures';
 import { EarthExplorerView } from './EarthExplorerView';
 import { EarthSunMoonExperimentsView } from './EarthSunMoonExperimentsView';
+import { MoonLoadingIndicator } from './MoonLoadingIndicator';
 
 const SunExplorerView = lazy(() => import('./SunExplorerView').then((module) => ({ default: module.SunExplorerView })));
 const MoonExplorerView = lazy(() => import('./MoonExplorerView').then((module) => ({ default: module.MoonExplorerView })));
@@ -418,7 +419,7 @@ function EarthSunMoonModalInner({ onClose }: { onClose: () => void }) {
           ) : showSun ? (
             <Suspense fallback={null}><SunExplorerView /></Suspense>
           ) : showMoon ? (
-            <Suspense fallback={null}><MoonExplorerView /></Suspense>
+            <Suspense fallback={<MoonLoadingIndicator className="min-h-[340px]" />}><MoonExplorerView /></Suspense>
           ) : (
             /* Kısa Pekiştirme Etkinliği: 3 Görseli Doğru Adlarla Eşleştirme */
             <section

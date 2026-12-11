@@ -50,6 +50,7 @@ import {
   canPreloadCourtyardInterior, courtyardInteriorByZone, DOOR_ENTRY_TIMEOUT_MS, interiorRenderers,
   isDoorInteriorReady, prefetchDoorInterior, prepareDoorEntry, prepareCourtyardInterior, type CourtyardInterior, type DoorInterior,
 } from './engine/courtyardInteriorLoader';
+import { startObservatoryWarmup } from './engine/observatoryWarmup';
 import {
   COURTYARD_OBSTACLES,
   renderCourtyardBackground,
@@ -377,6 +378,13 @@ function WalkableCampusScene({
   const [courtyardWaitVisible, setCourtyardWaitVisible] = useState(false);
   const courtyardStarting = currentScene === 'courtyard' && !courtyardStarted &&
     (courtyardWaitVisible || !isCourtyardAssetsReady(characterId));
+
+  // Gözlemevi sınıfı hazırken boş zamanda Güneş Sistemi ve Ay Gezgini dosyalarını önceden ısıt;
+  // sahneden çıkınca bekleyen iş iptal edilir.
+  useEffect(() => {
+    if (currentScene !== 'observatory_classroom') return;
+    return startObservatoryWarmup();
+  }, [currentScene]);
 
   useEffect(() => {
     if (currentScene !== 'courtyard') return;

@@ -13,14 +13,23 @@ export interface MoonSceneBody {
 
 export interface MoonScene {
   draw: (width: number, height: number, bodies: readonly MoonSceneBody[]) => void;
+  /** Kademeli yükleme: önizleme dokularını tam dokularla değiştirir (çizim alanı yeniden kurulmaz). */
+  replaceTextures: (images: MoonTextures) => void;
   dispose: () => void;
 }
 
-const ASSETS = {
+type TextureSource = HTMLImageElement | HTMLCanvasElement;
+/** [Ay yüzeyi, Ay yükseklik haritası, Dünya yüzeyi (yoksa null)] */
+export type MoonTextures = readonly [TextureSource, TextureSource, TextureSource | null];
+
+export const MOON_SCENE_ASSETS = {
   surface: '/assets/walkable/moon/surface.webp',
   elevation: '/assets/walkable/moon/elevation.webp',
   earth: '/assets/walkable/earth/surface.webp',
 } as const;
+const ASSETS = MOON_SCENE_ASSETS;
+/** Gözlemevi odasına girişte zaten yüklenen 1024×512 Ay dokusu (aynı yönelim). */
+const PREVIEW_SURFACE = '/assets/walkable/moon/surface-1k.webp';
 
 function loadImage(path: string) {
   const image = new Image();
@@ -28,9 +37,33 @@ function loadImage(path: string) {
   return image.decode().then(() => image);
 }
 
-type Textures = Awaited<ReturnType<typeof loadTextures>>;
-function loadTextures() {
+type Textures = MoonTextures;
+function loadTextures(): Promise<MoonTextures> {
   return Promise.all([loadImage(ASSETS.surface), loadImage(ASSETS.elevation), loadImage(ASSETS.earth).catch(() => null)]);
+}
+
+/**
+ * Kabartmasız düz yükseklik: kodlanmış değer R*256+G = 20000, yani yükseklik 0
+ * (gölgelendiricideki `elevation()` ile aynı kodlama). Tüm pikseller eşit olduğundan eğim de 0'dır.
+ */
+function flatElevation(): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  canvas.width = 2;
+  canvas.height = 1;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Düz yükseklik dokusu oluşturulamadı.');
+  ctx.fillStyle = 'rgb(78, 32, 0)';
+  ctx.fillRect(0, 0, 2, 1);
+  return canvas;
+}
+
+/**
+ * Kademeli yükleme için hızlı önizleme: 1k Ay yüzeyi (odaya girişte önbelleğe alınır),
+ * kabartmasız düz yükseklik ve Dünya yüzeyi. Tam dokular gelince `replaceTextures` ile değişir.
+ */
+export function getMoonPreviewTextures(): Promise<MoonTextures> {
+  return Promise.all([loadImage(PREVIEW_SURFACE), loadImage(ASSETS.earth).catch(() => null)])
+    .then(([surface, earth]) => [surface, flatElevation(), earth] as const);
 }
 
 let textureRequest: ReturnType<typeof loadTextures> | undefined;
@@ -205,25 +238,30 @@ function createWebGLMoonScene(canvas: HTMLCanvasElement, gl: WebGLRenderingConte
   const kind = uniform('uKind');
   const ambient = uniform('uAmbient');
   const hasEarth = uniform('uHasEarth');
-  gl.uniform1i(hasEarth, images[2] ? 1 : 0);
   const maxSize = Math.min(textureLimit, gl.getParameter(gl.MAX_TEXTURE_SIZE) as number);
   const textures = ['uMoon', 'uElevation', 'uEarth'].map((name, index) => {
     const texture = gl.createTexture();
-    gl.activeTexture(gl.TEXTURE0 + index);
-    gl.bindTexture(gl.TEXTURE_2D, texture);
-    const image = images[index] ?? images[0];
-    // Keep coordinates and channel values unchanged on devices with a lower texture limit.
-    const source = image.width <= maxSize ? image : resizeTexture(image, maxSize);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
-    const mipmapped = isPowerOfTwo(source.width) && isPowerOfTwo(source.height);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, mipmapped ? gl.REPEAT : gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mipmapped ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    if (mipmapped) gl.generateMipmap(gl.TEXTURE_2D);
     gl.uniform1i(uniform(name), index);
     return texture;
   });
+  function upload(next: Textures) {
+    gl.uniform1i(hasEarth, next[2] ? 1 : 0);
+    textures.forEach((texture, index) => {
+      gl.activeTexture(gl.TEXTURE0 + index);
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      const image = next[index] ?? next[0];
+      // Keep coordinates and channel values unchanged on devices with a lower texture limit.
+      const source = image.width <= maxSize ? image : resizeTexture(image, maxSize);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+      const mipmapped = isPowerOfTwo(source.width) && isPowerOfTwo(source.height);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, mipmapped ? gl.REPEAT : gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mipmapped ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      if (mipmapped) gl.generateMipmap(gl.TEXTURE_2D);
+    });
+  }
+  upload(images);
 
   return {
     draw(width, height, bodies) {
@@ -252,6 +290,9 @@ function createWebGLMoonScene(canvas: HTMLCanvasElement, gl: WebGLRenderingConte
         gl.drawArrays(gl.TRIANGLES, 0, 3);
       }
     },
+    replaceTextures(next) {
+      upload(next);
+    },
     dispose() {
       for (const texture of textures) gl.deleteTexture(texture);
       gl.deleteBuffer(buffer);
@@ -272,7 +313,7 @@ function resizeCanvas(canvas: HTMLCanvasElement, width: number, height: number) 
   if (canvas.height !== h) canvas.height = h;
 }
 
-function resizeTexture(image: HTMLImageElement, width: number) {
+function resizeTexture(image: TextureSource, width: number) {
   const canvas = document.createElement('canvas');
   resizeCanvas(canvas, width, width * image.height / image.width);
   canvas.getContext('2d')!.drawImage(image, 0, 0, canvas.width, canvas.height);
@@ -283,14 +324,17 @@ function createCanvasMoonScene(canvas: HTMLCanvasElement, images: Textures): Moo
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Ay çizim alanı açılamadı.');
 
-  const color = [images[0], images[2]].map((image) => {
+  const readColor = (next: Textures) => [next[0], next[2]].map((image) => {
     if (!image) return null;
     const texture = resizeTexture(image, 1024);
     return texture.getContext('2d')!.getImageData(0, 0, texture.width, texture.height);
   });
-
-  const elevationSource = resizeTexture(images[1], 1024);
-  const elevations = elevationSource.getContext('2d')!.getImageData(0, 0, elevationSource.width, elevationSource.height);
+  const readElevation = (next: Textures) => {
+    const source = resizeTexture(next[1], 1024);
+    return source.getContext('2d')!.getImageData(0, 0, source.width, source.height);
+  };
+  let color = readColor(images);
+  let elevations = readElevation(images);
   const layer = document.createElement('canvas');
   const drawLayer = layer.getContext('2d')!;
   function heightAt(x: number, y: number) {
@@ -380,6 +424,10 @@ function createCanvasMoonScene(canvas: HTMLCanvasElement, images: Textures): Moo
         drawLayer.putImageData(disc, 0, 0);
         ctx.drawImage(layer, left, top);
       }
+    },
+    replaceTextures(next) {
+      color = readColor(next);
+      elevations = readElevation(next);
     },
     dispose() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
