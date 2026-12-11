@@ -9,6 +9,7 @@ Uygulama çalışma zamanında Google Fonts veya başka bir harici yazı tipi se
 
 ## 3. Simge Seti ve Açık Kaynak Bağımlılıklar
 - **Lucide React (`lucide-react`)**: ISC Lisansı (yerel npm paketi olarak derlenir, çalışma zamanında harici istek yapmaz).
+- **Pannellum (`pannellum` 2.5.7)**: MIT Lisansı. Gezi Yap masasındaki 360° sanal gezi görüntüleyicisi; yalnız masa açılınca yüklenen ayrı paket parçasında derlenir, harici istek yapmaz.
 - **Vite, React, React Router, Tailwind CSS, Motion, Vitest, Playwright**: MIT / Apache-2.0 açık kaynak lisanslı paketler (`package.json` ve `package-lock.json` içinde sabitlenmiştir).
 
 ## 4. Ses Kayıtları

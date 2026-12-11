@@ -1177,3 +1177,16 @@ Aşağıdaki modeller proje için kesinleşmiş pedagojik çerçevedir (Bu aşam
 - `.gitattributes` eklendi (`* text=auto eol=lf`; görsel/ses/video ikili; `.ps1/.bat/.cmd` CRLF).
 - Depodaki metin dosyaları zaten LF'ti. Yalnızca `courtyardSceneRenderer.ts` karışık satır sonu (`\r\r\n` + tek LF) içerdiği için git tarafından ikili sayılıyor ve diff'i şişiriyordu; LF'e çevrildi. İkili dosya değişmedi.
 - Yerel klonlarda `git config core.autocrlf false` önerilir.
+
+## Tuz Gölü Sanal Gezisi — 11 Aralık 2026 (`feat/tuz-golu-gezisi`, commit yok)
+- Gezi ve Keşif Kulübü → Gezi Yap masası → E: "Sanal Geziler" ekranı açılır (önceden genel Gezi ve Keşif sayfası açılıyordu). Geziyi Planla (Rota Aksaray) değişmedi.
+- İlk gezi: Tuz Gölü, 6 durak. Veri `src/data/virtualTours.ts`; yeni gezi = yeni veri + `public/gezi/<id>/durak-N.jpg`.
+- Görüntüleyici Pannellum 2.5.7 (MIT). Gezi kodu ve kütüphane ayrı parçada, masa açılınca yüklenir. Yalnız açık durak ve sonraki durak yüklenir; `durak-N-8k.jpg` yalnız WebGL `MAX_TEXTURE_SIZE ≥ 8192` ve geniş ekranda denenir.
+- Görsel yoksa düz renkli yer tutucu ve "Bu durağın fotoğrafı yakında eklenecek"; oklar, bilgi kartları ve görevler çalışır. WebGL yoksa oklar ve bilgi noktaları düğme olarak sunulur.
+- Sesli anlatım cami anlatımıyla aynı yöntem (Web Speech API, tr-TR, `prepareTurkishForSpeech`, cümle cümle); yalnız "Sesli dinle" ile başlar. İngilizce sınıfının ses ayarına dokunulmaz.
+- İlerleme profile bağlı: `dek_campus_profile_v1:<id>:state:virtual-tour-tuz-golu-v1` (son durak, ziyaret edilen ve tamamlanan duraklar, rozet); profil silinince temizlenir. Yeniden girişte "Kaldığın yerden devam et / Baştan başla".
+- "Masadan Çık" her ekranda; öğrenci kulüpte Gezi Yap masasının önünde (koltuktan iniş noktası) belirir.
+- Ayar modu: adrese `?gezi-ayar=1` eklenince tıklanan noktanın yaw/pitch değeri gösterilir ve kopyalanır.
+- Fotoğraflar eklendi: `public/gezi/tuz-golu/durak-1.jpg … durak-6.jpg` (4096 × 2048, JPEG kalite 85, EXIF yok, her biri 0,5–0,74 MB) ve kapak önizlemesi `kapak.jpg` (800 × 400, 33 KB). Kaynak klasör `gezi-gorselleri/` depoya eklenmez.
+- Ok ve bilgi noktası konumları fotoğraflara göre ayarlandı (yollar tüm duraklarda 0°'de; açılış bakışı 0°). Durak 5'te ileri ok iskelenin önünde (−28°), geri ok iskelenin üzerinde (180°).
+- Cihazda tr-TR ses yoksa "Sesli dinle" pasif görünür (`aria-disabled`) ve "Bu cihazda Türkçe sesli okuma desteklenmiyor." notu çıkar; başka dilde okumaz.
