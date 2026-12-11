@@ -1,3 +1,12 @@
+# Test ve Kalite Güvence Raporu — 11 Aralık 2026 (Kampüs Yön Rehberi)
+
+## Kampüs Yön Rehberi
+
+- Birim (`src/test/campusGuide.test.tsx`, 4 test): "Yakında" ve "Diğer Binalar" kalmadığı, madde sırası, iki yeni maddenin metni ve yazılan yönlerin `COURTYARD_DOORS` koordinatlarından hesaplanan yönlerle aynı olması. E2E (`e2e/kampus_rehberi.spec.ts`): rehber paneli 6 madde, iki yeni bina AÇIK, "Yakında" yok.
+- Bu commit için: `npx tsc --noEmit` geçti; `walkable.test.tsx` + `campusGuide.test.tsx` 80/80. Tam paket son commit'ten sonra çalıştırıldı (aşağıdaki kayda bakın).
+
+---
+
 # Test ve Kalite Güvence Raporu — 11 Aralık 2026 (Öğretmen sayfası)
 
 ## Öğretmen sayfası

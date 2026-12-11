@@ -1,3 +1,11 @@
+# Proje Durum Raporu — 11 Aralık 2026 (Kampüs Yön Rehberi)
+
+- Avludaki "Kampüs Yön Rehberi" artık Keşif ve Üretim Merkezi ile Kızıl Minareli Cami'yi AÇIK olarak listeler; "Diğer Binalar (Yakında)" maddesi kaldırıldı. Sıra: İngilizce Öğreniyorum, Hayalden Gerçeğe, Yerden Göklere, Keşif ve Üretim Merkezi, Kızıl Minareli Cami, Kampüs Taç Kapısı (ÇIKIŞ). Bina adları `CAMPUS_BUILDING_NAMES`'ten gelir.
+- Yönler kapı koordinatlarından hesaplandı (avlu merkezi: havuz, x 700 / y 574): Keşif ve Üretim Merkezi kapısı x≈647, y≈256 → Kuzey; Kızıl Minareli Cami kapısı x≈974, y≈639 → Güneydoğu. Mevcut maddelerin yönleri (Kuzeydoğu, Kuzeybatı, Güneybatı, Güney) aynı hesapla doğrulandı, değişmedi.
+- [Test ayrıntıları](TEST_RAPORU.md#kampüs-yön-rehberi)
+
+---
+
 # Proje Durum Raporu — 11 Aralık 2026 (Öğretmen sayfası)
 
 - Yeni `/ogretmen` sayfası: "Öğretmenler ve Veliler İçin Kılavuz". Tek sütun, h1/h2 başlıklar, "Kampüse dön" bağlantısı, sayfa içi bağlantılı "İçindekiler" (7 bölüm). İçerik `src/data/ogretmenKilavuzu.ts` dosyasında, verilen metne sadık biçimde; sayfa tembel yüklenir (`TeacherGuideView`, ayrı ~10 KB parça), ana pakete girmez.
