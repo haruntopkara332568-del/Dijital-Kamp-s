@@ -44,7 +44,7 @@ import { MOSQUE_TEACHER, MOSQUE_VALUE_AREAS } from '@/src/data/mosqueContent';
 import { useMosqueCourtyardActivities } from './useMosqueCourtyardActivities';
 import { useMosqueNarration } from './useMosqueNarration';
 import { MosqueCourtyardActivities } from './components/MosqueCourtyardActivities';
-import { MosqueCourtyardInformation } from './components/MosqueCourtyardInformation';
+import { MosqueCourtyardInformation, type MosqueCourtyardHandle } from './components/MosqueCourtyardInformation';
 import { MosqueStopActivities } from './components/MosqueHallActivities';
 import {
   canPreloadCourtyardInterior, courtyardInteriorByZone, DOOR_ENTRY_TIMEOUT_MS, interiorRenderers,
@@ -1398,6 +1398,7 @@ function WalkableCampusScene({
 
   const mosqueArrivalRef = useRef({ position: MOSQUE_ROOMS.cami_avlusu.spawn, direction: 'up' as CharacterDirection });
   const mosqueScenesIntroduced = useRef(new Set<MosqueScene>());
+  const mosqueCourtyardRef = useRef<MosqueCourtyardHandle>(null);
   const [mosqueMarkerHint, setMosqueMarkerHint] = useState<MosqueScene | null>(null);
   const [mosquePanelActivity, setMosquePanelActivity] = useState<MosquePanelActivity | null>(null);
   const mosqueHallVisual = useRef<MosqueHallVisual | null>(null);
@@ -3755,6 +3756,7 @@ function WalkableCampusScene({
   const activeBubbleAnchor =
     activeBubble?.speaker === 'student' ? studentAnchorPos : npcAnchorPos;
 
+  const showCourtyardInformation = currentScene === 'cami_avlusu' && !isTeleporting && !campus?.isProfileModalOpen && !mosquePanelActivity && !mosqueActivity;
   return (
     <div
       ref={containerRef}
@@ -3797,6 +3799,7 @@ function WalkableCampusScene({
       <WalkableControlsOverlay
         mosqueAudio={isMosqueScene(currentScene) ? mosqueAudio : undefined}
         mosqueNarration={isMosqueScene(currentScene) ? mosqueNarration : undefined}
+        onOpenCourtyardPanel={showCourtyardInformation ? (panel) => mosqueCourtyardRef.current?.open(panel) : undefined}
         activeZone={activeZone?.id === 'doctor-stethoscope' || activeZone?.id.startsWith('agri-') ||
           (activeZone && mosqueActivity && getMosqueActivity(activeZone.id) === mosqueActivity.kind) ? null : activeZone}
         courtyardDoorHintRef={courtyardDoorHintRef}
@@ -3860,8 +3863,8 @@ function WalkableCampusScene({
         </p>
       )}
 
-      {currentScene === 'cami_avlusu' && !isTeleporting && !campus?.isProfileModalOpen && !mosquePanelActivity && !mosqueActivity && (
-        <MosqueCourtyardInformation narration={mosqueNarration} setInputLocked={lockMosqueCourtyardInput} />
+      {showCourtyardInformation && (
+        <MosqueCourtyardInformation ref={mosqueCourtyardRef} narration={mosqueNarration} setInputLocked={lockMosqueCourtyardInput} />
       )}
 
       {isMosqueScene(currentScene) && mosquePanelActivity && !isTeleporting && (

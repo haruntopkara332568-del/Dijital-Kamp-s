@@ -329,7 +329,7 @@ export function MosqueCourtyardActivities({ session, fountainPreview, anchors, .
           session={session} bindAnchor={bindAnchor} {...actions}
         />
       ) : fountainPreview && (
-        <aside className="pointer-events-none absolute right-3 top-24 z-20 w-56 rounded-xl bg-[var(--campus-surface)] text-sm text-[var(--seljuk-navy)] shadow-lg sm:right-5 sm:top-20">
+        <aside className="pointer-events-none absolute right-3 top-24 z-20 w-56 rounded-xl bg-[var(--campus-surface)] text-sm text-[var(--seljuk-navy)] shadow-lg sm:right-5 sm:top-20 phone:right-3 phone:top-[4.25rem] phone:w-auto phone:whitespace-nowrap phone:text-xs phone:[&_p]:gap-2 phone:[&_p]:px-2 phone:[&_p]:py-1 phone:[&_strong]:text-sm">
           <DropCounter startedAt={fountainPreview.startedAt} stoppedAt={fountainPreview.stoppedAt} />
         </aside>
       )}

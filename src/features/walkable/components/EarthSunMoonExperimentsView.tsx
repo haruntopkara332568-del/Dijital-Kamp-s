@@ -383,7 +383,7 @@ export function EarthSunMoonExperimentsView({ activeGrade, onBack }: EarthSunMoo
           </h2>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
-          <FullscreenButton showText={false} />
+          <FullscreenButton showText={false} className="phone:hidden" />
           <button type="button" className={BUTTON} onClick={() => setReplay((value) => value + 1)}>
             <RotateCcw className="size-4 shrink-0" aria-hidden="true" /> {ACTIVE_DISCOVERY_UI_COPY.resetLabel}
           </button>

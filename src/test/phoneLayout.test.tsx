@@ -132,6 +132,23 @@ describe('telefonda avlu arayüzü', () => {
     expect(onExit).toHaveBeenCalledTimes(1);
   });
 
+  it('çıkış satırı menünün ilk satırıdır ve panel sahne katmanının dışındadır', () => {
+    const { container } = renderOverlay({ currentScene: 'discovery_firefighter', onExitClassroom: () => {} });
+    fireEvent.click(screen.getByRole('button', { name: PHONE_UI_TEXT.menu }));
+    expect(screen.getAllByTestId('phone-menu-item')[0]).toHaveAccessibleName('Gözlüğü Çıkar');
+    expect(container).not.toContainElement(screen.getByTestId('phone-menu'));
+  });
+
+  it('cami avlusunda bilgi pencereleri menü satırıdır', () => {
+    const onOpen = vi.fn();
+    renderOverlay({ currentScene: 'cami_avlusu', onExitClassroom: () => {}, onOpenCourtyardPanel: onOpen });
+    for (const [name, panel] of [['Değer alanları', 'value-areas'], ['Cami haritası', 'courtyard-map'], ['Sınıf öğretmeni için notlar', 'teacher-notes']]) {
+      fireEvent.click(screen.getByRole('button', { name: PHONE_UI_TEXT.menu }));
+      fireEvent.click(screen.getByRole('button', { name }));
+      expect(onOpen).toHaveBeenLastCalledWith(panel);
+    }
+  });
+
   it('etkileşim kartı yerine tek düğme: kısa etiket, "[E]" yok, aynı eylem', () => {
     const onTrigger = vi.fn();
     renderOverlay({ activeZone: zone('İngilizce Sınıfına Gir'), onTriggerInteraction: onTrigger });

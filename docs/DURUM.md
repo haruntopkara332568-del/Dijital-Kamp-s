@@ -1,3 +1,15 @@
+# Proje Durum Raporu — 12 Aralık 2026 (Telefonda çıkış garantisi ve sade sahneler)
+
+- **Çıkış hatası**: telefonda Menü paneli üst çubukla birlikte z-20 katmanındaydı; aynı katmandaki sahne balonları DOM'da sonra geldiği için paneli örtüyordu. Panel artık `body` altına taşınır (z-900); çıkış satırı menünün ilk satırıdır; yatay telefonda menü iki sütundur.
+- **Cami avlusu (telefon)**: "Değer alanları", "Cami haritası" ve "Sınıf öğretmeni için notlar" Menü içindedir; sahnede yalnız sağ üstte, Ses düğmesinin altında tek satırlık damla sayacı kalır.
+- **Tuz Gölü (telefon)**: tek satır "Durak n/6" + ince nokta göstergesi (noktalar telefonda düğme değildir; duraklar arasında panoramadaki ileri/geri oklarıyla geçilir), yön sensörü ve Masadan Çık yalnız ikon (48 px), "Gözlem görevi" küçük çip olarak kapalı başlar.
+- **Tam ekran (telefon)**: sanal gezi, Ay deneyleri, Güneş–Dünya–Ay, Samanyolu ve Gökyüzünün Ressamı çerçevesindeki düğmeler gizlendi. Otomatik `requestFullscreen` çağrısı yok; hepsi düğme tıklamasıyla çalışır. `public/gunes-sistemi/` derlenmiş paketinin kendi içindeki tam ekran düğmesine dokunulmadı.
+- **Gökyüzünün Ressamı (telefon)**: çerçeve 48 px tek satır ("Kampüse Dön" + başlık), iframe kalan alanı kaplar. Paketin kaynağı bu depoda yok (yalnız `public/gokyuzunun-ressami/` derlenmiş çıktısı); içine dokunulmadı.
+- Masaüstü görünümü değişmedi.
+- [Test ayrıntıları](TEST_RAPORU.md#telefonda-çıkış-garantisi-ve-sade-sahneler)
+
+---
+
 # Proje Durum Raporu — 12 Aralık 2026 (Telefonda sade arayüz)
 
 - **Telefon ölçütü** (tek tanım: `features/walkable/phoneLayout.ts`, CSS karşılığı `globals.css` içindeki `phone:` varyantı; birim testi eşitliği denetler): `(pointer: coarse) and (max-height: 500px), (pointer: coarse) and (max-width: 767px)`. Fareli bilgisayar, akıllı tahta boyutu ve tabletler (768 px ve üstü genişlik, 500 px üstü yükseklik) değişmez; 767 px sınırı mevcut dar ekran ölçütüyle aynıdır.

@@ -287,7 +287,7 @@ function EarthSunMoonModalInner({ onClose }: { onClose: () => void }) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {showFullGlobe && <FullscreenButton />}
+            {showFullGlobe && <FullscreenButton className="phone:hidden" />}
             <button
               type="button"
               onClick={handleCloseModal}

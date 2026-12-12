@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode, type Ref } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react';
+import { createPortal } from 'react-dom';
 import { DoorOpen, HelpCircle, Menu, Search, Sparkles, Volume2, VolumeX, X } from 'lucide-react';
 import { AccessibilityDialog } from '@/src/components/AccessibilityPanel';
 import { PHONE_UI_TEXT } from '@/src/data/mobileUiContent';
@@ -16,6 +17,7 @@ export interface PhoneMenuItem {
   icon: ReactNode;
   onSelect: () => void;
   pressed?: boolean;
+  opensDialog?: boolean;
 }
 
 interface PhoneTopBarProps {
@@ -32,6 +34,7 @@ interface PhoneTopBarProps {
 export function PhoneTopBar({ title, items, soundOn, soundLabel, soundPressed, onToggleSound }: PhoneTopBarProps) {
   const [open, setOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [anchor, setAnchor] = useState({ top: 68, left: 12 });
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const panelId = useId();
@@ -45,6 +48,18 @@ export function PhoneTopBar({ title, items, soundOn, soundLabel, soundPressed, o
     setHelpOpen(false);
     if (returnFocus) buttonRef.current?.focus();
   }, []);
+
+  // Panel body'ye taşınır: sahne balonları üst çubukla aynı katmanda (z-20) olup menüyü örtüyordu.
+  useLayoutEffect(() => {
+    if (!open) return;
+    const place = () => {
+      const rect = buttonRef.current?.getBoundingClientRect();
+      if (rect) setAnchor({ top: rect.bottom + 8, left: rect.left });
+    };
+    place();
+    window.addEventListener('resize', place);
+    return () => window.removeEventListener('resize', place);
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -94,7 +109,7 @@ export function PhoneTopBar({ title, items, soundOn, soundLabel, soundPressed, o
         )}
       </button>
 
-      {open && (
+      {open && createPortal(
         <div
           ref={panelRef}
           id={panelId}
@@ -102,9 +117,10 @@ export function PhoneTopBar({ title, items, soundOn, soundLabel, soundPressed, o
           aria-modal="false"
           aria-labelledby={`${panelId}-title`}
           data-testid="phone-menu"
-          className="pointer-events-auto absolute left-0 top-14 z-30 flex w-64 max-w-full max-h-[calc(100dvh_-_5rem)] flex-col gap-1.5 overflow-y-auto rounded-2xl border-2 border-[var(--seljuk-teal)] bg-[var(--campus-surface)] p-3 shadow-2xl"
+          style={{ top: anchor.top, left: anchor.left, maxHeight: `calc(100dvh - ${anchor.top}px - .5rem)` }}
+          className="pointer-events-auto fixed z-[900] grid w-64 max-w-[calc(100%-1.5rem)] content-start gap-1.5 overflow-y-auto overscroll-contain rounded-2xl border-2 border-[var(--seljuk-teal)] bg-[var(--campus-surface)] p-3 shadow-2xl select-none landscape:w-[30rem] landscape:grid-cols-2"
         >
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-2 landscape:col-span-2">
             <h2 id={`${panelId}-title`} className="min-w-0 text-sm font-bold text-[var(--seljuk-navy)]">{title}</h2>
             <button type="button" onClick={() => close(true)} aria-label={PHONE_UI_TEXT.menuClose} className={ICON_BUTTON}>
               <X className="size-5" aria-hidden="true" />
@@ -114,8 +130,10 @@ export function PhoneTopBar({ title, items, soundOn, soundLabel, soundPressed, o
             <button
               key={item.key}
               type="button"
+              data-testid="phone-menu-item"
               className={MENU_ROW}
               aria-pressed={item.pressed}
+              aria-haspopup={item.opensDialog ? 'dialog' : undefined}
               onClick={() => {
                 close(true);
                 item.onSelect();
@@ -137,7 +155,8 @@ export function PhoneTopBar({ title, items, soundOn, soundLabel, soundPressed, o
             <HelpCircle className="size-5 shrink-0" aria-hidden="true" />
             <span>{PHONE_UI_TEXT.help}</span>
           </button>
-        </div>
+        </div>,
+        document.body,
       )}
 
       {helpOpen && <AccessibilityDialog id={helpId} anchorRef={buttonRef} onClose={closeHelp} />}

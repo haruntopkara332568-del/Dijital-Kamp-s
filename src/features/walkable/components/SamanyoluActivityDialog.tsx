@@ -68,7 +68,7 @@ export default function SamanyoluActivityDialog({ onClose }: { onClose: () => vo
           <h2 id="samanyolu-activity-title" className="min-w-0 flex-1 text-center text-lg font-bold leading-tight text-[#fef3c7]">
             {TITLE}
           </h2>
-          <FullscreenButton showText={false} />
+          <FullscreenButton showText={false} className="phone:hidden" />
         </header>
         <div className="relative min-h-0 flex-1">
           {status !== 'error' && (

@@ -1,3 +1,19 @@
+# Test ve Kalite Güvence Raporu — 12 Aralık 2026 (Telefonda çıkış garantisi ve sade sahneler)
+
+## Telefonda çıkış garantisi ve sade sahneler
+
+- Düzeltmeden önce (35bcfc4) çıkış satırının örtüldüğü `elementFromPoint` ile yeniden üretildi: 412×915'te İtfaiyeci ve cami avlusu, 844×390'da Arkeolog ve Sultanhanı iç avlu.
+- `e2e/telefon_cikis.spec.ts` (412×915 ve 844×390, her biri 23 sahne: 12 meslek — Astronot/Ay dahil —, İngilizce ve VR sınıfı, Gözlemevi, Keşif ve Üretim salonu ve 3 odası, cami avlusu, harim, Sultanhanı meydanı ve iç avlusu): Menü açılır, ilk satır çıkıştır, örtülü değildir ve çalışır. 46/46 sahne, hata 0.
+- `e2e/telefon_sahne_sade.spec.ts`: cami avlusu, Tuz Gölü (6 durakta görünür bilgi noktaları örtülü değil), Gökyüzünün Ressamı çerçevesi.
+- Birim (`phoneLayout.test.tsx`, +2): çıkış ilk satır ve panel sahne katmanının dışında; cami bilgi pencereleri menü satırı.
+- `npx tsc --noEmit` geçti; `npx vitest run` 41 dosyada 458/458; `npx eslint .` 20 hata, 4 uyarı (değişmedi); `npm run build` geçti; `npx playwright test --project=chromium --workers=2` 98/98.
+- Masaüstü 1366×768 (hareket azaltılmış): cami avlusu, Tuz Gölü, Gökyüzünün Ressamı 0 piksel fark. İtfaiye sahnesinde yalnız itfaiyeci karakterinin kutusu (1224,406–1298,560) farklı; aynı kodla alınan iki çekim arasında da aynı kutu farklıydı (animasyon).
+- **Mobile Chrome projesi**: tamamı çalıştırılmadı. `mosque.spec.ts` bu projede 10 testte düşüyor: testler telefonda artık bulunmayan masaüstü etkileşim kartını arıyor (35bcfc4'ten beri). Ayrıca "değer alanı" testi eski `details` öğesini arar; telefonda bu artık Menü içindedir.
+- Denenmeyenler: gerçek telefon, iOS Safari, gerçek akıllı tahta, ekran okuyucu.
+- Ekran görüntüleri: `ekran-goruntuleri/telefon-cikis/` (depoya eklenmez).
+
+---
+
 # Test ve Kalite Güvence Raporu — 12 Aralık 2026 (Telefonda sade arayüz)
 
 ## Telefonda sade arayüz

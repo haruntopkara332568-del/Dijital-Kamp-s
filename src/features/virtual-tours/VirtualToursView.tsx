@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, Compass, Copy, DoorOpen, Maximize, Minimize, Smartphone, Volume2, X } from 'lucide-react';
 import { useOptionalCampus } from '@/src/app/CampusProviders';
+import { useIsPhoneLayout } from '@/src/features/walkable/phoneLayout';
 import {
   stopImageUrls, stopIndex, VIRTUAL_TOURS, type TourArrow, type TourInfo, type VirtualTour,
 } from '@/src/data/virtualTours';
@@ -21,6 +22,10 @@ const BUTTON = 'inline-flex min-h-14 min-w-14 items-center justify-center gap-2 
 const PRIMARY = BUTTON + ' bg-teal-600 text-white hover:bg-teal-500';
 const SECONDARY = BUTTON + ' border-2 border-white/70 bg-black/40 text-white hover:bg-white/15';
 
+/** Telefonda üst çubuk tek satırdır; düğmeler yalnız ikondur. */
+const PHONE_ICON_BUTTON = 'inline-flex size-12 shrink-0 items-center justify-center rounded-xl border-2 border-white/70 bg-black/60 text-white ' +
+  'focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-yellow-400 cursor-pointer';
+
 /** Alçak ekranda (telefon yatay) görev kartı küçük başlar; panoramayı örtmez. */
 const isShortScreen = () => window.matchMedia?.('(max-height: 500px)').matches ?? false;
 
@@ -32,7 +37,14 @@ interface ExitButtonProps {
   onExit: () => void;
 }
 
-function ExitButton({ onExit }: ExitButtonProps) {
+function ExitButton({ onExit, iconOnly = false }: ExitButtonProps & { iconOnly?: boolean }) {
+  if (iconOnly) {
+    return (
+      <button type="button" onClick={onExit} aria-label="Masadan Çık" className={PHONE_ICON_BUTTON}>
+        <DoorOpen className="size-6" aria-hidden="true" />
+      </button>
+    );
+  }
   return (
     <button type="button" onClick={onExit} className={SECONDARY}>
       <DoorOpen className="h-6 w-6" aria-hidden="true" />
@@ -206,7 +218,8 @@ function TourScreen({ tour, progress, onProgress, onFinish, onExit }: TourScreen
   const [card, setCard] = useState<TourInfo | null>(null);
   const [placeholder, setPlaceholder] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
-  const [taskOpen, setTaskOpen] = useState(() => !isShortScreen());
+  const phone = useIsPhoneLayout();
+  const [taskOpen, setTaskOpen] = useState(() => !phone && !isShortScreen());
   const [orientation, setOrientation] = useState(false);
   const [pick, setPick] = useState<{ yaw: number; pitch: number } | null>(null);
   const [copied, setCopied] = useState(false);
@@ -223,16 +236,21 @@ function TourScreen({ tour, progress, onProgress, onFinish, onExit }: TourScreen
     if (target === stopId) return;
     narration.stop();
     setStopId(target);
-    setTaskOpen(!isShortScreen());
+    setTaskOpen(!phone && !isShortScreen());
     onProgress({
       ...progress,
       lastStopId: target,
       visited: progress.visited.includes(target) ? progress.visited : [...progress.visited, target],
     });
-  }, [narration, onProgress, progress, stopId]);
+  }, [narration, onProgress, phone, progress, stopId]);
 
   const onArrow = useCallback((arrow: TourArrow) => goTo(arrow.to), [goTo]);
   const onInfo = useCallback((info: TourInfo) => setCard(info), []);
+  const toggleOrientation = () => {
+    apiRef.current?.toggleOrientation();
+    // İzin akışı tarayıcıya bağlı; gerçek durum kısa süre sonra okunur.
+    window.setTimeout(() => setOrientation(apiRef.current?.orientationActive() ?? false), 600);
+  };
 
   const complete = () => {
     const completed = done ? progress.completed : [...progress.completed, stopId];
@@ -266,6 +284,39 @@ function TourScreen({ tour, progress, onProgress, onFinish, onExit }: TourScreen
       />
 
       {/* Üst çubuk */}
+      {phone ? (
+        <header data-testid="tour-phone-bar" className="pointer-events-none absolute inset-x-0 top-0 flex flex-nowrap items-center justify-between gap-2 p-2">
+          <div className="pointer-events-auto flex h-12 min-w-0 items-center gap-2 rounded-xl bg-black/70 px-3">
+            <h1 className="sr-only">{tour.title}</h1>
+            <p className="whitespace-nowrap text-sm font-bold" aria-live="polite">
+              Durak {index + 1}/{tour.stops.length}<span className="sr-only"> — {stop.title}</span>
+            </p>
+            {/* İnce gösterge: telefonda duraklar arasında panoramadaki oklarla geçilir. */}
+            <ol className="flex items-center gap-1.5" aria-label="Duraklar">
+              {tour.stops.map((item, dotIndex) => {
+                const completed = progress.completed.includes(item.id);
+                const current = item.id === stopId;
+                return (
+                  <li key={item.id} aria-current={current ? 'step' : undefined}
+                    className={'size-2 shrink-0 rounded-full border ' +
+                      (current ? 'border-yellow-300 bg-yellow-300' : completed ? 'border-white bg-white' : 'border-white')}>
+                    <span className="sr-only">{`Durak ${dotIndex + 1}: ${item.title}` + (completed ? ', tamamlandı' : '')}</span>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+          <div className="pointer-events-auto flex shrink-0 gap-2">
+            {motionCapable && !unavailable && (
+              <button type="button" className={PHONE_ICON_BUTTON + ' aria-pressed:bg-teal-600'} aria-pressed={orientation}
+                aria-label="Cihazı hareket ettirerek bak" onClick={toggleOrientation}>
+                <Smartphone className="size-6" aria-hidden="true" />
+              </button>
+            )}
+            <ExitButton onExit={onExit} iconOnly />
+          </div>
+        </header>
+      ) : (
       <header className="pointer-events-none absolute inset-x-0 top-0 flex flex-wrap items-start justify-between gap-2 p-2 sm:p-3">
         <div className="pointer-events-auto flex min-w-0 flex-col gap-1 rounded-2xl bg-black/70 px-4 py-2">
           <h1 className="text-lg font-bold leading-tight sm:text-xl">{tour.title}</h1>
@@ -303,11 +354,7 @@ function TourScreen({ tour, progress, onProgress, onFinish, onExit }: TourScreen
               type="button"
               className={SECONDARY}
               aria-pressed={orientation}
-              onClick={() => {
-                apiRef.current?.toggleOrientation();
-                // İzin akışı tarayıcıya bağlı; gerçek durum kısa süre sonra okunur.
-                window.setTimeout(() => setOrientation(apiRef.current?.orientationActive() ?? false), 600);
-              }}
+              onClick={toggleOrientation}
             >
               <Smartphone className="h-6 w-6" aria-hidden="true" />
               <span className="hidden sm:inline">Cihazı hareket ettirerek bak</span>
@@ -325,6 +372,7 @@ function TourScreen({ tour, progress, onProgress, onFinish, onExit }: TourScreen
           <ExitButton onExit={onExit} />
         </div>
       </header>
+      )}
 
       {placeholder && (
         <p role="status" className="pointer-events-none absolute left-1/2 top-1/3 w-max max-w-[90%] -translate-x-1/2 rounded-2xl bg-black/75 px-5 py-3 text-center text-lg font-semibold">
@@ -369,7 +417,10 @@ function TourScreen({ tour, progress, onProgress, onFinish, onExit }: TourScreen
             )}
           </div>
         ) : (
-          <button type="button" onClick={() => setTaskOpen(true)} className={SECONDARY + ' bg-black/75'}>
+          <button type="button" onClick={() => setTaskOpen(true)}
+            className={phone
+              ? 'inline-flex min-h-12 items-center rounded-full border border-white/60 bg-black/75 px-4 text-sm font-bold text-white cursor-pointer focus-visible:outline-4 focus-visible:outline-yellow-400'
+              : SECONDARY + ' bg-black/75'}>
             Gözlem görevi{done ? ' ✓' : ''}
           </button>
         )}

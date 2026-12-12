@@ -14,12 +14,15 @@ import {
   GraduationCap,
   Gamepad2,
   User,
+  Leaf,
+  Map as MapIcon,
 } from 'lucide-react';
 import { useOptionalCampus } from '@/src/app/CampusProviders';
 import { AccessibilityButton } from '@/src/components/AccessibilityPanel';
 import { FullscreenButton } from '@/src/components/FullscreenButton';
 import { CAMPUS_BUILDING_NAMES } from '@/src/data/brandConfig';
 import { isMosqueScene, MOSQUE_NARRATION_TEXT, MOSQUE_ROOMS, MOSQUE_TEXT, type MosqueScene } from '@/src/data/mosque';
+import { MOSQUE_MAP_CONTENT, MOSQUE_TEACHER } from '@/src/data/mosqueContent';
 import { SINIF_SECIMI_ACIK } from '@/src/data/gradeSelectionConfig';
 import { getLiftRoom, type RoomLiftState } from '@/src/data/liftRooms';
 import {
@@ -35,6 +38,7 @@ import { MARINE_BIOLOGIST_TEXT } from '@/src/data/marineBiologistContent';
 import { AGRICULTURAL_ENGINEER } from '@/src/data/agriculturalEngineerContent';
 import { STUDENT_AVATARS } from '@/src/types/campus';
 import type { InteractiveZone } from '../types';
+import type { MosqueCourtyardPanel } from './MosqueCourtyardInformation';
 import { stripKeyHint, useIsPhoneLayout } from '../phoneLayout';
 import { PhoneActionButton, PhoneTopBar, type PhoneMenuItem } from './PhoneControls';
 import { phoneActionLabel } from '../phoneActionLabel';
@@ -79,6 +83,8 @@ interface WalkableControlsOverlayProps {
   isEncounterLocked?: boolean;
   mosqueAudio?: Pick<MosqueAudio, 'enabled' | 'toggle'>;
   mosqueNarration?: Pick<MosqueNarration, 'enabled' | 'hasVoice' | 'toggle'>;
+  /** Telefonda cami avlusunun bilgi düğmeleri sahnede değil menüdedir. */
+  onOpenCourtyardPanel?: (panel: MosqueCourtyardPanel) => void;
   roomLift?: {
     phase: RoomLiftState['phase'];
     tableName: string;
@@ -109,6 +115,7 @@ export function WalkableControlsOverlay({
   isEncounterLocked = false,
   mosqueAudio,
   mosqueNarration,
+  onOpenCourtyardPanel,
   roomLift,
 }: WalkableControlsOverlayProps) {
   const campus = useOptionalCampus();
@@ -168,12 +175,7 @@ export function WalkableControlsOverlay({
   /** Telefon menüsü: masaüstü üst çubuğundaki eylemlerin tümü. */
   const phoneMenuItems = (): PhoneMenuItem[] => {
     const icon = (Icon: typeof DoorOpen) => <Icon className="size-5 shrink-0" aria-hidden="true" />;
-    const items: PhoneMenuItem[] = [{
-      key: 'profile',
-      label: activeProfile ? activeProfile.alias : 'Öğrenci Seç',
-      icon: activeProfile ? <span aria-hidden="true">{currentAvatar.emoji}</span> : icon(User),
-      onSelect: () => campus?.openProfileModal(),
-    }];
+    const items: PhoneMenuItem[] = [];
     if (onExitClassroom) {
       const label = currentScene === 'sultanhani_square' || currentScene === 'sultanhani_inner'
         ? 'Sınıfa Dön'
@@ -181,6 +183,22 @@ export function WalkableControlsOverlay({
           ? returnLabel
           : 'Gözlüğü Çıkar';
       items.push({ key: 'exit', label, icon: icon(DoorOpen), onSelect: onExitClassroom });
+    }
+    // Çıkış her zaman ilk satırdır; öğrenci seçimi ondan sonra gelir.
+    items.push({
+      key: 'profile',
+      label: activeProfile ? activeProfile.alias : 'Öğrenci Seç',
+      icon: activeProfile ? <span aria-hidden="true">{currentAvatar.emoji}</span> : icon(User),
+      onSelect: () => campus?.openProfileModal(),
+    });
+    if (onOpenCourtyardPanel) {
+      for (const { panel, label, Icon } of [
+        { panel: 'value-areas', label: MOSQUE_TEACHER.valueAreas, Icon: Leaf },
+        { panel: 'courtyard-map', label: MOSQUE_MAP_CONTENT.title, Icon: MapIcon },
+        { panel: 'teacher-notes', label: MOSQUE_TEACHER.notesTitle, Icon: GraduationCap },
+      ] as const) {
+        items.push({ key: panel, label, icon: icon(Icon), opensDialog: true, onSelect: () => onOpenCourtyardPanel(panel) });
+      }
     }
     if (currentScene === 'courtyard') {
       items.push({ key: 'guide', label: PHONE_UI_TEXT.guide, icon: icon(Compass), onSelect: () => setGuideMapOpen(true) });
