@@ -139,14 +139,14 @@ export async function expectExit(page: Page, name: string | RegExp, available = 
 }
 
 /** Sahne adı: masaüstünde rozet, telefonda Menü başlığı. */
-export async function expectSceneTitle(page: Page, title: string) {
+export async function expectSceneTitle(page: Page, title: string, options?: { exact: boolean }) {
   if (await usesPhoneLayout(page)) {
     const menu = await openPhoneMenu(page);
-    await expect(menu.getByRole('heading', { name: title })).toBeVisible();
+    await expect(menu.getByRole('heading', { name: title, ...options })).toBeVisible();
     await closePhoneMenu(page);
     return;
   }
-  await expect(page.getByText(title)).toBeVisible();
+  await expect(page.getByText(title, options)).toBeVisible();
 }
 
 export async function expectActiveProfile(page: Page, alias: string) {

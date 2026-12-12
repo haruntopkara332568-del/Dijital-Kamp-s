@@ -7,7 +7,7 @@
 - **Mobile Chrome** (tam proje): 95 geçti, 3 düştü. Düşenler main'de de düşen üç testtir:
   - `grade3_smartboard_adventure` "Alex ile tanışır": "Sol" yön düğmesi yok (main ile aynı satır).
   - `tuz_golu_gezisi` "klavyeyle baştan sona": "Bilgi: Su Neden Pembe?" noktası görünmüyor (main ile aynı satır).
-  - `grade3_sultanhani_walkable`: bu dalda 75. satırda (masaüstü metni) durur, main'de 103. satırda (geçiş perdesi) düşmüştü. Telefon yardımcılarıyla geçici bir kopyası uçtan uca geçti; asıl test değiştirilmedi.
+  - `grade3_sultanhani_walkable`: bu dalda 75. satırda (masaüstü metni) durur, main'de 103. satırda (geçiş perdesi) düşmüştü. Telefon yardımcılarıyla geçici bir kopyası uçtan uca geçti; asıl test değiştirilmedi. Sonradan asıl test de aynı yardımcılarla güncellendi; iki projede de ikişer tekrarda geçti (4/4).
 - **Chromium** (tam proje): 95/98. Düşen 3 test tam koşuda yük altında zaman aşımına uğradı, tek işçiyle ikişer tekrarda geçti: akıllı tahta "Senaryo 1" (0 ve 3 masa; tek başına ~19 sn, sınır 30 sn) ve `telefon_cikis` 844×390 (Deniz Biyoloğu sahnesinde canvas 10 sn içinde açılmadı).
 - Performans testi (`audit_stage48` 6): bu tam koşuda geçti, tek başına 3/3 geçti. Önceki birleşim koşusundaki düşme bir FPS eşiği değil, yük altında canvas'ın 10 sn içinde görünmemesiydi.
 - `tsc --noEmit` geçti; `vitest` 458/458; `eslint` 20 hata, 4 uyarı (değişmedi); `npm run build` geçti.

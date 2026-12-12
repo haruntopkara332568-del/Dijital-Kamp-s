@@ -1,5 +1,5 @@
 import { CLASSROOM_POINTS, COURTYARD_DOORS } from '../src/data/interactionPoints';
-import { finishWalkableEntry, ringStandPoint } from './walkableEntry';
+import { finishWalkableEntry, ringStandPoint, zonePrompt, triggerZone, exitScene, expectSceneTitle, expectActiveProfile, usesPhoneLayout } from './walkableEntry';
 import { test, expect, type Page } from '@playwright/test';
 import { buildSultanhaniDialogExchanges, buildSultanhaniInnerDialogExchanges } from '../src/data/sultanhaniDialogContent';
 import { PORTAL, SULTANHANI_INNER } from '../src/features/walkable/engine/sultanhaniSceneRenderer';
@@ -71,16 +71,17 @@ test.describe('Aşama 6.5: Sultanhanı Meydanında Aynı Karakterle Yürüyüş 
       await expect.poll(async () => (await readScene(page)).x).toBeGreaterThan(800);
     }
     await pointAtWorld(page, touch, COURTYARD_DOORS.english.approach.x, COURTYARD_DOORS.english.approach.y);
-    const interaction = page.getByRole('button', { name: /Etkileşimi başlat/i });
-    await expect(page.getByText('İngilizce Sınıfına Gir', { exact: true })).toBeVisible({ timeout: 12000 });
-    await interaction.click();
-    await expect(page.getByText('İngilizce Sınıfı', { exact: true })).toBeVisible();
+    // Masaüstünde kart düğmesi, telefonda sağ alttaki yuvarlak düğme.
+    const desktopAction = /Etkileşimi başlat/i;
+    await expect(await zonePrompt(page, 'İngilizce Sınıfına Gir', { exact: true })).toBeVisible({ timeout: 12000 });
+    await triggerZone(page, { prompt: 'İngilizce Sınıfına Gir', desktop: desktopAction });
+    await expectSceneTitle(page, 'İngilizce Sınıfı', { exact: true });
 
-    await expect(page.getByText('İngilizce Sınıfına Gir', { exact: true })).toBeHidden();
+    await expect(await zonePrompt(page, 'İngilizce Sınıfına Gir', { exact: true })).toBeHidden();
     await expect.poll(async () => (await readScene(page)).y).toBeGreaterThan(500);
     // Etkileşim 7 Aralık 2026'dan beri (f0ecb74) yalnız akıllı tahta halkasının içinde çalışır.
     const board = ringStandPoint(CLASSROOM_POINTS.smartBoard);
-    const boardPrompt = page.getByText(/Büyük Görev: Kervansaray Macerası/);
+    const boardPrompt = await zonePrompt(page, /Büyük Görev: Kervansaray Macerası/);
     if (touch) {
       await pointAtWorld(page, true, board.x, board.y);
       await expect.poll(async () => (await readScene(page)).y).toBeLessThan(board.y + 10);
@@ -97,19 +98,20 @@ test.describe('Aşama 6.5: Sultanhanı Meydanında Aynı Karakterle Yürüyüş 
       await expect.poll(async () => (await readScene(page)).y).toBeLessThan(board.y + 10);
     }
     await expect(boardPrompt).toBeVisible();
-    await interaction.click();
+    await triggerZone(page, { prompt: /Büyük Görev: Kervansaray Macerası/, desktop: desktopAction });
 
     const teleport = page.getByTestId('teleport-overlay');
     await expect(teleport).toContainText('Sultanhanı Kervansarayı');
     await expect(teleport).toBeHidden();
-    await expect(page.getByText(/Sultanhanı Kervansarayı — Dış Meydan/)).toBeVisible();
+    await expectSceneTitle(page, 'Sultanhanı Kervansarayı — Dış Meydan');
     const firstArrival = await readScene(page);
     await page.waitForTimeout(550);
     expect(await readScene(page)).toEqual(firstArrival);
 
     // İlk gelişte Alex ile konuşmak gerekir; serbest hareketi dönüşte ölç.
     const choices = page.getByTestId('student-choice-panel');
-    await expect(page.getByRole('button', { name: /^Öğrenci Profili: Gezgin/ })).toBeVisible();
+    if (await usesPhoneLayout(page)) await expectActiveProfile(page, 'Gezgin');
+    else await expect(page.getByRole('button', { name: /^Öğrenci Profili: Gezgin/ })).toBeVisible();
     for (const { studentText } of buildSultanhaniDialogExchanges(0, 'Gezgin')) {
       await choices.getByRole('button', { name: studentText, exact: true }).click({ timeout: 10000 });
     }
@@ -123,8 +125,8 @@ test.describe('Aşama 6.5: Sultanhanı Meydanında Aynı Karakterle Yürüyüş 
       __WALKABLE_ENGINE__: { getInputDisabled: () => boolean };
     }).__WALKABLE_ENGINE__.getInputDisabled())).toBe(false);
     await pointAtWorld(page, touch, SULTANHANI_INNER.exit.x, SULTANHANI_INNER.exit.y);
-    await expect(page.getByText('Sultanhanı Meydanı’na Çık', { exact: true })).toBeVisible();
-    await interaction.click();
+    await expect(await zonePrompt(page, 'Sultanhanı Meydanı’na Çık', { exact: true })).toBeVisible();
+    await triggerZone(page, { prompt: 'Sultanhanı Meydanı’na Çık', desktop: desktopAction });
     await expect(page.locator('[data-scene="sultanhani_square"]')).toHaveAttribute('data-encounter-phase', 'DONE');
 
     const arrival = await readScene(page);
@@ -169,8 +171,8 @@ test.describe('Aşama 6.5: Sultanhanı Meydanında Aynı Karakterle Yürüyüş 
     expect(passage.y + 18).toBeLessThan(592);
 
     await page.waitForTimeout(650);
-    await page.getByRole('button', { name: /Sınıfa dön/i }).click();
-    await expect(page.getByText('İngilizce Sınıfı', { exact: true })).toBeVisible();
+    await exitScene(page, /Sınıfa dön/i);
+    await expectSceneTitle(page, 'İngilizce Sınıfı', { exact: true });
     await page.waitForTimeout(1200);
 
     await page.close();
