@@ -1,3 +1,13 @@
+# Proje Durum Raporu — 12 Aralık 2026 (E2E testleri telefon arayüzüne uyarlandı)
+
+- Uygulama kodu değişmedi. `e2e/walkableEntry.ts` içine telefon/masaüstü ortak yardımcıları eklendi (düzen ölçütü uygulamanın `PHONE_LAYOUT_QUERY` sorgusudur).
+- Telefon arayüzü yüzünden düşen 35 Mobile Chrome testi güncellendi; gerçek telefon hatası bulunmadı.
+- Mobile Chrome'da kalan 3 düşme main'de de vardır ve düzeltilmedi.
+- Küçük gözlem: asansörlü koltuk ipucu telefonda da "… koltuğa oturmak için E" metnini taşır (düğmenin erişilebilir adında); klavye harfi ayıklanmıyor.
+- [Test ayrıntıları](TEST_RAPORU.md#e2e-testlerinin-telefon-arayüzüne-uyarlanması)
+
+---
+
 # Proje Durum Raporu — 12 Aralık 2026 (Telefonda çıkış garantisi ve sade sahneler)
 
 - **Çıkış hatası**: telefonda Menü paneli üst çubukla birlikte z-20 katmanındaydı; aynı katmandaki sahne balonları DOM'da sonra geldiği için paneli örtüyordu. Panel artık `body` altına taşınır (z-900); çıkış satırı menünün ilk satırıdır; yatay telefonda menü iki sütundur.

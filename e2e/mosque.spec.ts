@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { finishWalkableEntry } from './walkableEntry';
+import { finishWalkableEntry, selectPhoneMenuItem, usesPhoneLayout, zoneButton } from './walkableEntry';
 import { COURTYARD_DOORS, courtyardDoorZone } from '../src/data/interactionPoints';
+import { CAMPUS_BUILDING_NAMES } from '../src/data/brandConfig';
 import {
   MOSQUE_ACTIVITY_TEXT, MOSQUE_DOORS, MOSQUE_HALL_RETURN, MOSQUE_NARRATION_TEXT, MOSQUE_PANEL_TEXT, MOSQUE_ROOMS,
   MOSQUE_STOPS, MOSQUE_STOP_POINTS, MOSQUE_TEXT, getMosqueActivity, getMosquePanelActivity, type MosqueScene,
@@ -112,12 +113,21 @@ async function walkTo(page: Page, target: Position) {
   }, { x: target.x, y: target.y }), { timeout: 12_000 }).toBe(true);
 }
 
+/** Telefonda düğmenin kimliği yoktur; hangi noktaya ait olduğu ipucu metninden anlaşılır. */
+const ZONE_PROMPTS = new Map<string, string>([
+  ['enter-kiosk', CAMPUS_BUILDING_NAMES.missions],
+  ['cami-harim-giris', MOSQUE_TEXT.toHall],
+  ['harim-avlu-cikis', MOSQUE_TEXT.toCourtyard],
+  ['cami-kampus-cikis', MOSQUE_TEXT.toCampus],
+  ...MOSQUE_STOP_POINTS.map(({ id, name, valueArea }) => [id, name + ' · ' + MOSQUE_VALUE_AREAS[valueArea].label] as [string, string]),
+]);
+
 function zoneAction(page: Page, id: string) {
-  return page.locator('#walkable-zone-prompt-' + id + ' + button');
+  return zoneButton(page, { prompt: ZONE_PROMPTS.get(id)!, desktop: page.locator('#walkable-zone-prompt-' + id + ' + button') });
 }
 
 async function interact(page: Page, id: string, isMobile: boolean) {
-  const action = zoneAction(page, id);
+  const action = await zoneAction(page, id);
   await expect(action).toBeVisible();
   await expect(action).toBeEnabled();
   await expect(action).toHaveAttribute('aria-keyshortcuts', 'E');
@@ -183,7 +193,7 @@ test.describe('Kızıl Minareli Cami', () => {
     await expect(courtyardWelcome).toBeVisible();
     await enterHall(page, isMobile);
     await expect(page.getByText(MOSQUE_TEACHER.welcome.harim, { exact: true })).toBeVisible();
-    await expect(zoneAction(page, 'harim-avlu-cikis')).toBeHidden();
+    await expect(await zoneAction(page, 'harim-avlu-cikis')).toBeHidden();
     await approachHallExit(page, isMobile);
     await interact(page, 'harim-avlu-cikis', isMobile);
     await expect(scene(page, 'cami_avlusu')).toBeVisible();
@@ -266,16 +276,21 @@ test.describe('Kızıl Minareli Cami', () => {
   test('cami ses düğmesi avlu ve harimde aynı oturum tercihini kullanır', async ({ page, isMobile }) => {
     await enterMosque(page, isMobile);
     const sound = page.getByRole('button', { name: MOSQUE_TEXT.soundControl, exact: true });
-    await expect(sound).toHaveText(MOSQUE_TEXT.soundOn);
+    const phone = await usesPhoneLayout(page);
+    const expectSoundState = async (on: boolean) => {
+      if (phone) await expect(sound.locator(on ? 'svg.lucide-volume2' : 'svg.lucide-volume-x')).toBeVisible();
+      else await expect(sound).toHaveText(on ? MOSQUE_TEXT.soundOn : MOSQUE_TEXT.soundOff);
+    };
+    await expectSoundState(true);
     await expect(sound).toHaveAttribute('aria-pressed', 'true');
     if (isMobile) await sound.tap();
     else await sound.press('Enter');
-    await expect(sound).toHaveText(MOSQUE_TEXT.soundOff);
+    await expectSoundState(false);
     await expect(sound).toHaveAttribute('aria-pressed', 'false');
     await enterHall(page, isMobile);
-    await expect(sound).toHaveText(MOSQUE_TEXT.soundOff);
+    await expectSoundState(false);
     await sound.click();
-    await expect(sound).toHaveText(MOSQUE_TEXT.soundOn);
+    await expectSoundState(true);
     await expect(sound).toHaveAttribute('aria-pressed', 'true');
   });
 
@@ -293,7 +308,7 @@ test.describe('Kızıl Minareli Cami', () => {
           else await leave.click();
           await expect(panel).toBeHidden();
           await expect(scene(page, room)).toBeVisible();
-          await expect(zoneAction(page, stop.id)).toBeVisible();
+          await expect(await zoneAction(page, stop.id)).toBeVisible();
           expect(await position(page)).toEqual(before);
           if (getMosqueActivity(stop.id) === 'fountain') {
             // Şadırvanın önündeki açık zeminden revak tarafına geç.
@@ -422,8 +437,12 @@ test.describe('Kızıl Minareli Cami', () => {
   test('değer alanı açıklamasını gösterir ve kilitsiz cami haritasını puansız tamamlar', async ({ page, isMobile }) => {
     await mockSpeech(page, false);
     await enterMosque(page, isMobile);
-    const legend = page.locator('details').filter({ has: page.getByText(MOSQUE_TEACHER.valueAreas, { exact: true }) });
-    await activate(legend.locator('summary'), isMobile);
+    const phone = await usesPhoneLayout(page);
+    const legend = phone
+      ? page.getByRole('dialog', { name: MOSQUE_TEACHER.valueAreas, exact: true })
+      : page.locator('details').filter({ has: page.getByText(MOSQUE_TEACHER.valueAreas, { exact: true }) });
+    if (phone) await selectPhoneMenuItem(page, MOSQUE_TEACHER.valueAreas);
+    else await activate(legend.locator('summary'), isMobile);
     for (const { label, color } of Object.values(MOSQUE_VALUE_AREAS)) {
       const item = legend.getByRole('listitem').filter({ hasText: label });
       await expect(item).toBeVisible();
@@ -432,12 +451,16 @@ test.describe('Kızıl Minareli Cami', () => {
       const channels = color.slice(1).match(/../g)!.map((value) => Number.parseInt(value, 16));
       await expect(icon).toHaveCSS('color', 'rgb(' + channels.join(', ') + ')');
     }
-    await activate(legend.locator('summary'), isMobile);
+    if (phone) {
+      await page.keyboard.press('Escape');
+      await expect(legend).toBeHidden();
+    } else await activate(legend.locator('summary'), isMobile);
 
     const copy = MOSQUE_MAP_CONTENT;
     const before = await position(page);
     const saved = await page.evaluate(() => Object.entries(localStorage).sort());
-    await activate(page.getByRole('button', { name: copy.title, exact: true }), isMobile);
+    if (phone) await selectPhoneMenuItem(page, copy.title);
+    else await activate(page.getByRole('button', { name: copy.title, exact: true }), isMobile);
     const panel = page.getByRole('dialog', { name: copy.title, exact: true });
     await expect(panel).toBeVisible();
     const control = (name: string) => panel.getByRole('button', { name, exact: true });

@@ -1,4 +1,4 @@
-import { enterEnglishClassroom, finishWalkableEntry, ringStandPoint, setWalkablePosition } from './walkableEntry';
+import { enterEnglishClassroom, finishWalkableEntry, ringStandPoint, setWalkablePosition, expectSceneTitle, zonePrompt, triggerZone, exitScene, usesPhoneLayout, selectPhoneMenuItem } from './walkableEntry';
 import { CLASSROOM_POINTS } from '../src/data/interactionPoints';
 import { test, expect } from '@playwright/test';
 
@@ -246,23 +246,24 @@ test.describe('Dijital Eğitim Kampüsü Uçtan Uca Yolculuk', () => {
   test('Aşama 3: Yürünebilir avlu, İngilizce sınıfı, akıllı tahta ve geri dönüş', async ({ page }) => {
     await page.goto('/yuruyus');
     await finishWalkableEntry(page);
-    await expect(page.getByText('Yürünebilir Kampüs Avlusu')).toBeVisible();
+    await expectSceneTitle(page, 'Yürünebilir Kampüs Avlusu');
     await expect(page.getByTestId('walkable-canvas')).toBeVisible();
 
     await enterEnglishClassroom(page);
     await setWalkablePosition(page, ringStandPoint(CLASSROOM_POINTS.smartBoard));
-    await expect(page.getByText(/Büyük Görev: Kervansaray Macerası/i)).toBeVisible();
-    await page.getByRole('button', { name: 'Etkileşimi Başlat [E]', exact: true }).click();
+    await expect(await zonePrompt(page, /Büyük Görev: Kervansaray Macerası/i)).toBeVisible();
+    await triggerZone(page, { prompt: /Büyük Görev: Kervansaray Macerası/i });
     await expect(page.locator('[data-scene="sultanhani_square"]')).toBeVisible();
-    await page.getByRole('button', { name: /Sınıfa dön/i }).click();
+    await exitScene(page, /Sınıfa dön/i);
     await expect(page.locator('[data-scene="classroom"]')).toBeVisible();
-    await page.getByRole('button', { name: /Avluya dön/i }).click();
-    await expect(page.getByText('Yürünebilir Kampüs Avlusu')).toBeVisible();
+    await exitScene(page, /Avluya dön/i);
+    await expectSceneTitle(page, 'Yürünebilir Kampüs Avlusu');
 
     await page.setViewportSize({ width: 390, height: 844 });
     // Dar ekranda yön tuşları varsayılan gizlidir; "Yön tuşları" düğmesiyle açılır.
     await expect(page.getByRole('group', { name: /Dokunmatik yön kontrolleri/i })).toHaveCount(0);
-    await page.getByRole('button', { name: 'Yön tuşları', exact: true }).click();
+    if (await usesPhoneLayout(page)) await selectPhoneMenuItem(page, 'Yön tuşları');
+    else await page.getByRole('button', { name: 'Yön tuşları', exact: true }).click();
     await expect(page.getByRole('group', { name: /Dokunmatik yön kontrolleri/i })).toBeVisible();
   });
 });

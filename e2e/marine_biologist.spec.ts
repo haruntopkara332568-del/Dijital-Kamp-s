@@ -1,14 +1,14 @@
 import { expect, test, type Page } from '@playwright/test';
 import { DISCOVERY_PEDESTAL_APPROACH } from '../src/data/discoveryCareerConfig';
 import { COURTYARD_DOORS } from '../src/data/interactionPoints';
-import { finishWalkableEntry, setWalkablePosition } from './walkableEntry';
+import { finishWalkableEntry, setWalkablePosition, triggerZone } from './walkableEntry';
 
 async function enterMarineBiologist(page: Page) {
   await page.goto('/', { waitUntil: 'networkidle' });
   await finishWalkableEntry(page, 'Ece');
 
   await setWalkablePosition(page, COURTYARD_DOORS.discovery.approach);
-  await page.getByRole('button', { name: /Gir \[E\]|Etkileşimi Başlat \[E\]/i }).click();
+  await triggerZone(page, { prompt: 'Hayalden Gerçeğe Sınıfına Gir', desktop: /Gir \[E\]|Etkileşimi Başlat \[E\]/i });
   await expect(page.locator('[data-scene="discovery_classroom"]')).toBeVisible({ timeout: 10000 });
 
   await page.getByRole('button', { name: 'Deniz Biyoloğu' }).click();

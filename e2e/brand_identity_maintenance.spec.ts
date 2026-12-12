@@ -1,6 +1,7 @@
-import { enterEnglishClassroom, finishWalkableEntry, setWalkablePosition, ringStandPoint } from './walkableEntry';
+import { enterEnglishClassroom, finishWalkableEntry, setWalkablePosition, ringStandPoint, zonePrompt, triggerZone, exitScene } from './walkableEntry';
 import { COURTYARD_DOORS, CLASSROOM_POINTS } from '../src/data/interactionPoints';
 import { test, expect } from '@playwright/test';
+import { CAMPUS_BUILDING_NAMES } from '../src/data/brandConfig';
 
 
 
@@ -149,7 +150,7 @@ test.describe('ONARIM 02 — Marka Kimliği, Mimari Kitabeler ve 20 Senaryo Doğ
     await setWalkablePosition(page, ringStandPoint(CLASSROOM_POINTS.gradeBoard));
 
     await page.waitForTimeout(400);
-    await expect(page.getByText(/Sınıfını Seç \/ Değiştir/i)).toBeVisible({ timeout: 5000 });
+    await expect(await zonePrompt(page, /Sınıfını Seç \/ Değiştir/i)).toBeVisible({ timeout: 5000 });
 
     await page.evaluate(() => {
       const engine = (
@@ -182,14 +183,17 @@ test.describe('ONARIM 02 — Marka Kimliği, Mimari Kitabeler ve 20 Senaryo Doğ
     await finishWalkableEntry(page);
     await setWalkablePosition(page, COURTYARD_DOORS.mosque.approach);
     // Cami 4 Aralık 2026'da açıldı (7e8398d): artık "Yakında" değil, cami avlusuna geçilir.
-    await page.locator('#walkable-zone-prompt-enter-kiosk + button').click();
+    await triggerZone(page, {
+      prompt: CAMPUS_BUILDING_NAMES.missions,
+      desktop: page.locator('#walkable-zone-prompt-enter-kiosk + button'),
+    });
     await expect(page.locator('[data-scene="cami_avlusu"]')).toBeVisible({ timeout: 12000 });
-    await page.getByRole('button', { name: 'Kampüse Dön', exact: true }).click();
+    await exitScene(page, 'Kampüse Dön');
     await expect(page.locator('[data-scene="courtyard"]')).toBeVisible();
 
     await setWalkablePosition(page, COURTYARD_DOORS.discovery.approach);
-    await expect(page.getByText('Hayalden Gerçeğe Sınıfına Gir', { exact: true })).toBeVisible();
-    await page.getByRole('button', { name: 'Etkileşimi Başlat [E]' }).click();
+    await expect(await zonePrompt(page, 'Hayalden Gerçeğe Sınıfına Gir', { exact: true })).toBeVisible();
+    await triggerZone(page, { prompt: 'Hayalden Gerçeğe Sınıfına Gir' });
     await expect(page.locator('[data-scene="discovery_classroom"]')).toBeVisible({ timeout: 12000 });
   });
 

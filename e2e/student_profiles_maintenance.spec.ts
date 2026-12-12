@@ -1,4 +1,4 @@
-import { finishWalkableEntry } from './walkableEntry';
+import { finishWalkableEntry, expectActiveProfile, openProfileSwitcher, usesPhoneLayout } from './walkableEntry';
 import { test, expect } from '@playwright/test';
 
 test.describe('ONARIM 03A — Cihaz Tabanlı Öğrenci Profil Altyapısı E2E Doğrulaması', () => {
@@ -43,7 +43,7 @@ test.describe('ONARIM 03A — Cihaz Tabanlı Öğrenci Profil Altyapısı E2E Do
     await finishWalkableEntry(page, 'Zeynep');
 
     // Üst barda profil adı görünür, varsayılan sınıf kayıtta saklanır.
-    await expect(page.getByText('Gezgin').first()).toBeVisible();
+    await expectActiveProfile(page, 'Gezgin');
     await expect(page.getByText('3. Sınıf', { exact: true })).toHaveCount(0);
 
     const profile = await page.evaluate(() => JSON.parse(localStorage.getItem('dek_campus_profiles_v1') ?? '[]')[0]);
@@ -98,11 +98,8 @@ test.describe('ONARIM 03A — Cihaz Tabanlı Öğrenci Profil Altyapısı E2E Do
     await finishWalkableEntry(page);
 
     // 1. Üst barda Gezgin görünür
-    const gezginBtn = page.getByRole('button', { name: /Gezgin/i }).first();
-    await expect(gezginBtn).toBeVisible();
-
-    // 2. Gezgin düğmesine tıklayarak profil modalını aç
-    await gezginBtn.click();
+    // 2. Gezgin düğmesine (telefonda Menü satırı) tıklayarak profil modalını aç
+    await openProfileSwitcher(page, 'Gezgin');
     await expect(page.getByRole('heading', { name: 'Profil Seç' })).toBeVisible();
 
     if (!testInfo.project.name.includes('mobile')) {
@@ -125,7 +122,7 @@ test.describe('ONARIM 03A — Cihaz Tabanlı Öğrenci Profil Altyapısı E2E Do
     await finishWalkableEntry(page, 'Deniz');
 
     // Bilgin'in yeni profili önceki öğrencinin ilerlemesini almaz.
-    await expect(page.getByText('Bilgin').first()).toBeVisible();
+    await expectActiveProfile(page, 'Bilgin');
     const isolated = await page.evaluate(() => {
       const id = localStorage.getItem('dek_campus_active_profile_id_v1');
       return {
@@ -144,8 +141,7 @@ test.describe('ONARIM 03A — Cihaz Tabanlı Öğrenci Profil Altyapısı E2E Do
     await page.screenshot({ path: screenshotPath });
 
     // 6. Tekrar Gezgin'e geçiş yap
-    const bilginBtn = page.getByRole('button', { name: /Bilgin/i }).first();
-    await bilginBtn.click();
+    await openProfileSwitcher(page, 'Bilgin');
 
     const gezginCard = page.getByTestId('profile-card-Gezgin');
     await expect(gezginCard).toBeVisible();
@@ -153,7 +149,7 @@ test.describe('ONARIM 03A — Cihaz Tabanlı Öğrenci Profil Altyapısı E2E Do
     await finishWalkableEntry(page);
 
     // Gezgin'in kendi profiline geri dönülür.
-    await expect(page.getByText('Gezgin').first()).toBeVisible();
+    await expectActiveProfile(page, 'Gezgin');
     await expect(page.getByText('3. Sınıf', { exact: true })).toHaveCount(0);
   });
 
@@ -193,7 +189,7 @@ test.describe('ONARIM 03A — Cihaz Tabanlı Öğrenci Profil Altyapısı E2E Do
     await finishWalkableEntry(page);
 
     // Profil modalını aç
-    await page.getByRole('button', { name: /Gezgin/i }).first().click();
+    await openProfileSwitcher(page, 'Gezgin');
 
     // Gezgin kartındaki çöp kutusu düğmesine tıkla
     const deleteGezginBtn = page.getByTestId('delete-btn-Gezgin');
@@ -215,7 +211,8 @@ test.describe('ONARIM 03A — Cihaz Tabanlı Öğrenci Profil Altyapısı E2E Do
     await expect(profiles.getByText('Gezgin', { exact: true })).toHaveCount(0);
     await profiles.getByRole('button', { name: 'Kapat', exact: true }).click();
     await finishWalkableEntry(page);
-    await expect(page.getByRole('button', { name: /Öğrenci Profili: Bilgin/ })).toBeVisible();
+    if (await usesPhoneLayout(page)) await expectActiveProfile(page, 'Bilgin');
+    else await expect(page.getByRole('button', { name: /Öğrenci Profili: Bilgin/ })).toBeVisible();
   });
 });
 

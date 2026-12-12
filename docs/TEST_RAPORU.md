@@ -1,3 +1,21 @@
+# Test ve Kalite Güvence Raporu — 12 Aralık 2026 (E2E testlerinin telefon arayüzüne uyarlanması)
+
+## E2E testlerinin telefon arayüzüne uyarlanması
+
+- 35 test, 17 dosyada güncellendi (cami 10, ziraat mühendisi 4, akıllı tahta 3, öğrenci profili 3, marka 2, üretim odaları 2; audit_stage48, campus, keşfet/öğren/üret/paylaş masaları, halka_duvar, deniz biyoloğu, ilkokul kapsamı, stage502, stage51 birer). Silme, `skip` ve zaman aşımı artırma yok. Hepsi yalnız "bulma yolu" değişikliğidir.
+- Telefonda ipucunun tamamı ekranda yazı değildir (düğmede en fazla iki kelime); testler ipucunu düğmenin erişilebilir adından doğrular. Ses durumu telefonda yazı yerine hoparlör simgesi ve `aria-pressed` ile doğrulanır.
+- **Mobile Chrome** (tam proje): 95 geçti, 3 düştü. Düşenler main'de de düşen üç testtir:
+  - `grade3_smartboard_adventure` "Alex ile tanışır": "Sol" yön düğmesi yok (main ile aynı satır).
+  - `tuz_golu_gezisi` "klavyeyle baştan sona": "Bilgi: Su Neden Pembe?" noktası görünmüyor (main ile aynı satır).
+  - `grade3_sultanhani_walkable`: bu dalda 75. satırda (masaüstü metni) durur, main'de 103. satırda (geçiş perdesi) düşmüştü. Telefon yardımcılarıyla geçici bir kopyası uçtan uca geçti; asıl test değiştirilmedi.
+- **Chromium** (tam proje): 95/98. Düşen 3 test tam koşuda yük altında zaman aşımına uğradı, tek işçiyle ikişer tekrarda geçti: akıllı tahta "Senaryo 1" (0 ve 3 masa; tek başına ~19 sn, sınır 30 sn) ve `telefon_cikis` 844×390 (Deniz Biyoloğu sahnesinde canvas 10 sn içinde açılmadı).
+- Performans testi (`audit_stage48` 6): bu tam koşuda geçti, tek başına 3/3 geçti. Önceki birleşim koşusundaki düşme bir FPS eşiği değil, yük altında canvas'ın 10 sn içinde görünmemesiydi.
+- `tsc --noEmit` geçti; `vitest` 458/458; `eslint` 20 hata, 4 uyarı (değişmedi); `npm run build` geçti.
+- **CI**: `.github/workflows/e2e.yml` yalnız elle çalışır (`workflow_dispatch`) ve `npm run test:e2e` ile iki projeyi de (Mobile Chrome dahil) koşar. `ci.yml` (PR ve main push) e2e koşmaz. İkisi de değiştirilmedi.
+- Koşular 3000 portu doluyken geçici, depoya eklenmeyen bir ayarla 3100 portunda yapıldı.
+
+---
+
 # Test ve Kalite Güvence Raporu — 12 Aralık 2026 (Telefonda çıkış garantisi ve sade sahneler)
 
 ## Telefonda çıkış garantisi ve sade sahneler

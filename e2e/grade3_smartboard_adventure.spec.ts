@@ -1,5 +1,5 @@
 import { CLASSROOM_POINTS, COURTYARD_DOORS } from '../src/data/interactionPoints';
-import { finishWalkableEntry, ringStandPoint } from './walkableEntry';
+import { finishWalkableEntry, ringStandPoint, zonePrompt, zoneButton, triggerZone, exitScene } from './walkableEntry';
 import { test, expect, type Page } from '@playwright/test';
 import { SULTANHANI_TOURIST_NPC } from '../src/data/sultanhaniNpc';
 import { buildSultanhaniInnerDialogExchanges } from '../src/data/sultanhaniDialogContent';
@@ -57,21 +57,21 @@ async function enterClassroomWithNewStudent(page: Page, isMobile: boolean) {
     return Math.hypot(player.x - pathPoint.x, player.y - pathPoint.y);
   }).toBeLessThan(12);
   await walkOnCanvas(page, COURTYARD_DOORS.english.approach, isMobile);
-  await expect(page.getByText('İngilizce Sınıfına Gir')).toBeVisible();
-  await page.getByRole('button', { name: /Etkileşimi Başlat/i }).click();
+  await expect(await zonePrompt(page, 'İngilizce Sınıfına Gir')).toBeVisible();
+  await triggerZone(page, { prompt: 'İngilizce Sınıfına Gir', desktop: /Etkileşimi Başlat/i });
   await expect(page.locator('[data-scene="classroom"]')).toBeVisible();
 
   await walkOnCanvas(page, ringStandPoint(CLASSROOM_POINTS.smartBoard), isMobile);
-  await expect(page.getByText(/Büyük Görev: Kervansaray Macerası/i)).toBeVisible();
+  await expect(await zonePrompt(page, /Büyük Görev: Kervansaray Macerası/i)).toBeVisible();
 }
 
 async function enterSquareFromBoard(page: Page) {
-  await page.getByRole('button', { name: /Etkileşimi Başlat/i }).click();
+  await triggerZone(page, { prompt: /Büyük Görev: Kervansaray Macerası/i, desktop: /Etkileşimi Başlat/i });
   await expect(page.locator('[data-scene="sultanhani_square"]')).toBeVisible();
 }
 
 async function returnToClassroom(page: Page) {
-  await page.getByRole('button', { name: 'Sınıfa dön', exact: true }).click();
+  await exitScene(page, 'Sınıfa dön');
   await expect(page.locator('[data-scene="classroom"]')).toBeVisible();
 }
 
@@ -103,9 +103,9 @@ async function moveLeftFromInnerEntrance(page: Page, isMobile: boolean) {
 }
 
 async function interactAtPortal(page: Page, isMobile: boolean, prompt: string) {
-  await expect(page.getByText(prompt, { exact: true })).toBeVisible();
+  await expect(await zonePrompt(page, prompt, { exact: true })).toBeVisible();
   if (isMobile) {
-    await page.getByRole('button', { name: /Etkileşimi Başlat/i }).tap();
+    await (await zoneButton(page, { prompt, desktop: /Etkileşimi Başlat/i })).tap();
   } else {
     await page.keyboard.press('e');
   }
@@ -126,7 +126,7 @@ async function waitForAlexToStop(page: Page) {
 }
 
 async function exploreInnerCourtyard(page: Page, isMobile: boolean) {
-  await expect(page.getByText('Sultanhanı Meydanı’na Çık', { exact: true })).toHaveCount(0);
+  await expect(await zonePrompt(page, 'Sultanhanı Meydanı’na Çık', { exact: true })).toHaveCount(0);
   await moveLeftFromInnerEntrance(page, isMobile);
   await expect.poll(async () => (await readEncounter(page)).alex?.state).toBe('walk');
   await waitForAlexToStop(page);
@@ -272,8 +272,8 @@ test.describe('3. Sınıf Akıllı Tahta — Sultanhanı Kervansarayı Macerası
           (window as unknown as { __WALKABLE_ENGINE__: WalkableCanvasEngine })
             .__WALKABLE_ENGINE__.setPosition(position);
         }, { x, y });
-        await expect(page.getByText(prompt)).toBeVisible();
-        await page.getByRole('button', { name: /Etkileşimi Başlat/i }).click();
+        await expect(await zonePrompt(page, prompt)).toBeVisible();
+        await triggerZone(page, { prompt, desktop: /Etkileşimi Başlat/i });
       };
 
       const classroom = page.locator('[data-scene="classroom"]');
@@ -281,7 +281,7 @@ test.describe('3. Sınıf Akıllı Tahta — Sultanhanı Kervansarayı Macerası
         const board = ringStandPoint(CLASSROOM_POINTS.smartBoard);
         await interact(board.x, board.y, /Büyük Görev: Kervansaray Macerası/i);
         await expect(page.locator('[data-scene="sultanhani_square"]')).toBeVisible();
-        await page.getByRole('button', { name: 'Sınıfa dön', exact: true }).click();
+        await exitScene(page, 'Sınıfa dön');
         await expect(classroom).toBeVisible();
       };
 
@@ -432,7 +432,7 @@ test.describe('3. Sınıf Akıllı Tahta — Sultanhanı Kervansarayı Macerası
 
     // Sınıfa dönüşte öğrenci (480, 180) noktasında belirir; bu nokta halkanın biraz altında. Halkaya girilir.
     await walkOnCanvas(page, ringStandPoint(CLASSROOM_POINTS.smartBoard), isMobile);
-    await expect(page.getByText(/Büyük Görev: Kervansaray Macerası/i)).toBeVisible();
+    await expect(await zonePrompt(page, /Büyük Görev: Kervansaray Macerası/i)).toBeVisible();
     await enterSquareFromBoard(page);
     await walkOnCanvas(page, { x: 733, y: 721 }, isMobile);
     await panel.getByRole('button', { name: 'Hello!', exact: true }).click();
@@ -452,7 +452,7 @@ test.describe('3. Sınıf Akıllı Tahta — Sultanhanı Kervansarayı Macerası
 
     // Sınıfa dönüşte öğrenci (480, 180) noktasında belirir; bu nokta halkanın biraz altında. Halkaya girilir.
     await walkOnCanvas(page, ringStandPoint(CLASSROOM_POINTS.smartBoard), isMobile);
-    await expect(page.getByText(/Büyük Görev: Kervansaray Macerası/i)).toBeVisible();
+    await expect(await zonePrompt(page, /Büyük Görev: Kervansaray Macerası/i)).toBeVisible();
     await enterSquareFromBoard(page);
     await expect(panel.getByRole('button', { name: 'Hello!', exact: true })).toBeVisible();
     await expect(panel).toHaveCount(1);

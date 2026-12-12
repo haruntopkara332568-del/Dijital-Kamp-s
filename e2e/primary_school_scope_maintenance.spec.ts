@@ -1,4 +1,4 @@
-import { enterEnglishClassroom, finishWalkableEntry, setWalkablePosition, ringStandPoint } from './walkableEntry';
+import { enterEnglishClassroom, finishWalkableEntry, setWalkablePosition, ringStandPoint, zonePrompt } from './walkableEntry';
 import { CLASSROOM_POINTS } from '../src/data/interactionPoints';
 import { test, expect } from '@playwright/test';
 
@@ -36,7 +36,7 @@ test.describe('ONARIM 01 — İlkokul Kapsamı (2, 3, 4. Sınıflar) ve 18 Senar
     // Sınıf panosuna git (x: 270, y: 160)
     await setWalkablePosition(page, ringStandPoint(CLASSROOM_POINTS.gradeBoard));
     await page.waitForTimeout(400);
-    await expect(page.getByText(/Sınıfını Seç \/ Değiştir/i)).toBeVisible({ timeout: 5000 });
+    await expect(await zonePrompt(page, /Sınıfını Seç \/ Değiştir/i)).toBeVisible({ timeout: 5000 });
 
     await page.evaluate(() => {
       const engine = (

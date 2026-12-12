@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { enterEnglishClassroom, ringStandPoint, setWalkablePosition } from './walkableEntry';
+import { enterEnglishClassroom, ringStandPoint, setWalkablePosition, zonePrompt, triggerZone, exitScene } from './walkableEntry';
 import { CLASSROOM_POINTS, COURTYARD_POINTS } from '../src/data/interactionPoints';
 
 test('Aşama 5.0.2: kapı, akıllı tahta, avlu ve dış kapı dönüş döngüsü', async ({ page }) => {
@@ -9,16 +9,16 @@ test('Aşama 5.0.2: kapı, akıllı tahta, avlu ve dış kapı dönüş döngüs
   await enterEnglishClassroom(page);
 
   await setWalkablePosition(page, ringStandPoint(CLASSROOM_POINTS.smartBoard));
-  await expect(page.getByText(/Büyük Görev: Kervansaray Macerası/)).toBeVisible();
-  await page.getByRole('button', { name: 'Etkileşimi Başlat [E]' }).click();
+  await expect(await zonePrompt(page, /Büyük Görev: Kervansaray Macerası/)).toBeVisible();
+  await triggerZone(page, { prompt: /Büyük Görev: Kervansaray Macerası/ });
   await expect(page.locator('[data-scene="sultanhani_square"]')).toBeVisible();
-  await page.getByRole('button', { name: 'Sınıfa dön', exact: true }).click();
+  await exitScene(page, 'Sınıfa dön');
   await expect(page.locator('[data-scene="classroom"]')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Avluya dön', exact: true }).click();
+  await exitScene(page, 'Avluya dön');
   await expect(page.locator('[data-scene="courtyard"]')).toBeVisible();
   await setWalkablePosition(page, ringStandPoint(COURTYARD_POINTS.exitGate));
-  await expect(page.getByText('Kampüsten Çık', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Etkileşimi Başlat [E]' }).click();
+  await expect(await zonePrompt(page, 'Kampüsten Çık', { exact: true })).toBeVisible();
+  await triggerZone(page, { prompt: 'Kampüsten Çık' });
   await expect(gate).toBeVisible();
 });

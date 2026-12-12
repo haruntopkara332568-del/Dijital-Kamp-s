@@ -2,20 +2,21 @@ import { expect, test, type Page } from '@playwright/test';
 import { COURTYARD_DOORS, HALL_DOORS } from '../src/data/interactionPoints';
 import { LIFT_ROOMS } from '../src/data/liftRooms';
 import { ROTA_AKSARAY_URL } from '../src/data/productionCenter';
-import { finishWalkableEntry, ringStandPoint, setWalkablePosition } from './walkableEntry';
+import { finishWalkableEntry, ringStandPoint, setWalkablePosition, zonePrompt, zoneButton, triggerZone, expectExit, usesPhoneLayout } from './walkableEntry';
 
 async function enterRoom(page: Page, room: 'production_travel' | 'production_workshop') {
   await page.goto('/');
   await finishWalkableEntry(page);
   await setWalkablePosition(page, COURTYARD_DOORS.library.approach);
-  await expect(page.getByText('Keşif ve Üretim Merkezine Gir', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Etkileşimi Başlat [E]', exact: true }).click();
+  await expect(await zonePrompt(page, 'Keşif ve Üretim Merkezine Gir', { exact: true })).toBeVisible();
+  await triggerZone(page, { prompt: 'Keşif ve Üretim Merkezine Gir' });
   await expect(page.locator('[data-scene="production_center"]')).toBeVisible({ timeout: 12000 });
-  await expect(page.getByRole('button', { name: 'Avluya dön', exact: true })).toBeVisible();
+  await expectExit(page, 'Avluya dön');
   await setWalkablePosition(page, ringStandPoint(HALL_DOORS[room]));
-  await page.getByRole('button', { name: 'Gir [E]', exact: true }).click();
+  // Masa adı kapıdan kapıya değiştiği için telefonda "…’ne Gir" ipucu aranır.
+  await triggerZone(page, { prompt: /Gir$/, desktop: 'Gir [E]' });
   await expect(page.locator(`[data-scene="${room}"]`)).toBeVisible({ timeout: 10000 });
-  await expect(page.getByRole('button', { name: 'Salona dön', exact: true })).toBeVisible();
+  await expectExit(page, 'Salona dön');
 }
 
 test('Gezi masaları ayrı kiplerle açılır ve iki geri dönüş yolu kulübe döner', async ({ page }) => {
@@ -26,10 +27,10 @@ test('Gezi masaları ayrı kiplerle açılır ve iki geri dönüş yolu kulübe 
   await enterRoom(page, 'production_travel');
   for (const [index, table] of LIFT_ROOMS.production_travel.tables.entries()) {
     await setWalkablePosition(page, table.lift.approach);
-    await expect(page.getByText(`${table.name}: koltuğa oturmak için E`, { exact: true })).toBeVisible();
-    await page.getByRole('button', { name: 'Koltuğa otur [E]', exact: true }).click();
+    await expect(await zonePrompt(page, `${table.name}: koltuğa oturmak için E`, { exact: true })).toBeVisible();
+    await triggerZone(page, { prompt: `${table.name}: koltuğa oturmak için E`, desktop: 'Koltuğa otur [E]' });
     const lift = page.getByRole('group', { name: `${table.name}: asansörlü koltuk kontrolleri` });
-    await expect(page.getByRole('button', { name: 'Salona dön', exact: true })).toHaveCount(0);
+    await expectExit(page, 'Salona dön', false);
     await lift.getByRole('button', { name: 'Yukarı', exact: true }).click();
     await lift.getByRole('button', { name: table.name, exact: true }).click();
 
@@ -48,8 +49,8 @@ test('Gezi masaları ayrı kiplerle açılır ve iki geri dönüş yolu kulübe 
       await page.getByRole('button', { name: 'Masadan Çık' }).click();
     }
     await expect(page.locator('[data-scene="production_travel"]')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Salona dön', exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Koltuğa otur [E]', exact: true })).toHaveCount(0);
+    await expectExit(page, 'Salona dön');
+    await expect(await zoneButton(page, { prompt: /koltuğa oturmak/, desktop: 'Koltuğa otur [E]' })).toHaveCount(0);
   }
 });
 
@@ -61,8 +62,8 @@ test('Atölye kaldırılan koltuktan Kesirleri Kodluyorum oyununu doğrudan aça
   await enterRoom(page, 'production_workshop');
   const table = LIFT_ROOMS.production_workshop.tables[0];
   await setWalkablePosition(page, table.lift.approach);
-  await expect(page.getByText('Etkinlik Masası: koltuğa oturmak için E')).toBeVisible();
-  await page.getByRole('button', { name: 'Koltuğa otur [E]', exact: true }).click();
+  await expect(await zonePrompt(page, 'Etkinlik Masası: koltuğa oturmak için E')).toBeVisible();
+  await triggerZone(page, { prompt: 'Etkinlik Masası: koltuğa oturmak için E', desktop: 'Koltuğa otur [E]' });
   const lift = page.getByRole('group', { name: 'Etkinlik Masası: asansörlü koltuk kontrolleri' });
   await lift.getByRole('button', { name: 'Yukarı', exact: true }).click();
   await lift.getByRole('button', { name: 'Etkinlikleri Aç', exact: true }).click();
@@ -79,7 +80,8 @@ test('Atölye kaldırılan koltuktan Kesirleri Kodluyorum oyununu doğrudan aça
   await expect(game).toBeHidden();
   await expect(lift.getByRole('button', { name: 'Aşağı', exact: true })).toBeEnabled();
   await lift.getByRole('button', { name: 'Aşağı', exact: true }).click();
-  await lift.getByRole('button', { name: 'Kalk [E]', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Salona dön', exact: true })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Koltuğa otur [E]', exact: true })).toHaveCount(0);
+  // Telefonda klavye ipucu gösterilmez: "Kalk".
+  await lift.getByRole('button', { name: (await usesPhoneLayout(page)) ? 'Kalk' : 'Kalk [E]', exact: true }).click();
+  await expectExit(page, 'Salona dön');
+  await expect(await zoneButton(page, { prompt: /koltuğa oturmak/, desktop: 'Koltuğa otur [E]' })).toHaveCount(0);
 });

@@ -1,4 +1,4 @@
-import { enterEnglishClassroom, setWalkablePosition, ringStandPoint } from './walkableEntry';
+import { enterEnglishClassroom, setWalkablePosition, ringStandPoint, expectExit } from './walkableEntry';
 import { CLASSROOM_POINTS } from '../src/data/interactionPoints';
 import { test, expect } from '@playwright/test';
 
@@ -218,7 +218,7 @@ test.describe('3. Sınıf Paylaş Masası — "Greetings (Birlikte Konuşalım)"
     await expect(tableDialog).not.toBeVisible({ timeout: 5000 });
 
     // Öğrenci sınıfta kalmalı: "Avluya dön" butonu görünür olmalı
-    await expect(page.getByRole('button', { name: /Avluya dön/i })).toBeVisible();
+    await expectExit(page, /Avluya dön/i);
 
     // Ekran Görüntüsü Kaydı: Sınıfta Kalma
     await page.screenshot({ path: test.info().outputPath(`${prefix}_return_classroom.png`) });

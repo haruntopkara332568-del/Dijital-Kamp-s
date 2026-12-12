@@ -1,4 +1,4 @@
-import { enterEnglishClassroom, setWalkablePosition, ringStandPoint } from './walkableEntry';
+import { enterEnglishClassroom, setWalkablePosition, ringStandPoint, zonePrompt, expectExit } from './walkableEntry';
 import { CLASSROOM_POINTS } from '../src/data/interactionPoints';
 import { test, expect } from '@playwright/test';
 
@@ -17,7 +17,7 @@ test.describe('3. Sınıf Keşfet Masası — "Greetings (Selamlaşma)" Görsel 
     // 6. 1. KEŞFET MASASI'na Yürü (x: 265, y: 240)
     await setWalkablePosition(page, ringStandPoint(CLASSROOM_POINTS.tableKesfet));
     await page.waitForTimeout(300);
-    await expect(page.getByText(/Keşfet Masası'na Otur/i)).toBeVisible();
+    await expect(await zonePrompt(page, /Keşfet Masası'na Otur/i)).toBeVisible();
 
     // Masaya Otur -> Keşfet Masası Modalı Açılır
     await page.evaluate(() => {
@@ -124,7 +124,7 @@ test.describe('3. Sınıf Keşfet Masası — "Greetings (Selamlaşma)" Görsel 
 
     // KURAL KONTROLÜ: Öğrenci masadan kalkınca sınıfta, masanın yanında kalmalıdır!
     await expect(tableDialog).not.toBeVisible();
-    await expect(page.getByRole('button', { name: /Avluya dön/i })).toBeVisible();
+    await expectExit(page, /Avluya dön/i);
 
     // Ekran Görüntüsü — Sınıfa Dönüş
     await page.screenshot({ path: test.info().outputPath(`${prefix}_return_classroom.png`) });

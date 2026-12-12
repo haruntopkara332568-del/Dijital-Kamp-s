@@ -3,7 +3,7 @@ import { AGRICULTURAL_GARDEN } from '../src/data/agriculturalEngineerContent';
 import { DISCOVERY_PEDESTAL_APPROACH } from '../src/data/discoveryCareerConfig';
 import { COURTYARD_DOORS, FEET_OFFSET } from '../src/data/interactionPoints';
 import type { InteractionRing } from '../src/features/walkable/types';
-import { finishWalkableEntry, setWalkablePosition } from './walkableEntry';
+import { finishWalkableEntry, setWalkablePosition, triggerZone } from './walkableEntry';
 
 const { parcels, exit } = AGRICULTURAL_GARDEN;
 /** Öğrencinin parseller önünde rahatça yürüdüğü yatay hat. */
@@ -20,7 +20,7 @@ async function enterGarden(page: Page) {
   await page.goto('/');
   await finishWalkableEntry(page);
   await setWalkablePosition(page, COURTYARD_DOORS.discovery.approach);
-  await page.getByRole('button', { name: 'Etkileşimi Başlat [E]', exact: true }).click();
+  await triggerZone(page, { prompt: 'Hayalden Gerçeğe Sınıfına Gir' });
   await expect(page.locator('[data-scene="discovery_classroom"]')).toBeVisible({ timeout: 12000 });
   await page.getByRole('button', { name: 'Ziraat Mühendisi', exact: true }).first().dispatchEvent('click');
   await setWalkablePosition(page, DISCOVERY_PEDESTAL_APPROACH);

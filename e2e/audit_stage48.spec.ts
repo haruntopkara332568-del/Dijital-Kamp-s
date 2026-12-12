@@ -1,4 +1,4 @@
-import { enterEnglishClassroom, finishWalkableEntry, ringStandPoint, setWalkablePosition } from './walkableEntry';
+import { enterEnglishClassroom, finishWalkableEntry, ringStandPoint, setWalkablePosition, expectSceneTitle } from './walkableEntry';
 import { test, expect } from '@playwright/test';
 import { CLASSROOM_POINTS, COURTYARD_DOORS } from '../src/data/interactionPoints';
 import fs from 'fs';
@@ -49,7 +49,7 @@ test.describe('Aşama 4.8 — Bütünleşik İşlevsel Test ve Kalite Güvence',
     await finishWalkableEntry(page);
     auditResults.initialLoadMs = Date.now() - startTime;
 
-    await expect(page.getByText('Yürünebilir Kampüs Avlusu')).toBeVisible();
+    await expectSceneTitle(page, 'Yürünebilir Kampüs Avlusu');
     const canvas = page.getByTestId('walkable-canvas');
     await expect(canvas).toBeVisible();
     await page.waitForTimeout(1000);
@@ -140,7 +140,7 @@ test.describe('Aşama 4.8 — Bütünleşik İşlevsel Test ve Kalite Güvence',
     await page.setViewportSize({ width: 1366, height: 768 });
     await page.goto('/yuruyus');
     await finishWalkableEntry(page);
-    await expect(page.getByText('Yürünebilir Kampüs Avlusu')).toBeVisible();
+    await expectSceneTitle(page, 'Yürünebilir Kampüs Avlusu');
 
     // Sınıfa doğrudan geç
     await enterEnglishClassroom(page);
@@ -268,7 +268,7 @@ test.describe('Aşama 4.8 — Bütünleşik İşlevsel Test ve Kalite Güvence',
   test('4. Senaryo F: İlerleme ve Durum Kalıcılığı (localStorage)', async ({ page }) => {
     await page.goto('/yuruyus');
     await finishWalkableEntry(page);
-    await expect(page.getByText('Yürünebilir Kampüs Avlusu')).toBeVisible();
+    await expectSceneTitle(page, 'Yürünebilir Kampüs Avlusu');
 
     const savedState = await page.evaluate(() => {
       const id = localStorage.getItem('dek_campus_active_profile_id_v1');
@@ -281,7 +281,7 @@ test.describe('Aşama 4.8 — Bütünleşik İşlevsel Test ve Kalite Güvence',
     // Sayfa yenileme testi
     await page.reload();
     await finishWalkableEntry(page);
-    await expect(page.getByText('Yürünebilir Kampüs Avlusu')).toBeVisible();
+    await expectSceneTitle(page, 'Yürünebilir Kampüs Avlusu');
     (auditResults.scenarios as Record<string, unknown>).reloadSurvived = true;
   });
 
@@ -299,7 +299,7 @@ test.describe('Aşama 4.8 — Bütünleşik İşlevsel Test ve Kalite Güvence',
 
     await page.goto('/yuruyus');
     await finishWalkableEntry(page);
-    await expect(page.getByText('Yürünebilir Kampüs Avlusu')).toBeVisible();
+    await expectSceneTitle(page, 'Yürünebilir Kampüs Avlusu');
 
     for (const vp of testViewports) {
       await page.setViewportSize({ width: vp.width, height: vp.height });
@@ -337,7 +337,7 @@ test.describe('Aşama 4.8 — Bütünleşik İşlevsel Test ve Kalite Güvence',
 
     // KANIT 4: Sınıf Mobil Görünüm (390 x 844)
     await enterEnglishClassroom(page);
-    await expect(page.getByText('İngilizce Sınıfı')).toBeVisible();
+    await expectSceneTitle(page, 'İngilizce Sınıfı');
     await page.waitForTimeout(500);
     await page.screenshot({
       path: test.info().outputPath('audit_classroom_mobile.png'),
@@ -351,7 +351,7 @@ test.describe('Aşama 4.8 — Bütünleşik İşlevsel Test ve Kalite Güvence',
     await page.setViewportSize({ width: 1366, height: 768 });
     await page.goto('/yuruyus');
     await finishWalkableEntry(page);
-    await expect(page.getByText('Yürünebilir Kampüs Avlusu')).toBeVisible();
+    await expectSceneTitle(page, 'Yürünebilir Kampüs Avlusu');
     await page.waitForTimeout(800);
 
     // 6.1. Avlu Gerçek FPS ve Kare Süresi (60 kare rAF)
@@ -443,7 +443,7 @@ test.describe('Aşama 4.8 — Bütünleşik İşlevsel Test ve Kalite Güvence',
       }, ringStandPoint(CLASSROOM_POINTS.exit));
       await page.waitForTimeout(150);
       await page.keyboard.press('KeyE');
-      await expect(page.getByText('Yürünebilir Kampüs Avlusu')).toBeVisible();
+      await expectSceneTitle(page, 'Yürünebilir Kampüs Avlusu');
 
       // Avlu -> Sınıf
       await enterEnglishClassroom(page);
