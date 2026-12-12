@@ -117,7 +117,7 @@ export function CampusGateView({ onEnterCourtyard, characterId, canSkipCinematic
   return (
     <main className="min-h-dvh w-full flex flex-col items-center justify-center px-2 sm:px-5 py-2 sm:py-3 bg-gradient-to-b from-[var(--sky-warm-top)]/40 via-[var(--campus-canvas)] to-[var(--stone-light)]/45 select-none">
       <div className="w-full max-w-[min(98vw,calc((100dvh-165px)*16/9+40px))] flex flex-col space-y-2 text-center">
-        <FullscreenButton className="self-end" showText={false} />
+        <FullscreenButton className="self-end phone:hidden" showText={false} />
         {/* Taç Kapı Ana Sahne Kartı: Sinematik 3D Animasyon Taç Kapı */}
         <div className="rounded-2xl bg-[var(--campus-surface)] border border-[var(--campus-border)] shadow-md overflow-hidden">
           <div

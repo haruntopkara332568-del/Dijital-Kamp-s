@@ -1,3 +1,16 @@
+# Test ve Kalite Güvence Raporu — 12 Aralık 2026 (Telefonda sade arayüz)
+
+## Telefonda sade arayüz
+
+- Birim (`src/test/phoneLayout.test.tsx`): ölçütün CSS/TS eşitliği, "[E]" ayıklama, düğme etiketlerinin en fazla iki kelime olması, telefonda yalnız Menü ve Ses, menünün Esc/dışarı dokunma/odak davranışı, menüden Yardım ve rehber, dönüş eylemi, etkileşim düğmesi, telefon dışında eski arayüz.
+- E2E (`e2e/mobil_sade_arayuz.spec.ts`): 844×390 ve 412×915 (dokunmatik) ile 1024×768 dokunmatik tablet.
+- Telefon akışı değiştiği için güncellenen eski testler: `telefon_dpad.spec.ts` (yön tuşları menüden, etkileşim düğmesi), `erisilebilirlik_paneli.spec.ts` (telefonda Yardım menüden), `walkableEntry.ts` (iki düzeni de tanır), `walkable.test.tsx` 17 (sahte `matchMedia` yalnız dar ekran sorgusunu eşler).
+- Masaüstü 1366×768: avlu, avlu-kapı, Gözlemevi, VR Sınıfı önce/sonra piksel farkı 0 (hareket azaltılmış; aynı kodda iki çekim de 0 fark).
+- `npx tsc --noEmit` geçti; `npx vitest run` 41 dosyada 456/456; `npx eslint .` 20 hata, 4 uyarı (değişmedi); `npm run build` geçti; `npx playwright test --project=chromium --workers=2` 90/90. Bir önceki tam koşuda `tuz_golu_gezisi` (masaüstü) ve `grade3_sultanhani_walkable` birer kez düştü; tek başına ve sonraki tam koşuda geçtiler (yük altında kararsızlık).
+- Denenmeyenler: gerçek telefon, Mobile Chrome (Pixel 5) projesi, iOS Safari, gerçek akıllı tahta, ekran okuyucu; asansörlü odalar, Sultanhanı ve meslek sahnelerinin telefon görünümü görsel olarak incelenmedi.
+
+---
+
 # Test ve Kalite Güvence Raporu — 11 Aralık 2026 (Kampüs Yön Rehberi)
 
 ## Kampüs Yön Rehberi

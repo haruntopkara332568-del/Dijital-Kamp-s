@@ -456,7 +456,8 @@ describe('Aşama 3 — Yürünebilir Kampüs Motoru (WalkableCanvasEngine)', () 
     const handleVirtualDir = vi.fn();
     // Dar ekran: yön tuşları varsayılan gizlidir, "Yön tuşları" düğmesiyle açılır.
     vi.stubGlobal('matchMedia', (query: string) => ({
-      matches: query.includes('max-width'),
+      // Yalnız dar ekran sorgusu (fareli, dar pencere): telefon düzeni (pointer: coarse) devreye girmez.
+      matches: query === '(max-width: 767px)',
       media: query,
       addEventListener: () => {},
       removeEventListener: () => {},

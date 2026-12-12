@@ -1,3 +1,16 @@
+# Proje Durum Raporu — 12 Aralık 2026 (Telefonda sade arayüz)
+
+- **Telefon ölçütü** (tek tanım: `features/walkable/phoneLayout.ts`, CSS karşılığı `globals.css` içindeki `phone:` varyantı; birim testi eşitliği denetler): `(pointer: coarse) and (max-height: 500px), (pointer: coarse) and (max-width: 767px)`. Fareli bilgisayar, akıllı tahta boyutu ve tabletler (768 px ve üstü genişlik, 500 px üstü yükseklik) değişmez; 767 px sınırı mevcut dar ekran ölçütüyle aynıdır.
+- Yürünebilir kampüste telefonda üstte yalnız "Menü" ve "Ses" ikon düğmeleri (48×48 px) vardır. Menü: sahne adı (başlık), öğrenci, dönüş/gözlüğü çıkar eylemi, Kampüs Rehberi, yön tuşları, cami anlatımı ve Yardım; Esc veya dışarı dokunma ile kapanır, odak Menü düğmesine döner.
+- Etkileşim kartı yerine sağ altta 80 px yuvarlak düğme: ikon + en fazla iki kelime; "[E]" gösterilmez (sınıf ve VR sınıfı canvas yazıları ile asansör düğmeleri dahil). E/Enter/Boşluk davranışı aynıdır. Kamera, oyun motoru ve halka kuralları değişmedi.
+- Alt klavye ipucu şeridi telefonda yoktur; dokunma anlatımı Yardım panelinin başına eklendi (yalnız telefonda).
+- Tam ekran düğmesi telefonda gizli (kampüs, üst çubuk, giriş kapısı, karakter seçimi). Otomatik tam ekran yoktur, o kod değişmedi. Etkinlik ekranlarındaki tam ekran düğmeleri (Ay, Güneş Sistemi, Gökyüzünün Ressamı, Samanyolu) bilerek dokunulmadan bırakıldı.
+- Masaüstü (1366×768) avlu, avlu-kapı, Gözlemevi ve VR Sınıfı görüntüleri önceki sürümle piksel farkı 0.
+- Bilinen: yatay telefonda Menü düğmesi VR sınıfındaki ilk meslek kartının (Astronot) büyük kısmını örter (eskiden sahne rozeti daha fazlasını örtüyordu); cami avlusunda karşılama balonu ile "Değer alanları" düğmesi üst üste gelebilir (bu değişiklikten önce de aynı yükseklikteydiler).
+- [Test ayrıntıları](TEST_RAPORU.md#telefonda-sade-arayüz)
+
+---
+
 # Proje Durum Raporu — 11 Aralık 2026 (Kampüs Yön Rehberi)
 
 - Avludaki "Kampüs Yön Rehberi" artık Keşif ve Üretim Merkezi ile Kızıl Minareli Cami'yi AÇIK olarak listeler; "Diğer Binalar (Yakında)" maddesi kaldırıldı. Sıra: İngilizce Öğreniyorum, Hayalden Gerçeğe, Yerden Göklere, Keşif ve Üretim Merkezi, Kızıl Minareli Cami, Kampüs Taç Kapısı (ÇIKIŞ). Bina adları `CAMPUS_BUILDING_NAMES`'ten gelir.

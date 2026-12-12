@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom';
 import { AudioLines, BookOpen, Contrast, Coffee, ExternalLink, Gamepad2, HelpCircle, Leaf, Type, X } from 'lucide-react';
 import { useOptionalCampus } from '@/src/app/CampusProviders';
 import { ACCESSIBILITY_TEXT as T } from '@/src/data/accessibilityContent';
+import { PHONE_UI_TEXT } from '@/src/data/mobileUiContent';
+import { isPhoneLayout, useIsPhoneLayout } from '@/src/features/walkable/phoneLayout';
 import { useIsNarrowViewport } from '@/src/features/walkable/touchPadVisibility';
 import { useCalmMode } from '@/src/services/accessibilityRuntime';
 
@@ -14,62 +16,17 @@ interface Position {
   right: number;
 }
 
-/** Üst çubuktaki "Erişilebilirlik" düğmesi ve açılan ayar paneli. */
+/** Üst çubuktaki "Yardım" düğmesi ve açılan ayar paneli. */
 export function AccessibilityButton({ className = '' }: { className?: string }) {
   const campus = useOptionalCampus();
   const [open, setOpen] = useState(false);
-  const [position, setPosition] = useState<Position | null>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
-  const narrow = useIsNarrowViewport();
   const panelId = useId();
 
   const close = useCallback((returnFocus: boolean) => {
     setOpen(false);
     if (returnFocus) buttonRef.current?.focus();
   }, []);
-
-  useLayoutEffect(() => {
-    if (!open || narrow) return;
-    const place = () => {
-      const rect = buttonRef.current?.getBoundingClientRect();
-      if (!rect) return;
-      setPosition({ top: rect.bottom + 8, right: Math.max(8, window.innerWidth - rect.right) });
-    };
-    place();
-    window.addEventListener('resize', place);
-    return () => window.removeEventListener('resize', place);
-  }, [open, narrow]);
-
-  // Açılınca odak panelin ilk seçeneğine girer.
-  useEffect(() => {
-    if (!open) return;
-    const first =
-      panelRef.current?.querySelector<HTMLElement>('input:checked') ??
-      panelRef.current?.querySelector<HTMLElement>('input, button');
-    first?.focus();
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      event.preventDefault();
-      event.stopPropagation();
-      close(true);
-    };
-    const onPointerDown = (event: PointerEvent) => {
-      const target = event.target as Node;
-      if (panelRef.current?.contains(target) || buttonRef.current?.contains(target)) return;
-      close(false);
-    };
-    window.addEventListener('keydown', onKeyDown, true);
-    window.addEventListener('pointerdown', onPointerDown, true);
-    return () => {
-      window.removeEventListener('keydown', onKeyDown, true);
-      window.removeEventListener('pointerdown', onPointerDown, true);
-    };
-  }, [open, close]);
 
   if (!campus) return null;
 
@@ -93,28 +50,90 @@ export function AccessibilityButton({ className = '' }: { className?: string }) 
         <HelpCircle className="w-5 h-5" aria-hidden="true" />
         <span className="hidden text-xs font-semibold sm:inline">{T.buttonText}</span>
       </button>
-      {open &&
-        createPortal(
-          <div
-            ref={panelRef}
-            id={panelId}
-            role="dialog"
-            aria-modal="false"
-            aria-labelledby={`${panelId}-title`}
-            data-testid="help-panel"
-            className={
-              'fixed z-[1000] pointer-events-auto overflow-y-auto overscroll-contain bg-[var(--campus-surface)] text-[var(--campus-ink)] border-[var(--seljuk-teal)] shadow-2xl ' +
-              (narrow
-                ? 'inset-x-0 bottom-0 max-h-[60dvh] rounded-t-2xl border-t-2 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]'
-                : 'w-80 max-h-[min(70vh,560px)] rounded-2xl border-2 p-4')
-            }
-            style={!narrow && position ? { top: position.top, right: position.right } : undefined}
-          >
-            <AccessibilitySettingsForm titleId={`${panelId}-title`} onClose={() => close(true)} showTouchPad={narrow} />
-          </div>,
-          document.body,
-        )}
+      {open && <AccessibilityDialog id={panelId} anchorRef={buttonRef} onClose={close} />}
     </>
+  );
+}
+
+/** Ayar penceresi; açan düğme dışında telefon menüsünden de kullanılır. */
+export function AccessibilityDialog({
+  id,
+  anchorRef,
+  onClose,
+}: {
+  id: string;
+  /** Pencereyi açan düğme: masaüstü konumu buna göre hesaplanır, dışarı tıklama sayılmaz. */
+  anchorRef: React.RefObject<HTMLButtonElement | null>;
+  onClose: (returnFocus: boolean) => void;
+}) {
+  const [position, setPosition] = useState<Position | null>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const narrow = useIsNarrowViewport();
+
+  useLayoutEffect(() => {
+    if (narrow) return;
+    const place = () => {
+      const rect = anchorRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      setPosition({ top: rect.bottom + 8, right: Math.max(8, window.innerWidth - rect.right) });
+    };
+    place();
+    window.addEventListener('resize', place);
+    return () => window.removeEventListener('resize', place);
+  }, [narrow, anchorRef]);
+
+  // Açılınca odak panelin ilk seçeneğine girer.
+  useEffect(() => {
+    const first =
+      panelRef.current?.querySelector<HTMLElement>('input:checked') ??
+      panelRef.current?.querySelector<HTMLElement>('input, button');
+    first?.focus();
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      event.stopPropagation();
+      onClose(true);
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node;
+      if (panelRef.current?.contains(target) || anchorRef.current?.contains(target)) return;
+      onClose(false);
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    window.addEventListener('pointerdown', onPointerDown, true);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown, true);
+      window.removeEventListener('pointerdown', onPointerDown, true);
+    };
+  }, [onClose, anchorRef]);
+
+  return createPortal(
+    <div
+      ref={panelRef}
+      id={id}
+      role="dialog"
+      aria-modal="false"
+      aria-labelledby={`${id}-title`}
+      data-testid="help-panel"
+      className={
+        'fixed z-[1000] pointer-events-auto overflow-y-auto overscroll-contain bg-[var(--campus-surface)] text-[var(--campus-ink)] border-[var(--seljuk-teal)] shadow-2xl ' +
+        (narrow
+          ? 'inset-x-0 bottom-0 max-h-[60dvh] rounded-t-2xl border-t-2 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]'
+          : 'w-80 max-h-[min(70vh,560px)] rounded-2xl border-2 p-4')
+      }
+      style={
+        !narrow && position
+          ? // Yatay telefonda menü düğmesi soldadır; pencere ekranın sağına açılır.
+            { top: position.top, right: isPhoneLayout() ? 8 : position.right }
+          : undefined
+      }
+    >
+      <AccessibilitySettingsForm titleId={`${id}-title`} onClose={() => onClose(true)} showTouchPad={narrow} />
+    </div>,
+    document.body,
   );
 }
 
@@ -216,6 +235,7 @@ export function AccessibilitySettingsForm({
 }) {
   const campus = useOptionalCampus();
   const calm = useCalmMode();
+  const phone = useIsPhoneLayout();
   if (!campus) return null;
   const settings = campus.state.accessibility;
   const set = campus.setAccessibility;
@@ -249,6 +269,11 @@ export function AccessibilitySettingsForm({
         </span>
       </a>
       <p className="text-sm text-[var(--campus-ink-muted)] mb-2">{T.intro}</p>
+      {phone && (
+        <p className="mb-2 rounded-lg bg-[var(--stone-cream)] px-3 py-2 text-sm text-[var(--seljuk-navy)]">
+          <strong>{PHONE_UI_TEXT.howToTitle}</strong> {PHONE_UI_TEXT.howTo}
+        </p>
+      )}
 
       <Section icon={<Type className="w-5 h-5" />}>
         <ChoiceGroup

@@ -118,6 +118,13 @@
 }
 
 /* Hareketi azalt: işletim sistemi ayarı, kullanıcı panelde sakin modu kapatmadıysa geçerlidir. */
+/* Telefon düzeni; TypeScript karşılığı: features/walkable/phoneLayout.ts (PHONE_LAYOUT_QUERY). */
+@custom-variant phone {
+  @media (pointer: coarse) and (max-height: 500px), (pointer: coarse) and (max-width: 767px) {
+    @slot;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html:not([data-calm='false']) {
     scroll-behavior: auto;

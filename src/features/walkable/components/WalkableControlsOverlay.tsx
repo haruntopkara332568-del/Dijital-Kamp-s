@@ -13,6 +13,7 @@ import {
   DoorOpen,
   GraduationCap,
   Gamepad2,
+  User,
 } from 'lucide-react';
 import { useOptionalCampus } from '@/src/app/CampusProviders';
 import { AccessibilityButton } from '@/src/components/AccessibilityPanel';
@@ -34,6 +35,10 @@ import { MARINE_BIOLOGIST_TEXT } from '@/src/data/marineBiologistContent';
 import { AGRICULTURAL_ENGINEER } from '@/src/data/agriculturalEngineerContent';
 import { STUDENT_AVATARS } from '@/src/types/campus';
 import type { InteractiveZone } from '../types';
+import { stripKeyHint, useIsPhoneLayout } from '../phoneLayout';
+import { PhoneActionButton, PhoneTopBar, type PhoneMenuItem } from './PhoneControls';
+import { phoneActionLabel } from '../phoneActionLabel';
+import { PHONE_ACTION_TEXT, PHONE_UI_TEXT } from '@/src/data/mobileUiContent';
 import { isTouchPadVisible, useIsCoarsePointer, useIsNarrowViewport } from '../touchPadVisibility';
 import type { MosqueAudio } from '../useMosqueAudio';
 import type { MosqueNarration } from '../useMosqueNarration';
@@ -122,6 +127,7 @@ export function WalkableControlsOverlay({
   const hasLiftRoom = Boolean(getLiftRoom(currentScene));
   const narrow = useIsNarrowViewport();
   const coarse = useIsCoarsePointer();
+  const phone = useIsPhoneLayout();
   const touchPadVisible = isTouchPadVisible({
     narrow,
     enabled: campus?.state.touchPadEnabled ?? false,
@@ -133,6 +139,71 @@ export function WalkableControlsOverlay({
   const liftAtBottom = roomLift?.phase === 'seated';
   const liftAtTop = roomLift?.phase === 'raised';
   const raisedAction = liftAtTop ? roomLift.raisedAction : undefined;
+
+  const sceneTitle = inMosque
+              ? CAMPUS_BUILDING_NAMES.missions + ' — ' + MOSQUE_ROOMS[currentScene].name
+              : isProductionScene
+              ? currentScene === 'production_center' ? PRODUCTION_CENTER_TITLE : PRODUCTION_ROOMS[currentScene].name
+              : currentScene === 'discovery_pilot' ? 'Pilot · Gökyüzünde İlk Görevim' : currentScene === 'discovery_architect' ? 'Mimar · Köşkü Tamamla' : currentScene === 'discovery_firefighter' ? 'İtfaiyeci · İtfaiye İstasyonu' : currentScene === 'discovery_traffic_officer' ? TRAFFIC_OFFICER.title : currentScene === 'discovery_archaeologist' ? 'Arkeolog · Göbeklitepe' : currentScene === 'discovery_software_engineer' ? SOFTWARE_ENGINEER_TEXT.sceneTitle : currentScene === 'discovery_scientist' ? SCIENCE_EXPERIMENT.title : currentScene === 'discovery_agricultural' ? AGRICULTURAL_ENGINEER.title : currentScene === 'discovery_marine_biology' ? MARINE_BIOLOGIST_TEXT.sceneTitle : currentScene === 'courtyard'
+              ? 'Yürünebilir Kampüs Avlusu'
+              : currentScene === 'classroom'
+                ? 'İngilizce Sınıfı'
+                : currentScene === 'discovery_classroom'
+                  ? 'Hayalden Gerçeğe — VR Sınıfı'
+                  : currentScene === 'discovery_moon'
+                    ? 'Hayalden Gerçeğe — Ay Görevi'
+                    : currentScene === 'discovery_doctor'
+                      ? 'Çocuk Hastanesi — Muayene Odası'
+                      : currentScene === 'discovery_vet'
+                        ? 'Veteriner Hekim — Klinik'
+                        : currentScene === 'observatory_classroom'
+                          ? `${CAMPUS_BUILDING_NAMES.observatory} — Gözlemevi Sınıfı`
+                          : currentScene === 'sultanhani_square'
+                            ? 'Aksaray Sultanhanı Kervansarayı — Dış Meydan'
+                            : 'Aksaray Sultanhanı Kervansarayı — İç Avlu';
+
+  const toggleSound = mosqueAudio?.toggle ?? (() => campus?.setSpeechEnabled(!speechEnabled));
+  const soundLabel = mosqueAudio ? MOSQUE_TEXT.soundControl : (speechEnabled ? 'Sesli anlatımı kapat' : 'Sesli anlatımı aç');
+
+  /** Telefon menüsü: masaüstü üst çubuğundaki eylemlerin tümü. */
+  const phoneMenuItems = (): PhoneMenuItem[] => {
+    const icon = (Icon: typeof DoorOpen) => <Icon className="size-5 shrink-0" aria-hidden="true" />;
+    const items: PhoneMenuItem[] = [{
+      key: 'profile',
+      label: activeProfile ? activeProfile.alias : 'Öğrenci Seç',
+      icon: activeProfile ? <span aria-hidden="true">{currentAvatar.emoji}</span> : icon(User),
+      onSelect: () => campus?.openProfileModal(),
+    }];
+    if (onExitClassroom) {
+      const label = currentScene === 'sultanhani_square' || currentScene === 'sultanhani_inner'
+        ? 'Sınıfa Dön'
+        : currentScene === 'classroom' || currentScene === 'discovery_classroom' || currentScene === 'observatory_classroom' || isProductionScene || inMosque
+          ? returnLabel
+          : 'Gözlüğü Çıkar';
+      items.push({ key: 'exit', label, icon: icon(DoorOpen), onSelect: onExitClassroom });
+    }
+    if (currentScene === 'courtyard') {
+      items.push({ key: 'guide', label: PHONE_UI_TEXT.guide, icon: icon(Compass), onSelect: () => setGuideMapOpen(true) });
+    }
+    if (narrow && !isEncounterLocked) {
+      const enabled = campus?.state.touchPadEnabled ?? false;
+      items.push({ key: 'pad', label: PHONE_UI_TEXT.touchPad, icon: icon(Gamepad2), pressed: enabled, onSelect: () => campus?.setTouchPadEnabled(!enabled) });
+    }
+    if (mosqueNarration?.hasVoice) {
+      items.push({ key: 'narration', label: MOSQUE_NARRATION_TEXT.control, icon: icon(Volume2), pressed: mosqueNarration.enabled, onSelect: mosqueNarration.toggle });
+    }
+    return items;
+  };
+
+  const zoneButtonText = (zone: InteractiveZone) =>
+    zone.buttonLabel ?? (zone.id === 'production-travel-lift' ? 'Koltuğa otur'
+      : currentScene === 'observatory_classroom' && zone.id !== 'observatory-exit-door' ? 'Keşfet' : undefined);
+  // Alt kenarda kendi paneli olan sahnelerde düğme biraz yukarıda durur.
+  const phoneActionPosition = roomLift
+    ? 'portrait:bottom-[calc(var(--travel-lift-panel-height)_+_.75rem)] portrait:right-3 landscape:bottom-3 landscape:right-[calc(var(--travel-lift-panel-width)_+_.75rem)]'
+    : currentScene === 'discovery_classroom' || currentScene === 'discovery_doctor' || currentScene === 'discovery_vet' || currentScene === 'discovery_pilot' || currentScene === 'discovery_architect' || currentScene === 'discovery_firefighter' || currentScene === 'discovery_archaeologist'
+      ? 'bottom-[24dvh] right-3'
+      : 'bottom-[max(.75rem,env(safe-area-inset-bottom))] right-3';
 
   const handlePointerDownDir = (e: React.PointerEvent<HTMLButtonElement>, vx: number, vy: number) => {
     e.preventDefault();
@@ -159,33 +230,23 @@ export function WalkableControlsOverlay({
   return (
     <div className="absolute inset-0 pointer-events-none flex flex-col justify-between p-3 sm:p-5 select-none z-20">
       {/* Üst Çubuk: Konum Rozeti, Ses Ayarı ve Rehber Harita (Sınıf seçimi avluda yer almaz) */}
+      {phone ? (
+        <PhoneTopBar
+          title={sceneTitle}
+          items={phoneMenuItems()}
+          soundOn={soundEnabled}
+          soundLabel={soundLabel}
+          soundPressed={mosqueAudio ? soundEnabled : undefined}
+          onToggleSound={toggleSound}
+        />
+      ) : (
       <header className={'flex flex-wrap items-center justify-between gap-2 md:flex-nowrap' +
         (roomLift ? ' landscape:mr-[var(--travel-lift-panel-width)]' : '')}>
         <div className={'pointer-events-auto flex items-center gap-2 bg-[var(--campus-surface)]/95 backdrop-blur-xs px-3.5 py-1.5 rounded-xl border border-[var(--campus-border)] shadow-xs' +
           (isProductionScene ? ' [@media(orientation:landscape)_and_(max-height:360px)]:sr-only' : '')}>
           <Sparkles className="w-4 h-4 text-[var(--seljuk-teal)] shrink-0" aria-hidden="true" />
           <span className="text-xs sm:text-sm font-bold text-[var(--seljuk-navy)]">
-            {inMosque
-              ? CAMPUS_BUILDING_NAMES.missions + ' — ' + MOSQUE_ROOMS[currentScene].name
-              : isProductionScene
-              ? currentScene === 'production_center' ? PRODUCTION_CENTER_TITLE : PRODUCTION_ROOMS[currentScene].name
-              : currentScene === 'discovery_pilot' ? 'Pilot · Gökyüzünde İlk Görevim' : currentScene === 'discovery_architect' ? 'Mimar · Köşkü Tamamla' : currentScene === 'discovery_firefighter' ? 'İtfaiyeci · İtfaiye İstasyonu' : currentScene === 'discovery_traffic_officer' ? TRAFFIC_OFFICER.title : currentScene === 'discovery_archaeologist' ? 'Arkeolog · Göbeklitepe' : currentScene === 'discovery_software_engineer' ? SOFTWARE_ENGINEER_TEXT.sceneTitle : currentScene === 'discovery_scientist' ? SCIENCE_EXPERIMENT.title : currentScene === 'discovery_agricultural' ? AGRICULTURAL_ENGINEER.title : currentScene === 'discovery_marine_biology' ? MARINE_BIOLOGIST_TEXT.sceneTitle : currentScene === 'courtyard'
-              ? 'Yürünebilir Kampüs Avlusu'
-              : currentScene === 'classroom'
-                ? 'İngilizce Sınıfı'
-                : currentScene === 'discovery_classroom'
-                  ? 'Hayalden Gerçeğe — VR Sınıfı'
-                  : currentScene === 'discovery_moon'
-                    ? 'Hayalden Gerçeğe — Ay Görevi'
-                    : currentScene === 'discovery_doctor'
-                      ? 'Çocuk Hastanesi — Muayene Odası'
-                      : currentScene === 'discovery_vet'
-                        ? 'Veteriner Hekim — Klinik'
-                        : currentScene === 'observatory_classroom'
-                          ? `${CAMPUS_BUILDING_NAMES.observatory} — Gözlemevi Sınıfı`
-                          : currentScene === 'sultanhani_square'
-                            ? 'Aksaray Sultanhanı Kervansarayı — Dış Meydan'
-                            : 'Aksaray Sultanhanı Kervansarayı — İç Avlu'}
+            {sceneTitle}
           </span>
         </div>
 
@@ -330,7 +391,7 @@ export function WalkableControlsOverlay({
 
           <AccessibilityButton />
 
-          <FullscreenButton showText={false} />
+          <FullscreenButton showText={false} className="phone:hidden" />
 
           {/* Sesli Anlatım Açma / Kapatma */}
           <button
@@ -354,10 +415,11 @@ export function WalkableControlsOverlay({
           </button>
         </div>
       </header>
+      )}
 
       {/* Açılır Kampüs Yön Rehberi Paneli (Işınlanma Yok — Sadece Yönlendirme) */}
       {guideMapOpen && currentScene === 'courtyard' && (
-        <div className="pointer-events-auto self-end mt-2 max-w-sm w-full bg-[var(--campus-surface)]/95 backdrop-blur-md p-4 rounded-2xl border-2 border-[var(--seljuk-teal)] shadow-2xl space-y-3 animate-in fade-in zoom-in-95 duration-200">
+        <div className={(phone ? 'max-h-[calc(100dvh_-_6rem)] overflow-y-auto ' : '') + "pointer-events-auto self-end mt-2 max-w-sm w-full bg-[var(--campus-surface)]/95 backdrop-blur-md p-4 rounded-2xl border-2 border-[var(--seljuk-teal)] shadow-2xl space-y-3 animate-in fade-in zoom-in-95 duration-200"}>
           <div className="flex items-center justify-between border-b border-[var(--campus-border)] pb-2">
             <div className="flex items-center gap-2">
               <Compass className="w-4 h-4 text-[var(--seljuk-teal)]" />
@@ -374,7 +436,7 @@ export function WalkableControlsOverlay({
           </div>
 
           <p className="text-[length:calc(11px*var(--a11y-text-scale,1))] text-[var(--campus-ink-muted)]">
-            Kampüste dilediğin binaya yürüyerek ulaşabilir, kapısına yaklaştığında <strong className="text-[var(--seljuk-navy)]">[E]</strong> tuşu veya düğmeyle giriş yapabilirsin:
+            {phone ? PHONE_UI_TEXT.guideIntro : (<>Kampüste dilediğin binaya yürüyerek ulaşabilir, kapısına yaklaştığında <strong className="text-[var(--seljuk-navy)]">[E]</strong> tuşu veya düğmeyle giriş yapabilirsin:</>)}
           </p>
 
           <ul className="space-y-1.5 text-xs">
@@ -424,8 +486,38 @@ export function WalkableControlsOverlay({
         </div>
       )}
 
+      {/* Telefon: etkileşim düğmesi sağ altta; kapı kartı yerine tek yuvarlak düğme. */}
+      {phone && !isEncounterLocked && !(guideMapOpen && currentScene === 'courtyard') && (activeZone || spaceZone) && (
+        <div className={'absolute flex max-w-[60%] flex-col items-end gap-2 ' + phoneActionPosition}>
+          {[activeZone, spaceZone].map((zone) => {
+            if (!zone) return null;
+            if (zone.hintOnly) {
+              return (
+                <p key={zone.id} role={inMosque ? 'status' : undefined} className="rounded-xl border border-[var(--seljuk-teal)] bg-[var(--campus-surface)]/95 px-3 py-2 text-right text-xs font-bold text-[var(--seljuk-navy)] shadow-md">
+                  {stripKeyHint(zone.prompt)}
+                </p>
+              );
+            }
+            const status = zone.walkTarget ? courtyardDoorStatus : undefined;
+            const hasShortcut = (hasLiftRoom || inMosque || zone.id === 'enter-kiosk') && zone.interactionKey === 'e';
+            return (
+              <PhoneActionButton
+                key={zone.id}
+                zone={zone}
+                label={status === 'loading' ? PHONE_ACTION_TEXT.loading : status === 'error' ? PHONE_ACTION_TEXT.retry : phoneActionLabel(zone, zoneButtonText(zone))}
+                disabled={status === 'pending' || status === 'loading'}
+                keyShortcut={hasShortcut ? 'E' : undefined}
+                onClick={zone === spaceZone && onTriggerSpace ? onTriggerSpace : onTriggerInteraction}
+              />
+            );
+          })}
+        </div>
+      )}
+
       {/* Ulaşılamayan nokta veya etkileşim bildirimi */}
-      <div className={isProductionScene && currentScene !== 'production_center'
+      <div className={phone
+        ? 'absolute inset-x-24 bottom-3 flex flex-col items-center gap-2'
+        : isProductionScene && currentScene !== 'production_center'
         ? 'absolute bottom-3 right-3 flex max-w-[calc(100%_-_10rem)] flex-col items-end gap-2 sm:bottom-16 sm:max-w-xs [@media(orientation:landscape)_and_(max-height:360px)]:bottom-[4.5rem]'
         : currentScene === 'discovery_classroom' || currentScene === 'discovery_doctor' || currentScene === 'discovery_vet' || currentScene === 'discovery_pilot' || currentScene === 'discovery_architect' || currentScene === 'discovery_firefighter' || currentScene === 'discovery_archaeologist'
         ? 'absolute inset-x-3 bottom-[24dvh] flex flex-col items-center gap-2'
@@ -442,7 +534,7 @@ export function WalkableControlsOverlay({
         )}
 
         {/* Aktif Etkileşim Balonu (Örn: [E] İngilizce Sınıfına Gir / Akıllı Tahtayı Aç) */}
-        {!isEncounterLocked && [activeZone, spaceZone].map((zone) => zone && (
+        {!phone && !isEncounterLocked && [activeZone, spaceZone].map((zone) => zone && (
           <div
             key={zone.id}
             ref={zone.walkTarget ? courtyardDoorHintRef : undefined}
@@ -487,7 +579,9 @@ export function WalkableControlsOverlay({
           className="pointer-events-auto absolute inset-x-0 bottom-0 flex h-[var(--travel-lift-panel-height)] flex-col justify-center gap-1.5 border-t border-[var(--campus-border)] bg-[var(--campus-surface)] px-3 pt-2 pb-[calc(.5rem_+_env(safe-area-inset-bottom,0px))] landscape:inset-y-0 landscape:left-auto landscape:h-full landscape:w-[var(--travel-lift-panel-width)] landscape:border-t-0 landscape:border-l"
         >
           <p aria-live="polite" className="text-center text-xs font-bold leading-tight text-[var(--seljuk-navy)]">
-            {ROOM_LIFT_HINTS[roomLift.phase]}{raisedAction ? ` · ${raisedAction.hint}` : null}
+            {phone
+              ? roomLift.phase === 'seated' ? PHONE_UI_TEXT.liftSeated : roomLift.phase === 'raised' ? PHONE_UI_TEXT.liftRaised : stripKeyHint(ROOM_LIFT_HINTS[roomLift.phase])
+              : <>{ROOM_LIFT_HINTS[roomLift.phase]}{raisedAction ? ` · ${raisedAction.hint}` : null}</>}
             {liftAtTop && <span className="block font-semibold">Çıkmak için koltuğu indir.</span>}
           </p>
           <div className={'grid gap-2 landscape:grid-cols-1 ' + (liftAtTop ? 'grid-cols-2' : 'grid-cols-3')}>
@@ -504,7 +598,7 @@ export function WalkableControlsOverlay({
                 onClick={() => roomLift.operate(action)}
                 className="min-h-[44px] min-w-[44px] rounded-lg border border-[var(--campus-border)] bg-[var(--seljuk-teal)] px-2 py-1 text-xs font-bold text-white enabled:cursor-pointer enabled:hover:bg-[var(--seljuk-teal-hover)] disabled:bg-[var(--stone-cream)] disabled:text-[var(--campus-ink-muted)]"
               >
-                {label}
+                {phone ? stripKeyHint(label) : label}
               </button>
             ))}
           </div>
@@ -573,7 +667,8 @@ export function WalkableControlsOverlay({
         </div>
         )}
 
-        {/* Sağ Alt / Masaüstü Yardımcı İpucu */}
+        {/* Sağ Alt / Masaüstü Yardımcı İpucu (telefonda Yardım panelinde anlatılır) */}
+        {!phone && (
         <div className={'hidden sm:flex pointer-events-auto items-center gap-2 bg-[var(--campus-surface)]/90 backdrop-blur-xs px-4 py-2 rounded-xl border border-[var(--campus-border)] text-xs text-[var(--campus-ink-muted)]' + (hasLiftRoom ? ' ml-auto' : '')}>
           <HelpCircle className="w-4 h-4 text-[var(--seljuk-teal)]" />
           <span>
@@ -583,6 +678,7 @@ export function WalkableControlsOverlay({
             <strong className="text-[var(--seljuk-navy)]">[E]</strong> ile etkileşime gir
           </span>
         </div>
+        )}
       </footer>
       )}
     </div>

@@ -138,7 +138,9 @@ test.describe('Erişilebilirlik paneli (412×915 telefon)', () => {
   test('alt sayfa olarak açılır, ekranı kapatmaz; yön tuşları anahtarı aynı ayarı yönetir', async ({ page }) => {
     await page.goto('/');
     await finishWalkableEntry(page);
-    await button(page).click();
+    // Telefonda "Yardım", "Menü" içindedir.
+    await page.getByRole('button', { name: 'Menü', exact: true }).click();
+    await page.getByTestId('phone-menu').getByRole('button', { name: 'Yardım', exact: true }).click();
     const box = await panel(page).boundingBox();
     expect(box!.width).toBeGreaterThanOrEqual(411);
     expect(box!.height).toBeLessThanOrEqual(915 * 0.6 + 1);
@@ -159,7 +161,9 @@ test.describe('Erişilebilirlik paneli (412×915 telefon)', () => {
     await panel(page).getByText('Yön tuşları', { exact: true }).click();
     await expect(padSwitch).toBeChecked();
     await page.keyboard.press('Escape');
-    await expect(page.getByRole('button', { name: 'Yön tuşları', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('button', { name: 'Menü', exact: true }).click();
+    await expect(page.getByTestId('phone-menu').getByRole('button', { name: 'Yön tuşları', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('Escape');
     await expect(page.getByRole('group', { name: /Dokunmatik yön kontrolleri/i })).toBeVisible();
   });
 });

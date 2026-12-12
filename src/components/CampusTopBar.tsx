@@ -106,7 +106,7 @@ export function CampusTopBar({ onBeforeNavigate }: CampusTopBarProps) {
           {/* Bölge 3: Aktif Öğrenci Profili ve Ayarlar Paneli */}
           <div className="ml-auto flex items-center gap-2 shrink-0">
             <AccessibilityButton />
-            <FullscreenButton showText={false} />
+            <FullscreenButton showText={false} className="phone:hidden" />
             {activeProfile ? (
               <button
                 type="button"

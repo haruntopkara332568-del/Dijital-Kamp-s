@@ -6,13 +6,19 @@ import { COURTYARD_DOORS } from '../src/data/interactionPoints';
 type EngineWindow = { __WALKABLE_ENGINE__: WalkableCanvasEngine };
 const pad = (page: import('@playwright/test').Page) => page.getByRole('group', { name: /Dokunmatik yön kontrolleri/i });
 
+/** Telefonda "Yön tuşları" anahtarı "Menü" içindedir. */
+async function padToggle(page: import('@playwright/test').Page) {
+  await page.getByRole('button', { name: 'Menü', exact: true }).click();
+  return page.getByTestId('phone-menu').getByRole('button', { name: 'Yön tuşları', exact: true });
+}
+
 test.describe('Telefon (390×844): yön tuşları', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
   test('varsayılan gizli, düğmeyle açılır ve kapanır; tercih saklanır', async ({ page }) => {
     await page.goto('/');
     await finishWalkableEntry(page);
-    const toggle = page.getByRole('button', { name: 'Yön tuşları', exact: true });
+    const toggle = await padToggle(page);
     await expect(toggle).toBeVisible();
     const box = await toggle.boundingBox();
     expect(box!.width).toBeGreaterThanOrEqual(48);
@@ -21,7 +27,8 @@ test.describe('Telefon (390×844): yön tuşları', () => {
 
     await toggle.click();
     await expect(pad(page)).toBeVisible();
-    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await expect(await padToggle(page)).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('Escape');
     for (const name of ['Yukarı', 'Aşağı', 'Sol', 'Sağ']) {
       const b = await pad(page).getByRole('button', { name, exact: true }).boundingBox();
       expect(b!.width).toBeGreaterThanOrEqual(48);
@@ -31,7 +38,7 @@ test.describe('Telefon (390×844): yön tuşları', () => {
     await page.reload();
     await finishWalkableEntry(page);
     await expect(pad(page)).toBeVisible();
-    await page.getByRole('button', { name: 'Yön tuşları', exact: true }).click();
+    await (await padToggle(page)).click();
     await expect(pad(page)).toHaveCount(0);
   });
 
@@ -63,7 +70,7 @@ test.describe('Telefon (390×844): yön tuşları', () => {
     await page.goto('/');
     await finishWalkableEntry(page);
     await setWalkablePosition(page, COURTYARD_DOORS.english.approach);
-    const button = page.getByRole('button', { name: 'Etkileşimi Başlat [E]', exact: true });
+    const button = page.getByTestId('phone-action');
     await expect(button).toBeVisible();
     const box = await button.boundingBox();
     expect(box!.height).toBeGreaterThanOrEqual(48);
@@ -87,6 +94,7 @@ test.describe('Telefon (390×844): yön tuşları', () => {
       };
     });
     await canvas.tap({ position: pos });
-    await expect(page.getByText(/Büyük Görev: Kervansaray Macerası/i)).toBeVisible({ timeout: 8000 });
+    // Telefonda istem metni kart yerine düğmenin erişilebilir adındadır.
+    await expect(page.getByRole('button', { name: /Büyük Görev: Kervansaray Macerası/i })).toBeVisible({ timeout: 8000 });
   });
 });

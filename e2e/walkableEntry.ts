@@ -49,7 +49,9 @@ export async function setWalkablePosition(page: Page, position: Position) {
 export async function enterEnglishClassroom(page: Page) {
   await finishWalkableEntry(page);
   await setWalkablePosition(page, COURTYARD_DOORS.english.approach);
-  await expect(page.getByText('İngilizce Sınıfına Gir', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Etkileşimi Başlat [E]', exact: true }).click();
+  // Masaüstünde kart düğmesi, telefonda sağ alttaki yuvarlak düğme.
+  const desktop = page.getByRole('button', { name: 'Etkileşimi Başlat [E]', exact: true });
+  const phone = page.getByRole('button', { name: 'İçeri gir: İngilizce Sınıfına Gir', exact: true });
+  await desktop.or(phone).click();
   await expect(page.locator('[data-scene="classroom"]')).toBeVisible({ timeout: 12000 });
 }

@@ -25,7 +25,7 @@ export function CharacterSelectionView({ initialCharacterId, onConfirm }: {
               <h1 className="text-xl font-bold text-[var(--seljuk-navy)] sm:text-2xl">Karakterini Seç</h1>
               <p className="mt-1 text-sm text-[var(--campus-ink-muted)]">Avluda hangi karakterle gezmek istersin?</p>
             </div>
-            <FullscreenButton showText={false} />
+            <FullscreenButton showText={false} className="phone:hidden" />
           </header>
 
           <div className="min-h-0 flex-1 overflow-y-auto pr-0.5">

@@ -3894,7 +3894,7 @@ function WalkableCampusScene({
           onClick={() => operateRoomLift('interact')}
           className="absolute top-0 left-0 z-20 flex min-h-[44px] -translate-x-1/2 -translate-y-1/2 items-center gap-2 whitespace-nowrap rounded-xl border-2 border-[var(--seljuk-teal)] bg-[var(--campus-surface)] px-3 py-2 text-sm font-bold text-[var(--seljuk-navy)] shadow-lg hover:bg-[var(--seljuk-teal-soft)]"
         >
-          <kbd className="rounded bg-[var(--seljuk-teal)] px-1.5 py-0.5 text-white">E</kbd>
+          <kbd className="rounded bg-[var(--seljuk-teal)] px-1.5 py-0.5 text-white phone:hidden">E</kbd>
           {liftActionLabel}
         </button>
       )}
