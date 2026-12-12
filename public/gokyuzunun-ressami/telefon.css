@@ -1,0 +1,158 @@
+/*
+ * Gökyüzünün Ressamı — telefon yerleşimi.
+ * Derlenmiş etkinliğe (assets/) dokunmadan yalnız yerleşimi değiştirir; metin ve işlev aynıdır.
+ * Ölçüt: (pointer: coarse) and (max-width: 767px), (pointer: coarse) and (max-height: 500px)
+ *
+ * 3D çizim yüzeyi boyutunu #sahne-alani kutusundan okur; kutu panellerin arasındaki boşluğa oturtulur.
+ */
+@media (pointer: coarse) and (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
+  /* Dikey yerleşim: üst çubuk → fırça şeridi → görev → sahne → bilgi kartı → alt çubuk */
+  #uygulama {
+    --t-bar: 52px;
+    --t-serit: 50px;
+    --t-gorev: 104px;
+    --t-kart: 112px;
+    --t-alt: 62px;
+    --t-serit-ust: 56px;
+    --t-gorev-ust: 108px;
+    --t-sahne-ust: 214px;
+    --t-sahne-alt: 182px;
+    --t-sutun-sol: 4px;
+  }
+
+  #uygulama .cam-panel { border-radius: 14px; box-shadow: none; }
+
+  /* Derlenmiş CSS genişlik/yüksekliği %100 verir; kenar boşlukları işlesin diye serbest bırakılır. */
+  #uygulama .sahne-alani { top: var(--t-sahne-ust); bottom: var(--t-sahne-alt); width: auto; height: auto; }
+  #uygulama .sakin-onay, #uygulama .webgl-uyari { top: var(--t-sahne-ust); }
+
+  /* Üst çubuk: logo + kaydırılabilir duraklar + ikon düğmeleri */
+  #uygulama .ust-bar {
+    top: 2px; left: 4px; right: 4px;
+    height: var(--t-bar);
+    padding: 2px 4px; gap: 4px;
+    flex-wrap: nowrap;
+  }
+  #uygulama .logo-grubu { flex: none; gap: 0; }
+  #uygulama .logo-ikon { width: 30px; height: 30px; }
+  #uygulama .uygulama-baslik,
+  #uygulama .uygulama-altbaslik,
+  #uygulama .dugme-etiket {
+    display: block; position: absolute; width: 1px; height: 1px; margin: -1px;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  #uygulama .durak-cubugu {
+    flex: 1 1 0; min-width: 0;
+    flex-wrap: nowrap; overflow-x: auto; overscroll-behavior: contain; scrollbar-width: none; scroll-snap-type: x proximity;
+  }
+  #uygulama .durak-dugme { flex: none; padding: 2px 9px; font-size: 12px; scroll-snap-align: start; }
+  #uygulama .ust-kontroller { flex: none; gap: 2px; }
+  #uygulama .ikon-dugme { width: 48px; padding: 0; }
+
+  /* Fırça / renk şeridi: tek satır, yana kayar */
+  #uygulama .sol-panel {
+    top: var(--t-serit-ust); bottom: auto; left: var(--t-sutun-sol); right: 4px;
+    width: auto; height: var(--t-serit);
+    padding: 0 2px; gap: 4px;
+    flex-direction: row; align-items: center;
+    overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
+  }
+  #uygulama .panel-baslik { display: none; }
+  #uygulama .firca-dugme { flex: none; width: auto; min-width: 0; height: 48px; padding: 2px 10px; gap: 0; justify-content: center; line-height: 1.2; }
+  #uygulama .firca-dugme .firca-ust { gap: 6px; font-size: 13px; white-space: nowrap; }
+  #uygulama .firca-dugme .firca-alt { font-size: 11px; white-space: nowrap; }
+
+  /* Görev kutusu: bir düğme satırı + bir bilgi satırı; fazlası kutu içinde kayar */
+  #uygulama .gorev-kutusu {
+    top: var(--t-gorev-ust); left: var(--t-sutun-sol); right: 4px;
+    height: var(--t-gorev); max-height: none;
+    padding: 2px 6px; gap: 2px;
+    overflow-y: auto; overscroll-behavior: contain;
+  }
+  #uygulama .gorev-kutusu > * { flex: none; }
+  #uygulama .durak-chip-satiri { flex-wrap: nowrap; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+  #uygulama .durak-chip-satiri > * { flex: none; white-space: nowrap; }
+  #uygulama .chip-dugme { padding: 2px 11px; font-size: 13px; }
+  #uygulama .durak-durum-cubugu { font-size: 12px; line-height: 1.3; }
+  #uygulama .uyari-not { padding: 2px 8px; font-size: 12px; }
+
+  #uygulama .uzay-termometresi {
+    flex-direction: row; align-items: center; gap: 8px;
+    padding: 0; border: 0; background: none; box-shadow: none;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  #uygulama .termo-baslik { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #uygulama .termo-surukle-tutamac { order: -1; flex: none; width: 150px; padding: 2px 6px; font-size: 12px; line-height: 1.2; touch-action: none; }
+  #uygulama .termo-cubuk-kabi { flex: none; width: 44px; height: 12px; }
+  #uygulama .termo-sonuc { flex: 1 0 96px; font-size: 12px; line-height: 1.25; }
+  #uygulama .termo-ayrinti { flex: none; max-width: 180px; font-size: 11px; line-height: 1.25; }
+
+  #uygulama .isik-sayac-kutu { flex-wrap: nowrap; gap: 6px; padding: 2px 6px; font-size: 12px; line-height: 1.3; }
+  #uygulama .isik-sayac-kutu > div { flex: 1; min-width: 0; max-height: 50px; overflow-y: auto; }
+  #uygulama .isik-sayac-kutu #isik-sayac-metin { margin-top: 0 !important; }
+  #uygulama .isik-sayac-kutu div div { font-size: 12px !important; }
+  #uygulama .isik-sayac-kutu .vurgu-dugme { flex: none; max-width: 45%; padding: 2px 8px; font-size: 12px; line-height: 1.2; }
+
+  /* Bilgi kartı: kısa alt kart; solda Kıvılcım ve Dinle, sağda kayan metin */
+  #uygulama .sag-panel {
+    top: auto; bottom: calc(var(--t-alt) + 6px); left: var(--t-sutun-sol); right: 4px;
+    width: auto; height: var(--t-kart); max-height: 28%;
+    padding: 6px 8px; gap: 8px;
+    display: grid; grid-template-columns: 76px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 48px;
+  }
+  #uygulama .kivilcim-satiri { display: contents; }
+  #uygulama #kivilcim-kutu { grid-column: 1; grid-row: 1; align-self: center; justify-self: center; overflow: hidden; max-height: 100%; }
+  #uygulama .kivilcim-svg { width: 52px; height: 45px; }
+  #uygulama .kivilcim-satiri > div:not(#kivilcim-kutu) {
+    grid-column: 2; grid-row: 1 / -1; min-height: 0;
+    overflow-y: auto; overscroll-behavior: contain;
+  }
+  #uygulama .bilgi-baslik { font-size: 13px; line-height: 1.3; }
+  #uygulama .bilgi-metin { margin-top: 2px; max-height: calc(3 * 1.35em); overflow-y: auto; font-size: 13px; line-height: 1.35; }
+  #uygulama .dinle-satiri { grid-column: 1; grid-row: 2; }
+  #uygulama .dinle-dugme { height: 48px; padding: 2px; font-size: 13px; }
+
+  /* Alt çubuk: kaydırıcı + iki düğme, tek satır */
+  #uygulama .alt-bar {
+    left: var(--t-sutun-sol); right: 4px; bottom: 2px;
+    height: var(--t-alt);
+    padding: 0 6px; gap: 6px;
+    flex-wrap: nowrap;
+  }
+  #uygulama .derinlik-bolumu { flex: 1; min-width: 0; gap: 0; }
+  #uygulama .derinlik-ust { gap: 4px; font-size: 10px; line-height: 1.2; }
+  #uygulama .derinlik-ust label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #uygulama .derinlik-kaydirici { height: 48px; margin: 0; }
+  #uygulama .derinlik-etiketler { display: none; }
+  #uygulama .alt-bar-dugmeler { flex: none; flex-wrap: nowrap; gap: 4px; }
+  #uygulama .alt-bar-dugmeler button { width: 90px; height: 52px; padding: 2px 4px; font-size: 12px; line-height: 1.2; }
+}
+
+/* Yatay telefon: yükseklik az olduğu için sahne solda, paneller sağ sütunda. */
+@media (pointer: coarse) and (max-height: 500px) and (orientation: landscape) {
+  #uygulama {
+    --t-sutun: min(318px, 45vw);
+    --t-sutun-sol: calc(100% - var(--t-sutun));
+    --t-serit: 48px;
+    --t-gorev: 74px;
+    --t-kart: 88px;
+    --t-alt: 56px;
+    --t-serit-ust: 55px;
+    --t-gorev-ust: 105px;
+    --t-sahne-ust: 55px;
+    --t-sahne-alt: 0px;
+  }
+  /* Sıcaklık ve Işık Postacısı iki düğme satırı ister: görev kutusu büyür, bilgi kartı kısalır. */
+  #uygulama:has(#durak2-termo-alani, .isik-sayac-kutu) { --t-gorev: 104px; --t-kart: 58px; }
+  #uygulama .sahne-alani { right: calc(var(--t-sutun) + 4px); }
+  #uygulama .sakin-onay, #uygulama .webgl-uyari { left: calc((100% - var(--t-sutun)) / 2); }
+  #uygulama .sag-panel { padding: 3px 8px; grid-template-columns: 62px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  #uygulama #kivilcim-kutu { display: none; }
+  #uygulama .dinle-satiri { grid-row: 1; align-self: center; }
+  #uygulama .dinle-dugme { height: 48px; }
+  #uygulama .kivilcim-satiri > div:not(#kivilcim-kutu) { grid-row: 1; }
+  #uygulama .alt-bar { bottom: 1px; gap: 4px; padding: 0 4px; }
+  #uygulama .derinlik-ust { font-size: 9px; }
+  #uygulama #derinlik-yuzde { display: none; }
+  #uygulama .alt-bar-dugmeler button { width: 72px; height: 50px; font-size: 11px; }
+}

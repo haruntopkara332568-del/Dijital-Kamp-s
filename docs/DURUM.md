@@ -1,3 +1,13 @@
+# Proje Durum Raporu — 12 Aralık 2026 (Gökyüzünün Ressamı telefon yerleşimi)
+
+- Yeni `public/gokyuzunun-ressami/telefon.css` ve `index.html` içinde tek `<link>`. Derlenmiş JS/CSS'e dokunulmadı. Ölçüt: `(pointer: coarse) and (max-width: 767px), (pointer: coarse) and (max-height: 500px)`.
+- Dikey: tek satır üst çubuk (logo, kaydırılabilir duraklar, ikon düğmeler), fırça şeridi, görev kutusu, 3D sahne, kısa bilgi kartı, tek satır alt çubuk. Yatay: sahne solda, paneller sağ sütunda.
+- Başlık, alt başlık ve düğme etiketleri görsel olarak gizli (metin ve `title` yerinde). Kaydırıcının 2D/Uzay/3D alt etiketleri telefonda gizli; yatayda yüzde göstergesi de gizli.
+- Bilinen: 412×915'ten küçük telefonlarda sahne %50'nin altında kalır (360×740: %42, 667×375: %45). Dikeyde durak şeridinde aynı anda bir-iki düğme görünür, diğerleri yana kaydırılır.
+- [Test ayrıntıları](TEST_RAPORU.md#gökyüzünün-ressamı-telefon-yerleşimi)
+
+---
+
 # Proje Durum Raporu — 11 Aralık 2026 (Kampüs Yön Rehberi)
 
 - Avludaki "Kampüs Yön Rehberi" artık Keşif ve Üretim Merkezi ile Kızıl Minareli Cami'yi AÇIK olarak listeler; "Diğer Binalar (Yakında)" maddesi kaldırıldı. Sıra: İngilizce Öğreniyorum, Hayalden Gerçeğe, Yerden Göklere, Keşif ve Üretim Merkezi, Kızıl Minareli Cami, Kampüs Taç Kapısı (ÇIKIŞ). Bina adları `CAMPUS_BUILDING_NAMES`'ten gelir.

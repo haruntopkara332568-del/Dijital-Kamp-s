@@ -1,3 +1,17 @@
+# Test ve Kalite Güvence Raporu — 12 Aralık 2026 (Gökyüzünün Ressamı telefon yerleşimi)
+
+## Gökyüzünün Ressamı telefon yerleşimi
+
+- `e2e/gokyuzu_ressami_telefon.spec.ts` (kampüsten açılarak, 412×915 ve 844×390, 4 durak): 5 panel birbiriyle ve 3D sahneyle çakışmaz; sahne iframe'in en az %50'si; bilgi kartı en fazla %28; Dinle, kaydırıcı, alt düğmeler (ve durağa göre Işık Zarfı / termometre) `elementFromPoint` ile örtülü değil; görünür tüm düğmeler ≥48 px; kaydırıcı sürüklenir; küçülen sahnede Güneş yıldızına dokunma ölçüm yapar; Yardım açılır ve kapanır. Geçti.
+- Ölçülen sahne: 412×915'te 412×458 (iframe'in %54'ü, ekranın %50'si); 844×390'da 522×274 (iframe'in %52'si, ekranın %44'ü; kampüs başlık çubuğu dahil değil). 360×740: %42, 667×375: %45 (hedef dışı boyutlar).
+- Masaüstü 1024×700 ve 1366×768: saat ve rastgelelik sabitlenerek `telefon.css` ile ve CSS boşaltılarak 4 durak + Yardım. 9 görüntüde 0 piksel fark; 1024×700 Sıcaklık'ta 33 piksel fark, aynı dosyayla alınan iki çekim arasında da aynen var. E2E ayrıca öğe kutuları ve stillerini iki durumda karşılaştırır.
+- `npx tsc --noEmit` geçti; `npx vitest run` 437/437; `npx eslint .` 20 hata, 4 uyarı (değişmedi); `npm run build` geçti (`telefon.css` `dist` içinde); `npx playwright test --project=chromium --workers=2` 85/85.
+- Güneş Sistemi araştırması (değişiklik yok): aynı yöntem uygulanabilir. `public/gunes-sistemi/index.html` + hash'li CSS/JS; çizim yüzeyi `ResizeObserver` kullanır, etiketler `#stage` içindedir; paketin kendi `width<=800` ve `height<=560` kuralları vardır. Yalnız açılış "Nasıl kullanılır?" penceresi açıkken incelendi.
+- Denenmeyenler: gerçek telefon, iOS Safari, Mobile Chrome projesi, gerçek ses motoru (Dinle yalnız dokunuldu), parmakla yıldız birleştirme ve termometre sürükleme, ekran okuyucu.
+- Ekran görüntüleri: `ekran-goruntuleri/gokyuzu-ressami/` (depoya eklenmez).
+
+---
+
 # Test ve Kalite Güvence Raporu — 11 Aralık 2026 (Kampüs Yön Rehberi)
 
 ## Kampüs Yön Rehberi
