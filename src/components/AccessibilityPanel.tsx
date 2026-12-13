@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AudioLines, BookOpen, Contrast, Coffee, ExternalLink, Gamepad2, HelpCircle, Leaf, Type, X } from 'lucide-react';
+import { AudioLines, BookOpen, Contrast, Coffee, ExternalLink, Gamepad2, HelpCircle, Leaf, Trash2, Type, X } from 'lucide-react';
+import { DeleteDataModal } from '@/src/components/DeleteDataModal';
 import { useOptionalCampus } from '@/src/app/CampusProviders';
 import { ACCESSIBILITY_TEXT as T } from '@/src/data/accessibilityContent';
 import { PHONE_UI_TEXT } from '@/src/data/mobileUiContent';
@@ -20,6 +21,7 @@ interface Position {
 export function AccessibilityButton({ className = '' }: { className?: string }) {
   const campus = useOptionalCampus();
   const [open, setOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelId = useId();
 
@@ -50,7 +52,15 @@ export function AccessibilityButton({ className = '' }: { className?: string }) 
         <HelpCircle className="w-5 h-5" aria-hidden="true" />
         <span className="hidden text-xs font-semibold sm:inline">{T.buttonText}</span>
       </button>
-      {open && <AccessibilityDialog id={panelId} anchorRef={buttonRef} onClose={close} />}
+      {open && (
+        <AccessibilityDialog
+          id={panelId}
+          anchorRef={buttonRef}
+          onClose={close}
+          onRequestDeleteData={() => setDeleteOpen(true)}
+        />
+      )}
+      {deleteOpen && <DeleteDataLayer onClose={() => setDeleteOpen(false)} />}
     </>
   );
 }
@@ -60,11 +70,14 @@ export function AccessibilityDialog({
   id,
   anchorRef,
   onClose,
+  onRequestDeleteData,
 }: {
   id: string;
   /** Pencereyi açan düğme: masaüstü konumu buna göre hesaplanır, dışarı tıklama sayılmaz. */
   anchorRef: React.RefObject<HTMLButtonElement | null>;
   onClose: (returnFocus: boolean) => void;
+  /** Silme onayı pencere kapandıktan sonra da açık kalmalı; bu yüzden onu açan taraf gösterir. */
+  onRequestDeleteData: () => void;
 }) {
   const [position, setPosition] = useState<Position | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -131,7 +144,25 @@ export function AccessibilityDialog({
           : undefined
       }
     >
-      <AccessibilitySettingsForm titleId={`${id}-title`} onClose={() => onClose(true)} showTouchPad={narrow} />
+      <AccessibilitySettingsForm
+        titleId={`${id}-title`}
+        onClose={() => onClose(true)}
+        showTouchPad={narrow}
+        onRequestDeleteData={() => {
+          onClose(false);
+          onRequestDeleteData();
+        }}
+      />
+    </div>,
+    document.body,
+  );
+}
+
+/** Yürünebilir kampüsün katmanlarının üstünde kalması için ayrı bir üst katmanda açılan silme onayı. */
+export function DeleteDataLayer({ onClose }: { onClose: () => void }) {
+  return createPortal(
+    <div className="relative z-[1001]">
+      <DeleteDataModal open onClose={onClose} />
     </div>,
     document.body,
   );
@@ -228,10 +259,12 @@ export function AccessibilitySettingsForm({
   titleId,
   onClose,
   showTouchPad,
+  onRequestDeleteData,
 }: {
   titleId: string;
   onClose: () => void;
   showTouchPad: boolean;
+  onRequestDeleteData?: () => void;
 }) {
   const campus = useOptionalCampus();
   const calm = useCalmMode();
@@ -338,6 +371,19 @@ export function AccessibilitySettingsForm({
             onChange={(enabled) => campus.setTouchPadEnabled(enabled)}
             testId="a11y-touch-pad"
           />
+        </Section>
+      )}
+      {onRequestDeleteData && (
+        <Section icon={<Trash2 className="w-5 h-5" />}>
+          <button
+            type="button"
+            onClick={onRequestDeleteData}
+            data-testid="help-delete-data"
+            className={`${BUTTON_CLASS} w-full justify-start gap-2 px-3 bg-[var(--stone-cream)] hover:bg-[var(--alert-rose-soft)] text-[var(--alert-rose)] border-[var(--alert-rose)]/40 text-sm font-semibold`}
+          >
+            {T.deleteData.label}
+          </button>
+          <p className="mt-1 text-xs text-[var(--campus-ink-muted)]">{T.deleteData.hint}</p>
         </Section>
       )}
     </div>

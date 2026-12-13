@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 import { createPortal } from 'react-dom';
 import { DoorOpen, HelpCircle, Menu, Search, Sparkles, Volume2, VolumeX, X } from 'lucide-react';
-import { AccessibilityDialog } from '@/src/components/AccessibilityPanel';
+import { AccessibilityDialog, DeleteDataLayer } from '@/src/components/AccessibilityPanel';
 import { PHONE_UI_TEXT } from '@/src/data/mobileUiContent';
 import { stripKeyHint } from '../phoneLayout';
 import type { InteractiveZone } from '../types';
@@ -34,6 +34,7 @@ interface PhoneTopBarProps {
 export function PhoneTopBar({ title, items, soundOn, soundLabel, soundPressed, onToggleSound }: PhoneTopBarProps) {
   const [open, setOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const [anchor, setAnchor] = useState({ top: 68, left: 12 });
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -159,7 +160,15 @@ export function PhoneTopBar({ title, items, soundOn, soundLabel, soundPressed, o
         document.body,
       )}
 
-      {helpOpen && <AccessibilityDialog id={helpId} anchorRef={buttonRef} onClose={closeHelp} />}
+      {helpOpen && (
+        <AccessibilityDialog
+          id={helpId}
+          anchorRef={buttonRef}
+          onClose={closeHelp}
+          onRequestDeleteData={() => setDeleteOpen(true)}
+        />
+      )}
+      {deleteOpen && <DeleteDataLayer onClose={() => setDeleteOpen(false)} />}
     </header>
   );
 }

@@ -559,7 +559,9 @@ export class WalkableCanvasEngine {
     const el = document.activeElement;
     if (!el) return false;
     const tag = el.tagName.toLowerCase();
-    return tag === 'input' || tag === 'textarea' || (el as HTMLElement).isContentEditable;
+    if (tag === 'input' || tag === 'textarea' || (el as HTMLElement).isContentEditable) return true;
+    // Ok tuşlarını kendisi kullanan bir grup (ör. meslek seçimi) odaktayken yürüme tuşları ona bırakılır
+    return typeof el.closest === 'function' && el.closest('[data-captures-arrow-keys]') !== null;
   }
 
   private handleKeyDown = (e: KeyboardEvent) => {

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type Ref } from 'react';
-import { Loader2, RotateCcw } from 'lucide-react';
+import { ExternalLink, Loader2, RotateCcw } from 'lucide-react';
 import { WORKSHOP_ACTIVITIES, type WorkshopActivity } from '@/src/data/workshopActivities';
 import './workshopTablePanel.css';
 
@@ -78,13 +78,26 @@ export function WorkshopTablePanel({ panelRef, onLeave }: WorkshopTablePanelProp
           <h2 id="workshop-table-heading" className="workshop-game-title">
             {activeActivity.name}
           </h2>
-          <button
-            type="button"
-            onClick={onLeave}
-            className="workshop-game-exit-btn"
-          >
-            Masadan ayrıl
-          </button>
+          <div className="workshop-game-actions">
+            {/* Oyun çerçevede açılmazsa (boş ya da "reddedildi" sayfası) çocuğun her zaman bir çıkış yolu olsun */}
+            <a
+              href={activeActivity.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="workshop-game-exit-btn workshop-game-newtab-link"
+              data-testid="workshop-open-new-tab"
+            >
+              <ExternalLink className="size-4" aria-hidden="true" />
+              <span className="workshop-game-newtab-text">Yeni sekmede aç</span>
+            </a>
+            <button
+              type="button"
+              onClick={onLeave}
+              className="workshop-game-exit-btn"
+            >
+              Masadan ayrıl
+            </button>
+          </div>
         </header>
 
         <div className="workshop-game-stage" onMouseDown={handleStageMouseDown}>
@@ -112,14 +125,28 @@ export function WorkshopTablePanel({ panelRef, onLeave }: WorkshopTablePanelProp
           {loadStatus === 'error' && (
             <div role="alert" className="workshop-game-overlay">
               <p className="workshop-game-status-text">Oyun yüklenemedi</p>
-              <button
-                type="button"
-                onClick={handleRetry}
-                className="workshop-game-retry-btn"
-              >
-                <RotateCcw className="size-4" aria-hidden="true" />
-                <span>Tekrar dene</span>
-              </button>
+              <div className="workshop-game-actions">
+                <button
+                  type="button"
+                  onClick={handleRetry}
+                  className="workshop-game-retry-btn"
+                >
+                  <RotateCcw className="size-4" aria-hidden="true" />
+                  <span>Tekrar dene</span>
+                </button>
+                <a
+                  href={activeActivity.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="workshop-game-exit-btn"
+                >
+                  <ExternalLink className="size-4" aria-hidden="true" />
+                  <span>Oyunu yeni sekmede aç</span>
+                </a>
+              </div>
+              <p className="workshop-game-status-text workshop-game-status-hint">
+                Oyun boş görünürse ya da açılmazsa yeni sekmede açabilirsin.
+              </p>
             </div>
           )}
         </div>

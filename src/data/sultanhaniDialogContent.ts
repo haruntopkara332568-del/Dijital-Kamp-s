@@ -568,6 +568,8 @@ export function buildSultanhaniInnerDialogExchanges(
     distractors: readonly [string, string];
     hintTurkish: string;
     learningNote?: SultanhaniLearningNote;
+    /** Yaş gibi kişisel cevaplarda çocuk provadaki gibi kendi örnek yaşını seçer; her seçenek kabul edilir. */
+    anyOptionCorrect?: boolean;
   }> = [
     {
       id: 'inner-1-welcome',
@@ -594,10 +596,11 @@ export function buildSultanhaniInnerDialogExchanges(
     {
       id: 'inner-3-very-old',
       phase: 'INNER',
-      studentText: "Yes! It's very old.",
+      studentText: "Yes, it is! It's very old.",
       touristText: 'How old are you?',
-      distractors: ['Yes! Good morning!', 'No, my name is Alex.'],
-      hintTurkish: 'Kervansarayın çok eski olduğunu söylemek için "Yes! It\'s very old." cümlesini seç.',
+      distractors: ['Yes, it is! Good morning!', 'No, my name is Alex.'],
+      hintTurkish:
+        'Provada öğrendiğin "Yes, it is!" ile Alex’e katıl, sonra kervansarayın çok eski olduğunu söyle: "Yes, it is! It\'s very old."',
       learningNote: {
         phrase: "It's very old.",
         explanationTr: '"Bu çok eski." anlamına gelir.',
@@ -609,8 +612,9 @@ export function buildSultanhaniInnerDialogExchanges(
       phase: 'INNER',
       studentText: "I'm nine years old.",
       touristText: null,
-      distractors: ['My name is nine.', "I'm twenty-five years old."],
-      hintTurkish: 'Dokuz yaşında olduğunu söylemek için "I\'m nine years old." cümlesini seç.',
+      distractors: ["I'm eight years old.", "I'm ten years old."],
+      hintTurkish: 'Provadaki gibi bir örnek yaş seç. Üç cümlenin hepsi doğru.',
+      anyOptionCorrect: true,
     },
     {
       id: 'inner-5-ask-alex-age',
@@ -622,10 +626,13 @@ export function buildSultanhaniInnerDialogExchanges(
     },
   ];
 
-  return definitions.map((def, index) => ({
-    ...def,
-    options: shuffleOptionsWithSeed(def.studentText, def.distractors, index + 10, shuffleSeed),
-  }));
+  return definitions.map(({ anyOptionCorrect, ...def }, index) => {
+    const options = shuffleOptionsWithSeed(def.studentText, def.distractors, index + 10, shuffleSeed);
+    return {
+      ...def,
+      options: anyOptionCorrect ? options.map((option) => ({ ...option, isCorrect: true })) : options,
+    };
+  });
 }
 
 /**

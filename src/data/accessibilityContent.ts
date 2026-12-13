@@ -40,6 +40,10 @@ export const ACCESSIBILITY_TEXT = {
     label: 'Yön tuşları',
     hint: 'Ekranda yürümek için ok tuşları görünür.',
   },
+  deleteData: {
+    label: 'Bu cihazdaki verileri sil',
+    hint: 'Ortak tahtada sonraki öğrenci temiz başlasın diye. Önce onay sorulur.',
+  },
   teacherLink: {
     label: 'Öğretmen ve veliler için kılavuz',
     note: '(yeni sekmede açılır)',

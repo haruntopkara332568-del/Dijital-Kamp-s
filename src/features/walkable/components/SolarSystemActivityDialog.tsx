@@ -2,7 +2,10 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 const ACTIVITY_URL = '/gunes-sistemi/index.html';
 const TITLE = 'Güneş Sistemi Kâşifi';
-const LOAD_TIMEOUT_MS = 20_000;
+/** Bu süreden sonra hata yerine "hâlâ hazırlanıyor" denir; yavaş tahtada etkinlik açılmak üzere olabilir. */
+const SLOW_NOTICE_MS = 20_000;
+/** Ancak bu süre de dolarsa yüklenemedi sayılır. */
+const LOAD_TIMEOUT_MS = 60_000;
 
 /**
  * Güneş Sistemi Kâşifi'ni tam ekran katmanda açar. İframe yalnız bu pencere açıkken vardır;
@@ -11,7 +14,7 @@ const LOAD_TIMEOUT_MS = 20_000;
 export default function SolarSystemActivityDialog({ onClose }: { onClose: () => void }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
-  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [status, setStatus] = useState<'loading' | 'slow' | 'ready' | 'error'>('loading');
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
@@ -20,11 +23,23 @@ export default function SolarSystemActivityDialog({ onClose }: { onClose: () => 
     return () => dialog.close();
   }, []);
 
+  const waiting = status === 'loading' || status === 'slow';
+
   useEffect(() => {
-    if (status !== 'loading') return;
-    const timer = window.setTimeout(() => setStatus('error'), LOAD_TIMEOUT_MS);
-    return () => window.clearTimeout(timer);
-  }, [status]);
+    if (!waiting) return;
+    const slowTimer = window.setTimeout(
+      () => setStatus((current) => (current === 'loading' ? 'slow' : current)),
+      SLOW_NOTICE_MS,
+    );
+    const errorTimer = window.setTimeout(
+      () => setStatus((current) => (current === 'loading' || current === 'slow' ? 'error' : current)),
+      LOAD_TIMEOUT_MS,
+    );
+    return () => {
+      window.clearTimeout(slowTimer);
+      window.clearTimeout(errorTimer);
+    };
+  }, [waiting]);
 
   useEffect(() => {
     const frame = frameRef.current;
@@ -82,12 +97,14 @@ export default function SolarSystemActivityDialog({ onClose }: { onClose: () => 
               allow="fullscreen"
               onLoad={handleLoad}
               onError={() => setStatus('error')}
-              className={`absolute inset-0 h-full w-full border-0 ${status === 'loading' ? 'invisible' : ''}`}
+              className={`absolute inset-0 h-full w-full border-0 ${status === 'loading' || status === 'slow' ? 'invisible' : ''}`}
             />
           )}
-          {status === 'loading' && (
+          {(status === 'loading' || status === 'slow') && (
             <p role="status" className="absolute inset-0 grid place-items-center p-4 text-center">
-              Güneş Sistemi yükleniyor…
+              {status === 'slow'
+                ? 'Güneş Sistemi hâlâ hazırlanıyor. Bu tahtada biraz uzun sürebilir, lütfen bekle…'
+                : 'Güneş Sistemi yükleniyor…'}
             </p>
           )}
           {status === 'error' && (
