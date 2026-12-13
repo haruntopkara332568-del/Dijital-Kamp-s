@@ -1,9 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { DISCOVERY_PEDESTAL_APPROACH } from '../src/data/discoveryCareerConfig';
 import {
-  CLASSROOM_POINTS, COURTYARD_DOORS, HALL_DOORS,
+  CLASSROOM_POINTS, COURTYARD_DOORS, HALL_DOORS, PRESS_DISPLAY_POINT,
 } from '../src/data/interactionPoints';
 import { MOSQUE_DOORS } from '../src/data/mosque';
+import { PRESS_READER_TEXT } from '../src/data/pressPublications';
 import { buildSultanhaniDialogExchanges } from '../src/data/sultanhaniDialogContent';
 import { finishWalkableEntry, ringStandPoint, setWalkablePosition } from './walkableEntry';
 
@@ -95,6 +96,13 @@ const STOPS: Stop[] = [
       await expect(scene(page, room)).toBeVisible({ timeout: 20000 });
     },
   })),
+  // Kulüp ekranından açılan okuma paneli: kendi düğmesiyle kapanır, ardından Menü'den salona dönülür.
+  ...(['e-Gazete', 'e-Dergi'] as const).map((tab): Stop => ({
+    name: `Basın Kulübü ${tab}`,
+    from: 'production_press',
+    exit: 'Salona Dön',
+    enter: (page) => openAndClosePressReader(page, tab),
+  })),
   { name: 'Cami avlusu', from: 'cami_avlusu', exit: /Kampüs/, enter: (page) => enterFromCourtyard(page, 'mosque', 'cami_avlusu') },
   {
     name: 'Harim',
@@ -121,6 +129,22 @@ const STOPS: Stop[] = [
     },
   },
 ];
+
+async function openAndClosePressReader(page: Page, tab: 'e-Gazete' | 'e-Dergi') {
+  await enterFromCourtyard(page, 'library', 'production_center');
+  await act(page, ringStandPoint(HALL_DOORS.production_press));
+  await expect(scene(page, 'production_press')).toBeVisible({ timeout: 20000 });
+  await setWalkablePosition(page, ringStandPoint(PRESS_DISPLAY_POINT));
+  await page.getByRole('button', { name: /Ekranı aç$/ }).tap({ timeout: 15000 });
+  const reader = page.getByTestId('press-reader');
+  await expect(reader).toBeVisible({ timeout: 15000 });
+  await reader.getByRole('tab', { name: tab }).tap();
+  await expect(reader.getByRole('tab', { name: tab })).toHaveAttribute('aria-selected', 'true');
+  const close = reader.getByRole('button', { name: PRESS_READER_TEXT.close, exact: true });
+  await expect(close).toBeInViewport({ ratio: 1 });
+  await close.tap({ timeout: 5000 });
+  await expect(reader).toHaveCount(0);
+}
 
 /** Dört masası tamamlanmış 3. sınıf öğrencisi: akıllı tahta Sultanhanı'na ışınlar. */
 async function enterSultanhani(page: Page) {
