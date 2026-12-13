@@ -2,8 +2,11 @@ import { PRESS_CLUB } from '@/src/data/pressClub';
 import type { PlayerCharacter } from '../types';
 import { getLoadedAsset, preloadWalkableImages } from './assetLoader';
 import { drawCharacter } from './characterRenderer';
+import { pressClubRoomCanvas, pressScreenPhotoUrls } from './pressClubScreens';
 
 export function preloadPressClub() {
+  // Ekran fotoğrafları odanın açılmasını bekletmez; yüklendikçe ekranlarda görünür.
+  for (const url of pressScreenPhotoUrls()) getLoadedAsset(url);
   return preloadWalkableImages([PRESS_CLUB.image]);
 }
 
@@ -17,7 +20,9 @@ export function renderPressClubBackground(ctx: CanvasRenderingContext2D) {
   const image = getLoadedAsset(PRESS_CLUB.image);
   if (!image) return;
   ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(image, 0, 0, PRESS_CLUB.width, PRESS_CLUB.height);
+  // Duvardaki ekranlar dönen Tuz Gölü haberleriyle birlikte çizilir.
+  const room = pressClubRoomCanvas(image, performance.now()) ?? image;
+  ctx.drawImage(room, 0, 0, PRESS_CLUB.width, PRESS_CLUB.height);
 }
 
 export function renderPressClubStudent(ctx: CanvasRenderingContext2D, player: PlayerCharacter) {

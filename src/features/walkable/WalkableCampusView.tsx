@@ -80,6 +80,7 @@ import { VETERINARY_CLINIC, VET_ITEM_REACH } from '@/src/data/veterinaryClinicCo
 import { useVeterinaryClinicVisit } from './useVeterinaryClinicVisit';
 import { PILOT_APRON } from '@/src/data/pilotExperienceContent';
 import { usePilotExperience } from './usePilotExperience';
+import { hasStartedLaterGrade3Stage } from '@/src/services/grade3LaterStageProgress';
 import {
   PILOT_APRON_OBSTACLES, PILOT_CAPTAIN_ATLAS, preloadPilotExperience,
   renderPilotApron, renderPilotApronActors,
@@ -190,6 +191,7 @@ const SAMANYOLU_STATION_ID = 'observatory-area-galaxies-space';
 const SKY_PAINTER_STATION_ID = 'observatory-area-stars-constellations';
 const SOLAR_SYSTEM_STATION_ID = 'observatory-area-solar-system';
 const EarthSunMoonModal = lazy(() => import('./components/EarthSunMoonModal').then((module) => ({ default: module.EarthSunMoonModal })));
+const PressReaderPanel = lazy(() => import('@/src/features/press-club/PressReaderPanel'));
 const SkyPainterModal = lazy(() => import('./components/SkyPainterModal').then((module) => ({ default: module.SkyPainterModal })));
 const DiscoveryCareerLayer = lazy(() => import('./components/DiscoveryCareerModal').then((module) => ({ default: module.DiscoveryCareerLayer })));
 const DiscoveryCareerModal = lazy(() => import('./components/DiscoveryCareerModal').then((module) => ({ default: module.DiscoveryCareerModal })));
@@ -466,12 +468,6 @@ function WalkableCampusScene({
   const workshopOpenRef = useRef(false);
   const workshopPanelRef = useRef<HTMLDivElement>(null);
 
-  const pressScreenRef = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    const dialog = pressScreenRef.current;
-    if (pressScreenOpen && dialog && !dialog.open) dialog.showModal();
-  }, [pressScreenOpen]);
   const [unreachableMessage, setUnreachableMessage] = useState<string | null>(null);
   const [activeObservatoryStation, setActiveObservatoryStation] =
     useState<ObservatoryStationDefinition | null>(null);
@@ -533,6 +529,17 @@ function WalkableCampusScene({
   const [isGradeModalOpen, setIsGradeModalOpen] = useState(false);
   const [activeTableStage, setActiveTableStage] = useState<MissionStageId | null>(null);
   const [isTableModalOpen, setIsTableModalOpen] = useState(false);
+  // 2-5. aşamalardan birine başlayan öğrenci için sınıftaki 1. aşama masa kilidi kalkar.
+  const activeProfileId = campus?.activeProfile?.id ?? null;
+  // Masa penceresi her kapandığında yeniden okunur (öğrenci o sırada bir aşamada masa bitirmiş olabilir).
+  const laterStageStarted = useMemo(
+    () => !isTableModalOpen && hasStartedLaterGrade3Stage(activeProfileId),
+    [activeProfileId, isTableModalOpen],
+  );
+  const laterStageStartedRef = useRef(laterStageStarted);
+  useEffect(() => {
+    laterStageStartedRef.current = laterStageStarted;
+  }, [laterStageStarted]);
   const [isSmartBoardPoweringOn, setIsSmartBoardPoweringOn] = useState(false);
   const [isSmartBoardActive, setIsSmartBoardActive] = useState(false);
   const [isTeleporting, setIsTeleporting] = useState(false);
@@ -2493,6 +2500,8 @@ function WalkableCampusScene({
       }
 
       if (scene === 'classroom') {
+        const isDeskOpenAfter = (previous: string) =>
+          completedStagesRef.current.includes(previous) || laterStageStartedRef.current;
         const canStartSmartBoardAdventure = () =>
           !REQUIRE_TABLE_COMPLETION_FOR_SMARTBOARD ||
           ['kesfet', 'ogren', 'uret', 'paylas'].every((stage) => completedStagesRef.current.includes(stage));
@@ -2618,13 +2627,13 @@ function WalkableCampusScene({
             name: 'Öğren Masası',
             prompt: !selectedGradeRef.current
               ? 'Önce Sınıfını Seç'
-              : !completedStagesRef.current.includes('kesfet')
+              : !isDeskOpenAfter('kesfet')
                 ? 'Önce Keşfet Masası'
                 : "Öğren Masası'na Otur",
             x: 665,
             y: 288,
             radius: 75,
-            ...(selectedGradeRef.current && completedStagesRef.current.includes('kesfet') ? ringZone(CLASSROOM_POINTS.tableOgren) : {}),
+            ...(selectedGradeRef.current && isDeskOpenAfter('kesfet') ? ringZone(CLASSROOM_POINTS.tableOgren) : {}),
             action: () => {
               if (!selectedGradeRef.current) {
                 setUnreachableMessage(
@@ -2633,7 +2642,7 @@ function WalkableCampusScene({
                 setTimeout(() => setUnreachableMessage(null), 3500);
                 return;
               }
-              if (!completedStagesRef.current.includes('kesfet')) {
+              if (!isDeskOpenAfter('kesfet')) {
                 setUnreachableMessage("Önce Keşfet Masası'ndaki etkinliği tamamlamalısın.");
                 setTimeout(() => setUnreachableMessage(null), 3000);
                 return;
@@ -2648,13 +2657,13 @@ function WalkableCampusScene({
             name: 'Üret Masası',
             prompt: !selectedGradeRef.current
               ? 'Önce Sınıfını Seç'
-              : !completedStagesRef.current.includes('ogren')
+              : !isDeskOpenAfter('ogren')
                 ? 'Önce Öğren Masası'
                 : "Üret Masası'na Otur",
             x: 265,
             y: 418,
             radius: 75,
-            ...(selectedGradeRef.current && completedStagesRef.current.includes('ogren') ? ringZone(CLASSROOM_POINTS.tableUret) : {}),
+            ...(selectedGradeRef.current && isDeskOpenAfter('ogren') ? ringZone(CLASSROOM_POINTS.tableUret) : {}),
             action: () => {
               if (!selectedGradeRef.current) {
                 setUnreachableMessage(
@@ -2663,7 +2672,7 @@ function WalkableCampusScene({
                 setTimeout(() => setUnreachableMessage(null), 3500);
                 return;
               }
-              if (!completedStagesRef.current.includes('ogren')) {
+              if (!isDeskOpenAfter('ogren')) {
                 setUnreachableMessage("Önce Öğren Masası'ndaki etkinliği tamamlamalısın.");
                 setTimeout(() => setUnreachableMessage(null), 3000);
                 return;
@@ -2678,13 +2687,13 @@ function WalkableCampusScene({
             name: 'Paylaş Masası',
             prompt: !selectedGradeRef.current
               ? 'Önce Sınıfını Seç'
-              : !completedStagesRef.current.includes('uret')
+              : !isDeskOpenAfter('uret')
                 ? 'Önce Üret Masası'
                 : "Paylaş Masası'na Otur",
             x: 665,
             y: 418,
             radius: 75,
-            ...(selectedGradeRef.current && completedStagesRef.current.includes('uret') ? ringZone(CLASSROOM_POINTS.tablePaylas) : {}),
+            ...(selectedGradeRef.current && isDeskOpenAfter('uret') ? ringZone(CLASSROOM_POINTS.tablePaylas) : {}),
             action: () => {
               if (!selectedGradeRef.current) {
                 setUnreachableMessage(
@@ -2693,7 +2702,7 @@ function WalkableCampusScene({
                 setTimeout(() => setUnreachableMessage(null), 3500);
                 return;
               }
-              if (!completedStagesRef.current.includes('uret')) {
+              if (!isDeskOpenAfter('uret')) {
                 setUnreachableMessage("Önce Üret Masası'ndaki etkinliği tamamlamalısın.");
                 setTimeout(() => setUnreachableMessage(null), 3000);
                 return;
@@ -2862,7 +2871,7 @@ function WalkableCampusScene({
         engineRef.current.updateInteractiveZones(config.interactiveZones);
       }
     }
-  }, [selectedGrade, completedStages, currentScene, isSampleTaken, getSceneConfig]);
+  }, [selectedGrade, completedStages, laterStageStarted, currentScene, isSampleTaken, getSceneConfig]);
 
   // Motor başlatma ve sahne yükleme (Yalnızca sahne değiştiğinde çalışır, React durum güncellemelerinde motor sıfırlanmaz)
   useEffect(() => {
@@ -3593,7 +3602,7 @@ function WalkableCampusScene({
       const config = getSceneConfig('classroom');
       engineRef.current.updateInteractiveZones(config.interactiveZones);
     }
-  }, [currentScene, getSceneConfig, selectedGrade, completedStages]);
+  }, [currentScene, getSceneConfig, selectedGrade, completedStages, laterStageStarted]);
 
   useEffect(() => {
     if (currentScene === 'discovery_classroom') {
@@ -3717,7 +3726,6 @@ function WalkableCampusScene({
   };
 
   const closePressScreen = () => {
-    pressScreenRef.current?.close();
     setPressScreenOpen(false);
     engineRef.current?.setInputDisabled(false);
   };
@@ -3907,29 +3915,7 @@ function WalkableCampusScene({
         <WorkshopTablePanel panelRef={workshopPanelRef} onLeave={leaveWorkshopTable} />
       )}
 
-      {isPressClub && pressScreenOpen && (
-        <dialog
-          ref={pressScreenRef}
-          aria-labelledby="press-club-screen-title"
-          aria-describedby="press-club-screen-message"
-          onCancel={(event) => {
-            event.preventDefault();
-            closePressScreen();
-          }}
-          className="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-[var(--campus-border)] bg-[var(--campus-surface)] p-6 text-[var(--seljuk-navy)] shadow-2xl backdrop:bg-black/60"
-        >
-          <h2 id="press-club-screen-title" className="text-2xl font-bold">{PRESS_CLUB.screenTitle}</h2>
-          <p id="press-club-screen-message" className="mt-3 text-base">{PRESS_CLUB.screenMessage}</p>
-          <button
-            type="button"
-            autoFocus
-            onClick={closePressScreen}
-            className="mt-6 min-h-[44px] rounded-lg bg-[var(--seljuk-teal)] px-5 py-2 font-semibold text-white"
-          >
-            Sınıfa dön
-          </button>
-        </dialog>
-      )}
+      {isPressClub && pressScreenOpen && <PressReaderPanel onClose={closePressScreen} />}
 
       {currentScene === 'discovery_architect' && (
         <ArchitectExperienceView

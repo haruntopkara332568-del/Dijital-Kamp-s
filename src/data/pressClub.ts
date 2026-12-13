@@ -20,8 +20,6 @@ export const PRESS_CLUB = {
   width,
   height,
   cameraFrame: { x: 0, y: 0, width, height, fit: 'cover' },
-  screenTitle: 'e-Dergi ve e-Gazete',
-  screenMessage: 'İçerik hazırlanıyor.',
   spawn: playerOnFloor(620, 978),
   exit: { ...playerOnFloor(601, 1050), radius: 29 },
   feetOffset,

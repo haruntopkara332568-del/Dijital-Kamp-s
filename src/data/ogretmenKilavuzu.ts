@@ -86,7 +86,7 @@ export const TEACHER_GUIDE = {
       blocks: [
         {
           type: 'paragraph',
-          text: 'Merkez "Keşfet, Öğren, Üret, Paylaş" ilkesiyle kurulmuş üç odadan oluşur; iki oda çalışır, biri hazırlanıyor.',
+          text: 'Merkez "Keşfet, Öğren, Üret, Paylaş" ilkesiyle kurulmuş üç odadan oluşur; üç oda da çalışır.',
         },
         {
           type: 'table',
@@ -110,8 +110,8 @@ export const TEACHER_GUIDE = {
             ],
             [
               'Basın ve Yayın Kulübü',
-              '"e-Dergi ve e-Gazete" ekranı var, içerik hazırlanıyor.',
-              'Henüz açık değil.',
+              'Duvardaki ekranlardan e-Gazete ("Külliye Gazetesi": kampüsteki yenilikler, ilk manşet Tuz Gölü sanal gezisi) ve e-Dergi ("Merak Dergisi": kampüsü tanıtan yazılar) açılır. Her yazıda "Dinle" düğmesiyle sesli okuma ve "Kampüste nerede?" yol tarifi vardır.',
+              'Türkçe: okuma ve dinleme.',
             ],
           ],
         },

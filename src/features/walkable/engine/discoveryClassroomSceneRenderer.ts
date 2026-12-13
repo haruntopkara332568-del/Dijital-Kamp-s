@@ -1,9 +1,9 @@
-import { keyHintText } from '../phoneLayout';
 /** Hayalden Gerçeğe sınıfının perspektifli iç mekânı ve yürünebilir alanı. */
 import { DISCOVERY_PEDESTAL_APPROACH } from '@/src/data/discoveryCareerConfig';
 import { getLoadedAsset } from './assetLoader';
 import { drawCharacter } from './characterRenderer';
 import type { PlayerCharacter, SceneObstacle } from '../types';
+import { keyHintText } from '../touchPadVisibility';
 
 export const DISCOVERY_ROOM_ASSET_URL = '/assets/walkable/discovery-career-room.webp';
 

@@ -27,7 +27,7 @@ export const FIREFIGHTER_LINES: readonly FirefighterLine[] = [
   { text: 'Merhaba, itfaiye istasyonuna hoş geldin. Ben ekip liderinim.', kaynakDogrulandi: true },
   { text: 'Biz itfaiyeciler yangın çıkınca yardıma gideriz. İnsanları ve evleri korumaya çalışırız.', kaynakDogrulandi: true },
   { text: 'Bu kırmızı araca itfaiye aracı diyoruz. Siren çalarak yolda ilerler, diğer araçlar da ona yol verir.', kaynakDogrulandi: true },
-  { text: "Yangın görürsen büyüklerine haber verir ve 110'u aratırsın. Telefondaki görevli sorular sorar, sonra itfaiye ekiplerine haber verir.", kaynakDogrulandi: true },
+  { text: "Yangın görürsen büyüklerine haber verir ve 112'yi aratırsın. Telefondaki görevli sorular sorar, sonra itfaiye ekiplerine haber verir.", kaynakDogrulandi: true },
   { text: 'Yangında panik yapmak yerine sakin kalmaya çalışırız.', kaynakDogrulandi: true },
   { text: 'Okulda alarm çalarsa öğretmenimizin söylediği gibi toplanma alanına gideriz.', kaynakDogrulandi: true },
   // TODO: kaynak doğrulanacak (içerik sahibi onayı bekleniyor)

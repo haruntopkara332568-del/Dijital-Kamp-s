@@ -2,7 +2,7 @@ import { openAllGrades } from './allGrades';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
-import { ACTIVATION_REACH, COURTYARD_DOORS, FEET_OFFSET, RING_SIZES, courtyardDoorZone } from '@/src/data/interactionPoints';
+import { ACTIVATION_REACH, COURTYARD_DOORS, DOOR_ACTIVATION_SIDE, FEET_OFFSET, RING_SIZES, courtyardDoorZone } from '@/src/data/interactionPoints';
 import { CampusProviders } from '@/src/app/CampusProviders';
 import { WalkableCanvasEngine } from '@/src/features/walkable/engine/WalkableCanvasEngine';
 import {
@@ -922,6 +922,15 @@ describe('Aşama 3 — Yürünebilir Kampüs Motoru (WalkableCanvasEngine)', () 
 
       engine.setPosition({ x: front.x + RING_SIZES.large.x + ACTIVATION_REACH.around + 1, y: front.y });
       expect(onActiveZoneChange).toHaveBeenLastCalledWith(null);
+      // Halkanın içinde ama kapının 20 px yanından geçen öğrenciye "Gir" çıkmaz.
+      engine.setPosition(front);
+      engine.setPosition({ x: front.x + door.width / 2 + DOOR_ACTIVATION_SIDE + 8, y: front.y });
+      expect(onActiveZoneChange).toHaveBeenLastCalledWith(null);
+      engine.setPosition({ x: front.x - door.width / 2 - DOOR_ACTIVATION_SIDE - 8, y: front.y });
+      expect(onActiveZoneChange).toHaveBeenLastCalledWith(null);
+      // Kapı genişliği içinde biraz yana kayınca yine etkinleşir.
+      engine.setPosition({ x: front.x + door.width / 2, y: front.y });
+      expect(onActiveZoneChange).toHaveBeenLastCalledWith(expect.objectContaining({ id: 'enter-english' }));
       engine.setPosition(front);
       engine.setPosition({ x: front.x, y: door.thresholdY - FEET_OFFSET - ACTIVATION_REACH.front - 1 });
       expect(onActiveZoneChange).toHaveBeenLastCalledWith(null);

@@ -1,4 +1,3 @@
-import { keyHintText } from '../phoneLayout';
 import { CLASSROOM_EXIT_FRAME } from '@/src/data/interactionPoints';
 /**
  * İngilizce Dünyası Sınıfı (Classroom) Görsel Sahne Çizici — Aşama 4.7 Sinematik Dönüşümü.
@@ -26,6 +25,7 @@ import {
   getSmartBoardScreenActiveAsset,
 } from './assetLoader';
 import { reducedMotionQuery } from '@/src/services/accessibilityRuntime';
+import { keyHintText } from '../touchPadVisibility';
 
 /**
  * Katman 1: Sınıf Arka Planı (Duvarlar, zemin, pencereler, akıllı tahta ve çıkış kapısı)
@@ -950,7 +950,7 @@ function drawVectorActiveScreen(
 
   ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 10px sans-serif';
-  ctx.fillText(keyHintText('BAŞLATMAK İÇİN [E] TUŞUNA BAS', 'BAŞLATMAK İÇİN DOKUN'), x + w / 2, y + 94);
+  ctx.fillText(keyHintText('BAŞLATMAK İÇİN [E] TUŞUNA BAS'), x + w / 2, y + 94);
 }
 
 /**
@@ -1028,7 +1028,7 @@ function drawVectorOffScreen(
 
   ctx.fillStyle = '#bfae95';
   ctx.font = '10px sans-serif';
-  ctx.fillText(keyHintText('Yaklaş ve [E] ile aç', 'Yaklaş ve dokun'), x + w / 2, y + h / 2 + 30);
+  ctx.fillText(keyHintText('Yaklaş ve [E] ile aç'), x + w / 2, y + h / 2 + 30);
 
   const ledGlow = Math.sin(now / 450) * 0.3 + 0.7;
   ctx.fillStyle = `rgba(36, 154, 176, ${ledGlow})`;

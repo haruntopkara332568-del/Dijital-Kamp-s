@@ -136,6 +136,11 @@ export function doorZone(ring: InteractionRing) {
 // ---------------------------------------------------------------------------
 
 const DOOR_SIDE_TOLERANCE = 7;
+/**
+ * "Gir" balonu kapı açıklığının en çok bu kadar yanında da çıkar (px). Halka kapıdan geniş olduğu için
+ * bina önünden yan yana geçen öğrenciye balon çıkmasın diye etkileşim kapı genişliğiyle sınırlanır.
+ */
+export const DOOR_ACTIVATION_SIDE = 12;
 const DOOR_AREA_DEPTH = 34;
 const DOOR_TAP_MARGIN = 10;
 
@@ -186,6 +191,8 @@ export function courtyardDoorZone(door: CourtyardDoor) {
   return {
     ...doorZone(door.ring),
     walkTarget: door.approach,
+    // Yalnız kapının önünde etkinleşir; yanından geçerken (duvara sürtünse bile) balon çıkmaz.
+    canInteractAt: (position: Position) => Math.abs(position.x - door.x) <= door.width / 2 + DOOR_ACTIVATION_SIDE,
     // Kapıya veya basamağa dokunmak karakteri yine halkaya yürütür.
     tapArea: (position: Position) => {
       const feetY = position.y + FEET_OFFSET;
