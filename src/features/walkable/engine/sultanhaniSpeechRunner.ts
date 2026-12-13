@@ -254,6 +254,17 @@ function sortFemaleChildVoices(voices: SpeechSynthesisVoice[]): SpeechSynthesisV
   );
 }
 
+/**
+ * İngilizce masaları için tek ses seçimi: Sultanhanı'ndaki kadın sesi sıralamasını kullanır.
+ * Kadın sesi yoksa ilk en-US, o da yoksa herhangi bir İngilizce ses döner.
+ */
+export function pickEnglishFemaleVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | undefined {
+  const english = getEnglishOnlyVoices(voices);
+  const female = sortFemaleChildVoices(english.filter((voice) => classifyVoiceGender(voice) === 'female'));
+  return female[0] ?? english.find((voice) => classifyVoiceGender(voice) !== 'male') ?? english[0]
+    ?? voices.find((voice) => normalizeLang(voice.lang).startsWith('en'));
+}
+
 function clampFemaleChildPitch(pitch: number): number {
   return Math.min(1.25, Math.max(1.15, pitch));
 }

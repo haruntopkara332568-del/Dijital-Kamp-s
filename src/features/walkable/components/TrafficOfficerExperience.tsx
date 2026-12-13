@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowDown, ArrowRight, BadgeCheck, Check, DoorOpen, Footprints, Hand, Shirt } from 'lucide-react';
+import { ArrowDown, ArrowRight, BadgeCheck, Check, DoorOpen, FastForward, Footprints, Hand, Shirt } from 'lucide-react';
 import { TRAFFIC_OFFICER as content } from '@/src/data/trafficOfficerContent';
 import { getStudentCharacter, STUDENT_CHARACTERS, type StudentCharacterId } from '@/src/data/studentCharacters';
 import { loadWalkableImage } from '../engine/assetLoader';
@@ -59,6 +59,22 @@ export function TrafficOfficerExperience({ characterId, speechEnabled, suspended
             {showStop && <span className="traffic-world-mark traffic-stop-mark" aria-hidden="true"><Hand /></span>}
             {showAward && <span className="traffic-badge" aria-hidden="true"><BadgeCheck /></span>}
           </div>
+
+          {session.canSkipDemo && (
+            <div className="traffic-actions">
+              <button type="button" className="traffic-action traffic-exit" onClick={session.skipDemo}>
+                <FastForward aria-hidden="true" />{content.skipDemo}
+              </button>
+            </div>
+          )}
+
+          {phase === 'ready' && (
+            <div className="traffic-actions">
+              <button type="button" className="traffic-action traffic-exit" data-highlight="true" disabled={!active} onClick={session.walk}>
+                <Footprints aria-hidden="true" />{content.walkToCrossing}
+              </button>
+            </div>
+          )}
 
           {phase === 'dress' && (
             <div className="traffic-actions traffic-dress" role="group" aria-label={content.lines.dress}>

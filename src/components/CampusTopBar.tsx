@@ -54,8 +54,6 @@ export function CampusTopBar({ onBeforeNavigate }: CampusTopBarProps) {
 
   const navItems = [
     { href: '/', label: 'Kampüs Avlusu' },
-    { href: '/alan/gorev-panosu', label: 'Görev Panosu' },
-    { href: '/yolculugum', label: 'Yolculuğum' },
   ];
 
   const currentAvatar = STUDENT_AVATARS.find((a) => a.id === activeProfile?.avatarId) ?? STUDENT_AVATARS[0];

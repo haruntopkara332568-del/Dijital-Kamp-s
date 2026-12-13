@@ -460,7 +460,11 @@ describe('ONARIM 03A — Cihaz Tabanlı Öğrenci Profil Altyapısı ve Doğrula
         </CampusProviders>,
       );
 
-      expect(screen.getByRole('heading', { name: 'Profil Seç' })).toBeVisible();
+      expect(screen.getByRole('heading', { name: 'Sen kimsin?' })).toBeVisible();
+      // Silme düğmesi çocuğa görünmez; öğretmen adımıyla açılır.
+      expect(screen.queryByTestId('delete-btn-Bilgin')).not.toBeInTheDocument();
+      fireEvent.click(screen.getByTestId('teacher-manage-btn'));
+      expect(screen.getByTestId('delete-btn-Bilgin')).toBeInTheDocument();
       fireEvent.click(screen.getByTestId('add-student-btn'));
       expect(screen.getByRole('heading', { name: 'Yeni Profil Ekle' })).toBeVisible();
       expect(screen.queryByRole('group', { name: 'Sınıf seçimi' })).not.toBeInTheDocument();

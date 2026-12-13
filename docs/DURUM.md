@@ -1,3 +1,18 @@
+# Proje Durum Raporu — 13 Aralık 2026 (Kampüs Paket 5, `fix/paket-5` dalı)
+
+- **Trafik Polisi**: Gösterim sırasında "Gösterimi atla" düğmesi var. Yelek ve şapka giyilince "Yaya geçidine yürü" düğmesi çıkıyor; açılış ve yürüme süreleri kısaldı.
+- **Cami (telefon)**: Durak paneli ekranın altında açılıyor ve "Paneli küçült / Paneli aç" düğmesiyle küçültülebiliyor.
+- **İngilizce masaları (telefon)**: Başlık gizli, kapatma düğmesi "Sınıfa Dön", aşamalar tek seçim kutusunda.
+- **İngilizce sesi**: Dört masa da Sultanhanı'ndaki kadın sesi sırasını kullanıyor (`pickEnglishFemaleVoice`); Paylaş masası da artık İngilizce ses seçiyor.
+- **Eski sayfalar**: `/gorev/...`, `/yolculugum` ve `/alan/...` kampüs avlusuna yönleniyor. Tek istisna Keşif Merkezi'ndeki gezi masalarının açtığı `/alan/gezi-ve-kesif`. Tasarım sistemi vitrini yalnız geliştirme ortamında açılıyor. Üst menüde Görev Panosu ve Yolculuğum bağlantıları kaldırıldı; 404 sayfası yalnız avluya dönüş gösteriyor.
+- **Gezi ve Atölye kodu**: Ters adlar düzeltildi. `src/data/travelClub.ts` artık Gezi ve Keşif Kulübü odası (iki gezi masası), `src/data/workshop.ts` Tasarım Atölyesi odası. Kullanılmayan oda çizimi ve "Bu alan hazırlanıyor", "Etkinlikler bir sonraki adımda eklenecek" yazıları silindi.
+- **Avlu**: "KAMPÜSTEN ÇIK" tabelası 9 px yerine 12 px yazıyla, daha geniş tabelada.
+- **Profil seçimi**: Cihazda birden çok profil varsa kapıda önce "Sen kimsin?" penceresi açılıyor; avatarlar büyük. Profil silme düğmesi yalnız "Öğretmen: profilleri düzenle" açılınca görünüyor.
+- **Ay bölümü**: Ay'ın Evreleri yalnız küçük dokuyu kullanıyor. Belleği 4 GB ve altı cihazda büyük Ay dokuları gözlemevine girerken açılmıyor, Ay bölümü açılınca yükleniyor. Ay modeli açılamazsa "Yeniden dene" düğmesi çıkıyor.
+- **Bu pakette yapılmayanlar**: Tuval keskinliği (cihaz piksel oranı) tüm çizim motorunu etkilediği için ayrı iş. Meslek etkinliklerine yürüme ve ikinci görev, Sultanhanı tıklama bölgeleri, kayıtlı meslek sesleri ve gözlemevi notları ayrı karar bekliyor.
+
+---
+
 # Proje Durum Raporu — 13 Aralık 2026 (Kampüs Paket 4, `fix/paket-4` dalı)
 
 - **Tuz Gölü (telefon)**: Dar ekranda görev kartı kapalı başlıyor; açılınca küçük duruyor, manzara görünüyor.

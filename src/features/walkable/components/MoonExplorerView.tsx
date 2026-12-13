@@ -18,13 +18,23 @@ const DEFAULT_CAMERA = { yaw: -0.05, pitch: 0.04 };
 const MIN_ZOOM = 1;
 const MAX_ZOOM = 3.6;
 
-function useMoonCanvas(textureLimit = 4096) {
+/**
+ * previewOnly: yalnız küçük (1k) dokuyla çizer; büyük dokular hiç yüklenmez (Ay'ın Evreleri için).
+ * retry: grafik bağlamı kaybolur ya da doku yüklenemezse yeniden kurar.
+ */
+function useMoonCanvas(textureLimit = 4096, previewOnly = false) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [scene, setScene] = useState<MoonScene | null>(null);
   const [failed, setFailed] = useState(false);
   const [size, setSize] = useState({ width: 0, height: 0 });
   // Önizlemeden tam dokuya geçişte yeniden çizim için.
   const [revision, setRevision] = useState(0);
+  const [attempt, setAttempt] = useState(0);
+  const retry = () => {
+    setFailed(false);
+    setScene(null);
+    setAttempt((value) => value + 1);
+  };
 
   useEffect(() => {
     const element = canvas.current;
@@ -51,9 +61,10 @@ function useMoonCanvas(textureLimit = 4096) {
       renderer = createMoonScene(element, images, textureLimit);
       setScene(renderer);
     }).catch(() => {
-      // Önizleme yoksa tam dokular beklenir; hata yalnız tam dokulardan gelir.
+      // Önizleme yoksa tam dokular beklenir; yalnız önizleme kullanan görünümde hata buradan gelir.
+      if (active && previewOnly) setFailed(true);
     });
-    void getMoonSceneTextures().then((images) => {
+    if (!previewOnly) void getMoonSceneTextures().then((images) => {
       fullReady = true;
       if (!active) return;
       if (renderer) {
@@ -77,9 +88,9 @@ function useMoonCanvas(textureLimit = 4096) {
       element.removeEventListener('webglcontextlost', onContextLost);
       renderer?.dispose();
     };
-  }, [textureLimit]);
+  }, [textureLimit, previewOnly, attempt]);
 
-  return { canvas, scene, failed, revision, ...size };
+  return { canvas, scene, failed, revision, retry, ...size };
 }
 
 function useMoonDraw(target: ReturnType<typeof useMoonCanvas>, bodies: readonly MoonSceneBody[]) {
@@ -223,9 +234,12 @@ function SurfaceView() {
           onKeyDown={handleKeys}
         />
         {!target.scene && (target.failed ? (
-          <p role="status" className="pointer-events-none absolute inset-0 grid place-items-center p-4 text-center text-sm text-sky-100">
-            Ay modeli açılamadı.
-          </p>
+          <div role="status" className="absolute inset-0 grid place-items-center p-4 text-center text-sm text-sky-100">
+            <div className="flex flex-col items-center gap-3">
+              <p>Ay modeli açılamadı.</p>
+              <button type="button" className={CONTROL} onClick={target.retry}><RotateCcw className="size-4" aria-hidden="true" /> Yeniden dene</button>
+            </div>
+          </div>
         ) : <MoonLoadingIndicator className="absolute inset-0" />)}
         {target.scene && showLabels && zoom >= 1.32 && MOON_PLACES.map((place) => {
           const point = projectMoonPlace(place.longitude, place.latitude, camera.yaw, camera.pitch);
@@ -267,8 +281,9 @@ function normalizeAngle(angle: number) {
 }
 
 function OrbitView() {
-  const orbit = useMoonCanvas(1024);
-  const observer = useMoonCanvas(2048);
+  // Evrelerde küçük doku yeter; büyük Ay dokuları zayıf cihazı yormasın.
+  const orbit = useMoonCanvas(1024, true);
+  const observer = useMoonCanvas(2048, true);
   const drag = useRef<number | null>(null);
   const [angle, setAngle] = useState(MOON_ORBIT_START);
   const radians = angle * Math.PI / 180;
@@ -349,7 +364,14 @@ function OrbitView() {
                 {name}
               </span>
             ))}
-            {orbit.failed && <p role="status" className="pointer-events-none absolute inset-0 grid place-items-center p-2 text-center text-sm text-sky-100">Yörünge görünümü açılamadı.</p>}
+            {orbit.failed && (
+              <div role="status" className="absolute inset-0 grid place-items-center p-2 text-center text-sm text-sky-100">
+                <div className="flex flex-col items-center gap-2">
+                  <p>Yörünge görünümü açılamadı.</p>
+                  <button type="button" className={CONTROL} onPointerDown={(event) => event.stopPropagation()} onClick={orbit.retry}><RotateCcw className="size-4" aria-hidden="true" /> Yeniden dene</button>
+                </div>
+              </div>
+            )}
             {orbit.scene && <span aria-hidden="true" className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-sky-200/70 shadow-[0_0_12px_#7dd3fc48]" style={{ left: moon.x, top: moon.y, width: moon.radius * 2 + 10, height: moon.radius * 2 + 10 }} />}
           </div>
           <p className="p-2 text-center text-xs text-sky-100 sm:text-sm">Ay’ı yörüngesinde sürükle.</p>
@@ -359,7 +381,14 @@ function OrbitView() {
           <div className="relative min-h-28 flex-1">
             <canvas ref={observer.canvas} aria-hidden="true" className="absolute inset-0 h-full w-full" />
             {!observer.scene && (observer.failed
-              ? <p role="status" className="absolute inset-0 grid place-items-center text-center text-sm text-sky-100">Ay modeli açılamadı.</p>
+              ? (
+                <div role="status" className="absolute inset-0 grid place-items-center text-center text-sm text-sky-100">
+                  <div className="flex flex-col items-center gap-2">
+                    <p>Ay modeli açılamadı.</p>
+                    <button type="button" className={CONTROL} onClick={observer.retry}><RotateCcw className="size-4" aria-hidden="true" /> Yeniden dene</button>
+                  </div>
+                </div>
+              )
               : <MoonLoadingIndicator className="absolute inset-0" />)}
           </div>
           <p className="text-center text-lg font-extrabold text-white sm:text-2xl">{phase}</p>

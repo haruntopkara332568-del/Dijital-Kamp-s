@@ -4,7 +4,7 @@ import { TRAFFIC_OFFICER as content, type TrafficEquipment } from '@/src/data/tr
 import { applySpeechPlaybackRate } from '@/src/services/accessibilityRuntime';
 
 type Round = 0 | 1 | 2;
-type Phase = 'opening' | 'approach' | 'hold' | 'brake' | 'stopped' | 'cross' | 'depart' | 'dress' | 'walk' | 'finish' | 'done';
+type Phase = 'opening' | 'approach' | 'hold' | 'brake' | 'stopped' | 'cross' | 'depart' | 'dress' | 'ready' | 'walk' | 'finish' | 'done';
 type TrafficState = {
   phase: Phase;
   round: Round;
@@ -12,7 +12,10 @@ type TrafficState = {
   vest: boolean;
   stopRequested: boolean;
 };
-type Action = { type: 'advance' | 'stop' | 'cross' } | { type: 'equip'; item: TrafficEquipment };
+type Action = { type: 'advance' | 'stop' | 'cross' | 'skip' | 'walk' } | { type: 'equip'; item: TrafficEquipment };
+
+// İlk turdaki gösterim (açılış ve örnek geçiş) atlanabilir.
+const DEMO_PHASES: readonly Phase[] = ['opening', 'approach', 'brake', 'cross', 'depart'];
 
 const durationByPhase: Partial<Record<Phase, number>> = content.timing;
 
@@ -22,8 +25,10 @@ function transition(state: TrafficState, action: Action): TrafficState {
   if (action.type === 'equip') {
     if (phase !== 'dress' || state[action.item]) return state;
     const updated = { ...state, [action.item]: true };
-    return updated.cap && updated.vest ? { ...updated, phase: 'walk' } : updated;
+    return updated.cap && updated.vest ? { ...updated, phase: 'ready' } : updated;
   }
+  if (action.type === 'skip') return round === 0 && DEMO_PHASES.includes(phase) ? go('dress') : state;
+  if (action.type === 'walk') return phase === 'ready' ? go('walk') : state;
   if (action.type === 'stop') {
     if (round === 0 || state.stopRequested) return state;
     if (phase === 'approach') return { ...state, stopRequested: true };
@@ -72,7 +77,8 @@ export function useTrafficOfficer(active: boolean, speechEnabled: boolean) {
   const duration = durationByPhase[phase];
   const durationMs = duration && (reduced ? Math.min(duration, 1250) : duration);
   const narration = phase === 'opening' || phase === 'dress' || phase === 'finish' ? phase : null;
-  const cue = narration === 'opening' ? content.lines.opening.join(' ') : narration ? content.lines[narration] : '';
+  const cue = narration === 'opening' ? content.lines.opening.join(' ') : narration ? content.lines[narration]
+    : phase === 'ready' ? content.lines.ready : '';
 
   const unlock = useCallback(async () => {
     if (!speechEnabled || !active || typeof AudioContext !== 'function') return null;
@@ -163,6 +169,7 @@ export function useTrafficOfficer(active: boolean, speechEnabled: boolean) {
     return () => window.clearTimeout(timer);
   }, [waiting]);
 
+  const canSkipDemo = active && round === 0 && DEMO_PHASES.includes(phase);
   const canStop = active && round > 0 && !stopRequested && (phase === 'approach' || phase === 'hold');
   const canTryCross = active && round > 0 && (phase === 'approach' || phase === 'hold' || phase === 'brake' || phase === 'stopped');
 
@@ -182,11 +189,19 @@ export function useTrafficOfficer(active: boolean, speechEnabled: boolean) {
     dispatch({ type: 'cross' });
   }
 
+  function skipDemo() {
+    if (canSkipDemo) dispatch({ type: 'skip' });
+  }
+
+  function walk() {
+    if (active) dispatch({ type: 'walk' });
+  }
+
   function equip(item: TrafficEquipment) {
     if (active) dispatch({ type: 'equip', item });
   }
 
-  return { state, cue, reduced, durationMs, waiting, canStop, canTryCross, equip, stop, cross, unlock };
+  return { state, cue, reduced, durationMs, waiting, canSkipDemo, canStop, canTryCross, equip, stop, cross, skipDemo, walk, unlock };
 }
 
 export type TrafficOfficerSession = ReturnType<typeof useTrafficOfficer>;

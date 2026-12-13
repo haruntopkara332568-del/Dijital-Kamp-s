@@ -257,7 +257,7 @@ export function TableStationModal({
               <div className="flex items-center gap-2">
                 <h2
                   id="table-station-title"
-                  className="text-xs sm:text-sm font-bold tracking-wide text-[#fef08a] font-serif"
+                  className="text-xs sm:text-sm font-bold tracking-wide text-[#fef08a] font-serif phone:sr-only"
                 >
                   {showStageFive ? GRADE_3_STAGE_5.stageLabel : showStageFour ? GRADE_3_STAGE_4.stageLabel : showStageThree ? GRADE_3_STAGE_3.stageLabel : showStageTwo ? GRADE_3_STAGE_2.secondStageLabel : headerTitle}
                 </h2>
@@ -281,14 +281,15 @@ export function TableStationModal({
             aria-label="Masadan kalk ve sınıfa dön"
           >
             <ArrowLeft className="w-4 h-4 text-[var(--seljuk-teal)]" aria-hidden="true" />
-            <span>Masadan Kalk / Sınıfa Dön</span>
+            <span className="phone:hidden">Masadan Kalk / Sınıfa Dön</span>
+            <span className="hidden phone:inline" aria-hidden="true">Sınıfa Dön</span>
           </button>
         </div>
 
         {/* Görev İstasyonu İçeriği */}
         <div className="flex-1 overflow-y-auto">
           {(canSelectStageTwo || canSelectStageThree || canSelectStageFour || canSelectStageFive || bypassGradeFilter) && (
-            <div role="group" aria-label="Etkinlik aşamaları" className="flex flex-wrap gap-2 border-b border-[var(--campus-border)] px-3 py-2 sm:px-5">
+            <div role="group" aria-label="Etkinlik aşamaları" className="flex flex-wrap gap-2 border-b border-[var(--campus-border)] px-3 py-2 sm:px-5 phone:hidden">
               {stageChoices.filter(({ enabled }) => enabled).map(({ id, label }) => (
                 <button type="button" key={id} aria-pressed={id === (showGeneralMission ? 'mission' : showStageFive ? 5 : showStageFour ? 4 : showStageThree ? 3 : showStageTwo ? 2 : 1)}
                   className="min-h-[44px] rounded-lg border border-[var(--campus-border)] bg-[var(--campus-surface)] px-3 py-2 text-sm font-semibold text-[var(--seljuk-navy)] aria-pressed:border-[var(--seljuk-teal)] aria-pressed:bg-[var(--seljuk-teal-soft)] focus-visible:outline-2 focus-visible:outline-[var(--seljuk-teal)]"
@@ -297,6 +298,22 @@ export function TableStationModal({
                 </button>
               ))}
             </div>
+          )}
+          {(canSelectStageTwo || canSelectStageThree || canSelectStageFour || canSelectStageFive || bypassGradeFilter) && (
+            // Telefonda aşama düğmeleri yer kaplamasın diye açılır listeye dönüşür.
+            <label className="hidden items-center gap-2 border-b border-[var(--campus-border)] px-3 py-2 text-sm font-semibold text-[var(--seljuk-navy)] phone:flex">
+              <span>Aşama</span>
+              <select className="min-h-11 flex-1 rounded-lg border border-[var(--campus-border)] bg-[var(--campus-surface)] px-2"
+                value={String(showGeneralMission ? 'mission' : showStageFive ? 5 : showStageFour ? 4 : showStageThree ? 3 : showStageTwo ? 2 : 1)}
+                onChange={(event) => {
+                  const chosen = stageChoices.find(({ id }) => String(id) === event.target.value);
+                  if (chosen) setSelectedStage(chosen.id);
+                }}>
+                {stageChoices.filter(({ enabled }) => enabled).map(({ id, label }) => (
+                  <option key={id} value={String(id)}>{label}</option>
+                ))}
+              </select>
+            </label>
           )}
           {showStageFive ? (
             <Suspense fallback={<p role="status" className="p-4">Etkinlik hazırlanıyor…</p>}>

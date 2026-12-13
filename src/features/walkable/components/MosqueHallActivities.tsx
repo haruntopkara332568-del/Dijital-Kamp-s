@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useImperativeHandle, useRef, useState, type PointerEvent, type Ref } from 'react';
-import { ArrowUp, Check, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowUp, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from 'lucide-react';
 import {
-  MOSQUE_COMPASS, MOSQUE_HALL_OBSERVATIONS, MOSQUE_PANEL_TEXT as text, MOSQUE_LISTEN_DURATION_MS,
+  MOSQUE_COMPASS, MOSQUE_HALL_OBSERVATIONS, MOSQUE_PANEL_TEXT as text, MOSQUE_TEXT, MOSQUE_LISTEN_DURATION_MS,
   MOSQUE_MINBAR_SPEAKERS, MOSQUE_MINBAR_TURN_MS,
   type MosquePanelActivity, type MosqueHallVisual,
 } from '@/src/data/mosque';
@@ -523,6 +523,8 @@ export function MosqueStopActivities({ activity, onLeave, onVisual, tileComplete
   const title = useRef<HTMLHeadingElement>(null);
   const [calm, setCalm] = useState(false);
   const [observing, setObserving] = useState(activity === 'light');
+  // Telefonda panel alta yerleşir ve küçültülebilir; pusula ve sahne görünür kalır.
+  const [collapsed, setCollapsed] = useState(false);
   const sceneAnchors = useRef<Record<string, HTMLButtonElement>>({});
   useImperativeHandle(anchors, () => sceneAnchors.current, []);
   const centered = activity === 'listen';
@@ -558,8 +560,17 @@ export function MosqueStopActivities({ activity, onLeave, onVisual, tileComplete
         (calm ? ' backdrop:bg-[#0d2528]/45' : ' backdrop:bg-transparent') +
         (observing ? ' inset-0 m-0 h-dvh max-h-none w-screen overflow-hidden border-0 bg-transparent p-0'
           : ' w-[min(22rem,calc(100%-1.5rem))] overflow-y-auto rounded-2xl border border-[var(--campus-border)] bg-[var(--campus-surface)] p-4 shadow-xl' +
-            (centered ? ' inset-0 m-auto max-h-[calc(100dvh-2rem)]' : ' inset-auto right-3 top-[max(3.75rem,env(safe-area-inset-top))] m-0 max-h-[calc(100dvh-max(3.75rem,env(safe-area-inset-top))-1rem)] sm:right-5'))}
+            (centered ? ' inset-0 m-auto max-h-[calc(100dvh-2rem)]' : ' inset-auto right-3 top-[max(3.75rem,env(safe-area-inset-top))] m-0 max-h-[calc(100dvh-max(3.75rem,env(safe-area-inset-top))-1rem)] sm:right-5' +
+              ' phone:bottom-[max(0.75rem,env(safe-area-inset-bottom))] phone:left-3 phone:right-3 phone:top-auto phone:w-auto phone:max-h-[55dvh] phone:p-3'))}
     >
+      {!centered && !observing && (
+        <button type="button" aria-expanded={!collapsed} onClick={() => setCollapsed((value) => !value)}
+          className="mb-2 hidden min-h-11 w-full items-center justify-center gap-1 rounded-xl bg-[var(--stone-cream)] text-xs font-semibold phone:flex">
+          {collapsed ? <ChevronUp aria-hidden="true" className="h-4 w-4" /> : <ChevronDown aria-hidden="true" className="h-4 w-4" />}
+          {collapsed ? MOSQUE_TEXT.expandPanel : MOSQUE_TEXT.collapsePanel}
+        </button>
+      )}
+      <div className={collapsed && !observing ? 'phone:hidden' : 'contents'}>
       {activity === 'listen' && <Listen
         onCalm={setCalm} onObserveMode={setObserving} bindAnchor={bindAnchor}
         onComplete={onComplete} narration={narration} renderHeader={renderHeader} audio={audio}
@@ -573,6 +584,7 @@ export function MosqueStopActivities({ activity, onLeave, onVisual, tileComplete
         narration={narration} renderHeader={renderHeader} />}
       {activity === 'inscription' && <MosqueInscriptionStop onComplete={onComplete} narration={narration} renderHeader={renderHeader} />}
       {activity === 'minaret' && <MosqueMinaretStop audio={audio} onComplete={onComplete} narration={narration} renderHeader={renderHeader} />}
+      </div>
     </dialog>
   );
 }

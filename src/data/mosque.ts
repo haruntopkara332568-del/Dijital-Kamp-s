@@ -15,6 +15,8 @@ export const MOSQUE_TEXT = {
   returningToCourtyard: 'Cami avlusuna dönülüyor…',
   returningToCampus: 'Kampüse dönülüyor…',
   stopMarkers: 'Parlayan halkalar etkinlik yerleridir.',
+  collapsePanel: 'Paneli küçült',
+  expandPanel: 'Paneli aç',
   representative: "Kızıl Minareli Cami'den esinlenen temsilî bir cami",
   soundOn: 'Ses: Açık',
   soundOff: 'Ses: Kapalı',

@@ -3,7 +3,6 @@ import { CAMPUS_BUILDING_NAMES } from '@/src/data/brandConfig';
 
 export const PRODUCTION_CENTER_TITLE = CAMPUS_BUILDING_NAMES.library;
 export const PRODUCTION_CENTER_FRIEZE = 'Keşfet, Öğren, Üret, Paylaş';
-export const PRODUCTION_ROOM_PENDING = 'Bu alan hazırlanıyor.';
 export const PRODUCTION_TRAVEL_ROUTE = '/alan/gezi-ve-kesif';
 export const ROTA_AKSARAY_URL = 'https://okul-disi-ogrenme-ortamlari.vercel.app/';
 export const PRODUCTION_TRAVEL_STATE = { fromProductionTravelRoom: true } as const;

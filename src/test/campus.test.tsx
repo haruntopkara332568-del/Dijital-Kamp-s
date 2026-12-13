@@ -275,8 +275,9 @@ describe('Arayüz Akışları ve İki Adımlı Silme Onayı', () => {
 
     expect(screen.getByRole('link', { name: /Yeni Nesil Külliye/i })).toHaveAttribute('href', '/');
     expect(screen.getAllByRole('link', { name: /Kampüs Avlusu/i })[0]).toHaveAttribute('href', '/');
-    expect(screen.getAllByRole('link', { name: /Görev Panosu/i })[0]).toHaveAttribute('href', '/alan/gorev-panosu');
-    expect(screen.getAllByRole('link', { name: /Yolculuğum/i })[0]).toHaveAttribute('href', '/yolculugum');
+    // Eski Görev Panosu ve Yolculuğum sayfaları kampüse yönlendiğinden menüde yer almaz.
+    expect(screen.queryByRole('link', { name: /Görev Panosu/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Yolculuğum/i })).not.toBeInTheDocument();
   });
 });
 

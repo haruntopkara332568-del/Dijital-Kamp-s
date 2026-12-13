@@ -3,7 +3,6 @@ import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-route
 import { isProductionTravelState } from '@/src/data/productionCenter';
 import { useCampus } from '@/src/app/CampusProviders';
 import { isSupportedGrade } from '@/src/types/campus';
-import { CampusTopBar } from '@/src/components/CampusTopBar';
 import { useBreakGuard } from '@/src/services/breakReminder';
 import { getStudentCharacter, type StudentCharacterId } from '@/src/data/studentCharacters';
 import { CharacterSelectionView } from '@/src/features/walkable/CharacterSelectionView';
@@ -15,14 +14,6 @@ const LearningAreaView = lazy(() =>
   import('@/src/features/learning-areas/LearningAreaView').then((m) => ({
     default: m.LearningAreaView,
   })),
-);
-const MissionRunnerView = lazy(() =>
-  import('@/src/features/missions/MissionRunnerView').then((m) => ({
-    default: m.MissionRunnerView,
-  })),
-);
-const JourneyView = lazy(() =>
-  import('@/src/features/journey/JourneyView').then((m) => ({ default: m.JourneyView })),
 );
 const DesignSystemPreviewView = lazy(() =>
   import('@/src/features/design-system/DesignSystemPreviewView').then((m) => ({
@@ -58,7 +49,7 @@ export function HomeRoutePage() {
   const { pathname, search, hash, state: locationState } = useLocation();
   const navigate = useNavigate();
   const {
-    hydrated, activeProfile, enteredCourtyardProfileId, openProfileModal, updateProfile,
+    hydrated, profiles, activeProfile, enteredCourtyardProfileId, openProfileModal, updateProfile,
     markGateSeen, replayWelcomeFlow,
   } = useCampus();
   const [entry, setEntry] = useState<CampusEntry>({ step: 'gate' });
@@ -80,7 +71,8 @@ export function HomeRoutePage() {
       void navigate({ pathname, search, hash }, { replace: true, preventScrollReset: true, state: nextState });
     }
     setEntry({ step: 'select' });
-    if (!profileId) openProfileModal();
+    // Ortak tahtada birden çok çocuk varsa kapıda önce "Sen kimsin?" sorulur.
+    if (!profileId || profiles.length > 1) openProfileModal();
   };
 
   const finishEntry = useCallback((playedCinematic: boolean) => {
@@ -152,39 +144,34 @@ export function CampusMapRoutePage() {
 
 export function LearningAreaRoutePage() {
   const { id } = useParams<{ id: string }>();
+  const { state: locationState } = useLocation();
   const { state } = useCampus();
+  // Eski alan sayfaları kapandı: yalnız Keşif Merkezi'ndeki gezi masaları bu sayfayı açar.
+  if (id !== 'gezi-ve-kesif' || !isProductionTravelState(locationState)) {
+    return <Navigate to="/" replace />;
+  }
   if (!state.selectedGrade || !isSupportedGrade(state.selectedGrade)) {
     return <Navigate to="/" replace />;
   }
   return (
     <Suspense fallback={<RouteLoadingFallback />}>
-      <LearningAreaView areaId={id ?? ''} />
+      <LearningAreaView areaId={id} />
     </Suspense>
   );
 }
 
 export function MissionRoutePage() {
-  const { id } = useParams<{ id: string }>();
-  const { state } = useCampus();
-  if (!state.selectedGrade || !isSupportedGrade(state.selectedGrade)) {
-    return <Navigate to="/" replace />;
-  }
-  return (
-    <Suspense fallback={<RouteLoadingFallback />}>
-      <MissionRunnerView missionId={id ?? ''} />
-    </Suspense>
-  );
+  // Eski görev ve "Yolculuğum" sayfaları kampüsle uyuşmuyor; açılırsa kampüs avlusuna dönülür.
+  return <Navigate to="/" replace />;
 }
 
 export function JourneyRoutePage() {
-  return (
-    <Suspense fallback={<RouteLoadingFallback />}>
-      <JourneyView />
-    </Suspense>
-  );
+  return <Navigate to="/" replace />;
 }
 
 export function DesignSystemRoutePage() {
+  // Tasarım sistemi vitrini yalnız geliştirme ortamında açılır.
+  if (!import.meta.env.DEV) return <Navigate to="/" replace />;
   return (
     <Suspense fallback={<RouteLoadingFallback />}>
       <DesignSystemPreviewView />
@@ -207,7 +194,6 @@ export function WalkableCampusRoutePage() {
 export function NotFoundRoutePage() {
   return (
     <>
-      <CampusTopBar />
       <main className="max-w-3xl mx-auto px-4 py-12 text-center space-y-4">
         <h1 className="text-2xl font-bold text-[var(--campus-ink)]">Sayfa Bulunamadı</h1>
         <p className="text-sm text-[var(--campus-ink-muted)]">

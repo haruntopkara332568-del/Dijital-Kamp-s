@@ -34,6 +34,13 @@ export interface ObservatoryWarmupDeps {
   sceneReady: () => Promise<unknown>;
   connection: () => ConnectionLike | undefined;
   origin: string;
+  /** Belleği az cihazda (4 GB ve altı) büyük Ay dokuları önceden açılmaz; dosyalar yalnız önbelleğe alınır. */
+  lowMemory?: () => boolean;
+}
+
+export function isLowMemoryDevice(): boolean {
+  const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
+  return typeof memory === 'number' && memory <= 4;
 }
 
 /** Veri tasarrufu ya da yavaş bağlantıda önceden yükleme yapılmaz. */
@@ -95,6 +102,7 @@ function defaultDeps(): ObservatoryWarmupDeps {
       .then(({ preloadBodyTextures }) => preloadBodyTextures(['sun', 'earth', 'moon'])),
     connection: () => (navigator as Navigator & { connection?: ConnectionLike }).connection,
     origin: window.location.origin,
+    lowMemory: isLowMemoryDevice,
   };
 }
 
@@ -151,6 +159,8 @@ async function run(deps: ObservatoryWarmupDeps, signal: AbortSignal) {
   }
   await deps.whenIdle(signal);
   if (signal.aborted || moonStarted) return;
+  // Zayıf cihazda ~48 MB'lık çözme işi Ay bölümü açılınca yapılır.
+  if (deps.lowMemory?.()) return;
   moonStarted = true;
   await deps.startMoonTextures().catch(() => {
     // Ay Gezgini açılınca kendi hata durumunu gösterir; burada yeniden denenebilsin.

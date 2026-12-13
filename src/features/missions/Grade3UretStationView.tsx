@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef, useId } from 'react';
+import { pickEnglishFemaleVoice } from '@/src/features/walkable/engine/sultanhaniSpeechRunner';
 import {
   Volume2,
   Sparkles,
@@ -195,10 +196,7 @@ export function Grade3UretStationView({
     utterance.rate = scaleSpeechRate(speed === 'slow' ? 0.65 : 0.85);
     utterance.pitch = 1.05;
 
-    const voices = window.speechSynthesis.getVoices();
-    const englishVoice =
-      voices.find((v) => v.lang.toLowerCase() === 'en-us') ||
-      voices.find((v) => v.lang.toLowerCase().startsWith('en'));
+    const englishVoice = pickEnglishFemaleVoice(window.speechSynthesis.getVoices());
 
     if (englishVoice) {
       utterance.voice = englishVoice;

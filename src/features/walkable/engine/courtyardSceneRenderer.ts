@@ -905,9 +905,9 @@ function drawSouthEntrancePortal(
   ctx.fillStyle = '#172b47';
   ctx.beginPath();
   if (typeof ctx.roundRect === 'function') {
-    ctx.roundRect(cx - 55, cy - 32, 110, 20, 4);
+    ctx.roundRect(cx - 72, cy - 36, 144, 26, 5);
   } else {
-    ctx.rect(cx - 55, cy - 32, 110, 20);
+    ctx.rect(cx - 72, cy - 36, 144, 26);
   }
   ctx.fill();
   ctx.strokeStyle = '#d8972b';
@@ -915,10 +915,11 @@ function drawSouthEntrancePortal(
   ctx.stroke();
 
   ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 9px sans-serif';
+  // Telefonda da okunabilsin diye tabela yazısı 12 px (önceden 9 px).
+  ctx.font = 'bold 12px sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('⇩ KAMPÜSTEN ÇIK', cx, cy - 22);
+  ctx.fillText('⇩ KAMPÜSTEN ÇIK', cx, cy - 23);
 
   // Yan Fenerler (Selçuklu Kandilleri)
   drawLantern(ctx, cx - 88, cy - 28, now);

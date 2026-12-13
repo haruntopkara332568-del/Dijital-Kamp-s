@@ -1,5 +1,5 @@
-import { TRAVEL_CLUB, TRAVEL_CLUB_FLOOR, TRAVEL_CLUB_OBSTACLES } from './travelClub';
-import { WORKSHOP, WORKSHOP_FLOOR, WORKSHOP_OBSTACLES, WORKSHOP_TABLES } from './workshop';
+import { TRAVEL_CLUB, TRAVEL_CLUB_FLOOR, TRAVEL_CLUB_OBSTACLES, TRAVEL_CLUB_TABLES } from './travelClub';
+import { WORKSHOP, WORKSHOP_FLOOR, WORKSHOP_OBSTACLES } from './workshop';
 import type { BoundingBox, Position, SceneObstacle, WalkableSceneConfig } from '@/src/features/walkable/types';
 
 export type RoomLiftState =
@@ -86,15 +86,15 @@ const TABLE_OUTLINE = [
   'C 554 1321 550 1306 552 1287 Z',
 ].join(' ');
 
-const travelTables = WORKSHOP_TABLES.map((table, index): LiftRoomTable => {
+const travelTables = TRAVEL_CLUB_TABLES.map((table, index): LiftRoomTable => {
   // Source photo coordinates. The floor points sit clear of the front supports.
   const placement = index === 0
     ? { id: 'travel-table-left', name: 'Geziyi Planla', mode: 'planla', x: 780, groundY: 1590, topY: 1240, dismount: { x: 365, y: 647 } } as const
     : { id: 'travel-table-right', name: 'Gezi Yap', mode: 'yap', x: 1660, groundY: 1655, topY: 1318, dismount: { x: 608, y: 665 } } as const;
-  const scale = WORKSHOP.width / 2400;
+  const scale = TRAVEL_CLUB.width / 2400;
   const base = { x: placement.x * scale, y: placement.groundY * scale };
-  const { baseRadiusX, baseRadiusY, scale: chairScale, durationMs } = TRAVEL_CLUB.lift;
-  const approach = { x: base.x, y: base.y + 28 - WORKSHOP.feetOffset, radius: 28 };
+  const { baseRadiusX, baseRadiusY, scale: chairScale, durationMs } = WORKSHOP.lift;
+  const approach = { x: base.x, y: base.y + 28 - TRAVEL_CLUB.feetOffset, radius: 28 };
   // At rest the existing chair seat is 27 local pixels above the base.
   const travel = Math.round((base.y - placement.topY * scale) / chairScale - 27);
 
@@ -132,34 +132,34 @@ export const LIFT_ROOMS: Record<LiftRoom['scene'], LiftRoom> = {
   production_travel: {
     scene: 'production_travel',
     tableAction: 'route',
-    image: WORKSHOP.image,
+    image: TRAVEL_CLUB.image,
     backdrop: '#30251d',
     fullBleed: true,
-    width: WORKSHOP.width,
-    height: WORKSHOP.height,
+    width: TRAVEL_CLUB.width,
+    height: TRAVEL_CLUB.height,
     spawn: { x: 480, y: 602 },
-    cameraFrame: WORKSHOP.cameraFrame,
-    floor: WORKSHOP_FLOOR,
-    obstacles: [...WORKSHOP_OBSTACLES, ...travelTables.map(liftFootprint)],
-    exits: [{ id: 'production-room-exit', x: WORKSHOP.exit.x, openingWidth: 76 }],
+    cameraFrame: TRAVEL_CLUB.cameraFrame,
+    floor: TRAVEL_CLUB_FLOOR,
+    obstacles: [...TRAVEL_CLUB_OBSTACLES, ...travelTables.map(liftFootprint)],
+    exits: [{ id: 'production-room-exit', x: TRAVEL_CLUB.exit.x, openingWidth: 76 }],
     tables: travelTables,
-    feetOffset: WORKSHOP.feetOffset,
-    floorDepth: { farY: WORKSHOP.rearFloorY, nearY: WORKSHOP.height, minScale: 0.68, scaleRange: 0.3 },
+    feetOffset: TRAVEL_CLUB.feetOffset,
+    floorDepth: { farY: TRAVEL_CLUB.rearFloorY, nearY: TRAVEL_CLUB.height, minScale: 0.68, scaleRange: 0.3 },
   },
   production_workshop: {
     scene: 'production_workshop',
     tableAction: 'activities',
-    image: TRAVEL_CLUB.image,
+    image: WORKSHOP.image,
     backdrop: '#332e30',
     fullBleed: true,
-    width: TRAVEL_CLUB.width,
-    height: TRAVEL_CLUB.height,
+    width: WORKSHOP.width,
+    height: WORKSHOP.height,
     spawn: { x: 847, y: 607 },
     // Yan boşluk kalmasın diye kadraj tüm ekranı kaplar.
-    cameraFrame: { x: 0, y: 0, width: TRAVEL_CLUB.width, height: TRAVEL_CLUB.height, fit: 'cover' },
-    floor: TRAVEL_CLUB_FLOOR,
-    obstacles: TRAVEL_CLUB_OBSTACLES,
-    exits: TRAVEL_CLUB.exits.map(({ id, x }) => ({
+    cameraFrame: { x: 0, y: 0, width: WORKSHOP.width, height: WORKSHOP.height, fit: 'cover' },
+    floor: WORKSHOP_FLOOR,
+    obstacles: WORKSHOP_OBSTACLES,
+    exits: WORKSHOP.exits.map(({ id, x }) => ({
       id,
       openingWidth: 64,
       ...(id === 'production-room-exit-right' ? { x: x + 22, interactionDepth: 26 } : { x }),
@@ -167,24 +167,24 @@ export const LIFT_ROOMS: Record<LiftRoom['scene'], LiftRoom> = {
     tables: [{
       id: 'production-travel-lift',
       name: 'Etkinlik Masası',
-      actionAnchor: TRAVEL_CLUB.tableAction,
+      actionAnchor: WORKSHOP.tableAction,
       // Above the tabletop foreground mask, to the right of the hologram.
       labelAnchor: { x: 636, y: 413 },
       lift: {
-        ...TRAVEL_CLUB.lift,
-        approach: { x: 806, y: 580, radius: TRAVEL_CLUB.lift.approach.radius },
+        ...WORKSHOP.lift,
+        approach: { x: 806, y: 580, radius: WORKSHOP.lift.approach.radius },
         dismount: { x: 842, y: 623 },
         direction: 'left',
       },
     }],
-    floorHint: TRAVEL_CLUB.tableZone,
-    feetOffset: TRAVEL_CLUB.feetOffset,
-    floorDepth: { farY: TRAVEL_CLUB.farFloorY, nearY: TRAVEL_CLUB.nearFloorY, minScale: 0.57, scaleRange: 0.38 },
+    floorHint: WORKSHOP.tableZone,
+    feetOffset: WORKSHOP.feetOffset,
+    floorDepth: { farY: WORKSHOP.farFloorY, nearY: WORKSHOP.nearFloorY, minScale: 0.57, scaleRange: 0.38 },
     foreground: {
       path: TABLE_OUTLINE,
-      crop: { x: 545, y: 1080, width: 1279, height: TRAVEL_CLUB.photoHeight - 1080 },
-      sourceSize: { width: TRAVEL_CLUB.photoWidth, height: TRAVEL_CLUB.photoHeight },
-      ground: TRAVEL_CLUB.tableGround,
+      crop: { x: 545, y: 1080, width: 1279, height: WORKSHOP.photoHeight - 1080 },
+      sourceSize: { width: WORKSHOP.photoWidth, height: WORKSHOP.photoHeight },
+      ground: WORKSHOP.tableGround,
     },
   },
 };
