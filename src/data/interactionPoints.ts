@@ -19,7 +19,7 @@ export const RING_SIZES = {
   small: { x: 24, y: 9 },
 } as const;
 
-/** Keşif ve Üretim Merkezi'nin yan kapıları referanstır: açıklık 84, kapı–halka mesafesi 30. */
+/** Keşif Merkezi'nin yan kapıları referanstır: açıklık 84, kapı–halka mesafesi 30. */
 export const DOOR_RING_RATIO = 30 / 84;
 
 /** 'front': halka kapının önünde, şevron yukarı. 'back': kapı kamera tarafında, şevron aşağı. */
@@ -295,7 +295,11 @@ export const MOON_POINTS = {
   lander: spot(356, 410),
 };
 
-export const FIREFIGHTER_POINTS = { leader: spot(868, 456) };
+export const FIREFIGHTER_POINTS = {
+  leader: spot(868, 456),
+  /** Tatbikatın son adımı: öğrenci binadan uzaktaki açık zemine, toplanma alanına yürür. */
+  assembly: { ...spot(196, 560), label: 'Toplanma alanı' } as InteractionRing,
+};
 
 export const GOBEKLI_POINTS = {
   fox: spot(218, 576),

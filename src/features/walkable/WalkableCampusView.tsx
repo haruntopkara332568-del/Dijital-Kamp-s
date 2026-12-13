@@ -33,7 +33,7 @@ import { createCourtyardLavenderLayer } from './engine/courtyardLavender';
 import {
   CLASSROOM_POINTS, CLINIC_EXITS, COURTYARD_DOORS, COURTYARD_POINTS, courtyardDoorZone, DISCOVERY_CLASSROOM_EXIT, doorZone,
   FIREFIGHTER_POINTS, GOBEKLI_POINTS, HALL_DOORS, liftRoomExitRing, MOON_POINTS, OBSERVATORY_POINTS, PRESS_EXIT,
-  ringZone, standRing, SULTANHANI_POINTS,
+  ringActivates, ringZone, standRing, SULTANHANI_POINTS,
 } from '@/src/data/interactionPoints';
 import {
   getMosqueActivity, getMosquePanelActivity, isMosqueScene, MOSQUE_ACTIVITY_TEXT, MOSQUE_ARCADE_COLUMNS, MOSQUE_DOORS,
@@ -117,6 +117,7 @@ import {
   renderFirefighterStationBackground,
 } from './engine/firefighterStationSceneRenderer';
 import { useFirefighterVisit } from './useFirefighterVisit';
+import { useCourtyardDoorVoice } from './useCourtyardDoorVoice';
 import { FirefighterVisitOverlay } from './components/FirefighterVisitOverlay';
 import {
   VETERINARY_ADULTS_ATLAS,
@@ -492,6 +493,8 @@ function WalkableCampusScene({
   const [softwareEngineerSessionKey, setSoftwareEngineerSessionKey] = useState(0);
   const [marineBiologistSessionKey, setMarineBiologistSessionKey] = useState(0);
   const doctorSpeechEnabled = campus?.state.speechEnabled ?? false;
+  // G4: avluda kapı halkasına gelince binanın adı sesli okunur (ses açıksa).
+  useCourtyardDoorVoice(currentScene === 'courtyard' ? activeZone : null, doctorSpeechEnabled);
 
   useEffect(() => () => {
     if (clinicTransitionRef.current !== null) window.clearTimeout(clinicTransitionRef.current);
@@ -602,7 +605,13 @@ function WalkableCampusScene({
     currentScene === 'discovery_firefighter' && !isTeleporting && !campus?.isProfileModalOpen,
     doctorSpeechEnabled,
   );
-  const { begin: beginFirefighterVisit, cancel: cancelFirefighterVoice, listen: listenFirefighter } = firefighterVisit;
+  const {
+    begin: beginFirefighterVisit,
+    cancel: cancelFirefighterVoice,
+    listen: listenFirefighter,
+    isAwaitingAssembly: isFirefighterAwaitingAssembly,
+    arriveAtAssembly: arriveFirefighterAssembly,
+  } = firefighterVisit;
   const gobekliDiscovery = useGobeklitepeDiscovery(
     currentScene === 'discovery_archaeologist' && !isTeleporting && !campus?.isProfileModalOpen,
     campus?.activeProfile?.id ?? null,
@@ -2196,6 +2205,17 @@ function WalkableCampusScene({
             prompt: FIREFIGHTER_STATION.listenButtonLabel,
             ...ringZone(FIREFIGHTER_POINTS.leader),
             interactionKey: 'e' as const, buttonLabel: 'Yeniden dinle [E]', action: listenFirefighter,
+          }, {
+            // Tatbikatın yürüme adımında görünür ve çalışır; diğer adımlarda halka gizlidir.
+            id: 'firefighter-assembly', name: FIREFIGHTER_STATION.assemblyLabel,
+            prompt: FIREFIGHTER_STATION.assemblyPrompt,
+            ...ringZone(FIREFIGHTER_POINTS.assembly),
+            distanceTo: (position: Position) => (
+              isFirefighterAwaitingAssembly() && ringActivates(FIREFIGHTER_POINTS.assembly, position) ? 0 : Infinity
+            ),
+            ringVisible: isFirefighterAwaitingAssembly,
+            interactionKey: 'e' as const, buttonLabel: `${FIREFIGHTER_STATION.assemblyPrompt} [E]`,
+            action: arriveFirefighterAssembly,
           }],
         };
       }
@@ -2754,14 +2774,14 @@ function WalkableCampusScene({
           ...courtyardDoorZone(COURTYARD_DOORS.discovery),
           action: () => requestCourtyardEntry('discovery_classroom', handleEnterDiscoveryClassroom),
         },
-        // 3. Keşif ve Üretim Merkezi
+        // 3. Keşif Merkezi
         {
           id: 'enter-library',
           name: PRODUCTION_CENTER_TITLE,
-          prompt: 'Keşif ve Üretim Merkezine Gir',
+          prompt: 'Keşif Merkezine Gir',
           ...courtyardDoorZone(COURTYARD_DOORS.library),
           action: () => enterProductionCenterScene(
-            'production_center', PRODUCTION_HALL.spawn, 'up', 'Keşif ve Üretim Merkezine giriliyor…', true,
+            'production_center', PRODUCTION_HALL.spawn, 'up', 'Keşif Merkezine giriliyor…', true,
           ),
         },
         // 4. Yerden Göklere gözlem evi (ön ahşap kapı ve merdiven önü)
@@ -2833,6 +2853,8 @@ function WalkableCampusScene({
       openGobekliFoxCloseUp,
       readDoctorVisit,
       listenFirefighter,
+      isFirefighterAwaitingAssembly,
+      arriveFirefighterAssembly,
       measureAgriParcel,
       openAgriValve,
       closeAgriValve,

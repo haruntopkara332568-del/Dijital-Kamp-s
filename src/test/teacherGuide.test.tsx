@@ -35,7 +35,7 @@ describe('Öğretmen ve veliler kılavuzu', () => {
       'Kampüs kısaca',
       'Nasıl oynanır',
       'Sahneler ve dersle ilişkisi',
-      'Keşif ve Üretim Merkezi',
+      'Keşif Merkezi',
       'Cami: Konuşan Cami ve değer alanları',
       'Sınıfta kullanım',
       'Erişilebilirlik ve ayarlar ("Yardım" panelinden)',

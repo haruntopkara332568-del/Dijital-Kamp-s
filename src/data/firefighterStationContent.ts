@@ -18,19 +18,65 @@ export const FIREFIGHTER_STATION = {
   /** Ekip liderinin önündeki açık zeminde [E] ile yeniden dinleme alanı */
   leaderTalkZone: { x: 868, y: 438, radius: 62 },
   speakerName: 'Ekip lideri',
-  listenButtonLabel: 'Ekip liderini dinle',
+  listenButtonLabel: 'Yeniden dinle',
+  assemblyLabel: 'Toplanma alanı',
+  assemblyPrompt: 'Toplanma alanına geldim',
 } as const;
 
-export type FirefighterLine = { text: string; kaynakDogrulandi: boolean };
+/**
+ * İtfaiyeci yangın tatbikatı (H3): öğrenci dinlemek yerine iş yapar.
+ * Sıra: tanışma → alarma basma → 112'yi tuşlama → görevliye ne söyleneceği → güvenli çıkış → toplanma alanına yürüme → bitiş.
+ * Bilgiler genel yangın güvenliği kurallarıdır (112 Acil Çağrı, asansör kullanılmaz, dumanda alçakta kalınır).
+ */
+export type FirefighterStep = 'intro' | 'alarm' | 'call' | 'report' | 'exit' | 'walk' | 'done';
 
-export const FIREFIGHTER_LINES: readonly FirefighterLine[] = [
-  { text: 'Merhaba, itfaiye istasyonuna hoş geldin. Ben ekip liderinim.', kaynakDogrulandi: true },
-  { text: 'Biz itfaiyeciler yangın çıkınca yardıma gideriz. İnsanları ve evleri korumaya çalışırız.', kaynakDogrulandi: true },
-  { text: 'Bu kırmızı araca itfaiye aracı diyoruz. Siren çalarak yolda ilerler, diğer araçlar da ona yol verir.', kaynakDogrulandi: true },
-  { text: "Yangın görürsen büyüklerine haber verir ve 112'yi aratırsın. Telefondaki görevli sorular sorar, sonra itfaiye ekiplerine haber verir.", kaynakDogrulandi: true },
-  { text: 'Yangında panik yapmak yerine sakin kalmaya çalışırız.', kaynakDogrulandi: true },
-  { text: 'Okulda alarm çalarsa öğretmenimizin söylediği gibi toplanma alanına gideriz.', kaynakDogrulandi: true },
-  // TODO: kaynak doğrulanacak (içerik sahibi onayı bekleniyor)
-  { text: 'Duman yukarı doğru yükselir. Bu yüzden büyüklerin göstereceği yoldan alçakta kalarak dışarı çıkılır.', kaynakDogrulandi: false },
-  { text: 'İtfaiyecilik takım işidir. Ben görevime dönüyorum, sen de gözlüğünü çıkarabilirsin.', kaynakDogrulandi: true },
-];
+export const FIREFIGHTER_STEPS: readonly FirefighterStep[] = ['intro', 'alarm', 'call', 'report', 'exit', 'walk', 'done'];
+
+/** İlerleme göstergesinde sayılan iş adımları (tanışma ve bitiş hariç). */
+export const FIREFIGHTER_TASK_STEPS: readonly FirefighterStep[] = ['alarm', 'call', 'report', 'exit', 'walk'];
+
+export type FirefighterChoice = { label: string; correct: boolean; feedback: string };
+
+export const EMERGENCY_NUMBER = '112';
+
+export const FIREFIGHTER_DRILL = {
+  intro: {
+    text: 'Merhaba, ben ekip lideriyim. Bugün seninle bir yangın tatbikatı yapacağız. Hazır mısın?',
+    action: 'Hazırım',
+  },
+  alarm: {
+    text: 'Okulda duman gördün! Hemen öğretmenine haber ver ve yangın alarmına bas.',
+    action: 'Yangın alarmına bas',
+    success: 'Aferin! Alarm çalıyor, okuldaki herkes uyarıldı.',
+  },
+  call: {
+    text: "Şimdi büyüğünle birlikte acil çağrı numarasını tuşla ve Ara'ya bas.",
+    hint: "Acil çağrı numarası 112. Bir, bir, iki. Tekrar dene.",
+    note: "Bu bir alıştırma. Gerçek telefonda 112'yi yalnızca gerçek bir acil durumda ararız.",
+    success: '112 Acil Çağrı Merkezi açtı. Görevli seni dinliyor.',
+    callLabel: 'Ara',
+    clearLabel: 'Sil',
+  },
+  report: {
+    text: '112 görevlisi soruyor: "Nerede, ne oldu?" Ne söylersin?',
+    choices: [
+      { label: 'Okulun adresini ve ne gördüğümü söylerim', correct: true, feedback: 'Doğru! Görevli adresi aldı ve itfaiyeye haber verdi.' },
+      { label: 'Hiçbir şey söylemeden telefonu kapatırım', correct: false, feedback: 'Telefonu kapatmayız. Görevliye adresi ve ne gördüğümüzü sakince söyleriz.' },
+    ] as readonly FirefighterChoice[],
+  },
+  exit: {
+    text: 'Duman yukarı doğru çıkar. Binadan nasıl çıkarsın?',
+    choices: [
+      { label: 'Eğilip alçakta kalarak çıkışa yürürüm', correct: true, feedback: 'Çok doğru! Dumanın altında kalmak için eğilerek yürürüz.' },
+      { label: 'Asansöre binerim', correct: false, feedback: 'Yangında asansöre binmeyiz. Merdivenden, büyüklerimizle birlikte ineriz.' },
+      { label: 'Bir köşeye saklanırım', correct: false, feedback: 'Saklanmayız. Öğretmenimizle birlikte dışarı çıkarız.' },
+    ] as readonly FirefighterChoice[],
+  },
+  walk: {
+    text: "Şimdi sakince yeşil halkadaki toplanma alanına yürü ve E'ye bas.",
+  },
+  done: {
+    text: "Tebrikler! Alarma bastın, 112'yi aradın ve güvenle çıktın. İtfaiyecilik takım işidir!",
+    action: 'Tatbikatı yeniden yap',
+  },
+} as const;

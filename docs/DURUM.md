@@ -1,3 +1,11 @@
+# Proje Durum Raporu — 13 Aralık 2026 (Kampüs Paket 2, `fix/paket-2` dalı)
+
+- Bina adı her yerde "Keşif Merkezi" oldu (eski: "Keşif ve Üretim Merkezi"). Avludaki cephe yazısı diğer binalar gibi düz taş yama üstünde tek satır çiziliyor.
+- İtfaiyeci artık yangın tatbikatı: alarma basma, 112'yi tuşlama, görevliye ne söyleneceğini seçme, güvenli çıkışı seçme, toplanma alanına yürüme.
+- Avluda kapı halkasına gelince (ses açıksa) "Burası …" diye bina adı okunuyor. Kayıtlı ses yedeği henüz yok.
+
+---
+
 # Proje Durum Raporu — 13 Aralık 2026 (telefon dalına main birleştirildi, itilmedi)
 
 - `origin/main` (dc54742: e-Gazete/e-Dergi, kulüp ekranları, inceleme düzeltmeleri) `feat/mobil-sade-arayuz` içine birleştirildi. `main`'e dokunulmadı.

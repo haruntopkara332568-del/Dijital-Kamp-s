@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { CampusProviders } from '@/src/app/CampusProviders';
-import { FIREFIGHTER_LINES } from '@/src/data/firefighterStationContent';
+import { FIREFIGHTER_DRILL } from '@/src/data/firefighterStationContent';
+import { FIREFIGHTER_ADVANCE_MS } from '@/src/features/walkable/useFirefighterVisit';
 import { WalkableCampusView } from '@/src/features/walkable/WalkableCampusView';
 import { createInitialStudentState, saveStudentState } from '@/src/services/storage';
 import { prepareCourtyardInterior } from '@/src/features/walkable/engine/courtyardInteriorLoader';
@@ -55,10 +56,15 @@ async function enterStation(speechEnabled = true) {
 }
 
 const bubble = () => screen.getByTestId('firefighter-bubble');
-const listenButton = () => screen.getByRole('button', { name: 'Ekip liderini dinle' });
+const drillStep = () => screen.getByTestId('firefighter-drill').dataset.step;
+const button = (name: string | RegExp) => screen.getByRole('button', { name });
+
+async function advance() {
+  await act(async () => { await vi.advanceTimersByTimeAsync(FIREFIGHTER_ADVANCE_MS + 10); });
+}
 
 // Sahne kurulumu tüm paket birlikte çalışırken varsayılan 5 saniyeyi aşabiliyor.
-describe('İtfaiyeci Aşama 2: ekip lideri konuşması', { timeout: 20000 }, () => {
+describe('İtfaiyeci yangın tatbikatı: öğrenci dinlemek yerine iş yapar', { timeout: 20000 }, () => {
   beforeEach(() => localStorage.clear());
   afterEach(() => {
     vi.useRealTimers();
@@ -66,27 +72,64 @@ describe('İtfaiyeci Aşama 2: ekip lideri konuşması', { timeout: 20000 }, () 
     vi.restoreAllMocks();
   });
 
-  it('replikler veriden gelir; ilk replik otomatik okunur ve düğme baştan veya sıradakine taşır', async () => {
+  it('tanışma sözü otomatik okunur; Yeniden dinle aynı sözü baştan okur', async () => {
     const { spoken } = mockSpeech();
     await enterStation();
 
-    expect(FIREFIGHTER_LINES).toHaveLength(8);
-    expect(FIREFIGHTER_LINES.map((line) => line.kaynakDogrulandi))
-      .toEqual([true, true, true, true, true, true, false, true]);
-    expect(bubble()).toHaveTextContent(FIREFIGHTER_LINES[0].text);
+    expect(drillStep()).toBe('intro');
+    expect(bubble()).toHaveTextContent(FIREFIGHTER_DRILL.intro.text);
     expect(spoken.map((utterance) => [utterance.lang, utterance.text]))
-      .toEqual([['tr-TR', FIREFIGHTER_LINES[0].text]]);
+      .toEqual([['tr-TR', FIREFIGHTER_DRILL.intro.text]]);
 
-    // Okuma sürerken: baştan
-    await act(async () => { fireEvent.click(listenButton()); });
-    expect(spoken.at(-1)?.text).toBe(FIREFIGHTER_LINES[0].text);
+    await act(async () => { fireEvent.click(button('Yeniden dinle')); });
+    expect(spoken.at(-1)?.text).toBe(FIREFIGHTER_DRILL.intro.text);
     expect(spoken).toHaveLength(2);
+  });
 
-    // Okuma bittikten sonra: sıradaki
-    await act(async () => { spoken.at(-1)?.onend?.(); });
-    await act(async () => { fireEvent.click(listenButton()); });
-    expect(bubble()).toHaveTextContent(FIREFIGHTER_LINES[1].text);
-    expect(spoken.at(-1)?.text).toBe(FIREFIGHTER_LINES[1].text);
+  it('alarm, 112, görevliye cevap, güvenli çıkış ve toplanma alanı adımları sırayla tamamlanır', async () => {
+    mockSpeech();
+    await enterStation(false);
+    vi.useFakeTimers();
+
+    await act(async () => { fireEvent.click(button(FIREFIGHTER_DRILL.intro.action)); });
+    expect(drillStep()).toBe('alarm');
+    expect(bubble()).toHaveTextContent(FIREFIGHTER_DRILL.alarm.text);
+
+    await act(async () => { fireEvent.click(screen.getByTestId('firefighter-alarm-button')); });
+    expect(bubble()).toHaveTextContent(FIREFIGHTER_DRILL.alarm.success);
+    expect(screen.getByTestId('firefighter-alarm-on')).toBeInTheDocument();
+    await advance();
+    expect(drillStep()).toBe('call');
+
+    // Yanlış numara: ipucu gelir, ekran temizlenir.
+    for (const digit of ['1', '1', '0']) await act(async () => { fireEvent.click(button(digit)); });
+    expect(screen.getByTestId('firefighter-dial-display')).toHaveTextContent('110');
+    await act(async () => { fireEvent.click(button('Ara')); });
+    expect(bubble()).toHaveTextContent(FIREFIGHTER_DRILL.call.hint);
+    expect(screen.getByTestId('firefighter-dial-display')).not.toHaveTextContent('110');
+
+    for (const digit of ['1', '1', '2']) await act(async () => { fireEvent.click(button(digit)); });
+    await act(async () => { fireEvent.click(button('Ara')); });
+    expect(bubble()).toHaveTextContent(FIREFIGHTER_DRILL.call.success);
+    await advance();
+    expect(drillStep()).toBe('report');
+
+    const [rightReport, wrongReport] = FIREFIGHTER_DRILL.report.choices;
+    await act(async () => { fireEvent.click(button(wrongReport.label)); });
+    expect(bubble()).toHaveTextContent(wrongReport.feedback);
+    expect(button(wrongReport.label)).toBeDisabled();
+    await act(async () => { fireEvent.click(button(rightReport.label)); });
+    await advance();
+    expect(drillStep()).toBe('exit');
+
+    const lowExit = FIREFIGHTER_DRILL.exit.choices.find((choice) => choice.correct)!;
+    const elevator = FIREFIGHTER_DRILL.exit.choices.find((choice) => choice.label === 'Asansöre binerim')!;
+    await act(async () => { fireEvent.click(button(elevator.label)); });
+    expect(bubble()).toHaveTextContent(elevator.feedback);
+    await act(async () => { fireEvent.click(button(lowExit.label)); });
+    await advance();
+    expect(drillStep()).toBe('walk');
+    expect(bubble()).toHaveTextContent(FIREFIGHTER_DRILL.walk.text);
   });
 
   it.each(['Gözlüğü Çıkar düğmesi', 'Esc', 'bileşenin sökülmesi'])('%s konuşmayı keser', async (exit) => {
@@ -108,13 +151,13 @@ describe('İtfaiyeci Aşama 2: ekip lideri konuşması', { timeout: 20000 }, () 
     expect(screen.queryByTestId('firefighter-bubble')).not.toBeInTheDocument();
   });
 
-  it('ses kapalıyken balon görünür, konuşma başlamaz ve düğme sıradaki repliğe geçer', async () => {
+  it('ses kapalıyken balon görünür, konuşma başlamaz ve adımlar düğmeyle ilerler', async () => {
     const { synth } = mockSpeech();
     await enterStation(false);
 
-    expect(bubble()).toHaveTextContent(FIREFIGHTER_LINES[0].text);
-    await act(async () => { fireEvent.click(listenButton()); });
-    expect(bubble()).toHaveTextContent(FIREFIGHTER_LINES[1].text);
+    expect(bubble()).toHaveTextContent(FIREFIGHTER_DRILL.intro.text);
+    await act(async () => { fireEvent.click(button(FIREFIGHTER_DRILL.intro.action)); });
+    expect(bubble()).toHaveTextContent(FIREFIGHTER_DRILL.alarm.text);
     expect(synth.speak).not.toHaveBeenCalled();
   });
 });

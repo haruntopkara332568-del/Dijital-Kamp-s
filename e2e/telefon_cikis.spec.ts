@@ -85,7 +85,7 @@ const STOPS: Stop[] = [
   { name: 'İngilizce sınıfı', from: 'classroom', exit: 'Avluya Dön', enter: (page) => enterFromCourtyard(page, 'english', 'classroom') },
   { name: 'VR sınıfı', from: 'discovery_classroom', exit: 'Avluya Dön', enter: (page) => enterFromCourtyard(page, 'discovery', 'discovery_classroom') },
   { name: 'Gözlemevi', from: 'observatory_classroom', exit: 'Avluya Dön', enter: (page) => enterFromCourtyard(page, 'observatory', 'observatory_classroom') },
-  { name: 'Keşif ve Üretim salonu', from: 'production_center', exit: 'Avluya Dön', enter: (page) => enterFromCourtyard(page, 'library', 'production_center') },
+  { name: 'Keşif Merkezi salonu', from: 'production_center', exit: 'Avluya Dön', enter: (page) => enterFromCourtyard(page, 'library', 'production_center') },
   ...(['production_travel', 'production_workshop', 'production_press'] as const).map((room): Stop => ({
     name: room,
     from: room,

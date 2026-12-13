@@ -45,7 +45,7 @@ describe('Kampüs Yön Rehberi', () => {
     expect(panel.textContent).not.toMatch(/Diğer Binalar/i);
   });
 
-  it('maddeler istenen sırada: İngilizce, Hayalden Gerçeğe, Yerden Göklere, Keşif ve Üretim Merkezi, Cami, Taç Kapısı', () => {
+  it('maddeler istenen sırada: İngilizce, Hayalden Gerçeğe, Yerden Göklere, Keşif Merkezi, Cami, Taç Kapısı', () => {
     const panel = openGuide();
     const titles = within(panel).getAllByRole('listitem').map((item) => item.querySelector('strong')?.textContent ?? '');
     expect(titles).toEqual([
@@ -56,14 +56,14 @@ describe('Kampüs Yön Rehberi', () => {
       expect.stringContaining(CAMPUS_BUILDING_NAMES.missions),
       expect.stringContaining('Kampüs Taç Kapısı'),
     ]);
-    expect(CAMPUS_BUILDING_NAMES.library).toBe('Keşif ve Üretim Merkezi');
+    expect(CAMPUS_BUILDING_NAMES.library).toBe('Keşif Merkezi');
     expect(CAMPUS_BUILDING_NAMES.missions).toBe('Kızıl Minareli Cami');
   });
 
   it('iki yeni bina AÇIK olarak, açıklamalarıyla yazılır', () => {
     const panel = openGuide();
     const items = within(panel).getAllByRole('listitem');
-    expect(items[3]).toHaveTextContent('Keşif ve Üretim Merkezi (Kuzey — AÇIK):');
+    expect(items[3]).toHaveTextContent('Keşif Merkezi (Kuzey — AÇIK):');
     expect(items[3]).toHaveTextContent('Gezi ve Keşif Kulübü (Geziyi Planla, Gezi Yap), Tasarım Atölyesi ve Basın ve Yayın Kulübü.');
     expect(items[4]).toHaveTextContent('Kızıl Minareli Cami (Doğu — AÇIK):');
     expect(items[4]).toHaveTextContent('Avlu ve harimde 11 duraklı konuşan cami gezisi ve Cami Haritası.');

@@ -1,21 +1,43 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { FIREFIGHTER_LINES } from '@/src/data/firefighterStationContent';
+import {
+  EMERGENCY_NUMBER,
+  FIREFIGHTER_DRILL,
+  type FirefighterChoice,
+  type FirefighterStep,
+} from '@/src/data/firefighterStationContent';
 import { getSpeechVoices, speakSegments, stopSpeaking } from '@/src/services/speech';
 
-/** take: her dinleme isteğinde artar; manual: istek düğme veya [E] ile geldi. */
-type Request = { index: number; take: number; manual: boolean };
-type Outcome = { take: number; status: 'played' | 'failed' | 'text' };
+/** take: her yeni söz için artar; ekranda ve seste aynı metin kullanılır. */
+type Say = { step: FirefighterStep; text: string; take: number; tone: 'prompt' | 'success' | 'retry' };
 
+const DIAL_LENGTH = EMERGENCY_NUMBER.length;
+/** Başarı sözünden sonra sıradaki adıma geçmeden önce beklenen süre. */
+export const FIREFIGHTER_ADVANCE_MS = 2200;
+
+function promptFor(step: FirefighterStep): string {
+  return FIREFIGHTER_DRILL[step].text;
+}
+
+/**
+ * İtfaiyeci yangın tatbikatı: öğrenci alarma basar, 112'yi tuşlar, görevliye ne söyleyeceğini seçer,
+ * güvenli çıkış yolunu seçer ve toplanma alanına yürür. Her adımın sözü (ses açıksa) Türkçe okunur.
+ */
 export function useFirefighterVisit(active: boolean, speechEnabled: boolean) {
-  const [request, setRequest] = useState<Request>({ index: 0, take: 0, manual: false });
-  const requestRef = useRef(request);
-  const outcome = useRef<Outcome | null>(null);
+  const [say, setSay] = useState<Say>({ step: 'intro', text: promptFor('intro'), take: 0, tone: 'prompt' });
+  const sayRef = useRef(say);
+  const [alarmOn, setAlarmOn] = useState(false);
+  const [dialed, setDialed] = useState('');
+  const dialedRef = useRef('');
+  const [wrongChoices, setWrongChoices] = useState<readonly string[]>([]);
+  const spokenTake = useRef<number | null>(null);
   const playback = useRef<AbortController | null>(null);
   const speaking = useRef(false);
-  const enabledRef = useRef(speechEnabled);
-  useEffect(() => {
-    enabledRef.current = speechEnabled;
-  }, [speechEnabled]);
+  const advanceTimer = useRef<number | null>(null);
+
+  const setDial = useCallback((value: string) => {
+    dialedRef.current = value;
+    setDialed(value);
+  }, []);
 
   const cancel = useCallback(() => {
     const controller = playback.current;
@@ -25,73 +47,159 @@ export function useFirefighterVisit(active: boolean, speechEnabled: boolean) {
       speaking.current = false;
       stopSpeaking();
     }
+    if (advanceTimer.current !== null) {
+      window.clearTimeout(advanceTimer.current);
+      advanceTimer.current = null;
+    }
   }, []);
 
-  const show = useCallback((index: number, manual: boolean) => {
+  const speak = useCallback((step: FirefighterStep, text: string, tone: Say['tone']) => {
     cancel();
-    const next = { index, take: requestRef.current.take + 1, manual };
-    requestRef.current = next;
-    setRequest(next);
+    const next = { step, text, tone, take: sayRef.current.take + 1 };
+    sayRef.current = next;
+    setSay(next);
   }, [cancel]);
 
-  const begin = useCallback(() => show(0, false), [show]);
+  const goTo = useCallback((step: FirefighterStep) => {
+    setWrongChoices([]);
+    setDial('');
+    speak(step, promptFor(step), 'prompt');
+  }, [setDial, speak]);
 
-  // Süren veya tarayıcının otomatik başlatmayı engellediği replik baştan okunur; diğer durumda sıradakine geçilir.
+  /** Başarı sözü görünür, kısa bir süre sonra sıradaki adım gelir. */
+  const succeed = useCallback((text: string, next: FirefighterStep) => {
+    speak(sayRef.current.step, text, 'success');
+    advanceTimer.current = window.setTimeout(() => {
+      advanceTimer.current = null;
+      goTo(next);
+    }, FIREFIGHTER_ADVANCE_MS);
+  }, [goTo, speak]);
+
+  const begin = useCallback(() => {
+    setAlarmOn(false);
+    goTo('intro');
+  }, [goTo]);
+
+  /** Ekip liderinin önünde [E] ya da "Yeniden dinle": o anki söz yeniden okunur. */
   const listen = useCallback(() => {
-    const { index, take, manual } = requestRef.current;
-    const status = outcome.current?.take === take ? outcome.current.status : undefined;
-    const replay = enabledRef.current && (status === undefined
-      ? playback.current !== null
-      : status === 'failed' && !manual);
-    show(replay ? index : (index + 1) % FIREFIGHTER_LINES.length, true);
-  }, [show]);
+    const { step, text, tone } = sayRef.current;
+    if (tone === 'success') return;
+    speak(step, text, tone);
+  }, [speak]);
+
+  const start = useCallback(() => {
+    if (sayRef.current.step === 'intro') goTo('alarm');
+  }, [goTo]);
+
+  const pressAlarm = useCallback(() => {
+    if (sayRef.current.step !== 'alarm' || sayRef.current.tone === 'success') return;
+    setAlarmOn(true);
+    succeed(FIREFIGHTER_DRILL.alarm.success, 'call');
+  }, [succeed]);
+
+  const pressDigit = useCallback((digit: string) => {
+    if (sayRef.current.step !== 'call' || sayRef.current.tone === 'success') return;
+    if (dialedRef.current.length >= DIAL_LENGTH) return;
+    setDial(dialedRef.current + digit);
+  }, [setDial]);
+
+  const clearDigit = useCallback(() => setDial(dialedRef.current.slice(0, -1)), [setDial]);
+
+  const placeCall = useCallback(() => {
+    if (sayRef.current.step !== 'call' || sayRef.current.tone === 'success') return;
+    if (dialedRef.current === EMERGENCY_NUMBER) {
+      succeed(FIREFIGHTER_DRILL.call.success, 'report');
+    } else {
+      setDial('');
+      speak('call', FIREFIGHTER_DRILL.call.hint, 'retry');
+    }
+  }, [setDial, speak, succeed]);
+
+  const choose = useCallback((choice: FirefighterChoice) => {
+    const { step, tone } = sayRef.current;
+    if ((step !== 'report' && step !== 'exit') || tone === 'success') return;
+    if (choice.correct) {
+      succeed(choice.feedback, step === 'report' ? 'exit' : 'walk');
+    } else {
+      setWrongChoices((current) => (current.includes(choice.label) ? current : [...current, choice.label]));
+      speak(step, choice.feedback, 'retry');
+    }
+  }, [speak, succeed]);
+
+  const isAwaitingAssembly = useCallback(() => sayRef.current.step === 'walk', []);
+
+  const arriveAtAssembly = useCallback(() => {
+    if (sayRef.current.step !== 'walk') return;
+    setAlarmOn(false);
+    goTo('done');
+  }, [goTo]);
+
+  const restart = useCallback(() => {
+    setAlarmOn(false);
+    goTo('alarm');
+  }, [goTo]);
 
   useEffect(() => {
-    const { index, take } = request;
-    if (!active || !speechEnabled || outcome.current?.take === take) return;
+    const { text, take } = say;
+    if (!active || !speechEnabled || spokenTake.current === take) return;
     const controller = new AbortController();
     const { signal } = controller;
     playback.current = controller;
     void (async () => {
-      let status: Outcome['status'] = 'text';
       try {
         const voices = await getSpeechVoices(signal);
-        if (signal.aborted) return;
-        if (voices?.['tr-TR']) {
-          let timedOut = false;
-          speaking.current = true;
-          const result = await speakSegments([{ lang: 'tr-TR', text: FIREFIGHTER_LINES[index].text }], {
-            queued: {
-              voices,
-              signal,
-              rates: { 'tr-TR': 0.93, 'en-US': 0.92 },
-              onTimeoutFallback: () => {
-                timedOut = true;
-                stopSpeaking();
-              },
-            },
-          });
-          status = result.spoken && !timedOut ? 'played' : 'failed';
-        }
+        if (signal.aborted || !voices?.['tr-TR']) return;
+        speaking.current = true;
+        await speakSegments([{ lang: 'tr-TR', text }], {
+          queued: {
+            voices,
+            signal,
+            rates: { 'tr-TR': 0.93, 'en-US': 0.92 },
+            onTimeoutFallback: () => stopSpeaking(),
+          },
+        });
       } catch {
         // Konuşma balonu seslendirme olmadan da kullanılabilir.
-        status = 'failed';
       }
       if (signal.aborted) return;
+      spokenTake.current = take;
       speaking.current = false;
-      outcome.current = { take, status };
+      if (playback.current === controller) playback.current = null;
     })();
     return () => {
-      if (playback.current === controller) cancel();
+      if (playback.current !== controller) return;
+      playback.current = null;
+      controller.abort();
+      if (speaking.current) {
+        speaking.current = false;
+        stopSpeaking();
+      }
     };
-  }, [active, cancel, request, speechEnabled]);
+  }, [active, say, speechEnabled]);
+
+  useEffect(() => () => {
+    if (advanceTimer.current !== null) window.clearTimeout(advanceTimer.current);
+  }, []);
 
   return {
     begin,
     cancel,
     listen,
-    line: FIREFIGHTER_LINES[request.index],
-    lineNumber: request.index + 1,
+    start,
+    pressAlarm,
+    pressDigit,
+    clearDigit,
+    placeCall,
+    choose,
+    restart,
+    isAwaitingAssembly,
+    arriveAtAssembly,
+    step: say.step,
+    text: say.text,
+    tone: say.tone,
+    alarmOn,
+    dialed,
+    wrongChoices,
     bubbleVisible: active,
   };
 }

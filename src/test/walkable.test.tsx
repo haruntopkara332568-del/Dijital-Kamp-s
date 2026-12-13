@@ -968,14 +968,13 @@ describe('Aşama 3 — Yürünebilir Kampüs Motoru (WalkableCanvasEngine)', () 
     expect(outsideDoor).toBe(false);
   });
 
-  it('Keşif ve Üretim Merkezi cephe kitabesini Canvas üzerinde iki satır çizer', () => {
+  it('Keşif Merkezi cephe kitabesini diğer binalar gibi tek satırda çizer', () => {
     const ctx = canvas.getContext('2d')!;
     renderCourtyardBackground(ctx, 1400, 900);
-    const lines = vi.mocked(ctx.fillText).mock.calls.filter(([label, x]) =>
-      x === 0 && (label === 'Keşif ve' || label === 'Üretim Merkezi'),
-    );
-    expect(lines.map(([label]) => label)).toEqual(['Keşif ve', 'Üretim Merkezi']);
-    expect(lines[0][2]).toBeLessThan(lines[1][2]);
+    const labels = vi.mocked(ctx.fillText).mock.calls.map(([label]) => label);
+    expect(labels).toContain('Keşif Merkezi');
+    expect(labels).not.toContain('Keşif ve');
+    expect(labels).not.toContain('Üretim Merkezi');
   });
 
   it('41. Aşama 4.3: Tüm bağımsız 2,5B avlu varlıkları (Keşif, Kütüphane, Şadırvan, Pano, Köşk, Ağaçlar) yüklendiğinde drawImage ile çizilir', () => {

@@ -44,7 +44,7 @@ test.describe('/ogretmen sayfası (1366×768)', () => {
     expect(await noHorizontalScroll(page)).toBe(true);
     const box = await table.boundingBox();
     expect(box!.x + box!.width).toBeLessThanOrEqual(1366);
-    // Üç tablonun hepsi (sahneler, Keşif ve Üretim Merkezi odaları, cami durakları) sayfaya sığar.
+    // Üç tablonun hepsi (sahneler, Keşif Merkezi odaları, cami durakları) sayfaya sığar.
     await expect(page.getByRole('table')).toHaveCount(3);
     for (const handle of await page.getByRole('table').elementHandles()) {
       const tableBox = (await handle.boundingBox())!;

@@ -41,7 +41,7 @@ export interface PressPublication {
 }
 
 const TUZ_GOLU_ROUTE =
-  'Avlu → Keşif ve Üretim Merkezi → soldaki Gezi ve Keşif Kulübü → Gezi Yap masası (koltukla masaya çık, E ile aç).';
+  'Avlu → Keşif Merkezi → soldaki Gezi ve Keşif Kulübü → Gezi Yap masası (koltukla masaya çık, E ile aç).';
 
 export const PRESS_GAZETTE: PressPublication = {
   id: 'gazete',
@@ -72,11 +72,11 @@ export const PRESS_GAZETTE: PressPublication = {
       title: 'Basın ve Yayın Kulübü’nün ekranları açıldı',
       summary: 'Kulübün ekranlarından artık e-Gazete ve e-Dergi okunabiliyor.',
       paragraphs: [
-        'Keşif ve Üretim Merkezi’nin sağ kapısındaki Basın ve Yayın Kulübü artık yayında. Kulüpteki ekranlardan birine yaklaşıp E’ye basınca bu gazete açılıyor.',
+        'Keşif Merkezi’nin sağ kapısındaki Basın ve Yayın Kulübü artık yayında. Kulüpteki ekranlardan birine yaklaşıp E’ye basınca bu gazete açılıyor.',
         'Gazetede kampüsteki yenilikleri, dergide ise kampüsü tanıtan yazıları bulacaksın.',
         'Her yazının başında bir “Dinle” düğmesi var. Düğmeye basınca yazı sesli okunuyor.',
       ],
-      where: 'Avlu → Keşif ve Üretim Merkezi → sağdaki Basın ve Yayın Kulübü → duvardaki ekranlar.',
+      where: 'Avlu → Keşif Merkezi → sağdaki Basın ve Yayın Kulübü → duvardaki ekranlar.',
     },
     {
       id: 'yardim-paneli-ayarlari',
@@ -137,7 +137,7 @@ export const PRESS_MAGAZINE: PressPublication = {
         'Hayalden Gerçeğe: VR gözlüğünü takıp bir meslek seçiyorsun ve o mesleği deneyerek tanıyorsun.',
         'Yerden Göklere: Bir gözlemevi. Dünya, Güneş ve Ay’ı, Güneş Sistemi’ni, yıldızları ve galaksileri keşfediyorsun.',
         'Kızıl Minareli Cami: Cami seni kendi sesiyle gezdiriyor ve her durakta bir şey anlatıyor.',
-        'Keşif ve Üretim Merkezi: Üç kapılı bir salon. Gezi ve Keşif Kulübü, Tasarım Atölyesi ve Basın ve Yayın Kulübü burada.',
+        'Keşif Merkezi: Üç kapılı bir salon. Gezi ve Keşif Kulübü, Tasarım Atölyesi ve Basın ve Yayın Kulübü burada.',
         'İngilizce Öğreniyorum: İngilizce etkinliklerin binası. Şu an 3. sınıf etkinlikleri açık.',
       ],
     },
@@ -181,16 +181,16 @@ export const PRESS_MAGAZINE: PressPublication = {
     },
     {
       id: 'kesif-ve-uretim-merkezi',
-      kicker: 'Keşif ve Üretim Merkezi',
+      kicker: 'Keşif Merkezi',
       title: 'Üç kapı, üç oda',
       summary: 'Gez, tasarla, yayımla: merkezin odalarını tanı.',
       paragraphs: [
-        'Keşif ve Üretim Merkezi’nin giriş salonunda üç kapı var. Bir odadan çıkıp salonda yürüyerek diğerine girebilirsin.',
+        'Keşif Merkezi’nin giriş salonunda üç kapı var. Bir odadan çıkıp salonda yürüyerek diğerine girebilirsin.',
         'Soldaki Gezi ve Keşif Kulübü’nde iki masa var. Geziyi Planla masasında Rota Aksaray ile okul dışı öğrenme ortamlarını tanıyorsun. Gezi Yap masasında Tuz Gölü sanal gezisi var.',
         'Ortadaki Tasarım Atölyesi’nde kesirleri oyunla öğreten “Kesirleri Kodluyorum” etkinliği var.',
         'Sağdaki Basın ve Yayın Kulübü’nde ise şu an okuduğun gazete ve dergi yayımlanıyor.',
       ],
-      where: 'Avlu → Keşif ve Üretim Merkezi.',
+      where: 'Avlu → Keşif Merkezi.',
     },
     {
       id: 'tuz-golunden-notlar',

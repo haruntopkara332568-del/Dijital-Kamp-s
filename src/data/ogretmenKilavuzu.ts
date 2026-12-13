@@ -82,7 +82,7 @@ export const TEACHER_GUIDE = {
     },
     {
       id: 'kesif-uretim-merkezi',
-      title: 'Keşif ve Üretim Merkezi',
+      title: 'Keşif Merkezi',
       blocks: [
         {
           type: 'paragraph',
@@ -90,7 +90,7 @@ export const TEACHER_GUIDE = {
         },
         {
           type: 'table',
-          caption: 'Keşif ve Üretim Merkezi odaları',
+          caption: 'Keşif Merkezi odaları',
           columns: ['Oda', 'Ne var', 'Ders / tema'],
           rows: [
             [

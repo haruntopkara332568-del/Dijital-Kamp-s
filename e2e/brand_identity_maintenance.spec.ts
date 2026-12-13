@@ -108,7 +108,7 @@ test.describe('ONARIM 02 — Marka Kimliği, Mimari Kitabeler ve 20 Senaryo Doğ
       await page.waitForTimeout(400);
       await page.screenshot({ path: test.info().outputPath('brand_discovery_building_close.png') });
 
-      // 4. Keşif ve Üretim Merkezi Yakın Görünüm
+      // 4. Keşif Merkezi Yakın Görünüm
       await page.evaluate(() => {
         const engine = (
           window as unknown as {
