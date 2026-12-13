@@ -491,7 +491,7 @@ function MissionRunnerInner({
   if (!mission) {
     return (
       <>
-        <CampusTopBar />
+        {!onExitToClassroom && <CampusTopBar />}
         <main className="max-w-3xl mx-auto px-4 py-12 text-center space-y-4">
           <h1 className="text-2xl font-bold">Görev Bulunamadı</h1>
           <Link
@@ -508,7 +508,7 @@ function MissionRunnerInner({
   if (mission.status === 'coming-soon') {
     return (
       <>
-        <CampusTopBar />
+        {!onExitToClassroom && <CampusTopBar />}
         <main className="max-w-3xl mx-auto px-4 py-12 space-y-6">
           <div className="rounded-2xl bg-[var(--campus-surface)] border border-[var(--campus-border)] p-6 space-y-4">
             <p className="text-xs font-semibold text-[var(--sandstone-gold)]">Yakında</p>
@@ -534,7 +534,8 @@ function MissionRunnerInner({
 
   return (
     <>
-      <CampusTopBar onBeforeNavigate={handleBeforeNavigate} />
+      {/* Masa penceresinde açılınca sitenin üst menüsü çizilmez; çocuk pencereden kampüs dışına çıkamaz. */}
+      {!onExitToClassroom && <CampusTopBar onBeforeNavigate={handleBeforeNavigate} />}
 
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
         {/* Görev Üst Başlığı ve Bütünleşik Alan Bağlantısı */}

@@ -6,7 +6,7 @@ import { useOptionalCampus } from '@/src/app/CampusProviders';
 import { ACCESSIBILITY_TEXT as T } from '@/src/data/accessibilityContent';
 import { PHONE_UI_TEXT } from '@/src/data/mobileUiContent';
 import { isPhoneLayout, useIsPhoneLayout } from '@/src/features/walkable/phoneLayout';
-import { useIsNarrowViewport } from '@/src/features/walkable/touchPadVisibility';
+import { canToggleTouchPad, useIsCoarsePointer, useIsNarrowViewport } from '@/src/features/walkable/touchPadVisibility';
 import { useCalmMode } from '@/src/services/accessibilityRuntime';
 
 const BUTTON_CLASS =
@@ -82,6 +82,7 @@ export function AccessibilityDialog({
   const [position, setPosition] = useState<Position | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const narrow = useIsNarrowViewport();
+  const coarse = useIsCoarsePointer();
 
   useLayoutEffect(() => {
     if (narrow) return;
@@ -147,7 +148,7 @@ export function AccessibilityDialog({
       <AccessibilitySettingsForm
         titleId={`${id}-title`}
         onClose={() => onClose(true)}
-        showTouchPad={narrow}
+        showTouchPad={canToggleTouchPad({ narrow, coarse })}
         onRequestDeleteData={() => {
           onClose(false);
           onRequestDeleteData();

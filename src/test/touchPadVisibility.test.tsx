@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { isTouchPadVisible, keyHintText } from '@/src/features/walkable/touchPadVisibility';
+import { canToggleTouchPad, isTouchPadVisible, keyHintText } from '@/src/features/walkable/touchPadVisibility';
 import { completeGrade3StageFourTable, loadGrade3StageFourProgress } from '@/src/services/grade3Stage4Progress';
 import { hasStartedLaterGrade3Stage } from '@/src/services/grade3LaterStageProgress';
 
@@ -16,11 +16,21 @@ describe('Yön tuşları görünürlüğü', () => {
     expect(isTouchPadVisible({ narrow: true, enabled: true, coarse: false, needsPad: false })).toBe(true);
   });
 
-  it('geniş ekranda panel yoktur; yalnızca dokunmatik basın/asansör odasında eskisi gibi gösterilir', () => {
+  it('fareli geniş ekranda panel yoktur', () => {
     expect(isTouchPadVisible({ ...base, enabled: true })).toBe(false);
-    expect(isTouchPadVisible({ ...base, coarse: true })).toBe(false);
     expect(isTouchPadVisible({ ...base, needsPad: true })).toBe(false);
+  });
+
+  it('geniş dokunmatik ekranda (yatay telefon, tablet) öğrenci açabilir; basın/asansör odasında kendiliğinden görünür', () => {
+    expect(isTouchPadVisible({ ...base, coarse: true })).toBe(false);
+    expect(isTouchPadVisible({ ...base, coarse: true, enabled: true })).toBe(true);
     expect(isTouchPadVisible({ ...base, coarse: true, needsPad: true })).toBe(true);
+  });
+
+  it('"Yön tuşları" anahtarı dar ekranda ve her dokunmatik ekranda sunulur', () => {
+    expect(canToggleTouchPad({ narrow: true, coarse: false })).toBe(true);
+    expect(canToggleTouchPad({ narrow: false, coarse: true })).toBe(true);
+    expect(canToggleTouchPad({ narrow: false, coarse: false })).toBe(false);
   });
 });
 

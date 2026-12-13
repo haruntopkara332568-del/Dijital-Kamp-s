@@ -672,6 +672,22 @@ function drawSmartBoard(
         ctx.font = '600 10px Inter, system-ui, sans-serif';
         ctx.fillText(keyHintText('Kervansaray Macerası [E]'), x + w / 2, y + h / 2 + 12);
         ctx.restore();
+      } else {
+        // Tahta her zaman açılır; kapalı görünmesin diye sakin bir davet etiketi çizilir.
+        ctx.save();
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.7)';
+        ctx.fillRect(x + 20, y + h / 2 - 20, w - 40, 40);
+        ctx.strokeStyle = 'rgba(36, 154, 176, 0.9)';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(x + 20, y + h / 2 - 20, w - 40, 40);
+        ctx.fillStyle = '#7dd3e6';
+        ctx.font = 'bold 11px Inter, system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('ETKİLEŞİMLİ AKILLI TAHTA', x + w / 2, y + h / 2 - 4);
+        ctx.fillStyle = '#e7dcc8';
+        ctx.font = '600 10px Inter, system-ui, sans-serif';
+        ctx.fillText(keyHintText('Yaklaş ve [E] ile aç'), x + w / 2, y + h / 2 + 12);
+        ctx.restore();
       }
     } else {
       drawVectorOffScreen(ctx, x, y, w, h, now, isReady);

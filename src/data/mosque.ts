@@ -242,6 +242,7 @@ export const MOSQUE_PANEL_TEXT = {
     instruction: MOSQUE_HALL_LESSONS.compass.steps[0].instruction,
     dial: 'Pusula. K: Kuzey, G: Güney, D: Doğu, B: Batı.',
     letters: ['K', 'D', 'G', 'B'],
+    dialNote: 'Pusula sahneyle aynı duruyor: üstte G (güney) var, mihrap da o yönde.',
     headings: ['Kuzey', 'Kuzeydoğu', 'Doğu', 'Güneydoğu', 'Güney', 'Güneybatı', 'Batı', 'Kuzeybatı'],
     headingStatus: 'Okun yönü',
     left: 'Sola çevir',

@@ -3760,9 +3760,35 @@ function WalkableCampusScene({
     engineRef.current?.setInputDisabled(false);
   };
 
+  // "Masadan Çık": panel kapanır, koltuk iner ve öğrenci masanın önünde ayağa kalkar.
   const leaveWorkshopTable = () => {
     workshopOpenRef.current = false;
     setWorkshopOpen(false);
+    const engine = engineRef.current;
+    const state = roomLiftRef.current;
+    if (!engine || !liftRoom || state.phase === 'standing') return;
+    const table = liftRoom.tables.find(({ id }) => id === state.tableId);
+    if (!table) return;
+    if (roomLiftTimer.current !== null) {
+      window.clearTimeout(roomLiftTimer.current);
+      roomLiftTimer.current = null;
+    }
+    const standUp = () => {
+      roomLiftUnlockAt.current = performance.now() + ROOM_LIFT_DISMOUNT_LOCK_MS;
+      updateRoomLift({ phase: 'standing' });
+      engine.player.direction = table.lift.direction;
+      engine.setPosition(table.lift.dismount);
+      engine.setInputDisabled(false);
+    };
+    if (state.phase !== 'raised' || reducedMotionQuery().matches) {
+      standUp();
+      return;
+    }
+    updateRoomLift({ phase: 'lowering', tableId: state.tableId, startedAt: performance.now() });
+    roomLiftTimer.current = window.setTimeout(() => {
+      roomLiftTimer.current = null;
+      standUp();
+    }, table.lift.durationMs);
   };
 
   const isPressClub = currentScene === 'production_press';

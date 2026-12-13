@@ -16,11 +16,18 @@ interface TouchPadInput {
 }
 
 /**
- * Dar ekranda yön tuşları yalnızca öğrenci açtıysa görünür. Geniş ekranda panel yoktur;
- * yalnızca dokunmatik cihazlarda basın/asansör odalarında eskisi gibi gösterilir.
+ * Dar ekranda yön tuşları yalnızca öğrenci açtıysa görünür. Geniş dokunmatik ekranda
+ * (yatay telefon, tablet, akıllı tahta) öğrenci açabilir; basın/asansör odalarında eskisi
+ * gibi kendiliğinden gösterilir. Fareli geniş ekranda panel yoktur.
  */
 export function isTouchPadVisible({ narrow, enabled, coarse, needsPad }: TouchPadInput): boolean {
-  return narrow ? enabled : needsPad && coarse;
+  if (narrow) return enabled;
+  return coarse && (enabled || needsPad);
+}
+
+/** "Yön tuşları" anahtarı dar ekranda ve her dokunmatik ekranda sunulur. */
+export function canToggleTouchPad({ narrow, coarse }: Pick<TouchPadInput, 'narrow' | 'coarse'>): boolean {
+  return narrow || coarse;
 }
 
 function subscribeTo(query: string) {

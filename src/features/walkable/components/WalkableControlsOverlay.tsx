@@ -43,7 +43,7 @@ import { stripKeyHint, useIsPhoneLayout } from '../phoneLayout';
 import { PhoneActionButton, PhoneTopBar, type PhoneMenuItem } from './PhoneControls';
 import { phoneActionLabel } from '../phoneActionLabel';
 import { PHONE_ACTION_TEXT, PHONE_UI_TEXT } from '@/src/data/mobileUiContent';
-import { isTouchPadVisible, keyHintText, useIsCoarsePointer, useIsNarrowViewport } from '../touchPadVisibility';
+import { canToggleTouchPad, isTouchPadVisible, keyHintText, useIsCoarsePointer, useIsNarrowViewport } from '../touchPadVisibility';
 import type { MosqueAudio } from '../useMosqueAudio';
 import type { MosqueNarration } from '../useMosqueNarration';
 
@@ -141,6 +141,7 @@ export function WalkableControlsOverlay({
     coarse,
     needsPad: currentScene === 'production_press' || hasLiftRoom,
   });
+  const padToggle = canToggleTouchPad({ narrow, coarse });
   // Kapı ipucu kendi konumunu bu sarmalayıcıya göre alır; sarmalayıcı konumlandırılırsa kayar.
   const hasWalkTargetZone = Boolean(activeZone?.walkTarget || spaceZone?.walkTarget);
   const liftAtBottom = roomLift?.phase === 'seated';
@@ -203,7 +204,7 @@ export function WalkableControlsOverlay({
     if (currentScene === 'courtyard') {
       items.push({ key: 'guide', label: PHONE_UI_TEXT.guide, icon: icon(Compass), onSelect: () => setGuideMapOpen(true) });
     }
-    if (narrow && !isEncounterLocked) {
+    if (padToggle && !isEncounterLocked) {
       const enabled = campus?.state.touchPadEnabled ?? false;
       items.push({ key: 'pad', label: PHONE_UI_TEXT.touchPad, icon: icon(Gamepad2), pressed: enabled, onSelect: () => campus?.setTouchPadEnabled(!enabled) });
     }
@@ -391,7 +392,7 @@ export function WalkableControlsOverlay({
             </button>
           )}
 
-          {narrow && !isEncounterLocked && (
+          {padToggle && !isEncounterLocked && (
             <button
               type="button"
               onClick={() => campus?.setTouchPadEnabled(!campus.state.touchPadEnabled)}

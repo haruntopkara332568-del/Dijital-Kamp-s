@@ -20,7 +20,10 @@ const panel = 'space-y-3 rounded-xl border border-[var(--campus-border)] bg-[var
 const bubble = 'rounded-xl border border-[var(--campus-border)] bg-[var(--campus-surface)] px-3 py-2 font-semibold text-[var(--seljuk-navy)]';
 const muted = 'text-sm text-[var(--campus-ink-muted)]';
 
-type Listen = (lines: readonly string[], speaker?: StageFiveSpeaker) => Promise<void>;
+type Listen = (lines: readonly string[], speaker?: StageFiveSpeaker, lang?: 'tr-TR') => Promise<void>;
+
+/** Yanlış cevapta Türkçe ipucu hem yazılır hem sesli okunur. */
+const retryText = (hint?: string) => (hint ? 'Tekrar dene. ' + hint : 'Tekrar dene.');
 type Finish = (id: StageFiveTaskId) => void;
 type ActivityProps = { completed: readonly StageFiveTaskId[]; finish: Finish; listen: Listen; reading: string | null };
 
@@ -107,14 +110,17 @@ function DiscoverMatch({ task, finish, listen }: {
         {lesson.discover.map((choice) => (
           <button type="button" key={choice.id} className={button + ' space-y-2 text-center'} onClick={() => {
             if (choice.id === task.phrase) finish(task.id);
-            else setWrong(true);
+            else {
+              setWrong(true);
+              void listen([retryText(task.hint)], undefined, 'tr-TR');
+            }
           }}>
             <DiscoverVisual id={choice.id} />
             <span className="block">{choice.label}</span>
           </button>
         ))}
       </div>
-      {wrong && <Feedback>Tekrar dene. {task.hint}</Feedback>}
+      {wrong && <Feedback>{retryText(task.hint)}</Feedback>}
     </section>
   );
 }
@@ -165,11 +171,14 @@ function LearnMatch({ task, finish, listen, independent }: {
         {task.choices.map((choice) => (
           <button type="button" key={choice} className={button} lang="en" onClick={() => {
             if (choice === task.answer) finish(task.id);
-            else setWrong(true);
+            else {
+              setWrong(true);
+              void listen([retryText(task.hint)], undefined, 'tr-TR');
+            }
           }}>{choice}</button>
         ))}
       </div>
-      {wrong && <Feedback>Tekrar dene. {task.hint}</Feedback>}
+      {wrong && <Feedback>{retryText(task.hint)}</Feedback>}
     </section>
   );
 }
@@ -225,13 +234,14 @@ function BuildSequence({ task, finish, listen }: {
           </button>
         ))}
       </div>
-      {wrong && <Feedback>Tekrar dene. {task.hint}</Feedback>}
+      {wrong && <Feedback>{retryText(task.hint)}</Feedback>}
       <div className="flex flex-wrap gap-2">
         <button type="button" className={primary} disabled={selected.length !== task.cards.length} onClick={() => {
           if (selected.every((index, position) => index === position)) finish(task.id);
           else {
             setWrong(true);
             setShowExample(false);
+            void listen([retryText(task.hint)], undefined, 'tr-TR');
           }
         }}>Sırayı kontrol et</button>
         <button type="button" className={button} disabled={selected.length === 0} onClick={() => setSelected([])}>Kartları geri al</button>
@@ -281,7 +291,8 @@ function Rehearsal({ guided, profileAlias, characterId, listen, finish }: {
   const [busy, setBusy] = useState(false);
   const [wrong, setWrong] = useState(false);
   const turn = plan?.[cursor];
-  const line = shown ? turn : plan?.[cursor - 1];
+  const previous = plan?.[cursor - 1];
+  const line = shown ? turn : previous;
   const castCan = characterId !== STAGE_FIVE_CAN_ID && (!plan || plan.some(({ speaker }) => speaker === 'Can'));
 
   const present = async (next: StageFiveTurn) => {
@@ -336,17 +347,27 @@ function Rehearsal({ guided, profileAlias, characterId, listen, finish }: {
       ) : (
         <div className="space-y-2">
           <p className="font-semibold">Sıra sende. Uygun cümleyi seç.</p>
+          {previous && previous.speaker !== 'Sen' && (
+            <ListenButton disabled={busy} onClick={async () => {
+              setBusy(true);
+              await listen([previous.text], previous.speaker);
+              setBusy(false);
+            }}>{(previous.speaker === 'Can' ? 'Can’ı' : 'Alex’i') + ' tekrar dinle'}</ListenButton>
+          )}
           {guided && turn.hint && <p className={muted}>{turn.hint}</p>}
           {turn.text.includes('years old.') && <p className={muted}>Örnek yaşın {age}.</p>}
           <div className="flex flex-wrap gap-2">
             {turn.choices?.map((choice) => (
               <button type="button" key={choice} lang="en" className={button} onClick={() => {
                 if (choice === turn.text) void present(turn);
-                else setWrong(true);
+                else {
+                  setWrong(true);
+                  void listen([retryText(turn.hint)], undefined, 'tr-TR');
+                }
               }}>{choice}</button>
             ))}
           </div>
-          {wrong && <Feedback>Tekrar dene. {turn.hint}</Feedback>}
+          {wrong && <Feedback>{retryText(turn.hint)}</Feedback>}
         </div>
       )}
     </section>
@@ -393,7 +414,7 @@ export function Grade3StageFiveView({ entryTable }: { entryTable: MissionStageId
     if (!speechEnabled) cancelSpeech();
   }, [cancelSpeech, speechEnabled]);
 
-  const listen: Listen = async (lines, speaker) => {
+  const listen: Listen = async (lines, speaker, lang) => {
     cancelSpeech();
     setReading(null);
     if (!speechEnabled) {
@@ -410,18 +431,21 @@ export function Grade3StageFiveView({ entryTable }: { entryTable: MissionStageId
     try {
       const voices = await getSpeechVoices(signal);
       if (!current()) return;
-      if (!voices?.['en-US']) {
+      if (!voices?.[lang ?? 'en-US']) {
         setNotice(noAudio);
         return;
       }
 
-      const { spoken } = await speakSegments(lines.map((line) => getEnglishNameSpeech(line)), {
+      const segments = lang === 'tr-TR'
+        ? lines.map((text) => ({ text, lang: 'tr-TR' as const }))
+        : lines.map((line) => getEnglishNameSpeech(line));
+      const { spoken } = await speakSegments(segments, {
         onSegmentStart: (index) => { if (current()) setReading(lines[index]); },
         queued: {
           signal,
           voices,
           rates: { 'en-US': 0.85, 'tr-TR': 0.9 },
-          pitch: speaker ? voicePitch[speaker] : 1.02,
+          pitch: speaker ? voicePitch[speaker] : lang === 'tr-TR' ? 1 : 1.02,
           onTimeoutFallback: () => {
             stopSpeaking();
             if (current()) setNotice(noAudio);

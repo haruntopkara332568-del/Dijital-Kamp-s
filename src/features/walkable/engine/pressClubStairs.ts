@@ -31,6 +31,8 @@ function nearestEdgePosition(position: Position, edge: readonly Position[]) {
   return { index, fraction, distance };
 }
 
+const STEP_DOWN_RADIUS = 80;
+
 export function connectPressClubStairs(
   engine: WalkableCanvasEngine,
   floorZones: readonly InteractiveZone[],
@@ -64,6 +66,21 @@ export function connectPressClubStairs(
         radius: 24,
         distanceTo: (position) => level === 0 ? nearestEdgePosition(position, PRESS_CLUB_STAIR_EDGE).distance : 0,
         action: () => step(1),
+      });
+    }
+    if (level > 0) {
+      // Dokunmatik ekranda aşağı ok yok; basamaktan inmek için düğme.
+      // Uzaklığı yarıçapın hemen altında tutulur ki yakındaki ekran düğmesi öne geçsin.
+      zones.push({
+        id: 'press-club-stair-down',
+        name: 'Basamaktan in',
+        prompt: 'E · Basamaktan in',
+        buttonLabel: 'Basamaktan in [E]',
+        interactionKey: 'e',
+        ...edgeAt(level)[0],
+        radius: STEP_DOWN_RADIUS,
+        distanceTo: () => STEP_DOWN_RADIUS - 1,
+        action: () => { step(-1); },
       });
     }
     engine.updateInteractiveZones(zones);

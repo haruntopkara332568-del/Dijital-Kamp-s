@@ -228,7 +228,7 @@ export const MOSQUE_MINARET_LEARNING = {
 
 export const MOSQUE_COURTYARD_FINISH_LESSONS = {
   inscription: {
-    opening: ['Bu taş panoda yazı var. Yazı hem söz hem süs olabilir.'],
+    opening: ['Bu taş pano bir kitabe yeri. Kitabedeki yazı hem söz hem süs olur. Sen de kendi harfini tasarla.'],
     steps: [
       { id: 'letter-and-word', instruction: 'Harf seç, ona güzel bir kelime ekle.' },
       { id: 'letter-frame', instruction: 'Bir harf çerçevesi seç.' },

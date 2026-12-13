@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { surfaceHitFromNormal } from './globeSurface';
 import type { CelestialBodyId } from '@/src/data/earthSunMoonActivity';
 import {
   getBodyTexture,
@@ -939,27 +940,11 @@ export function CelestialGlobeCanvas({
       if (r2 > 1.0) return;
 
       const nz = Math.sqrt(Math.max(0, 1 - r2));
-      const cosY = Math.cos(rotY);
-      const sinY = Math.sin(rotY);
-      const cosX = Math.cos(rotX);
-      const sinX = Math.sin(rotX);
-
-      const y1 = ny * cosX - nz * sinX;
-      const z1 = ny * sinX + nz * cosX;
-      const lx = nx * cosY + z1 * sinY;
-      const lz = -nx * sinY + z1 * cosY;
-      const ly = -y1;
-
-      const lonDeg = (Math.atan2(lx, lz) * 180) / Math.PI;
-      const latDeg = (Math.asin(Math.max(-1, Math.min(1, ly))) * 180) / Math.PI;
-
       const normLight =
         lightingMode === 'directional'
           ? normalizeVec3({ x: lightDirX, y: lightDirY, z: lightDirZ })
           : { x: -0.34, y: -0.28, z: 0.898 };
-      const dotLight = nx * normLight.x + ny * normLight.y + nz * normLight.z;
-
-      onSurfaceClick({ lonDeg, latDeg, dotLight });
+      onSurfaceClick(surfaceHitFromNormal({ x: nx, y: ny, z: nz }, rotY, rotX, normLight));
     }
   };
 

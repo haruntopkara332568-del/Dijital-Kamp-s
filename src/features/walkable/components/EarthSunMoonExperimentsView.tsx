@@ -22,6 +22,7 @@ import {
   type SurfacePin,
 } from './CelestialGlobeCanvas';
 import { EarthGlobe } from './EarthGlobe';
+import { surfaceHitFromNormal, visibleNormalFacingLight } from './globeSurface';
 
 const EARTH_TILT_X = 0.22;
 const INITIAL_DAY_NIGHT_ROT_Y = 0.58;
@@ -546,6 +547,14 @@ function SunlightExperiment({ onObserved }: { onObserved: () => void }) {
     }
   }
 
+  const lightDirection = { x: -Math.cos(viewAngle), y: 0, z: -Math.sin(viewAngle) };
+
+  // Klavye ve ekran okuyucu için: dokunmadan aydınlık ya da karanlık bölgeyi seçer.
+  function selectRegion(side: 1 | -1) {
+    const normal = visibleNormalFacingLight(lightDirection, side);
+    handleSurfaceClick(surfaceHitFromNormal(normal, TURKEY_CENTER_ROT_Y + viewAngle, 0.3, lightDirection));
+  }
+
   return (
     <>
       <SunEarthModels
@@ -555,7 +564,7 @@ function SunlightExperiment({ onObserved }: { onObserved: () => void }) {
         rotX={0.3}
         interactive
         lightingMode="directional"
-        lightDirection={{ x: -Math.cos(viewAngle), y: 0, z: -Math.sin(viewAngle) }}
+        lightDirection={lightDirection}
         isLightOn={lightOn}
         surfacePins={pins}
         onRotate={(deltaY) => setViewAngle((value) => value + deltaY)}
@@ -575,6 +584,8 @@ function SunlightExperiment({ onObserved }: { onObserved: () => void }) {
             <button type="button" className={BUTTON} onClick={() => setViewAngle(-1.25)}>Güneş Yönü</button>
             <button type="button" className={BUTTON} onClick={() => setViewAngle(0)}>Önden Bak</button>
             <button type="button" className={BUTTON} onClick={() => setViewAngle(1.25)}>Karanlık Taraf</button>
+            <button type="button" data-testid="exp1-select-lit-btn" className={BUTTON} onClick={() => selectRegion(1)}>Aydınlık bölgeyi seç</button>
+            <button type="button" data-testid="exp1-select-dark-btn" className={BUTTON} onClick={() => selectRegion(-1)}>Karanlık bölgeyi seç</button>
           </>
         )}
       </ExperimentDock>

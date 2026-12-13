@@ -1,3 +1,15 @@
+# Proje Durum Raporu — 13 Aralık 2026 (Kampüs Paket 3, `fix/paket-3` dalı)
+
+- **README ve AGENTS.md**: Bugünkü yapıya göre yeniden yazıldı (2–4. sınıf hedef, yalnız 3. sınıf açık, güncel bina adları ve sayfalar). Eski 2–7. sınıf yapısını geri getirmeme kuralı eklendi.
+- **Cami**: Kitabe girişi "Bu taş pano bir kitabe yeri" diye düzeltildi. Pusula kadranı sahneyle aynı yöne çevrildi (üstte G); altına kısa açıklama eklendi.
+- **İngilizce sınıfı**: Masa penceresinde açılan görevde sitenin üst menüsü çizilmiyor (öğrenci yanlışlıkla kampüs dışına çıkmıyor). Akıllı tahta resmi yüklenmezken de "Etkileşimli Akıllı Tahta" yazan kutu görünüyor. 5. aşamanın adı "Talking with Alex". Yanlış cevapta Türkçe ipucu sesli okunuyor; provada önceki satır yeniden dinlenebiliyor.
+- **Basın Kulübü**: Basamaktayken "Basamaktan in [E]" düğmesi çıkıyor.
+- **Gözlemevi**: Güneş'in Işığı deneyinde "Aydınlık bölgeyi seç" ve "Karanlık bölgeyi seç" düğmeleriyle klavyeden de bitirilebiliyor.
+- **Dokunmatik ekran**: Yön tuşları yatay telefon ve tablette de açılıp kapatılabiliyor.
+- **Atölye**: "Masadan Çık" koltuğu indirip öğrenciyi ayağa kaldırıyor.
+
+---
+
 # Proje Durum Raporu — 13 Aralık 2026 (Kampüs Paket 2, `fix/paket-2` dalı)
 
 - Bina adı her yerde "Keşif Merkezi" oldu (eski: "Keşif ve Üretim Merkezi"). Avludaki cephe yazısı diğer binalar gibi düz taş yama üstünde tek satır çiziliyor.

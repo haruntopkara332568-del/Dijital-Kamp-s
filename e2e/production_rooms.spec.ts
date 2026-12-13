@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { COURTYARD_DOORS, HALL_DOORS } from '../src/data/interactionPoints';
 import { LIFT_ROOMS } from '../src/data/liftRooms';
 import { ROTA_AKSARAY_URL } from '../src/data/productionCenter';
-import { finishWalkableEntry, ringStandPoint, setWalkablePosition, zonePrompt, zoneButton, triggerZone, expectExit, usesPhoneLayout } from './walkableEntry';
+import { finishWalkableEntry, ringStandPoint, setWalkablePosition, zonePrompt, zoneButton, triggerZone, expectExit } from './walkableEntry';
 
 async function enterRoom(page: Page, room: 'production_travel' | 'production_workshop') {
   await page.goto('/');
@@ -76,12 +76,10 @@ test('Atölye kaldırılan koltuktan Kesirleri Kodluyorum oyununu doğrudan aça
   await expect(game.locator('iframe[title="Kesirleri Kodluyorum"]')).toHaveAttribute('src', 'https://kesirleri-kodluyorum.vercel.app/');
   await page.keyboard.press('Escape');
   await expect(game).toBeVisible();
-  await game.getByRole('button', { name: 'Masadan ayrıl', exact: true }).click();
+  // Masadan Çık: koltuk kendiliğinden iner, öğrenci masanın önünde ayağa kalkar.
+  await game.getByRole('button', { name: 'Masadan Çık', exact: true }).click();
   await expect(game).toBeHidden();
-  await expect(lift.getByRole('button', { name: 'Aşağı', exact: true })).toBeEnabled();
-  await lift.getByRole('button', { name: 'Aşağı', exact: true }).click();
-  // Telefonda klavye ipucu gösterilmez: "Kalk".
-  await lift.getByRole('button', { name: (await usesPhoneLayout(page)) ? 'Kalk' : 'Kalk [E]', exact: true }).click();
+  await expect(lift).toBeHidden();
   await expectExit(page, 'Salona dön');
   await expect(await zoneButton(page, { prompt: /koltuğa oturmak/, desktop: 'Koltuğa otur [E]' })).toHaveCount(0);
 });

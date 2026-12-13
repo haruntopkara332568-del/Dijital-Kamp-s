@@ -135,6 +135,10 @@ function normalizeHeading(angle: number) {
 }
 
 const mihrabBearing = normalizeHeading(MOSQUE_COMPASS.mihrabWallAngle - MOSQUE_COMPASS.sceneNorthAngle);
+// Kadran sahneyle aynı yöne bakar: sahnede yukarıda olan yön (mihrap) kadranda da yukarıdadır.
+const dialTurn = normalizeHeading(MOSQUE_COMPASS.sceneNorthAngle);
+const dialLabelPosition = (index: number) =>
+  compassLabelPositions[(index + Math.round(dialTurn / 90)) % compassLabelPositions.length];
 
 function Direction({ onVisual, onComplete, narration, renderHeader }: NarratedStopProps & { onVisual: (visual: MosqueHallVisual) => void }) {
   const lesson = hallLessons.compass;
@@ -170,7 +174,7 @@ function Direction({ onVisual, onComplete, narration, renderHeader }: NarratedSt
     const rect = event.currentTarget.getBoundingClientRect();
     const dx = event.clientX - rect.left - rect.width / 2;
     const dy = event.clientY - rect.top - rect.height / 2;
-    if (Math.hypot(dx, dy) > 8) turn(Math.atan2(dx, -dy) * 180 / Math.PI);
+    if (Math.hypot(dx, dy) > 8) turn(Math.atan2(dx, -dy) * 180 / Math.PI - dialTurn);
   }
 
   function check() {
@@ -247,9 +251,9 @@ function Direction({ onVisual, onComplete, narration, renderHeader }: NarratedSt
           onLostPointerCapture={() => { pointer.current = null; }}
         >
           {text.compass.letters.map((letter, index) => (
-            <span key={letter} aria-hidden="true" className={'absolute text-xs font-bold ' + compassLabelPositions[index]}>{letter}</span>
+            <span key={letter} aria-hidden="true" className={'absolute text-xs font-bold ' + dialLabelPosition(index)}>{letter}</span>
           ))}
-          <div aria-hidden="true" className="absolute inset-0 grid place-items-center text-[var(--seljuk-teal)]" style={{ transform: 'rotate(' + heading + 'deg)' }}>
+          <div aria-hidden="true" className="absolute inset-0 grid place-items-center text-[var(--seljuk-teal)]" style={{ transform: 'rotate(' + normalizeHeading(heading + dialTurn) + 'deg)' }}>
             <ArrowUp className="h-9 w-9 stroke-[3]" />
           </div>
         </div>
@@ -257,6 +261,7 @@ function Direction({ onVisual, onComplete, narration, renderHeader }: NarratedSt
           <ChevronRight aria-hidden="true" className="h-5 w-5" />
         </button>
       </div>
+      <p className="text-center text-xs font-semibold">{text.compass.dialNote}</p>
       <span role="status" className="sr-only">
         {text.compass.headingStatus} · {text.compass.headings[Math.round(heading / 45) % text.compass.headings.length]}
       </span>

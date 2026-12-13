@@ -25,7 +25,7 @@ export function stageFiveAgeLine(age: StageThreeAge): string {
 }
 
 export const GRADE_3_STAGE_5 = {
-  stageLabel: '5. Aşama · Welcome to Sultanhanı!',
+  stageLabel: '5. Aşama · Talking with Alex',
   stageHint: 'Sultanhanı’nı tanıt ve Alex ile konuşmaya hazırlan.',
   titles: {
     kesfet: 'Sultanhanı’nı Tanıyorum',

@@ -95,7 +95,7 @@ export function WorkshopTablePanel({ panelRef, onLeave }: WorkshopTablePanelProp
               onClick={onLeave}
               className="workshop-game-exit-btn"
             >
-              Masadan ayrıl
+              Masadan Çık
             </button>
           </div>
         </header>

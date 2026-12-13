@@ -245,14 +245,14 @@ test.describe('Kızıl Minareli Cami', () => {
     await expect(panel.getByText(compass.hint, { exact: true })).toBeVisible();
     const bounds = (await dial.boundingBox())!;
     if (isMobile) {
-      await dial.tap({ position: { x: bounds.width / 2, y: bounds.height * 0.8 } });
+      await dial.tap({ position: { x: bounds.width / 2, y: bounds.height * 0.2 } });
       await control(compass.check).tap();
     } else {
       const x = bounds.x + bounds.width / 2;
       const y = bounds.y + bounds.height / 2;
       await page.mouse.move(x + bounds.width / 4, y);
       await page.mouse.down();
-      await page.mouse.move(x, y + bounds.height / 4, { steps: 5 });
+      await page.mouse.move(x, y - bounds.height / 4, { steps: 5 });
       await page.mouse.up();
       await control(compass.check).press('Enter');
     }

@@ -48,8 +48,8 @@ it('Etkinlik Masası doğrudan Kesirleri Kodluyorum oyununu iframe ile açar, Es
     fireEvent.load(refreshedIframe);
     expect(within(dialog).queryByText(/yükleniyor/i)).not.toBeInTheDocument();
 
-    // Masadan ayrıl düğmesi atölyeye döndürür
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Masadan ayrıl' }));
+    // Masadan Çık düğmesi atölyeye döndürür
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Masadan Çık' }));
     expect(onLeave).toHaveBeenCalledTimes(1);
 
     unmount();

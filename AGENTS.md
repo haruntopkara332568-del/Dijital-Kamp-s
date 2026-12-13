@@ -1,32 +1,52 @@
-# AGENTS.md — Dijital Eğitim Kampüsü Mimari ve Geliştirme Kuralları
+# AGENTS.md — Dijital Eğitim Kampüsü Çalışma Kuralları
 
-Bu belge, projede çalışan tüm geliştiriciler ve yapay zekâ kodlama araçları için bağlayıcı kuralları içerir.
+Bu belge, projede çalışan tüm geliştiriciler ve yapay zekâ kodlama araçları (Antigravity, Gemini, Claude vb.) için bağlayıcıdır. Belge **bugünkü yapıyı** anlatır. Burada yazmayan eski bir yapıyı (2–7. sınıf, ortaokul içeriği, eski bina adları, eski giriş akışı) geri getirmeyin.
 
 ## 1. Proje Amacı ve Kapsamı
-- **Hedef Kitle**: Türkiye'deki 2, 3, 4, 5, 6 ve 7. sınıf öğrencileri (İlkokul ve Ortaokul tek altyapıda).
-- **Yaklaşım**: KEŞFET → ÖĞREN → ÜRET → PAYLAŞ (görev aşamaları) ve ROTA → KEŞİF → İNGİLİZCE → ÖZGÜN ÜRETİM (alan geçişleri).
-- **Kişisel Veri İlkesi**: Öğrenciden ad, soyad, e-posta, telefon, adres, fotoğraf, konum, mikrofon veya kamera izni istenmez.
+- **Hedef kitle**: İlkokul 2, 3 ve 4. sınıf öğrencileri (`SUPPORTED_GRADES = [2, 3, 4]`, `src/types/campus.ts`).
+- **Şu an yalnız 3. sınıf açık**: `src/data/gradeSelectionConfig.ts` içinde `AKTIF_SINIFLAR = [3]` ve `SINIF_SECIMI_ACIK = false`. 2. veya 4. sınıfı açmak, sınıf seçimini geri getirmek ya da ortaokul (5–7. sınıf) içeriği eklemek proje sahibinin açık kararı olmadan yapılmaz.
+- **Kişisel veri ilkesi**: Öğrenciden ad, soyad, e-posta, telefon, adres, fotoğraf, konum, mikrofon veya kamera izni istenmez. Öğrenci yalnız bir takma ad ve karakter seçer.
 
-## 2. Klasör ve Modül Yapısı
-- `index.html` ve `src/main.tsx`: Vite SPA giriş noktası.
-- `src/app/`: Uygulama sağlayıcıları (`CampusProviders.tsx`), `createBrowserRouter` yönlendirme yapısı (`router.tsx`) ve sayfa kabukları (`/`, `/harita`, `/alan/:id`, `/gorev/:id`, `/yolculugum`).
-- `src/data/`: Tüm eğitim içerikleri, sınıf profilleri (`gradeProfiles.ts`), kampüs alanları (`campusAreas.ts`), diyaloglar (`dialogues.ts`) ve görev tanımları (`missions.ts`). İçerikler bileşen içine gömülmez.
-- `src/features/`: Özellik modülleri (`entrance`, `courtyard`, `guide`, `campus-map`, `learning-areas`, `missions`, `drawing`, `journey`).
-- `src/components/`: Ortak arayüz ve özgün SVG bileşenleri (`src/components/svg/`).
-- `src/services/`: Tarayıcı seslendirme (`speech.ts`) ve cihaz içi depolama (`storage.ts`).
-- `src/utils/`: Tek PNG dışa aktarma oluşturucu (`pngExport.ts`).
-- `docs/`: Mimari, durum, içerik rehberi, lisanslar ve test raporu belgeleri.
-- `e2e/`: Playwright uçtan uca test senaryoları.
+## 2. Ana Deneyim: Yürünebilir Kampüs
+- Öğrenci `/yuruyus` sayfasında karakteriyle avluda yürür ve binalara girer. Motor `src/features/walkable/` altındadır (canvas motoru `engine/WalkableCanvasEngine.ts`, ana görünüm `WalkableCampusView.tsx`).
+- **Binalar** (adlar tek kaynaktan gelir: `src/data/brandConfig.ts` → `CAMPUS_BUILDING_NAMES`; bina adını koda elle yazmayın):
+  - **İngilizce Öğreniyorum**: İngilizce sınıfı. 3. sınıf için 5 aşama; her aşamada KEŞFET → ÖĞREN → ÜRET → PAYLAŞ masaları ve akıllı tahta. 4. ve 5. aşama Sultanhanı Kervansarayı'nda, Alex adlı turistle geçer.
+  - **Hayalden Gerçeğe**: Meslek keşif sınıfı (astronot, doktor, veteriner hekim, pilot, mimar, itfaiyeci, trafik polisi, arkeolog, yazılım mühendisi, bilim insanı, ziraat mühendisi, deniz biyoloğu). Meslek listesi: `src/data/discoveryCareerConfig.ts`.
+  - **Keşif Merkezi**: Salon, Atölye (etkinlik masası), Gezi Kulübü (Tuz Gölü sanal gezisi, Rota Aksaray) ve Basın ve Yayın Kulübü (Külliye Gazetesi, Merak Dergisi). Eski adları ("Keşif ve Üretim Merkezi", "Kitap ve Hikâye Dünyası") geri yazmayın.
+  - **Yerden Göklere**: Gözlemevi; Dünya–Güneş–Ay deneyleri, Güneş Sistemi, Samanyolu ve Gökyüzünün Ressamı.
+  - **Kızıl Minareli Cami**: Avlu ve harim etkinlikleri.
+- Bina kapıları ve etkileşim halkaları `src/data/interactionPoints.ts` içindedir.
+- **Telefon ve tablet**: Dar ve yatay telefonda sade düzen kullanılır (`src/features/walkable/phoneLayout.ts`). Dokunmatik cihazda "[E]" gibi klavye ipuçları `keyHintText` ile gizlenir. Yön tuşları her dokunmatik ekranda öğrencinin tercihiyle açılıp kapanır (`touchPadVisibility.ts`).
 
-## 3. Mimari ve Güvenlik Kuralları
-1. **Çalışma Zamanı Ağ Kısıtı**: Uygulama yalnızca kendi alan adından yüklenir. Google Fonts, harici CDN, analitik veya üçüncü taraf izleyici eklenmez.
-2. **İstemci Tarafı Depolama**: Küçük tercih ve ilerlemeler sürüm numaralı `localStorage` (`dek_campus_v1_state`) içinde, çizimler `IndexedDB` (`dek_campus_db`) içinde tutulur.
-3. **Verilerimi Sil**: Yalnızca `dek_` önekli anahtarları ve `dek_campus_db` veritabanını temizler; iki adımlı ve vazgeçilebilir onay gerektirir.
-4. **Onaylı Metinler**: Karşılama metni ve örnek görev rehber soruları veri dosyalarında tanımlandığı biçimiyle korunur.
-5. **Doğrulama Durumu**: Kaynağı doğrulanmamış tarihî/kültürel bilgi kullanıcıya sunulmaz; `TODO: kaynak doğrulanacak` ile işaretlenir.
+## 3. Klasör ve Modül Yapısı
+- `index.html`, `src/main.tsx`: Vite SPA girişi.
+- `src/app/`: Sağlayıcılar (`CampusProviders.tsx`) ve yönlendirme (`router.tsx`). Sayfalar: `/`, `/harita`, `/yuruyus`, `/alan/:id`, `/gorev/:id`, `/yolculugum`, `/ogretmen` (öğretmen kılavuzu), `/tasarim-sistemi`.
+- `src/data/`: Tüm içerik, metin, koordinat ve ayarlar. İçerik bileşen içine gömülmez.
+- `src/features/`: Özellik modülleri (`walkable`, `missions`, `press-club`, `virtual-tours`, `teacher-guide`, `journey`, `profile` vb.).
+- `src/components/`: Ortak arayüz bileşenleri ve özgün SVG'ler.
+- `src/services/`: Seslendirme (`speech.ts`), cihaz içi depolama (`storage.ts`) ve ilerleme kayıtları.
+- `src/test/`: Vitest birim testleri. `e2e/`: Playwright testleri (masaüstü ve Mobile Chrome).
+- `public/`: Hazır paketler. `public/gokyuzunun-ressami/` **yalnız derlenmiş çıktıdır; kaynağı bu depoda değildir**. Bu klasördeki dosyalar elle düzenlenmez; değişiklik kaynağında yapılır, yeniden derlenen paket kopyalanır. `public/gunes-sistemi/`, `public/samanyolu/` ve `public/gezi/` de hazır paketlerdir.
+- `docs/`: Durum (`DURUM.md`), test raporu, mimari, içerik rehberi, lisanslar.
 
-## 4. Yapılmayacaklar
-- Öğretmen paneli, üyelik/hesap sistemi, herkese açık galeri, sıralama tablosu, mesajlaşma veya reklam/takip ekleme.
-- İlk sürümde yapay zekâ API'si (`@google/genai` vb.) veya sunucu veritabanı bağlama.
-- İşlevsiz düğme veya tamamlanmış gibi gösterilen sahte "Yakında" etkileşimleri ekleme.
-- Test edilmemiş komutu geçmiş gibi raporlama.
+## 4. Mimari ve Güvenlik Kuralları
+1. **Ağ kısıtı**: Uygulama kendi alan adından yüklenir. Google Fonts, harici CDN, analitik veya izleyici eklenmez. Başka siteyi çerçeve içinde açan yerler bellidir (Rota Aksaray, Atölye'deki Kesirleri Kodluyorum); yenisi proje sahibinin onayıyla eklenir.
+2. **Cihaz içi depolama**: Tercih ve ilerlemeler `dek_` önekli `localStorage` anahtarlarında (`dek_campus_v1_state`, `dek_campus_profiles_v1`, `dek_campus_active_profile_id_v1`), çizimler `IndexedDB` (`dek_campus_db`) içinde tutulur. Anahtar adları değiştirilmez.
+3. **Verilerimi Sil**: Yalnız `dek_` önekli anahtarları ve `dek_campus_db` veritabanını temizler; iki adımlı ve vazgeçilebilir onay ister.
+4. **Onaylı metinler**: Karşılama metni ve görev metinleri veri dosyalarındaki biçimiyle korunur.
+5. **Bilgi doğruluğu**: Kaynağı doğrulanmamış tarihî, kültürel veya bilimsel bilgi öğrenciye sunulmaz.
+6. **Erişilebilirlik**: Her etkinlik fareyle, dokunarak ve klavyeyle bitirilebilir. Seslendirme kapalıyken metinden devam edilebilir.
+
+## 5. Değişiklik ve Yayın Akışı
+- Her değişiklik ayrı bir dalda yapılır. Vercel her dal için önizleme üretir.
+- `main` dalına birleştirme (canlı yayın) **yalnız proje sahibinin açık onayıyla** yapılır.
+- Birleştirme öncesi: `npm run typecheck`, `npm run lint`, `npm run test`, `npm run build`; gerektiğinde `npm run test:e2e`. Gerçek sonuçlar `docs/DURUM.md` ve `docs/TEST_RAPORU.md` dosyalarına yazılır.
+
+## 6. Yapılmayacaklar
+- Eski 2–7. sınıf yapısını, sınıf seçimini ya da ortaokul içeriğini geri getirmek.
+- Bina adlarını değiştirmek veya eski adları geri yazmak.
+- `public/gokyuzunun-ressami/` içindeki derlenmiş dosyaları elle düzenlemek.
+- Öğretmen paneli, üyelik/hesap sistemi, herkese açık galeri, sıralama tablosu, mesajlaşma, reklam veya takip eklemek.
+- Yapay zekâ API'si (`@google/genai` vb.) ya da sunucu veritabanı bağlamak.
+- İşlevsiz düğme veya "Yakında" yazan sahte etkileşim eklemek.
+- Çalıştırılmamış testi geçmiş gibi raporlamak.
