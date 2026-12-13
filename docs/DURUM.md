@@ -1,3 +1,11 @@
+# Proje Durum Raporu — 13 Aralık 2026 (telefon dalına main birleştirildi, itilmedi)
+
+- `origin/main` (dc54742: e-Gazete/e-Dergi, kulüp ekranları, inceleme düzeltmeleri) `feat/mobil-sade-arayuz` içine birleştirildi. `main`'e dokunulmadı.
+- Mobile Chrome'da 5 test tek başına da düşüyor; aynısı el değmemiş `origin/main`'de de oluyor. Neden: dc54742 dokunmatik cihazlarda "[E]" ipucunu gizliyor, testler hâlâ "Etkileşimi Başlat [E]" adını arıyor. Kabul kuralı gereği durduruldu; dal itilmedi.
+- [Test ayrıntıları](TEST_RAPORU.md#main-birleştirmesi-13-aralık)
+
+---
+
 # Proje Durum Raporu — 12 Aralık 2026 (E2E testleri telefon arayüzüne uyarlandı)
 
 - Uygulama kodu değişmedi. `e2e/walkableEntry.ts` içine telefon/masaüstü ortak yardımcıları eklendi (düzen ölçütü uygulamanın `PHONE_LAYOUT_QUERY` sorgusudur).

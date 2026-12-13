@@ -1,3 +1,16 @@
+# Test ve Kalite Güvence Raporu — 13 Aralık 2026 (main birleştirmesi)
+
+## main birleştirmesi 13 Aralık
+
+- `tsc --noEmit` geçti; `vitest` 474/474; `npm run build` geçti; `eslint` 20 hata, 4 uyarı (değişmedi).
+- Chromium: 98/98. Mobile Chrome: 87 geçti, 7 düştü, 4 koşmadı.
+- Bilinen iki düşme: "Alex ile tanışır", `tuz_golu_gezisi` "klavyeyle baştan sona".
+- Tek başına 2/2 düşen 5 test (el değmemiş origin/main dc54742'de de düşüyor): `audit_stage48` Senaryo C, `erisilebilirlik_paneli` "Enter halka içinde…", `marine_biologist` klavye akışı, `mola_onerisi` "sınıf panosu açıkken…", `tuz_golu_gezisi` "Türkçe ses yoksa…".
+- `telefon_cikis`: e-Gazete ve e-Dergi panelleri eklendi; 412×915 ve 844×390'da 25'er sahne, hata 0.
+- Yeni ekranlarda (telefon) örtülen ya da taşan düğme yok. Gözlemler: okuma panelindeki "Sınıfa dön", sekmeler ve "Yazılara dön" 44 px (proje hedefi 48 px); kapatma düğmesi kulüpteyken "Sınıfa dön" yazıyor, Menü'de ise "Salona Dön"; yatay telefonda panel başlığı ve sekmeler okuma alanını 226 px'e indiriyor; yatay telefonda Menü düğmesi gazete ekranının başlığını, yön tuşları alttaki yazıyı kısmen örtüyor. Değiştirilmedi.
+
+---
+
 # Test ve Kalite Güvence Raporu — 12 Aralık 2026 (E2E testlerinin telefon arayüzüne uyarlanması)
 
 ## E2E testlerinin telefon arayüzüne uyarlanması
