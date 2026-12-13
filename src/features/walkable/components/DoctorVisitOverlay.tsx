@@ -3,6 +3,7 @@ import { Volume2 } from 'lucide-react';
 import { DOCTOR_ROOM, DOCTOR_SPEAKER_NAMES, DOCTOR_STETHOSCOPE } from '@/src/data/doctorVisitContent';
 import type { Position } from '../types';
 import type { useDoctorVisit } from '../useDoctorVisit';
+import { keyHintText } from '../touchPadVisibility';
 
 type VisitController = ReturnType<typeof useDoctorVisit>;
 type ToolGesture = { kind: 'keyboard' } | { kind: 'pointer'; id: number; offset: Position };
@@ -125,7 +126,7 @@ export function DoctorVisitOverlay({ visit, bubbleRef, layerRef, canReach, onPic
 }) {
   const line = visit.bubble;
   const instruction = visit.contact ? (visit.heard ? 'Kalbi dinledin. Şimdi stetoskobu çek.' : 'Temsilî kalp atışı')
-    : visit.stage === 'listen' && !visit.heard ? 'Deniz’e yaklaş. Stetoskobu işarete sürükle ya da işareti veya E tuşunu basılı tut.'
+    : visit.stage === 'listen' && !visit.heard ? keyHintText('Deniz’e yaklaş. Stetoskobu işarete sürükle ya da işareti veya E tuşunu basılı tut.')
       : null;
 
   return (

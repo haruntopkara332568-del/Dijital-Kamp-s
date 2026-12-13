@@ -47,3 +47,29 @@ export function useIsNarrowViewport(): boolean {
 export function useIsCoarsePointer(): boolean {
   return useSyncExternalStore(subscribeCoarse, coarseSnapshot, () => false);
 }
+
+/** O anki işaretçi dokunmatik mi (canvas çizimi gibi kancasız yerler için). */
+export function isCoarsePointerNow(): boolean {
+  return coarseSnapshot();
+}
+
+/** Klavyeye özgü cümleler: dokunmatikte anlamlı karşılıklarıyla değişir. */
+const TOUCH_PHRASES: readonly [RegExp, string][] = [
+  [/BAŞLATMAK İÇİN \[E\] TUŞUNA BAS/g, 'BAŞLATMAK İÇİN DOKUN'],
+  [/Yaklaş ve \[E\] ile aç/g, 'Yaklaş ve dokunarak aç'],
+  [/ işareti veya E tuşunu basılı tut/g, ' işareti basılı tut'],
+  [/Boşluk veya E ile hızlı temizle/g, 'Dokunarak hızlı temizle'],
+  [/↑ veya W ile yüksel · E ile kalk/g, 'Yukarı ile yüksel · Kalk ile kalk'],
+  [/↓ veya S ile in/g, 'Aşağı ile in'],
+];
+
+/**
+ * Dokunmatik cihazda (telefon, tablet, akıllı tahta) "[E]" gibi yalnız klavyede anlamı olan
+ * ipuçlarını kaldırır. Klavyeli cihazda metin aynen kalır.
+ */
+export function keyHintText(text: string, coarse: boolean = isCoarsePointerNow()): string {
+  if (!coarse) return text;
+  let result = text;
+  for (const [pattern, replacement] of TOUCH_PHRASES) result = result.replace(pattern, replacement);
+  return result.replace(/\s*\[E\]/g, '').replace(/\[E\]\s*/g, '');
+}

@@ -158,6 +158,21 @@ export function PilotCockpit({ milestone, grade, characterId, speechEnabled, sus
     }
   }, [course.points.length, onMilestone, point]);
 
+  // Uçuş bittikten sonra aynı profille baştan uçabilsin; kayıtlı başarı (4) korunur.
+  const flyAgain = useCallback(() => {
+    flightRef.current = initialFlightState(1);
+    held.current.clear();
+    touch.current = null;
+    tap.current = null;
+    setReply(null);
+    setFeedback('');
+    setRunwaySelected(false);
+    setReasonSelected(false);
+    setPoint(0);
+    setIntroLine(0);
+    setStage('intro');
+  }, []);
+
   const runtime = useRef({
     mode: 'parked' as PilotMode, target, point, course, canAdvance: false, suspended, speaker: line.speaker, receive,
   });
@@ -355,7 +370,10 @@ export function PilotCockpit({ milestone, grade, characterId, speechEnabled, sus
         <section ref={controlsRef} tabIndex={-1} aria-labelledby="pilot-achievement" className={panel + ' text-center'}>
           <Award className="mx-auto size-9 text-amber-700" aria-hidden="true" />
           <h2 id="pilot-achievement" className="text-xl font-bold">{PILOT_TITLE}</h2>
-          <button type="button" className={primary} onClick={onExit}>Sınıfa Dön</button>
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" className={option + ' text-center'} onClick={flyAgain}>Yeniden Uç</button>
+            <button type="button" className={primary} onClick={onExit}>Sınıfa Dön</button>
+          </div>
         </section>
       )}
     </div>

@@ -80,6 +80,7 @@ import { VETERINARY_CLINIC, VET_ITEM_REACH } from '@/src/data/veterinaryClinicCo
 import { useVeterinaryClinicVisit } from './useVeterinaryClinicVisit';
 import { PILOT_APRON } from '@/src/data/pilotExperienceContent';
 import { usePilotExperience } from './usePilotExperience';
+import { hasStartedLaterGrade3Stage } from '@/src/services/grade3LaterStageProgress';
 import {
   PILOT_APRON_OBSTACLES, PILOT_CAPTAIN_ATLAS, preloadPilotExperience,
   renderPilotApron, renderPilotApronActors,
@@ -528,6 +529,17 @@ function WalkableCampusScene({
   const [isGradeModalOpen, setIsGradeModalOpen] = useState(false);
   const [activeTableStage, setActiveTableStage] = useState<MissionStageId | null>(null);
   const [isTableModalOpen, setIsTableModalOpen] = useState(false);
+  // 2-5. aşamalardan birine başlayan öğrenci için sınıftaki 1. aşama masa kilidi kalkar.
+  const activeProfileId = campus?.activeProfile?.id ?? null;
+  // Masa penceresi her kapandığında yeniden okunur (öğrenci o sırada bir aşamada masa bitirmiş olabilir).
+  const laterStageStarted = useMemo(
+    () => !isTableModalOpen && hasStartedLaterGrade3Stage(activeProfileId),
+    [activeProfileId, isTableModalOpen],
+  );
+  const laterStageStartedRef = useRef(laterStageStarted);
+  useEffect(() => {
+    laterStageStartedRef.current = laterStageStarted;
+  }, [laterStageStarted]);
   const [isSmartBoardPoweringOn, setIsSmartBoardPoweringOn] = useState(false);
   const [isSmartBoardActive, setIsSmartBoardActive] = useState(false);
   const [isTeleporting, setIsTeleporting] = useState(false);
@@ -2487,6 +2499,8 @@ function WalkableCampusScene({
       }
 
       if (scene === 'classroom') {
+        const isDeskOpenAfter = (previous: string) =>
+          completedStagesRef.current.includes(previous) || laterStageStartedRef.current;
         const canStartSmartBoardAdventure = () =>
           !REQUIRE_TABLE_COMPLETION_FOR_SMARTBOARD ||
           ['kesfet', 'ogren', 'uret', 'paylas'].every((stage) => completedStagesRef.current.includes(stage));
@@ -2612,13 +2626,13 @@ function WalkableCampusScene({
             name: 'Öğren Masası',
             prompt: !selectedGradeRef.current
               ? 'Önce Sınıfını Seç'
-              : !completedStagesRef.current.includes('kesfet')
+              : !isDeskOpenAfter('kesfet')
                 ? 'Önce Keşfet Masası'
                 : "Öğren Masası'na Otur",
             x: 665,
             y: 288,
             radius: 75,
-            ...(selectedGradeRef.current && completedStagesRef.current.includes('kesfet') ? ringZone(CLASSROOM_POINTS.tableOgren) : {}),
+            ...(selectedGradeRef.current && isDeskOpenAfter('kesfet') ? ringZone(CLASSROOM_POINTS.tableOgren) : {}),
             action: () => {
               if (!selectedGradeRef.current) {
                 setUnreachableMessage(
@@ -2627,7 +2641,7 @@ function WalkableCampusScene({
                 setTimeout(() => setUnreachableMessage(null), 3500);
                 return;
               }
-              if (!completedStagesRef.current.includes('kesfet')) {
+              if (!isDeskOpenAfter('kesfet')) {
                 setUnreachableMessage("Önce Keşfet Masası'ndaki etkinliği tamamlamalısın.");
                 setTimeout(() => setUnreachableMessage(null), 3000);
                 return;
@@ -2642,13 +2656,13 @@ function WalkableCampusScene({
             name: 'Üret Masası',
             prompt: !selectedGradeRef.current
               ? 'Önce Sınıfını Seç'
-              : !completedStagesRef.current.includes('ogren')
+              : !isDeskOpenAfter('ogren')
                 ? 'Önce Öğren Masası'
                 : "Üret Masası'na Otur",
             x: 265,
             y: 418,
             radius: 75,
-            ...(selectedGradeRef.current && completedStagesRef.current.includes('ogren') ? ringZone(CLASSROOM_POINTS.tableUret) : {}),
+            ...(selectedGradeRef.current && isDeskOpenAfter('ogren') ? ringZone(CLASSROOM_POINTS.tableUret) : {}),
             action: () => {
               if (!selectedGradeRef.current) {
                 setUnreachableMessage(
@@ -2657,7 +2671,7 @@ function WalkableCampusScene({
                 setTimeout(() => setUnreachableMessage(null), 3500);
                 return;
               }
-              if (!completedStagesRef.current.includes('ogren')) {
+              if (!isDeskOpenAfter('ogren')) {
                 setUnreachableMessage("Önce Öğren Masası'ndaki etkinliği tamamlamalısın.");
                 setTimeout(() => setUnreachableMessage(null), 3000);
                 return;
@@ -2672,13 +2686,13 @@ function WalkableCampusScene({
             name: 'Paylaş Masası',
             prompt: !selectedGradeRef.current
               ? 'Önce Sınıfını Seç'
-              : !completedStagesRef.current.includes('uret')
+              : !isDeskOpenAfter('uret')
                 ? 'Önce Üret Masası'
                 : "Paylaş Masası'na Otur",
             x: 665,
             y: 418,
             radius: 75,
-            ...(selectedGradeRef.current && completedStagesRef.current.includes('uret') ? ringZone(CLASSROOM_POINTS.tablePaylas) : {}),
+            ...(selectedGradeRef.current && isDeskOpenAfter('uret') ? ringZone(CLASSROOM_POINTS.tablePaylas) : {}),
             action: () => {
               if (!selectedGradeRef.current) {
                 setUnreachableMessage(
@@ -2687,7 +2701,7 @@ function WalkableCampusScene({
                 setTimeout(() => setUnreachableMessage(null), 3500);
                 return;
               }
-              if (!completedStagesRef.current.includes('uret')) {
+              if (!isDeskOpenAfter('uret')) {
                 setUnreachableMessage("Önce Üret Masası'ndaki etkinliği tamamlamalısın.");
                 setTimeout(() => setUnreachableMessage(null), 3000);
                 return;
@@ -2856,7 +2870,7 @@ function WalkableCampusScene({
         engineRef.current.updateInteractiveZones(config.interactiveZones);
       }
     }
-  }, [selectedGrade, completedStages, currentScene, isSampleTaken, getSceneConfig]);
+  }, [selectedGrade, completedStages, laterStageStarted, currentScene, isSampleTaken, getSceneConfig]);
 
   // Motor başlatma ve sahne yükleme (Yalnızca sahne değiştiğinde çalışır, React durum güncellemelerinde motor sıfırlanmaz)
   useEffect(() => {
@@ -3587,7 +3601,7 @@ function WalkableCampusScene({
       const config = getSceneConfig('classroom');
       engineRef.current.updateInteractiveZones(config.interactiveZones);
     }
-  }, [currentScene, getSceneConfig, selectedGrade, completedStages]);
+  }, [currentScene, getSceneConfig, selectedGrade, completedStages, laterStageStarted]);
 
   useEffect(() => {
     if (currentScene === 'discovery_classroom') {

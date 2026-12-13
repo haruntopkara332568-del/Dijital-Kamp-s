@@ -3,6 +3,7 @@ import { DISCOVERY_PEDESTAL_APPROACH } from '@/src/data/discoveryCareerConfig';
 import { getLoadedAsset } from './assetLoader';
 import { drawCharacter } from './characterRenderer';
 import type { PlayerCharacter, SceneObstacle } from '../types';
+import { keyHintText } from '../touchPadVisibility';
 
 export const DISCOVERY_ROOM_ASSET_URL = '/assets/walkable/discovery-career-room.webp';
 
@@ -111,7 +112,7 @@ function drawDiscoveryExitDoor(ctx: CanvasRenderingContext2D, width: number, hei
   ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 10px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('Avluya Çıkış [E]', width / 2, y + 24);
+  ctx.fillText(keyHintText('Avluya Çıkış [E]'), width / 2, y + 24);
   ctx.restore();
 }
 

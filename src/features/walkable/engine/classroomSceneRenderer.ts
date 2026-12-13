@@ -25,6 +25,7 @@ import {
   getSmartBoardScreenActiveAsset,
 } from './assetLoader';
 import { reducedMotionQuery } from '@/src/services/accessibilityRuntime';
+import { keyHintText } from '../touchPadVisibility';
 
 /**
  * Katman 1: Sınıf Arka Planı (Duvarlar, zemin, pencereler, akıllı tahta ve çıkış kapısı)
@@ -669,7 +670,7 @@ function drawSmartBoard(
 
         ctx.fillStyle = '#38bdf8';
         ctx.font = '600 10px Inter, system-ui, sans-serif';
-        ctx.fillText('Kervansaray Macerası [E]', x + w / 2, y + h / 2 + 12);
+        ctx.fillText(keyHintText('Kervansaray Macerası [E]'), x + w / 2, y + h / 2 + 12);
         ctx.restore();
       }
     } else {
@@ -949,7 +950,7 @@ function drawVectorActiveScreen(
 
   ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 10px sans-serif';
-  ctx.fillText('BAŞLATMAK İÇİN [E] TUŞUNA BAS', x + w / 2, y + 94);
+  ctx.fillText(keyHintText('BAŞLATMAK İÇİN [E] TUŞUNA BAS'), x + w / 2, y + 94);
 }
 
 /**
@@ -1001,7 +1002,7 @@ function drawVectorOffScreen(
 
     ctx.fillStyle = '#38bdf8';
     ctx.font = 'bold 10px sans-serif';
-    ctx.fillText('Kervansaray Macerası [E]', x + w / 2, y + h / 2 + 28);
+    ctx.fillText(keyHintText('Kervansaray Macerası [E]'), x + w / 2, y + h / 2 + 28);
 
     const ledGlow = Math.sin(now / 300) * 0.3 + 0.7;
     ctx.fillStyle = `rgba(245, 158, 11, ${ledGlow})`;
@@ -1027,7 +1028,7 @@ function drawVectorOffScreen(
 
   ctx.fillStyle = '#bfae95';
   ctx.font = '10px sans-serif';
-  ctx.fillText('Yaklaş ve [E] ile aç', x + w / 2, y + h / 2 + 30);
+  ctx.fillText(keyHintText('Yaklaş ve [E] ile aç'), x + w / 2, y + h / 2 + 30);
 
   const ledGlow = Math.sin(now / 450) * 0.3 + 0.7;
   ctx.fillStyle = `rgba(36, 154, 176, ${ledGlow})`;
@@ -1337,7 +1338,7 @@ function drawExitDoor(ctx: CanvasRenderingContext2D, width: number, height: numb
   ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 10px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('Avluya Çıkış [E]', width / 2, doorY + 24);
+  ctx.fillText(keyHintText('Avluya Çıkış [E]'), width / 2, doorY + 24);
 
   ctx.restore();
 }

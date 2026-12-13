@@ -8,6 +8,7 @@ import {
 } from '@/src/data/gobeklitepeConfig';
 import type { Position } from '../types';
 import type { GobeklitepeDiscoveryController } from '../useGobeklitepeDiscovery';
+import { keyHintText } from '../touchPadVisibility';
 
 interface GobeklitepeOverlayProps {
   discovery: GobeklitepeDiscoveryController;
@@ -271,7 +272,7 @@ export function GobeklitepeOverlay({
               onClick={() => discovery.triggerKeyboardQuickClean(getBrushRadiusWorld())}
               className="min-h-[38px] rounded-lg border border-[#e3b97a] bg-[#8c5a24] px-3 py-1.5 text-xs font-bold text-[#fff8ea] hover:bg-[#a66c2d] focus-visible:outline-2 focus-visible:outline-[#ffe9a8]"
             >
-              {GOBEKLI_UI_TEXT.keyboardBrushFallback}
+              {keyHintText(GOBEKLI_UI_TEXT.keyboardBrushFallback)}
             </button>
           </div>
         </div>

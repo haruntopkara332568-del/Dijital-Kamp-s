@@ -34,7 +34,7 @@ import { MARINE_BIOLOGIST_TEXT } from '@/src/data/marineBiologistContent';
 import { AGRICULTURAL_ENGINEER } from '@/src/data/agriculturalEngineerContent';
 import { STUDENT_AVATARS } from '@/src/types/campus';
 import type { InteractiveZone } from '../types';
-import { isTouchPadVisible, useIsCoarsePointer, useIsNarrowViewport } from '../touchPadVisibility';
+import { isTouchPadVisible, keyHintText, useIsCoarsePointer, useIsNarrowViewport } from '../touchPadVisibility';
 import type { MosqueAudio } from '../useMosqueAudio';
 import type { MosqueNarration } from '../useMosqueNarration';
 
@@ -374,7 +374,11 @@ export function WalkableControlsOverlay({
           </div>
 
           <p className="text-[length:calc(11px*var(--a11y-text-scale,1))] text-[var(--campus-ink-muted)]">
-            Kampüste dilediğin binaya yürüyerek ulaşabilir, kapısına yaklaştığında <strong className="text-[var(--seljuk-navy)]">[E]</strong> tuşu veya düğmeyle giriş yapabilirsin:
+            {coarse ? (
+              <>Kampüste dilediğin binaya yürüyerek ulaşabilir, kapısına yaklaştığında çıkan düğmeye dokunarak giriş yapabilirsin:</>
+            ) : (
+              <>Kampüste dilediğin binaya yürüyerek ulaşabilir, kapısına yaklaştığında <strong className="text-[var(--seljuk-navy)]">[E]</strong> tuşu veya düğmeyle giriş yapabilirsin:</>
+            )}
           </p>
 
           <ul className="space-y-1.5 text-xs">
@@ -452,7 +456,7 @@ export function WalkableControlsOverlay({
               (zone.walkTarget ? ' absolute left-1/2 top-1/2 w-max max-w-[min(15rem,calc(100%-1.5rem))] -translate-x-1/2' : '')}
           >
             <p id={`walkable-zone-prompt-${zone.id}`} className="text-xs sm:text-sm font-bold text-[var(--seljuk-navy)]">
-              {zone.walkTarget && courtyardDoorStatus === 'loading' ? 'Hazırlanıyor…' : zone.prompt}
+              {zone.walkTarget && courtyardDoorStatus === 'loading' ? 'Hazırlanıyor…' : keyHintText(zone.prompt, coarse)}
             </p>
             {!zone.hintOnly && (
               <button
@@ -469,10 +473,10 @@ export function WalkableControlsOverlay({
               >
                 <Sparkles className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>
-                  {zone.walkTarget && courtyardDoorStatus === 'error' ? 'Tekrar dene [E]' : zone.buttonLabel ?? (zone.id === 'production-travel-lift' ? 'Koltuğa otur [E]'
+                  {keyHintText(zone.walkTarget && courtyardDoorStatus === 'error' ? 'Tekrar dene [E]' : zone.buttonLabel ?? (zone.id === 'production-travel-lift' ? 'Koltuğa otur [E]'
                     : currentScene === 'observatory_classroom' && zone.id !== 'observatory-exit-door'
                       ? 'Keşfet [E]'
-                      : 'Etkileşimi Başlat [E]')}
+                      : 'Etkileşimi Başlat [E]'), coarse)}
                 </span>
               </button>
             )}
@@ -487,7 +491,7 @@ export function WalkableControlsOverlay({
           className="pointer-events-auto absolute inset-x-0 bottom-0 flex h-[var(--travel-lift-panel-height)] flex-col justify-center gap-1.5 border-t border-[var(--campus-border)] bg-[var(--campus-surface)] px-3 pt-2 pb-[calc(.5rem_+_env(safe-area-inset-bottom,0px))] landscape:inset-y-0 landscape:left-auto landscape:h-full landscape:w-[var(--travel-lift-panel-width)] landscape:border-t-0 landscape:border-l"
         >
           <p aria-live="polite" className="text-center text-xs font-bold leading-tight text-[var(--seljuk-navy)]">
-            {ROOM_LIFT_HINTS[roomLift.phase]}{raisedAction ? ` · ${raisedAction.hint}` : null}
+            {keyHintText(ROOM_LIFT_HINTS[roomLift.phase], coarse)}{raisedAction ? ` · ${keyHintText(raisedAction.hint, coarse)}` : null}
             {liftAtTop && <span className="block font-semibold">Çıkmak için koltuğu indir.</span>}
           </p>
           <div className={'grid gap-2 landscape:grid-cols-1 ' + (liftAtTop ? 'grid-cols-2' : 'grid-cols-3')}>
@@ -504,7 +508,7 @@ export function WalkableControlsOverlay({
                 onClick={() => roomLift.operate(action)}
                 className="min-h-[44px] min-w-[44px] rounded-lg border border-[var(--campus-border)] bg-[var(--seljuk-teal)] px-2 py-1 text-xs font-bold text-white enabled:cursor-pointer enabled:hover:bg-[var(--seljuk-teal-hover)] disabled:bg-[var(--stone-cream)] disabled:text-[var(--campus-ink-muted)]"
               >
-                {label}
+                {keyHintText(label, coarse)}
               </button>
             ))}
           </div>
@@ -576,12 +580,19 @@ export function WalkableControlsOverlay({
         {/* Sağ Alt / Masaüstü Yardımcı İpucu */}
         <div className={'hidden sm:flex pointer-events-auto items-center gap-2 bg-[var(--campus-surface)]/90 backdrop-blur-xs px-4 py-2 rounded-xl border border-[var(--campus-border)] text-xs text-[var(--campus-ink-muted)]' + (hasLiftRoom ? ' ml-auto' : '')}>
           <HelpCircle className="w-4 h-4 text-[var(--seljuk-teal)]" />
-          <span>
-            <strong className="text-[var(--seljuk-navy)]">Yön Tuşları</strong> veya{' '}
-            <strong className="text-[var(--seljuk-navy)]">W-A-S-D</strong> ile yürü • Yere{' '}
-            <strong className="text-[var(--seljuk-navy)]">tıkla</strong> • Yaklaşınca{' '}
-            <strong className="text-[var(--seljuk-navy)]">[E]</strong> ile etkileşime gir
-          </span>
+          {coarse ? (
+            <span>
+              Yere <strong className="text-[var(--seljuk-navy)]">dokunarak</strong> yürü • Yaklaşınca çıkan{' '}
+              <strong className="text-[var(--seljuk-navy)]">düğmeye dokun</strong>
+            </span>
+          ) : (
+            <span>
+              <strong className="text-[var(--seljuk-navy)]">Yön Tuşları</strong> veya{' '}
+              <strong className="text-[var(--seljuk-navy)]">W-A-S-D</strong> ile yürü • Yere{' '}
+              <strong className="text-[var(--seljuk-navy)]">tıkla</strong> • Yaklaşınca{' '}
+              <strong className="text-[var(--seljuk-navy)]">[E]</strong> ile etkileşime gir
+            </span>
+          )}
         </div>
       </footer>
       )}
