@@ -143,10 +143,107 @@ export const TUZ_GOLU_TOUR: VirtualTour = {
   ],
 };
 
+/**
+ * Cami harimindeki "Kâbe'ye git" düğmesiyle açılan gezi. Gezi Yap masasının listesinde yer almaz.
+ * Fotoğraflar henüz yok: `public/gezi/kabe/durak-1.jpg … durak-6.jpg` (4096 × 2048, 360°) ve
+ * `kapak.jpg` (800 × 400) eklenene kadar duraklar düz renkli yer tutucuyla çalışır. Ok ve bilgi
+ * noktası açıları fotoğraflar gelince `?gezi-ayar=1` ile düzeltilmelidir. Metinler öğretmen
+ * doğrulaması bekler (bkz. `docs/referanslar/kabe-gezisi/GORSELLER.md`).
+ */
+export const KABE_TOUR: VirtualTour = {
+  id: 'kabe',
+  title: 'Kâbe Sanal Gezisi',
+  imageDir: '/gezi/kabe/',
+  coverStopId: 'durak-2',
+  coverImage: 'kapak.jpg',
+  badge: 'Kıble Gezgini',
+  placeholder: { sky: '#9cc3e6', ground: '#ebe6dc' },
+  stops: [
+    {
+      id: 'durak-1',
+      title: "Mescid-i Haram'a Giriş",
+      arrows: [arrow('durak-2', 0)],
+      infos: [
+        info('mekke', 330, 'Mekke Nerede?',
+          "Mekke, Suudi Arabistan'da bir şehirdir. Mescid-i Haram bu şehrin ortasındaki büyük camidir."),
+        info('kapilar', 40, 'Kapılar ve Minareler',
+          'Caminin çok sayıda kapısı ve yüksek minareleri vardır. Her gün çok kalabalık bir ziyaretçi topluluğunu ağırlar.', 10),
+      ],
+      task: 'Kapılarda ve minarelerde hangi şekilleri görüyorsun?',
+      learned: "Kâbe, Mekke'deki Mescid-i Haram'ın avlusundadır.",
+    },
+    {
+      id: 'durak-2',
+      title: 'Avludan Kâbe',
+      arrows: [arrow('durak-3', 0), arrow('durak-1', 180)],
+      infos: [
+        info('kabe', 0, 'Kâbe',
+          'Kâbe, küpe benzeyen taş bir yapıdır. Üzeri, altın sarısı yazılarla süslü siyah bir örtüyle kaplıdır. Bu örtüye kisve denir.', 5),
+        info('kible', 90, 'Kıble Ne Demek?',
+          "Müslümanlar namaz kılarken dünyanın her yerinden Kâbe'ye doğru döner. Bu yöne kıble denir. Türkiye'den bakınca kıble yaklaşık güneydedir."),
+      ],
+      task: 'Avludaki insanlar Kâbe çevresinde nasıl bir şekil oluşturuyor?',
+      learned: "Kıble, Kâbe'nin bulunduğu yöndür.",
+    },
+    {
+      id: 'durak-3',
+      title: 'Makam-ı İbrahim',
+      arrows: [arrow('durak-4', 0), arrow('durak-2', 180)],
+      infos: [
+        info('makam', 300, 'Makam-ı İbrahim',
+          "Kâbe'nin yakınındaki bu yerde bir taş korunur. Hz. İbrahim'in Kâbe'yi yaparken bu taşın üzerinde durduğuna inanılır.", -10),
+      ],
+      task: 'Taşı korumak için nasıl bir koruma yapılmış?',
+      learned: "Makam-ı İbrahim, Hz. İbrahim'le anılan taşın korunduğu yerdir.",
+    },
+    {
+      id: 'durak-4',
+      title: "Hacerü'l-Esved Köşesi",
+      arrows: [arrow('durak-5', 0), arrow('durak-3', 180)],
+      infos: [
+        info('hacerulesved', 330, "Hacerü'l-Esved",
+          "Kâbe'nin doğu köşesinde gümüş bir çerçeve içinde siyah bir taş vardır. Adı, \"siyah taş\" anlamına gelir."),
+        info('tavaf', 60, 'Tavaf',
+          "Ziyaretçiler Kâbe'nin çevresinde yedi kez dolaşır. Buna tavaf denir. Tavaf bu köşeden başlar.", -15),
+      ],
+      task: 'Tavaf edenler hangi yöne doğru dönüyor?',
+      learned: "Kâbe'nin çevresinde yedi kez dolaşmaya tavaf denir.",
+    },
+    {
+      id: 'durak-5',
+      title: 'Zemzem',
+      arrows: [arrow('durak-6', 0), arrow('durak-4', 180)],
+      infos: [
+        info('zemzem', 270, 'Zemzem Suyu',
+          'Zemzem, Mescid-i Haram içindeki bir kuyunun suyudur. Ziyaretçiler bu suyu çeşmelerden içer.', -10),
+      ],
+      task: 'Su ziyaretçilere nasıl ulaştırılıyor?',
+      learned: 'Zemzem, Mescid-i Haram içindeki kuyunun suyudur.',
+    },
+    {
+      id: 'durak-6',
+      title: 'Safa ile Merve',
+      arrows: [arrow('durak-5', 180)],
+      infos: [
+        info('safa-merve', 0, 'İki Tepe',
+          "Safa ile Merve iki küçük tepedir. Hz. Hacer'in oğlu İsmail için su ararken bu iki tepe arasında yedi kez gidip geldiği anlatılır.", 0),
+        info('sai', 120, "Sa'y",
+          "Ziyaretçiler de bu iki tepe arasında yedi kez yürür. Buna sa'y denir. Bu yol bugün caminin içinde, üstü kapalı uzun bir koridordur."),
+      ],
+      task: 'Koridorda yürüyenlerin yönlerini gösteren neler var?',
+      learned: "Safa ile Merve arasında yedi kez yürümeye sa'y denir.",
+    },
+  ],
+};
+
+/** Gezi Yap masasında listelenen geziler. */
 export const VIRTUAL_TOURS: readonly VirtualTour[] = [TUZ_GOLU_TOUR];
 
+/** Kampüste başka yerlerden açılan geziler de dahil tüm geziler. */
+export const ALL_VIRTUAL_TOURS: readonly VirtualTour[] = [...VIRTUAL_TOURS, KABE_TOUR];
+
 export function getVirtualTour(id: string): VirtualTour | undefined {
-  return VIRTUAL_TOURS.find((tour) => tour.id === id);
+  return ALL_VIRTUAL_TOURS.find((tour) => tour.id === id);
 }
 
 export function stopIndex(tour: VirtualTour, stopId: string): number {

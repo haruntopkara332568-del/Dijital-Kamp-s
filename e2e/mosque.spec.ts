@@ -266,8 +266,8 @@ test.describe('Kızıl Minareli Cami', () => {
     await activate(control(compass.goals[0]), isMobile);
     await expect(panel.getByRole('heading', { name: compass.goal, exact: true })).toBeVisible();
     await expect(panel.getByRole('status')).toHaveText(compass.goals[0]);
-    await expect(control(compass.visit)).toBeDisabled();
-    await expect(control(compass.visit)).toHaveAccessibleDescription(compass.comingSoon);
+    await expect(control(compass.visit)).toBeEnabled();
+    await expect(control(compass.visit)).toHaveAccessibleDescription(compass.visitNote);
     await expect(scene(page, 'harim')).toBeVisible();
     await activate(control(nextLabel), isMobile);
     await expect(panel.getByRole('heading', { name: lesson.shortQuestion.prompt, exact: true })).toBeVisible();

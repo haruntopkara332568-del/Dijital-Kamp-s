@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Check, Compass, Copy, DoorOpen, Maximize, Minimize, Smartphone, Volume2, X } from 'lucide-react';
 import { useOptionalCampus } from '@/src/app/CampusProviders';
 import { useIsPhoneLayout } from '@/src/features/walkable/phoneLayout';
 import {
-  stopImageUrls, stopIndex, VIRTUAL_TOURS, type TourArrow, type TourInfo, type VirtualTour,
+  getVirtualTour, stopImageUrls, stopIndex, VIRTUAL_TOURS, type TourArrow, type TourInfo, type VirtualTour,
 } from '@/src/data/virtualTours';
 import {
   emptyTourProgress, hasResumableProgress, loadTourProgress, saveTourProgress, type VirtualTourProgress,
@@ -37,10 +37,14 @@ interface ExitButtonProps {
   onExit: () => void;
 }
 
+/** Çıkış düğmesinin yazısı: Gezi Yap masasında "Masadan Çık", camide "Camiye dön". */
+const ExitLabelContext = createContext('Masadan Çık');
+
 function ExitButton({ onExit, iconOnly = false }: ExitButtonProps & { iconOnly?: boolean }) {
+  const label = useContext(ExitLabelContext);
   if (iconOnly) {
     return (
-      <button type="button" onClick={onExit} aria-label="Masadan Çık" className={PHONE_ICON_BUTTON}>
+      <button type="button" onClick={onExit} aria-label={label} className={PHONE_ICON_BUTTON}>
         <DoorOpen className="size-6" aria-hidden="true" />
       </button>
     );
@@ -48,7 +52,7 @@ function ExitButton({ onExit, iconOnly = false }: ExitButtonProps & { iconOnly?:
   return (
     <button type="button" onClick={onExit} className={SECONDARY}>
       <DoorOpen className="h-6 w-6" aria-hidden="true" />
-      <span>Masadan Çık</span>
+      <span>{label}</span>
     </button>
   );
 }
@@ -68,12 +72,37 @@ function useFullscreen(target: React.RefObject<HTMLElement | null>) {
   return { supported, active, toggle };
 }
 
+interface VirtualToursViewProps {
+  onExit: () => void;
+  /** Verilirse liste atlanır ve bu gezi doğrudan açılır (ör. camideki "Kâbe'ye git"). */
+  tourId?: string;
+  /** Çıkış düğmesinin yazısı; varsayılan "Masadan Çık". */
+  exitLabel?: string;
+}
+
+function initialScreen(profileId: string | null, tourId: string | undefined) {
+  const tour = tourId ? getVirtualTour(tourId) : undefined;
+  if (!tour) return { screen: { kind: 'list' } as Screen, progress: null };
+  const saved = loadTourProgress(profileId, tour);
+  if (hasResumableProgress(tour, saved) && saved) return { screen: { kind: 'resume', tour, progress: saved } as Screen, progress: null };
+  return { screen: { kind: 'tour', tour } as Screen, progress: emptyTourProgress(tour) };
+}
+
 /** Gezi Yap masası: sanal geziler listesi, 360° gezi ve bitiş ekranı. */
-export function VirtualToursView({ onExit }: { onExit: () => void }) {
+export function VirtualToursView({ onExit, tourId, exitLabel = 'Masadan Çık' }: VirtualToursViewProps) {
+  return (
+    <ExitLabelContext.Provider value={exitLabel}>
+      <VirtualToursScreens onExit={onExit} tourId={tourId} />
+    </ExitLabelContext.Provider>
+  );
+}
+
+function VirtualToursScreens({ onExit, tourId }: { onExit: () => void; tourId?: string }) {
   const campus = useOptionalCampus();
   const profileId = campus?.activeProfile?.id ?? null;
-  const [screen, setScreen] = useState<Screen>({ kind: 'list' });
-  const [progress, setProgress] = useState<VirtualTourProgress | null>(null);
+  const [initial] = useState(() => initialScreen(profileId, tourId));
+  const [screen, setScreen] = useState<Screen>(initial.screen);
+  const [progress, setProgress] = useState<VirtualTourProgress | null>(initial.progress);
 
   const start = (tour: VirtualTour) => {
     const saved = loadTourProgress(profileId, tour);

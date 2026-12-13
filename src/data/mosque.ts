@@ -266,7 +266,9 @@ export const MOSQUE_PANEL_TEXT = {
     goal: 'Hedefim',
     goals: MOSQUE_HALL_LEARNING.goals,
     visit: "Kâbe'ye git",
-    comingSoon: 'Yakında',
+    visitNote: '360° sanal gezi',
+    visitLoading: 'Kâbe sanal gezisi hazırlanıyor…',
+    visitExit: 'Camiye dön',
   },
   minbar: {
     title: 'Söz hakkını paylaş',

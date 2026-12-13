@@ -1395,6 +1395,13 @@ Aşağıdaki modeller proje için kesinleşmiş pedagojik çerçevedir (Bu aşam
 - Vercel Web Analytics eklendi: `@vercel/analytics` paketi, `src/main.tsx` içinde `<Analytics />`. Sitede hiçbir sayı gösterilmez; ziyaret, sayfa ve cihaz bilgileri yalnız Vercel panelindeki Analytics sekmesinde görünür. Çerez kullanmaz, öğrenci adı ya da profil bilgisi göndermez.
 - Analytics, Vercel'de proje sahibince açıldı (13 Aralık). Sayım canlıya çıktığı andan başlar.
 
+## Kâbe Sanal Gezisi — 13 Aralık 2026 (`feat/kabe-gezisi`)
+- Cami harimindeki "Yönü bul" etkinliğinde hedef seçilince çıkan **Kâbe'ye git** düğmesi artık etkin ("Yakında" kalktı, altında "360° sanal gezi" notu var). Basınca Tuz Gölü gezisiyle aynı 360° görüntüleyici cami panelinin içinde tam ekran açılır; çıkış düğmesi "Camiye dön".
+- Veri `src/data/virtualTours.ts` → `KABE_TOUR` (6 durak). Gezi Yap masasının listesi değişmedi (`VIRTUAL_TOURS` yalnız Tuz Gölü); `getVirtualTour` tüm gezilerde arar.
+- `VirtualToursView` yeni `tourId` (listeyi atlar) ve `exitLabel` seçeneklerini alır.
+- Fotoğraflar henüz yok; duraklar yer tutucuyla çalışır. Gereken dosyalar ve doğrulama listesi: `docs/referanslar/kabe-gezisi/GORSELLER.md`.
+- Test: `src/test/kabeGezisi.test.tsx`; e2e cami senaryosu düğmenin etkin olduğunu bekleyecek biçimde güncellendi.
+
 ## Tuz Gölü Sanal Gezisi — 11 Aralık 2026 (`feat/tuz-golu-gezisi`)
 - Gezi ve Keşif Kulübü → Gezi Yap masası → E: "Sanal Geziler" ekranı açılır (önceden genel Gezi ve Keşif sayfası açılıyordu). Geziyi Planla (Rota Aksaray) değişmedi.
 - İlk gezi: Tuz Gölü, 6 durak. Veri `src/data/virtualTours.ts`; yeni gezi = yeni veri + `public/gezi/<id>/durak-N.jpg`.

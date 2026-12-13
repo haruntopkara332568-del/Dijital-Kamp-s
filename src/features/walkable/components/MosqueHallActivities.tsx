@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useImperativeHandle, useRef, useState, type PointerEvent, type Ref } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useImperativeHandle, useRef, useState, type PointerEvent, type Ref } from 'react';
 import { ArrowUp, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp } from 'lucide-react';
 import {
   MOSQUE_COMPASS, MOSQUE_HALL_OBSERVATIONS, MOSQUE_PANEL_TEXT as text, MOSQUE_TEXT, MOSQUE_LISTEN_DURATION_MS,
@@ -13,6 +13,9 @@ import type { MosqueNarration } from '../useMosqueNarration';
 import { CevapKartlari, MosqueTeachingHeader } from './MosqueTeachingPanel';
 import { HallClosing, HallSceneObservations, buttonClass, nextLabel, type BindAnchor, type CompletionProps, type NarratedStopProps } from './MosqueHallLessonParts';
 import { Dome, Lectern, Tile } from './MosqueCulturalStops';
+
+/** "Kâbe'ye git": Gezi Yap masasındaki 360° görüntüleyiciyle aynı gezi; düğmeye basılınca yüklenir. */
+const VirtualToursView = lazy(() => import('@/src/features/virtual-tours/VirtualToursView'));
 
 function Listen({ onCalm, onComplete, narration, renderHeader, audio, bindAnchor, onObserveMode }: NarratedStopProps & {
   onCalm: (calm: boolean) => void;
@@ -151,6 +154,8 @@ function Direction({ onVisual, onComplete, narration, renderHeader }: NarratedSt
   });
   const [attempt, setAttempt] = useState<'aim' | 'direction-hint' | 'goal' | 'closing'>('aim');
   const [goal, setGoal] = useState<string | null>(null);
+  const [visiting, setVisiting] = useState(false);
+  const visitButton = useRef<HTMLButtonElement>(null);
   const pointer = useRef<number | null>(null);
   const explanation = useRef<HTMLParagraphElement>(null);
   const choosingGoal = attempt === 'goal';
@@ -209,11 +214,23 @@ function Direction({ onVisual, onComplete, narration, renderHeader }: NarratedSt
               <p role="status">{goal}</p>
             </section>
             <div className="flex flex-wrap items-center gap-2">
-              <button type="button" className={buttonClass + ' disabled:opacity-60'} disabled aria-describedby="mosque-visit-status">
+              <button ref={visitButton} type="button" className={buttonClass} aria-describedby="mosque-visit-note" onClick={() => {
+                narration?.stop?.();
+                setVisiting(true);
+              }}>
                 {text.compass.visit}
               </button>
-              <span id="mosque-visit-status" className="text-xs font-semibold">{text.compass.comingSoon}</span>
+              <span id="mosque-visit-note" className="text-xs font-semibold">{text.compass.visitNote}</span>
             </div>
+            {/* Panel modal bir <dialog>; dışındaki her şey etkisiz olduğu için gezi panelin içinde, tam ekran açılır. */}
+            {visiting && (
+              <Suspense fallback={<div role="status" className="fixed inset-0 z-40 flex items-center justify-center bg-[#0f172a] text-lg text-white">{text.compass.visitLoading}</div>}>
+                <VirtualToursView tourId="kabe" exitLabel={text.compass.visitExit} onExit={() => {
+                  setVisiting(false);
+                  requestAnimationFrame(() => visitButton.current?.focus({ preventScroll: true }));
+                }} />
+              </Suspense>
+            )}
             <button type="button" className={buttonClass} onClick={() => setAttempt('closing')}>{nextLabel}</button>
           </>
         ) : (
