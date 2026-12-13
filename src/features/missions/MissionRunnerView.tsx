@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { PRODUCTION_ROOMS } from '@/src/data/productionCenter';
 import { Link, useNavigate } from 'react-router';
 import {
   AlertTriangle,
@@ -55,11 +56,11 @@ const MIDDLE_SCHOOL_MATERIALS = [
 ];
 
 const DEFAULT_DOOR_UI_COPY = {
-  kesfetPrimaryBadge: 'Hayalden Gerçeğe Bağlantısı',
+  kesfetPrimaryBadge: PRODUCTION_ROOMS.production_travel.name + ' Bağlantısı',
   kesfetPrimaryHeading: 'Gördüğün Kapıları Seç',
   kesfetPrimaryEarlyDesc: 'Tanıdığın kapılara dokun.',
   kesfetPrimaryDesc: 'Daha önce gördüğün kapıları seç; seçimin sonraki adımlarda kullanılacak.',
-  kesfetMiddleBadge: 'Hayalden Gerçeğe · Karşılaştırmalı Gözlem',
+  kesfetMiddleBadge: PRODUCTION_ROOMS.production_travel.name + ' · Karşılaştırmalı Gözlem',
   kesfetMiddleHeading: 'Günlük Kapılar ile Kampüs Kapısını Karşılaştır',
   kesfetMiddleDesc:
     'İki görseli incele ve aşağıdaki dört gözlem alanında dikkatini çeken özellikleri seç.',

@@ -54,7 +54,6 @@ const loadRenderers: Record<CourtyardInterior, () => Promise<void>> = {
 
 const prefetchPanels: Partial<Record<DoorInterior, () => Promise<unknown>>> = {
   classroom: () => Promise.all([
-    import('../components/SmartBoardModal'),
     import('../components/GradeBoardModal'),
     import('../components/TableStationModal'),
   ]),

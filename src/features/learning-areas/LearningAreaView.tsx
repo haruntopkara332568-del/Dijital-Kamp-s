@@ -25,25 +25,75 @@ function subscribeToNetworkStatus(onChange: () => void) {
 
 const isOnline = () => navigator.onLine;
 
+/** Rota Aksaray bu sürede açılmazsa hata ekranı gösterilir. */
+const TRAVEL_PLANNER_TIMEOUT_MS = 12_000;
+
 function TravelPlannerFrame() {
   const online = useSyncExternalStore(subscribeToNetworkStatus, isOnline);
+  const [attempt, setAttempt] = useState(0);
+  const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
+
+  useEffect(() => {
+    if (status !== 'loading') return;
+    const timer = window.setTimeout(() => setStatus('failed'), TRAVEL_PLANNER_TIMEOUT_MS);
+    return () => window.clearTimeout(timer);
+  }, [status, attempt]);
+
+  const retry = () => {
+    setStatus('loading');
+    setAttempt((value) => value + 1);
+  };
 
   return (
     <>
       <p id="rota-aksaray-frame-help" role="status" className="px-3 pb-2 text-sm text-[var(--campus-ink-muted)] sm:px-5">
-        {online
-          ? 'Rota Aksaray görünmüyorsa bağlantını kontrol et veya kulübe dön.'
-          : 'İnternet bağlantısı yok. Bağlantını kontrol et veya kulübe dön.'}
+        {!online
+          ? 'İnternet bağlantısı yok. Bağlantını kontrol et veya kulübe dön.'
+          : status === 'loading'
+            ? 'Rota Aksaray yükleniyor…'
+            : status === 'failed'
+              ? ''
+              : 'Rota Aksaray görünmüyorsa “yeni sekmede aç” bağlantısını dene veya kulübe dön.'}
       </p>
-      <iframe
-        title="Rota Aksaray"
-        aria-describedby="rota-aksaray-frame-help"
-        src={ROTA_AKSARAY_URL}
-        sandbox="allow-scripts allow-same-origin allow-forms"
-        allow="camera 'none'; microphone 'none'; geolocation 'none'; fullscreen 'none'"
-        referrerPolicy="no-referrer"
-        className="block min-h-[60dvh] w-full flex-1 border-0 bg-[var(--campus-surface)]"
-      />
+      <div className="relative flex min-h-[60dvh] flex-1 flex-col">
+        <iframe
+          key={attempt}
+          title="Rota Aksaray"
+          aria-describedby="rota-aksaray-frame-help"
+          src={ROTA_AKSARAY_URL}
+          sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
+          allow="camera 'none'; microphone 'none'; geolocation 'none'; fullscreen 'none'"
+          referrerPolicy="no-referrer"
+          onLoad={() => setStatus('ready')}
+          className="block min-h-[60dvh] w-full flex-1 border-0 bg-[var(--campus-surface)]"
+        />
+        {status === 'failed' && (
+          <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[var(--campus-surface)] p-6 text-center">
+            <p className="text-lg font-bold text-[var(--seljuk-navy)]">Rota Aksaray açılamadı</p>
+            <p className="max-w-md text-sm text-[var(--campus-ink-muted)]">
+              Bağlantı yavaş olabilir. Tekrar deneyebilir, yeni sekmede açabilir ya da kulübe dönebilirsin.
+            </p>
+            <div className="flex flex-wrap justify-center gap-2">
+              <button
+                type="button"
+                onClick={retry}
+                className="inline-flex min-h-11 items-center rounded-lg bg-[var(--seljuk-teal)] px-4 text-sm font-semibold text-white"
+              >
+                Tekrar dene
+              </button>
+              <a
+                href={ROTA_AKSARAY_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[var(--campus-border)] px-4 text-sm font-semibold text-[var(--seljuk-teal)]"
+              >
+                Yeni sekmede aç
+                <ExternalLink className="h-4 w-4" aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+        )}
+      </div>
     </>
   );
 }

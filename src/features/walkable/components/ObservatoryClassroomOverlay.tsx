@@ -1,4 +1,4 @@
-import { useEffect, type RefObject } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 import { Sparkles, Telescope, X } from 'lucide-react';
 import {
   OBSERVATORY_CLASSROOM,
@@ -180,6 +180,16 @@ interface ObservatoryStationCardProps {
  * Henüz etkinliği olmayan panolarda yakın görsel ile yalnızca "Yakında" bilgisi gösterilir.
  */
 export function ObservatoryStationCard({ station, onClose }: ObservatoryStationCardProps) {
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  // Kart açılınca odak karta girer, kapanınca önceki yere döner.
+  useEffect(() => {
+    if (!station) return;
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    closeButtonRef.current?.focus();
+    return () => previous?.focus?.();
+  }, [station]);
+
   useEffect(() => {
     if (!station) return;
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -207,7 +217,7 @@ export function ObservatoryStationCard({ station, onClose }: ObservatoryStationC
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-3xl border-2 border-[#d8a94c] bg-[#102042]/95 p-5 sm:p-6 text-[#f8f1dd] shadow-2xl"
+        className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-3xl border-2 border-[#d8a94c] bg-[#102042]/95 p-5 sm:p-6 text-[#f8f1dd] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-3 flex items-start justify-between gap-3">
@@ -233,6 +243,7 @@ export function ObservatoryStationCard({ station, onClose }: ObservatoryStationC
           </div>
 
           <button
+            ref={closeButtonRef}
             type="button"
             onClick={onClose}
             aria-label="Panoyu kapat"

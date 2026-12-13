@@ -46,8 +46,8 @@ describe('ONARIM 02 — Marka Kimliği ve Mimari Kitabeler Doğrulaması', () =>
 
     const discoveryArea = getCampusAreaById('gezi-ve-kesif');
     expect(discoveryArea).toBeDefined();
-    expect(discoveryArea?.title).toBe('Hayalden Gerçeğe');
-    expect(discoveryArea?.shortTitle).toBe('Hayalden Gerçeğe');
+    expect(discoveryArea?.title).toBe('Gezi ve Keşif Kulübü');
+    expect(discoveryArea?.shortTitle).toBe('Gezi ve Keşif Kulübü');
     expect(discoveryArea?.route).toBe('/alan/gezi-ve-kesif');
 
     const libraryArea = getCampusAreaById('kitap-ve-hikaye-dunyasi');

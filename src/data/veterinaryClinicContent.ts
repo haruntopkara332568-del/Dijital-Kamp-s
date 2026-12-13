@@ -48,12 +48,12 @@ export const VET_INTRO: readonly [VetLine, VetLine] = [
   {
     speaker: 'veterinarian',
     text: 'Hoş geldin! Ben veteriner hekimim. Hayvanların sağlığını korumak için çalışırım.',
-    audioSrc: '/assets/walkable/vet-voice/vet-welcome.wav',
+    audioSrc: '/assets/walkable/vet-voice/vet-welcome.mp3',
   },
   {
     speaker: 'veterinarian',
     text: 'Boncuk biraz huzursuz. Haydi, ona rahat edebileceği bir yer hazırlayalım.',
-    audioSrc: '/assets/walkable/vet-voice/vet-care.wav',
+    audioSrc: '/assets/walkable/vet-voice/vet-care.mp3',
   },
 ];
 
@@ -61,17 +61,17 @@ export const VET_REMAINING_ITEM: Record<VetCareItemId, VetLine> = {
   mat: {
     speaker: 'father',
     text: 'Bir de minderi yerine koy.',
-    audioSrc: '/assets/walkable/vet-voice/vet-father-mat.wav',
+    audioSrc: '/assets/walkable/vet-voice/vet-father-mat.mp3',
   },
   water: {
     speaker: 'father',
     text: 'Bir de su kabını yerine koy.',
-    audioSrc: '/assets/walkable/vet-voice/vet-father-water.wav',
+    audioSrc: '/assets/walkable/vet-voice/vet-father-water.mp3',
   },
 };
 
 export const VET_CLOSING: VetLine = {
   speaker: 'veterinarian',
   text: 'Harika! Boncuk artık daha rahat. Hayvanların bakımında güvenli ve temiz bir ortam çok önemlidir.',
-  audioSrc: '/assets/walkable/vet-voice/vet-feedback.wav',
+  audioSrc: '/assets/walkable/vet-voice/vet-feedback.mp3',
 };

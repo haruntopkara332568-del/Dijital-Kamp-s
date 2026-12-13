@@ -1,4 +1,5 @@
 import { useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent, type Ref } from 'react';
+import { CAMPUS_BUILDING_NAMES } from '@/src/data/brandConfig';
 import { X } from 'lucide-react';
 import { CAREER_ATLAS, CAREER_LIST, type CareerDefinition } from '@/src/data/discoveryCareerConfig';
 import {
@@ -65,7 +66,7 @@ export function DiscoveryCareerLayer({ activeSlot, onSelectSlot, layerRef }: {
       style={{ width: DISCOVERY_CLASSROOM.width, height: DISCOVERY_CLASSROOM.height }}
     >
       <header className="absolute flex flex-col justify-center text-center text-[#442615]" style={DISCOVERY_TITLE_LAYOUT}>
-        <h2 className="font-serif text-[length:calc(20px*var(--a11y-text-scale,1))] font-bold leading-tight">Hayalden Gerçeğe</h2>
+        <h2 className="font-serif text-[length:calc(20px*var(--a11y-text-scale,1))] font-bold leading-tight">{CAMPUS_BUILDING_NAMES.discovery}</h2>
         <p className="mt-2 text-[length:calc(11.5px*var(--a11y-text-scale,1))] font-bold leading-tight">Büyüyünce ne olabilirim?</p>
       </header>
 

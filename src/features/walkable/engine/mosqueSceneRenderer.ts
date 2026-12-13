@@ -30,12 +30,14 @@ const stopsByScene = {
 };
 
 // Duraktaki değer alanı yazısı; zemin halkası ortak bileşenle çizilir.
-export function renderMosqueStops(ctx: CanvasRenderingContext2D, scene: MosqueScene) {
+// Ziyaret edilen durakta halkanın üstünde küçük bir onay işareti çizilir.
+export function renderMosqueStops(ctx: CanvasRenderingContext2D, scene: MosqueScene, visited: ReadonlySet<string> = new Set()) {
   const { feetOffset, height } = MOSQUE_ROOMS[scene];
-  for (const { approach: { x, y, radius }, valueArea } of stopsByScene[scene]) {
+  for (const { approach: { x, y, radius }, valueArea, stopId } of stopsByScene[scene]) {
     const { label, color } = MOSQUE_VALUE_AREAS[valueArea];
     ctx.save();
     ctx.translate(x, y + feetOffset);
+    if (visited.has(stopId)) drawVisitedMark(ctx, radius, color);
     const labelY = y + feetOffset + radius + 26 < height ? radius + 14 : -radius - 14;
     ctx.font = '600 14px system-ui, sans-serif';
     ctx.textAlign = 'center';
@@ -49,6 +51,25 @@ export function renderMosqueStops(ctx: CanvasRenderingContext2D, scene: MosqueSc
     ctx.fillText(label, 0, labelY);
     ctx.restore();
   }
+}
+
+function drawVisitedMark(ctx: CanvasRenderingContext2D, radius: number, color: string) {
+  const markX = radius * 0.72;
+  const markY = -radius * 0.72;
+  ctx.save();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#fff';
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(markX, markY, 8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(markX - 3.5, markY);
+  ctx.lineTo(markX - 1, markY + 2.8);
+  ctx.lineTo(markX + 4, markY - 3);
+  ctx.stroke();
+  ctx.restore();
 }
 
 // The portal and fountain are part of the photograph. Their silhouettes hide the

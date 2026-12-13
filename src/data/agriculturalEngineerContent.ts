@@ -68,7 +68,7 @@ export const AGRICULTURAL_LINES = {
 export type AgriculturalLineId = keyof typeof AGRICULTURAL_LINES;
 
 export const AGRICULTURAL_VOICE_FOLDER = '/assets/walkable/ziraat-voice/';
-export const AGRICULTURAL_VOICE_FORMATS = ['mp3', 'wav'] as const;
+export const AGRICULTURAL_VOICE_FORMATS = ['mp3'] as const;
 
 export const AGRICULTURAL_ENGINEER = {
   title: 'Ziraat Mühendisi · Toprak Nemi ve Sulama Kararı',

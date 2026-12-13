@@ -9,7 +9,7 @@ import {
   type AgriculturalLineId,
   type ParcelId,
 } from '@/src/data/agriculturalEngineerContent';
-import { getSpeechVoices, pickTurkishFemaleVoice, speakSegments, stopSpeaking } from '@/src/services/speech';
+import { getSpeechVoices, isKnownMaleTurkishVoice, pickTurkishFemaleVoice, speakSegments, stopSpeaking } from '@/src/services/speech';
 import { advancesByItself, agriculturalReducer, createVisit, currentLineId } from './agriculturalFlow';
 import { createGuide, guideGoal, stepGuide } from './agriculturalGuide';
 import { playBeep, playProbe, playValve, playWater } from './agriculturalSounds';
@@ -114,7 +114,7 @@ export function useAgriculturalEngineerVisit(active: boolean, speechEnabled: boo
     dispatch({ type: 'reset' });
   }, []);
 
-  // Görünen satır: önce ses dosyası, yoksa kadın Türkçe tarayıcı sesi, o da yoksa okuma süresi.
+  // Görünen satır: önce ses dosyası, yoksa kadın Türkçe tarayıcı sesi, o da yoksa yalnız yazı (okuma süresi).
   useEffect(() => {
     if (!active) return;
     const line = AGRICULTURAL_LINES[lineId];
@@ -133,7 +133,12 @@ export function useAgriculturalEngineerVisit(active: boolean, speechEnabled: boo
         waitForReading();
         return;
       }
-      const female = pickTurkishFemaleVoice(window.speechSynthesis.getVoices()) ?? voices['tr-TR'];
+      // Ziraat mühendisi bir kadın; kadın Türkçe ses yoksa başka sese geçilmez, yazıyla devam edilir.
+      const female = pickTurkishFemaleVoice(window.speechSynthesis.getVoices());
+      if (!female || isKnownMaleTurkishVoice(female)) {
+        waitForReading();
+        return;
+      }
       speaking = true;
       const result = await speakSegments([{ lang: 'tr-TR', text: line.say ?? line.text }], {
         queued: {

@@ -1,5 +1,6 @@
 import type { CampusAreaRecord } from '@/src/types/campus';
 import { CAMPUS_BUILDING_NAMES } from '@/src/data/brandConfig';
+import { PRODUCTION_ROOMS } from '@/src/data/productionCenter';
 
 /**
  * Kampüs haritası ve erişim noktaları tamamen veri temellidir.
@@ -9,14 +10,15 @@ import { CAMPUS_BUILDING_NAMES } from '@/src/data/brandConfig';
 export const CAMPUS_AREAS: CampusAreaRecord[] = [
   {
     id: 'gezi-ve-kesif',
-    title: CAMPUS_BUILDING_NAMES.discovery,
-    shortTitle: CAMPUS_BUILDING_NAMES.discovery,
+    // Bu sayfa Keşif Merkezi'ndeki Gezi ve Keşif Kulübü'nden açılır; ad oradan gelir.
+    title: PRODUCTION_ROOMS.production_travel.name,
+    shortTitle: PRODUCTION_ROOMS.production_travel.name,
     type: 'learning-area',
     status: 'active',
     route: '/alan/gezi-ve-kesif',
     summary: 'Çevrendeki yapıları, doğal ortamları ve kültürel izleri gözlemleyerek keşfet.',
     detailNote:
-      'Bu alan gözlem, karşılaştırma ve çıkarım yapmanı destekler. İlk örnek görev "Kapıların Anlattığı Hikâye" ile birlikte 4 duraklı tematik dijital öğrenme rotası "Aksaray Kültürel Miras Rotası" da burada kullanıma hazırdır.',
+      CAMPUS_BUILDING_NAMES.library + ' içindeki bu kulüp gözlem, karşılaştırma ve çıkarım yapmanı destekler. "Kapıların Anlattığı Hikâye" görevi ve 4 duraklı "Aksaray Kültürel Miras Rotası" burada kullanıma hazırdır.',
     accentToken: 'gold',
     mapPosition: { xPercent: 22, yPercent: 34 },
     connectedToIds: ['ingilizce-dunyasi', 'gorev-panosu'],
@@ -59,9 +61,9 @@ export const CAMPUS_AREAS: CampusAreaRecord[] = [
     type: 'learning-area',
     status: 'active',
     route: '/alan/kitap-ve-hikaye-dunyasi',
-    summary: 'Gözlemlerini ve öğrendiklerini çizim, tasarım ve kısa yazılarla özgün ürüne dönüştür.',
+    summary: 'Gezi ve Keşif Kulübü, Tasarım Atölyesi ve Basın ve Yayın Kulübü bu binadadır.',
     detailNote:
-      'Okuma, yaratıcı düşünme, çizim ve yazma çalışmaları burada buluşur. Aktif görevlerin Üret ve Paylaş adımları bu alanla bağlantılıdır.',
+      'Gezini planlar, tasarım yapar ve okulun e-gazetesi ile e-dergisini hazırlarsın. Aktif görevlerin Üret ve Paylaş adımları bu binayla bağlantılıdır.',
     accentToken: 'sage',
     mapPosition: { xPercent: 78, yPercent: 34 },
     connectedToIds: ['ingilizce-dunyasi', 'gorev-panosu'],

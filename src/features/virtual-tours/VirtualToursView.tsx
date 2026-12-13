@@ -26,8 +26,8 @@ const SECONDARY = BUTTON + ' border-2 border-white/70 bg-black/40 text-white hov
 const PHONE_ICON_BUTTON = 'inline-flex size-12 shrink-0 items-center justify-center rounded-xl border-2 border-white/70 bg-black/60 text-white ' +
   'focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-yellow-400 cursor-pointer';
 
-/** Alçak ekranda (telefon yatay) görev kartı küçük başlar; panoramayı örtmez. */
-const isShortScreen = () => window.matchMedia?.('(max-height: 500px)').matches ?? false;
+/** Alçak (telefon yatay) ya da dar (telefon dikey) ekranda görev kartı küçük başlar; panoramayı örtmez. */
+const isShortScreen = () => window.matchMedia?.('(max-height: 500px), (max-width: 640px)').matches ?? false;
 
 function isSettingsMode(): boolean {
   return new URLSearchParams(window.location.search).get('gezi-ayar') === '1';
@@ -399,15 +399,15 @@ function TourScreen({ tour, progress, onProgress, onFinish, onExit }: TourScreen
       {/* Gözlem görevi */}
       <aside aria-label="Gözlem görevi" className="absolute bottom-2 left-2 max-w-[min(26rem,calc(100%-1rem))] sm:bottom-4 sm:left-4">
         {taskOpen ? (
-          <div className="flex flex-col gap-3 rounded-2xl bg-black/75 p-4">
+          <div className={'flex flex-col rounded-2xl bg-black/75 ' + (phone ? 'gap-2 p-3' : 'gap-3 p-4')}>
             <div className="flex items-start justify-between gap-2">
-              <h2 className="text-lg font-bold text-yellow-300">Gözlem görevi</h2>
+              <h2 className={(phone ? 'text-base' : 'text-lg') + ' font-bold text-yellow-300'}>Gözlem görevi</h2>
               <button type="button" onClick={() => setTaskOpen(false)} aria-label="Görevi küçült"
                 className="-m-2 inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-xl hover:bg-white/15 focus-visible:outline-4 focus-visible:outline-yellow-400">
                 <X className="h-6 w-6" aria-hidden="true" />
               </button>
             </div>
-            <p className="text-lg leading-snug">{stop.task}</p>
+            <p className={(phone ? 'text-base' : 'text-lg') + ' leading-snug'}>{stop.task}</p>
             {done ? (
               <p className="flex min-h-14 items-center gap-2 text-lg font-semibold text-teal-300">
                 <Check className="h-6 w-6" aria-hidden="true" /> Düşündün, harika!

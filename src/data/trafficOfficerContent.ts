@@ -17,9 +17,9 @@ export const TRAFFIC_OFFICER = {
     finish: 'Aferin!',
   },
   voice: {
-    opening: '/assets/walkable/traffic-voice/selin-opening.wav',
-    dress: '/assets/walkable/traffic-voice/selin-dress.wav',
-    finish: '/assets/walkable/traffic-voice/selin-finish.wav',
+    opening: '/assets/walkable/traffic-voice/selin-opening.mp3',
+    dress: '/assets/walkable/traffic-voice/selin-dress.mp3',
+    finish: '/assets/walkable/traffic-voice/selin-finish.mp3',
   },
   openingReadingMs: 14000,
   equipment: [{ id: 'cap', label: 'Polis şapkası' }, { id: 'vest', label: 'Reflektörlü yelek' }],

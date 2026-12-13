@@ -11,8 +11,6 @@ import {
   isPositionBlocked,
   DEFAULT_HITBOX,
 } from '@/src/features/walkable/engine/pathfinding';
-import { SmartBoardModal } from '@/src/features/walkable/components/SmartBoardModal';
-import { Grade3SmartBoardAdventureView } from '@/src/features/missions/Grade3SmartBoardAdventureView';
 import { GradeBoardModal } from '@/src/features/walkable/components/GradeBoardModal';
 import { TableStationModal } from '@/src/features/walkable/components/TableStationModal';
 import { HelloGardenView } from '@/src/features/missions/HelloGardenView';
@@ -416,42 +414,6 @@ describe('Aşama 3 — Yürünebilir Kampüs Motoru (WalkableCanvasEngine)', () 
     engine.destroy();
   });
 
-  it('15. SmartBoardModal Escape tuşu ile güvenli biçimde kapanır', () => {
-    const handleClose = vi.fn();
-    render(
-      <MemoryRouter>
-        <CampusProviders>
-          <SmartBoardModal isOpen={true} onClose={handleClose} />
-        </CampusProviders>
-      </MemoryRouter>,
-    );
-
-    // Escape tuşuna bas
-    fireEvent.keyDown(window, { key: 'Escape' });
-    expect(handleClose).toHaveBeenCalledTimes(1);
-  });
-
-  it('16. SmartBoardModal odak yönetimi (Focus Trap) ve Tab döngüsü sağlar', () => {
-    const handleClose = vi.fn();
-    const { unmount } = render(
-      <MemoryRouter>
-        <CampusProviders>
-          <SmartBoardModal isOpen={true} onClose={handleClose} />
-        </CampusProviders>
-      </MemoryRouter>,
-    );
-
-    const closeBtn = screen.getByRole('button', { name: /Akıllı tahtayı kapat ve sınıfa dön/i });
-    expect(closeBtn).toBeDefined();
-
-    // Tab tuşuna basıldığında döngüsel kalır
-    fireEvent.keyDown(window, { key: 'Tab' });
-    // Hata fırlatmadan modal içinde kalmalı
-    expect(screen.getByRole('dialog')).toBeDefined();
-
-    unmount();
-  });
-
   it('17. Mobilde pointercancel ve lostpointercapture sonrasında hareket tamamen durur', () => {
     const handleVirtualDir = vi.fn();
     // Dar ekran: yön tuşları varsayılan gizlidir, "Yön tuşları" düğmesiyle açılır.
@@ -697,34 +659,6 @@ describe('Aşama 3 — Yürünebilir Kampüs Motoru (WalkableCanvasEngine)', () 
     expect(engine.isAnimFrameActive()).toBe(true);
 
     engine.destroy();
-  });
-
-  it('30. Akıllı tahta modalı Shift+Tab ile ilk elemandan son elemana döner ve kapatıldığında önceki aktif elemana odak iade edilir', () => {
-    const handleClose = vi.fn();
-    const triggerButton = document.createElement('button');
-    triggerButton.id = 'previous-active-btn';
-    document.body.appendChild(triggerButton);
-    triggerButton.focus();
-    expect(document.activeElement).toBe(triggerButton);
-
-    const { unmount } = render(
-      <MemoryRouter>
-        <CampusProviders>
-          <SmartBoardModal isOpen={true} onClose={handleClose} />
-        </CampusProviders>
-      </MemoryRouter>,
-    );
-
-    const closeBtn = screen.getByRole('button', { name: /Akıllı tahtayı kapat ve sınıfa dön/i });
-    closeBtn.focus();
-
-    // Shift+Tab simülasyonu
-    fireEvent.keyDown(window, { key: 'Tab', shiftKey: true });
-    // Focus modal içinde kalmalıdır
-    expect(screen.getByRole('dialog')).toBeDefined();
-
-    unmount();
-    document.body.removeChild(triggerButton);
   });
 
   it('31. Tarayıcı sekmesi arka plana alındığında (visibilitychange) döngü durur, öne gelince yeniden başlar', () => {
@@ -1773,26 +1707,6 @@ function createClassroomMockCtx(): CanvasRenderingContext2D {
       expect(ctx.fillText).toHaveBeenCalled();
     });
 
-    it('61. Aşama 5.1: Akıllı tahta modalı sınıfa dönme işlevini ve başlığını korur', () => {
-      const handleClose = vi.fn();
-      render(
-        <MemoryRouter>
-          <CampusProviders>
-            <SmartBoardModal
-              isOpen={true}
-              onClose={handleClose}
-            />
-          </CampusProviders>
-        </MemoryRouter>,
-      );
-
-      // Başlık ve tahta mevcuttur
-      expect(document.getElementById('smartboard-title')).toHaveTextContent(/İngilizce Sınıfı — Etkileşimli Akıllı Tahta/i);
-      const closeBtn = screen.getByRole('button', { name: /Akıllı tahtayı kapat ve sınıfa dön/i });
-      fireEvent.click(closeBtn);
-      expect(handleClose).toHaveBeenCalledTimes(1);
-    });
-
     it('62. 3. Sınıf Keşfet Masası: "Hello! Tanışma Bahçesi" prototip başlığını ve özel prototip rozetini açar', async () => {
       await clearAllCampusData();
       saveStudentState({
@@ -2328,132 +2242,6 @@ function createClassroomMockCtx(): CanvasRenderingContext2D {
         await screen.findByRole('button', { name: /2\. Etkinliğe Başla/i }, { timeout: 3000 }),
       ).toBeInTheDocument();
     }, 25000);
-
-    it('72. Aşama 6.5: SmartBoardModal 3. sınıf seçiminde Grade3SmartBoardAdventureView (Sultanhanı Kervansarayı) açar', async () => {
-      await clearAllCampusData();
-      saveStudentState({
-        ...createInitialStudentState(),
-        selectedGrade: 3,
-      });
-
-      render(
-        <MemoryRouter>
-          <CampusProviders>
-            <SmartBoardModal
-              isOpen={true}
-              onClose={vi.fn()}
-              missionId="kapilarin-anlattigi-hikaye"
-            />
-          </CampusProviders>
-        </MemoryRouter>,
-      );
-
-      // Sultanhanı sahnesinin ve ilk sahne başlığının yüklendiğini doğrula
-      expect(screen.getAllByText(/Aksaray Sultanhanı Kervansarayı/i).length).toBeGreaterThanOrEqual(1);
-      expect(screen.getAllByText(/1\. Sahne — Taç Kapının Önünde Karşılaşma/i).length).toBeGreaterThanOrEqual(1);
-      expect(screen.getAllByText(/Leo/i).length).toBeGreaterThanOrEqual(1);
-    });
-
-    it('73. Aşama 6.5: Grade3SmartBoardAdventureView tekil hikaye akışı, taş eşik geçişi, vedalaşma ve sınıfa dönüş sunar', async () => {
-      await clearAllCampusData();
-      const initialState = createInitialStudentState();
-      saveStudentState({
-        ...initialState,
-        selectedGrade: 3,
-        missionProgressByKey: {
-          'kapilarin-anlattigi-hikaye::grade-3': {
-            missionId: 'kapilarin-anlattigi-hikaye',
-            missionVersion: '1.0.0',
-            grade: 3,
-            currentStage: 'paylas',
-            completedStages: ['kesfet', 'ogren', 'uret', 'paylas'],
-            selections: {
-              selectedDoorIds: [],
-              inspectedCampusGate: false,
-              observationNotes: {},
-              matchedVocabularyIds: [],
-              matchedExampleSentence: false,
-              doorName: '',
-              writtenText: '',
-              usedEnglishWords: [],
-            },
-            draftArtifactId: null,
-            selfEvaluation: null,
-            completed: false,
-            updatedAt: new Date().toISOString(),
-          },
-        },
-      });
-
-      const handleExit = vi.fn();
-
-      render(
-        <MemoryRouter>
-          <CampusProviders>
-            <Grade3SmartBoardAdventureView onExitToClassroom={handleExit} />
-          </CampusProviders>
-        </MemoryRouter>,
-      );
-
-      // 1. Sahne: Taç Kapının Önünde Karşılaşma (Meydanda Yürüyüş ve Kapıda Duruş)
-      expect(screen.getAllByText(/1\. Sahne — Taç Kapının Önünde Karşılaşma/i).length).toBeGreaterThanOrEqual(1);
-
-      // Deniz'in kapıya varışı ve konuşma anı seçeneklerinin belirmesini bekle
-      const goodbyeBtn = await screen.findByRole('button', { name: /"Goodbye!"/i }, { timeout: 4000 });
-
-      // Yanlış seçim testi: Goodbye! -> cezasız pedagojik ipucu
-      fireEvent.click(goodbyeBtn);
-      expect(
-        await screen.findByText(/Yeni karşılaştığımız bir arkadaşa selam vermek için "Hello!"/i, {}, { timeout: 3000 }),
-      ).toBeInTheDocument();
-
-      // Doğru seçim: Hello!
-      const helloBtn = screen.getByRole('button', { name: /"Hello!"/i });
-      fireEvent.click(helloBtn);
-      expect(
-        await screen.findByText(/Harika! "Hello!" diyerek tanışma selamı verdin/i, {}, { timeout: 3000 }),
-      ).toBeInTheDocument();
-
-      // Kamera takibi ve Taş Eşiği Ayaklarla Geçiş Fazı
-      expect(
-        await screen.findByText(/Selçuklu Taç Kapı Taş Eşiği/i, {}, { timeout: 3000 }),
-      ).toBeInTheDocument();
-
-      // 2. Sahne: Avluda Vedalaşma (Gece Işığı)
-      await screen.findAllByText(/2\. Sahne — Avluda Vedalaşma/i, {}, { timeout: 6000 });
-
-      // Yanlış seçim: Good morning! -> ipucu
-      const morningBtn = await screen.findByRole('button', { name: /"Good morning!"/i }, { timeout: 3000 });
-      fireEvent.click(morningBtn);
-      expect(
-        await screen.findByText(/Gece ayrılırken ve uyku vakti geldiğinde "Good night!"/i, {}, { timeout: 3000 }),
-      ).toBeInTheDocument();
-
-      // Doğru seçim: Good night!
-      const nightBtn = screen.getByRole('button', { name: /"Good night!"/i });
-      fireEvent.click(nightBtn);
-
-      // TAMAMLANMA EKRANI (Görünür el sallama ve kadrajdan çıkış sonrası açılır)
-      expect(
-        await screen.findByText(/Tebrikler! Öğrendiğin İngilizce ifadeleri günlük yaşamda başarıyla kullandın\./i, {}, { timeout: 8000 }),
-      ).toBeInTheDocument();
-
-      // 4 kartın özetini doğrula
-      expect(screen.getByText(/Büyük Görev Başarıyla Tamamlandı/i)).toBeInTheDocument();
-      expect(screen.getByText(/Hello!/i)).toBeInTheDocument();
-      expect(screen.getByText(/Good night!/i)).toBeInTheDocument();
-
-      // State'te 4 masanın aşamalarının korunduğunu doğrula
-      const savedState = loadStudentState();
-      const progress = savedState.missionProgressByKey['kapilarin-anlattigi-hikaye::grade-3'];
-      expect(progress?.completedStages).toEqual(['kesfet', 'ogren', 'uret', 'paylas']);
-      expect(progress?.completed).toBe(true);
-
-      // Sınıfa Dön butonuna tıkla
-      const exitBtns = screen.getAllByRole('button', { name: /Sınıfa Dön/i });
-      fireEvent.click(exitBtns[0]);
-      expect(handleExit).toHaveBeenCalledTimes(1);
-    }, 30000);
 
     it('74. Aşama 6.5: renderClassroomLayeredBackground 3. sınıf için 4 masa tamamlandığında davetkâr parıltıyı çizer', () => {
       const mockCtx = createClassroomMockCtx();

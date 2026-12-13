@@ -157,9 +157,9 @@ export function WalkableControlsOverlay({
               : currentScene === 'classroom'
                 ? 'İngilizce Sınıfı'
                 : currentScene === 'discovery_classroom'
-                  ? 'Hayalden Gerçeğe — VR Sınıfı'
+                  ? CAMPUS_BUILDING_NAMES.discovery + ' — VR Sınıfı'
                   : currentScene === 'discovery_moon'
-                    ? 'Hayalden Gerçeğe — Ay Görevi'
+                    ? CAMPUS_BUILDING_NAMES.discovery + ' — Ay Görevi'
                     : currentScene === 'discovery_doctor'
                       ? 'Çocuk Hastanesi — Muayene Odası'
                       : currentScene === 'discovery_vet'
@@ -248,6 +248,12 @@ export function WalkableControlsOverlay({
 
   return (
     <div className="absolute inset-0 pointer-events-none flex flex-col justify-between p-3 sm:p-5 select-none z-20">
+      {/* Cami gerçek yapının birebir kopyası değildir; avlu girişinde kısa bir not gösterilir. */}
+      {currentScene === 'cami_avlusu' && (
+        <p className="pointer-events-none absolute left-3 top-[4.25rem] max-w-[calc(100%-1.5rem)] rounded-lg bg-[var(--campus-surface)]/90 px-2.5 py-1 text-xs font-semibold text-[var(--seljuk-navy)] shadow-xs sm:left-5 sm:top-20">
+          {MOSQUE_TEXT.representative}
+        </p>
+      )}
       {/* Üst Çubuk: Konum Rozeti, Ses Ayarı ve Rehber Harita (Sınıf seçimi avluda yer almaz) */}
       {phone ? (
         <PhoneTopBar
@@ -466,14 +472,14 @@ export function WalkableControlsOverlay({
             <li className="flex items-start gap-2 p-1.5 rounded-lg bg-[var(--stone-cream)]">
               <span className="w-2 h-2 rounded-full bg-[var(--seljuk-teal)] mt-1 shrink-0" />
               <div>
-                <strong className="text-[var(--seljuk-navy)]">İngilizce Öğreniyorum (Kuzeydoğu — AÇIK):</strong>
+                <strong className="text-[var(--seljuk-navy)]">{CAMPUS_BUILDING_NAMES.english} (Kuzeydoğu — AÇIK):</strong>
                 <span className="text-[var(--campus-ink-muted)] block text-[length:calc(11px*var(--a11y-text-scale,1))]">Sınıf seçim panosu, akıllı tahta ve kelime eşleştirme.</span>
               </div>
             </li>
             <li className="flex items-start gap-2 p-1.5 rounded-lg bg-[var(--stone-cream)]">
               <span className="w-2 h-2 rounded-full bg-[var(--seljuk-teal)] mt-1 shrink-0" />
               <div>
-                <strong className="text-[var(--seljuk-navy)]">Hayalden Gerçeğe (Kuzeybatı — AÇIK):</strong>
+                <strong className="text-[var(--seljuk-navy)]">{CAMPUS_BUILDING_NAMES.discovery} (Kuzeybatı — AÇIK):</strong>
                 <span className="text-[var(--campus-ink-muted)] block text-[length:calc(11px*var(--a11y-text-scale,1))]">Selçuklu VR sınıfı ve sanal gerçeklik gözlüğü sergi alanı.</span>
               </div>
             </li>

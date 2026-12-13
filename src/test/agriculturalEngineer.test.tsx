@@ -16,7 +16,7 @@ import { AgriculturalGardenOverlay } from '@/src/features/walkable/components/Ag
 import { findPath } from '@/src/features/walkable/engine/pathfinding';
 import type { Position } from '@/src/features/walkable/types';
 import { useAgriculturalEngineerVisit } from '@/src/features/walkable/useAgriculturalEngineerVisit';
-import { pickTurkishFemaleVoice, stopSpeaking } from '@/src/services/speech';
+import { isKnownMaleTurkishVoice, pickTurkishFemaleVoice, stopSpeaking } from '@/src/services/speech';
 
 vi.mock('@/src/features/walkable/agriculturalSounds', () => ({
   playProbe: vi.fn(),
@@ -220,7 +220,7 @@ describe('ses', () => {
     return hook;
   }
 
-  it('batırmada tık ve bip, vanada vana ve su sesi çalar; ses dosyası yoksa mp3 sonra wav denenir', async () => {
+  it('batırmada tık ve bip, vanada vana ve su sesi çalar; ses dosyası mp3 olarak yüklenir', async () => {
     const hook = await playThrough(true);
     expect(playProbe).toHaveBeenCalledTimes(3);
     // Üç ölçüm ve sulamadan sonraki yeni değer
@@ -229,7 +229,7 @@ describe('ses', () => {
     expect(playWater).toHaveBeenCalledTimes(1);
     const urls = (fetchMock.mock.calls as unknown as [string][]).map(([url]) => url);
     expect(urls).toContain('/assets/walkable/ziraat-voice/acilis-1.mp3');
-    expect(urls).toContain('/assets/walkable/ziraat-voice/acilis-1.wav');
+    expect(urls.some((url) => url.endsWith('.wav'))).toBe(false);
     vi.mocked(stopSpeaking).mockClear();
     act(() => hook.result.current.cancel());
     expect(stopSpeaking).toHaveBeenCalled();
@@ -249,6 +249,10 @@ describe('ses', () => {
     expect(pick(voice('Turkish Male'), voice('Turkish Female'))).toBe('Turkish Female');
     expect(pick(voice('Turkish Male Natural'), voice('Turkish'))).toBe('Turkish');
     expect(pick(voice('Google US English', 'en-US'))).toBeUndefined();
+    // Yalnız erkek ses varsa ziraat mühendisi sesi kullanmaz, yazıyla devam eder.
+    const onlyMale = pickTurkishFemaleVoice([voice('Microsoft Tolga')]);
+    expect(onlyMale && isKnownMaleTurkishVoice(onlyMale)).toBe(true);
+    expect(isKnownMaleTurkishVoice(voice('Microsoft Emel Online (Natural)'))).toBe(false);
   });
 });
 

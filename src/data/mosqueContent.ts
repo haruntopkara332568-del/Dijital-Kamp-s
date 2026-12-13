@@ -279,8 +279,8 @@ export const MOSQUE_MAP_CONTENT = {
   ],
   // The keyed symbols follow the existing stop numbers.
   symbolLabels: {
-    1: 'Kapı', 2: 'Su damlası', 3: 'Revak kemeri', 4: 'Halı', 5: 'Mihrap nişi',
-    6: 'Minber', 7: 'Kulak', 8: 'Kubbe', 9: 'Çini deseni', 10: 'Yazı', 11: 'Minare',
+    1: 'Kapı', 2: 'Su damlası', 3: 'Revak kemeri', 4: 'Kulak', 5: 'Mihrap nişi',
+    6: 'Minber', 7: 'Kürsüdeki kitap', 8: 'Kubbe', 9: 'Çini deseni', 10: 'Yazı', 11: 'Minare',
   } satisfies Record<MosqueStopNumber, string>,
 } as const;
 

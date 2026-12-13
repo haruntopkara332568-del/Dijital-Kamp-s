@@ -1,3 +1,17 @@
+# Proje Durum Raporu — 13 Aralık 2026 (Kampüs Paket 4, `fix/paket-4` dalı)
+
+- **Tuz Gölü (telefon)**: Dar ekranda görev kartı kapalı başlıyor; açılınca küçük duruyor, manzara görünüyor.
+- **Rota Aksaray**: Sayfa 12 saniyede açılmazsa "Rota Aksaray açılamadı" ekranı, "Tekrar dene" ve "Yeni sekmede aç" düğmeleri çıkıyor.
+- **Gözlemevi**: Bilgi kartı telefonda ekran boyunu aşmıyor, içinde kaydırılıyor; açılınca odak kapatma düğmesine geçiyor.
+- **Cami**: Avluda "Kızıl Minareli Cami'den esinlenen temsilî bir cami" notu. Kapanış haritası simgeleri durak simgeleriyle aynı (tek tablo), minareye özel simge. Oturumda açılan durakların halkasında küçük onay işareti (puan değil).
+- **Bina adları**: Görünen adlar `CAMPUS_BUILDING_NAMES` ve `PRODUCTION_ROOMS` üzerinden geliyor. `/alan/gezi-ve-kesif` sayfasının adı "Gezi ve Keşif Kulübü" (Keşif Merkezi'nden açılıyor); Keşif Merkezi tanımı içindeki üç oda ile yeniden yazıldı.
+- **Ziraat Mühendisi**: Kadın Türkçe ses yoksa erkek sese düşmüyor, yazıyla devam ediyor.
+- **Sesler**: 11 WAV kaydı MP3'e çevrildi (yaklaşık 2,7 MB → 0,5 MB).
+- **Görseller**: Kullanılmayan dosyalar silindi; koda bağlı olmayan kaynak görseller `docs/kaynak-gorseller/` altına taşındı. Tasarım Atölyesi görseli 1 MB → 0,4 MB.
+- **İngilizce sınıfı**: Kullanılmayan eski akıllı tahta penceresi ve ona bağlı dosyalar kaldırıldı.
+
+---
+
 # Proje Durum Raporu — 13 Aralık 2026 (Kampüs Paket 3, `fix/paket-3` dalı)
 
 - **README ve AGENTS.md**: Bugünkü yapıya göre yeniden yazıldı (2–4. sınıf hedef, yalnız 3. sınıf açık, güncel bina adları ve sayfalar). Eski 2–7. sınıf yapısını geri getirmeme kuralı eklendi.

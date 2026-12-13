@@ -220,7 +220,6 @@ const GobeklitepeOverlay = lazy(() => import('./components/GobeklitepeOverlay').
 const VeterinaryClinicOverlay = lazy(() => import('./components/VeterinaryClinicOverlay').then((module) => ({ default: module.VeterinaryClinicOverlay })));
 const loadDoctorVisitOverlay = () => import('./components/DoctorVisitOverlay');
 const DoctorVisitOverlay = lazy(() => loadDoctorVisitOverlay().then((module) => ({ default: module.DoctorVisitOverlay })));
-const SmartBoardModal = lazy(() => import('./components/SmartBoardModal').then((module) => ({ default: module.SmartBoardModal })));
 const GradeBoardModal = lazy(() => import('./components/GradeBoardModal').then((module) => ({ default: module.GradeBoardModal })));
 const TableStationModal = lazy(() => import('./components/TableStationModal').then((module) => ({ default: module.TableStationModal })));
 const loadWorkshopTablePanel = () => import('./components/WorkshopTablePanel');
@@ -528,7 +527,6 @@ function WalkableCampusScene({
     angle: number;
     targetName: string;
   } | null>(null);
-  const [isSmartBoardModalOpen, setIsSmartBoardModalOpen] = useState(false);
   const [isGradeModalOpen, setIsGradeModalOpen] = useState(false);
   const [activeTableStage, setActiveTableStage] = useState<MissionStageId | null>(null);
   const [isTableModalOpen, setIsTableModalOpen] = useState(false);
@@ -1419,6 +1417,8 @@ function WalkableCampusScene({
   const [mosquePanelActivity, setMosquePanelActivity] = useState<MosquePanelActivity | null>(null);
   const mosqueHallVisual = useRef<MosqueHallVisual | null>(null);
   const mosqueTileCompletedRef = useRef(false);
+  // Oturum boyunca açılan cami durakları; halkada ince bir işaretle gösterilir (puan değildir).
+  const mosqueVisitedStops = useRef(new Set<string>());
   const [mosqueTileCompleted, setMosqueTileCompleted] = useState(false);
   const playMosqueCompletion = mosqueAudio.complete;
   const lastFountainCompletion = useRef<number | null>(null);
@@ -2136,14 +2136,17 @@ function WalkableCampusScene({
             ...doors.map(({ id, name, position, action }): InteractiveZone => ({
               ...position, id, name, prompt: name, buttonLabel: name + ' [E]', interactionKey: 'e', action,
             })),
-            ...MOSQUE_STOP_POINTS.filter((stop) => stop.scene === scene).map(({ id, name, approach, buttonLabel, valueArea }): InteractiveZone => {
+            ...MOSQUE_STOP_POINTS.filter((stop) => stop.scene === scene).map(({ id, stopId, name, approach, buttonLabel, valueArea }): InteractiveZone => {
               const prompt = name + ' · ' + MOSQUE_VALUE_AREAS[valueArea].label;
               const panelActivity = getMosquePanelActivity(id);
               if (panelActivity) {
                 return {
                   ...approach, ...ringZone(standRing(approach)), id, name, prompt,
                   buttonLabel: MOSQUE_PANEL_TEXT[panelActivity].title + ' [E]', interactionKey: 'e',
-                  action: () => openMosquePanelActivity(panelActivity),
+                  action: () => {
+                    mosqueVisitedStops.current.add(stopId);
+                    openMosquePanelActivity(panelActivity);
+                  },
                 };
               }
               const activity = getMosqueActivity(id);
@@ -2152,7 +2155,9 @@ function WalkableCampusScene({
               return {
                 ...approach, ...ringZone(standRing(approach)), id, name, prompt, buttonLabel: title + ' [E]', interactionKey: 'e',
                 action: () => {
-                  if (!campusRef.current?.isProfileModalOpen && sceneTransitionTimer.current === null) openMosqueActivity(activity);
+                  if (campusRef.current?.isProfileModalOpen || sceneTransitionTimer.current !== null) return;
+                  mosqueVisitedStops.current.add(stopId);
+                  openMosqueActivity(activity);
                 },
               };
             }),
@@ -2770,7 +2775,7 @@ function WalkableCampusScene({
         {
           id: 'enter-discovery',
           name: CAMPUS_BUILDING_NAMES.discovery,
-          prompt: 'Hayalden Gerçeğe Sınıfına Gir',
+          prompt: CAMPUS_BUILDING_NAMES.discovery + ' Sınıfına Gir',
           ...courtyardDoorZone(COURTYARD_DOORS.discovery),
           action: () => requestCourtyardEntry('discovery_classroom', handleEnterDiscoveryClassroom),
         },
@@ -3104,7 +3109,7 @@ function WalkableCampusScene({
               const player = engineRef.current?.player;
               if (visual?.kind === 'compass' && player) interiorRenderers.mosque?.renderMosqueHallDirection(ctx, player, visual.heading);
             }
-            interiorRenderers.mosque?.renderMosqueStops(ctx, currentScene);
+            interiorRenderers.mosque?.renderMosqueStops(ctx, currentScene, mosqueVisitedStops.current);
           } else if (currentScene === 'production_center') {
             interiorRenderers.production?.renderProductionCenterBackground(ctx, currentScene);
           } else if (currentScene === 'sultanhani_inner') {
@@ -3716,7 +3721,6 @@ function WalkableCampusScene({
     if (!engineRef.current) return;
     if (
       courtyardStarting ||
-      isSmartBoardModalOpen ||
       isGradeModalOpen ||
       isTableModalOpen ||
       isCareerModalOpen ||
@@ -3732,7 +3736,6 @@ function WalkableCampusScene({
     }
   }, [
     courtyardStarting,
-    isSmartBoardModalOpen,
     isGradeModalOpen,
     isTableModalOpen,
     isCareerModalOpen,
@@ -4145,13 +4148,6 @@ function WalkableCampusScene({
           )}
         </div>
       )}
-
-      {/* Akıllı Tahta Modal Penceresi */}
-      {currentScene === 'classroom' && <SmartBoardModal
-        isOpen={isSmartBoardModalOpen}
-        onClose={() => setIsSmartBoardModalOpen(false)}
-        missionId="kapilarin-anlattigi-hikaye"
-      />}
 
       {/* Sınıf Seçim Panosu Modal Penceresi */}
       {currentScene === 'classroom' && <GradeBoardModal

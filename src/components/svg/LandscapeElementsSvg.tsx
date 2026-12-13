@@ -53,7 +53,7 @@ export function IsometricSignpost({ x, y }: { x: number; y: number }) {
         strokeWidth="1.4"
       />
       <text x="-40" y="-57.5" textAnchor="middle" fontSize="7.8" fontWeight="700" fill="var(--seljuk-navy)">
-        ← Hayalden Gerçeğe
+        ← {CAMPUS_BUILDING_NAMES.discovery}
       </text>
 
       {/* Sağ Orta Ok: Hikâyeden Hayata */}

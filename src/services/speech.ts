@@ -41,6 +41,9 @@ const FEMALE_TURKISH_NAME = /emel|yelda|filiz|seda|female|kadın/i;
 const MALE_TURKISH_NAME = /ahmet|tolga|cem|\bmale\b|erkek/i;
 
 /** Türkçe sesler arasında kadın sesini öne alır; Türkçe ses yoksa null döner. */
+/** Adından erkek olduğu bilinen Türkçe ses mi? */
+export const isKnownMaleTurkishVoice = ({ name }: SpeechSynthesisVoice) => MALE_TURKISH_NAME.test(name);
+
 export function pickTurkishFemaleVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | null {
   const score = ({ name }: SpeechSynthesisVoice) =>
     (FEMALE_TURKISH_NAME.test(name) ? 100 : 0) + (/google/i.test(name) ? 30 : 0)

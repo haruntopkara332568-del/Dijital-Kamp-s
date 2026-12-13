@@ -44,17 +44,17 @@ export const DOCTOR_INTRO: readonly [DoctorLine, DoctorLine] = [
   {
     speaker: 'guide',
     text: 'Hoş geldin! Ben doktorum. İnsanların sağlığını korumak için çalışırım.',
-    audioSrc: '/assets/walkable/doctor-voice/doctor-welcome.wav',
+    audioSrc: '/assets/walkable/doctor-voice/doctor-welcome.mp3',
   },
   {
     speaker: 'guide',
     text: 'Bu bir stetoskop. Kalp seslerini dinlememize yardımcı olur. Haydi, birlikte deneyelim!',
-    audioSrc: '/assets/walkable/doctor-voice/doctor-stethoscope.wav',
+    audioSrc: '/assets/walkable/doctor-voice/doctor-stethoscope.mp3',
   },
 ];
 
 export const DOCTOR_FEEDBACK: DoctorLine = {
   speaker: 'guide',
   text: 'Harika! Kalbimizin atışını dinledin. Doktorlar hastalarını dikkatle muayene eder.',
-  audioSrc: '/assets/walkable/doctor-voice/doctor-feedback.wav',
+  audioSrc: '/assets/walkable/doctor-voice/doctor-feedback.mp3',
 };

@@ -1,15 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, BookOpenText, Columns3, DoorOpen, Droplet, Ear, LayoutGrid, PanelTop, PenLine, RectangleHorizontal, TowerControl } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { MOSQUE_STOPS } from '@/src/data/mosque';
 import { MOSQUE_MAP_CONTENT as text, MOSQUE_TEACHER } from '@/src/data/mosqueContent';
 import type { MosqueNarration } from '../useMosqueNarration';
-import { MosqueDomeIcon, MosqueTeachingHeader, mosquePanelButton } from './MosqueTeachingPanel';
+import { MosqueTeachingHeader, mosquePanelButton } from './MosqueTeachingPanel';
+import { MOSQUE_STOP_ICONS } from './mosqueStopIcons';
 import { nextLabel } from './MosqueHallLessonParts';
 
-const mapIcons = {
-  1: DoorOpen, 2: Droplet, 3: Columns3, 4: RectangleHorizontal, 5: PanelTop, 6: BookOpenText,
-  7: Ear, 8: MosqueDomeIcon, 9: LayoutGrid, 10: PenLine, 11: TowerControl,
-};
 type Stop = (typeof MOSQUE_STOPS)[number];
 type Sentence = (typeof text.sentences)[number];
 
@@ -18,7 +15,7 @@ const stopsByNumber = Object.fromEntries(MOSQUE_STOPS.map((stop) => [stop.number
 const symbolButton = mosquePanelButton + ' inline-flex items-center gap-2 text-left aria-pressed:ring-2 aria-pressed:ring-[var(--seljuk-teal)] aria-pressed:bg-[var(--seljuk-teal-soft)]';
 
 function StopSymbol({ stop }: { stop: Stop }) {
-  const Icon = mapIcons[stop.number];
+  const Icon = MOSQUE_STOP_ICONS[stop.icon];
   return <><Icon aria-hidden="true" className="h-5 w-5 shrink-0" />{text.symbolLabels[stop.number]}</>;
 }
 

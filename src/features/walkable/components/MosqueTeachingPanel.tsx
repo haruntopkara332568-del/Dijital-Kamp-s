@@ -13,6 +13,14 @@ export function MosqueDomeIcon({ className }: { className?: string }) {
   );
 }
 
+export function MosqueMinaretIcon({ className }: { className?: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 2v2M10 7l2-3 2 3M10 7h4v4h-4zM9 11h6M10 11v10M14 11v10M8 21h8" />
+    </svg>
+  );
+}
+
 export function MosqueTeachingHeader({ title, titleId, titleRef, onClose, onListen, listenDisabled, narration, owners }: {
   title: string;
   titleId: string;

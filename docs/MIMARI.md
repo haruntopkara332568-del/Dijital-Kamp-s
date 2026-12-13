@@ -132,7 +132,7 @@ SVG formatında üretilen 9 ana varlık dosyası:
 
 ### 7.4. Aşama 4.3 — Sinematik Avlu Dönüşümü ve Bağımsız Görsel Varlık Mimarisi
 Aşama 4.3 kapsamında, konsept görseli (`digital_campus_courtyard_concept.jpg`) referans alınarak kampüs avlusunun tüm temel unsurları 3D animasyon filmi estetiğinde bağımsız, şeffaf arka planlı PNG görsel varlıklarına dönüştürülmüş ve Canvas 2D render motoruna `drawImage` ile entegre edilmiştir:
-1. **Bağımsız PNG Varlıkları (`public/assets/walkable/` ve `src/features/walkable/assets/`)**:
+1. **Bağımsız PNG Varlıkları (`public/assets/walkable/` ve `docs/kaynak-gorseller/walkable/ (yalnız kaynak, sitede kullanılmaz)`)**:
    - `building_english.png` (`public/` kopyası 9 Aralık 2026'da silindi) (268×292 px render; Selçuklu turkuaz çinili dilimli kubbe, mukarnas taç kapı, asılı fener ve pirinç tokmaklı kapı).
    - `building_discovery.png` (`public/` kopyası 9 Aralık 2026'da silindi) (284×232 px render; Pişmiş toprak kiremit kubbe, Selçuklu zencerek kabartmalı portal ve sancak).
    - `building_library.png` (`public/` kopyası 9 Aralık 2026'da silindi) (276×280 px render; Altın kumtaşı sekizgen kümbet, piramidal külah, vitray pencereler ve mukarnas portal).
@@ -151,7 +151,7 @@ Aşama 4.3 kapsamında, konsept görseli (`digital_campus_courtyard_concept.jpg`
 ### 7.5. Aşama 4.4 — Öğrenci Karakterinin Sinematik Dönüşümü ve Sprite Atlas Mimarisi
 Aşama 4.4 kapsamında, avludaki görsel devrime paralel olarak öğrenci karakteri de geometrik Canvas 2D çizimlerinden konsept sanatındaki (`digital_campus_courtyard_concept.jpg`) 10 yaşındaki kız öğrenci karakterine tam uyumlu, 3D animasyon estetiğinde bağımsız bir Sprite Atlas sistemine dönüştürülmüştür:
 1. **Sprite Atlas Mimarisi (`character_student_atlas.png`)**:
-   - Dosya konumları: `public/assets/walkable/character_student_atlas.png` ve `src/features/walkable/assets/character_student_atlas.png`.
+   - Dosya konumları: `public/assets/walkable/character_student_atlas.png` ve `docs/kaynak-gorseller/walkable/character_student_atlas.png`.
    - Çözünürlük: 560×720 piksel. 4 sütun × 4 satır ızgara; her hücre 140×180 pikseldir.
    - Saydam arka plan (RGBA) ve pürüzsüz kenar yumuşatma (anti-aliasing) ile üretilmiştir.
    - **Satır Düzeni (Yönler)**:
@@ -192,7 +192,7 @@ Aşama 4.5 kapsamında, 3D animasyon karakterinin kampüsün mimari unsurları, 
 
 ### 7.7. Aşama 4.7 — Sinematik İngilizce Dünyası Sınıfı Entegrasyon Mimarisi
 Aşama 4.7 kapsamında, onaylanan konsept görseli (`digital_campus_english_classroom_concept.png`) referans alınarak yürünebilir sınıf içi mekân, bağımsız 2,5B görsel varlıklar ve dinamik Y-Sorting katmanlarıyla yenilenmiştir:
-1. **Bağımsız Varlık Mimarisi (`src/features/walkable/assets/` & `public/assets/walkable/`)**:
+1. **Bağımsız Varlık Mimarisi (`docs/kaynak-gorseller/walkable/` & `public/assets/walkable/`)**:
    - `classroom_background.png` (`public/` kopyası 9 Aralık 2026'da silindi) (960 × 640 px): Mukarnas kemerli Selçuklu duvarları, vitraylı pencereler, ahşap tavan kirişleri ve sekiz köşeli yıldız kakmalı parke zemin.
    - `classroom_teacher_podium.png` (`public/` kopyası 9 Aralık 2026'da silindi) (902 × 641 px, şeffaf RGBA): Oyma ahşap öğretmen kürsüsü ve masası.
    - `classroom_bookshelf.png` (`public/` kopyası 9 Aralık 2026'da silindi) (882 × 983 px, şeffaf RGBA): Taş-ahşap kemerli kütüphane dolabı, dünya hikâye kitapları ve küre.
