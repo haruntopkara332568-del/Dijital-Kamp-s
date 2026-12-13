@@ -1,3 +1,13 @@
+# Proje Durum Raporu — 13 Aralık 2026 (Öğretmen kılavuzu: öğrenme çıktıları, `feat/ogretmen-ogrenme-ciktilari` dalı)
+
+- **Öğrenme çıktıları eşleştirmesi (öğretmen çıktısı)**: `/ogretmen` sayfasındaki "Sahneler ve dersle ilişkisi" bölümü kaldırıldı; yerine "Öğrenme çıktıları eşleştirmesi (öğretmen çıktısı)" bölümü geldi. Veri `src/data/ogrenmeCiktilari.ts` dosyasında: uyum düzeyleri tablosu, 6 alan tablosu (İngilizce, Kapıların Anlattığı Hikâye, meslekler, gözlemevi, Keşif Merkezi, cami; 52 etkinlik satırı), bilinmesi gerekenler ve kaynaklar.
+- Kodlar ve metinler 12–13 Aralık 2026'da tymm.meb.gov.tr'deki Hayat Bilgisi, Fen Bilimleri, İlkokul Matematik, İlkokul Türkçe, İngilizce ve Görsel Sanatlar programlarından alındı. Eşleştirme 3. sınıfa göredir; 3. sınıfta karşılığı olmayanlarda 2., 4. ya da 5. sınıf çıktısı "Zenginleştirme" ya da sınıf notuyla yazıldı. Karşılığı bulunamayan 6 etkinlik "Eşleşme yok" olarak açıkça yazıldı.
+- **Bu bölümü yazdır**: Bölümün başındaki düğme yalnız bu bölümü yazdırır (tarayıcıdan PDF olarak da kaydedilebilir). Kök öğeye geçici `data-yazdirilan-bolum` işareti konur, yazdırma bitince kaldırılır; yazdırma kuralları `src/styles/globals.css` sonundadır.
+- Cami bölümündeki "MEB kazanım kodlarıyla eşleştirme henüz yapılmadı" cümlesi yeni bölüme yönlendirecek şekilde değiştirildi.
+- **Yapılmayanlar**: Kılavuzun diğer bölümlerindeki eski ya da eksik bilgiler (ör. Keşif Merkezi tablosunda erişilemeyen Aksaray rotası, "puan, rozet yoktur" cümlesi) değiştirilmedi. Din Kültürü ve Sosyal Bilgiler programlarına eşleştirme yapılmadı. Tarayıcı testleri bu ortamda çalıştırılamadı.
+
+---
+
 # Proje Durum Raporu — 13 Aralık 2026 (Kampüs Paket 7, `fix/paket-7` dalı)
 
 - **Meslek akış testleri (H14)**: Doktor, veteriner, pilot, mimar ve trafik polisi için "başla, bitir, yeniden oyna, çık" testleri (`src/test/meslekAkislari.test.tsx`).

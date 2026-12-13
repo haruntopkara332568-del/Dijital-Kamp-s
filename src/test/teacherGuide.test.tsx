@@ -1,11 +1,12 @@
-import { describe, expect, it } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { CampusProviders } from '@/src/app/CampusProviders';
 import { campusRouter } from '@/src/app/router';
 import { ACCESSIBILITY_TEXT } from '@/src/data/accessibilityContent';
 import { TEACHER_GUIDE, type GuideBlock } from '@/src/data/ogretmenKilavuzu';
-import { TeacherGuideView } from '@/src/features/teacher-guide/TeacherGuideView';
+import { OGRENME_CIKTILARI_TABLOLARI } from '@/src/data/ogrenmeCiktilari';
+import { TeacherGuideView, YAZDIRILAN_BOLUM_ATTR } from '@/src/features/teacher-guide/TeacherGuideView';
 
 const renderGuide = () =>
   render(
@@ -34,7 +35,7 @@ describe('Öğretmen ve veliler kılavuzu', () => {
     expect(TEACHER_GUIDE.sections.map((section) => section.title)).toEqual([
       'Kampüs kısaca',
       'Nasıl oynanır',
-      'Sahneler ve dersle ilişkisi',
+      'Öğrenme çıktıları eşleştirmesi (öğretmen çıktısı)',
       'Keşif Merkezi',
       'Cami: Konuşan Cami ve değer alanları',
       'Sınıfta kullanım',
@@ -68,13 +69,44 @@ describe('Öğretmen ve veliler kılavuzu', () => {
         for (const text of texts) expect(region.textContent).toContain(text);
       }
     }
-    expect(tables.map((table) => table.rows.length)).toEqual([8, 4, 12]);
+    expect(tables.map((table) => table.rows.length)).toEqual([4, 6, 4, 13, 10, 7, 12, 4, 12]);
     expect(screen.getAllByRole('row').length).toBe(tables.reduce((sum, table) => sum + table.rows.length + 1, 0));
     for (const table of tables) {
       const element = screen.getByRole('table', { name: table.caption });
       expect(within(element).getAllByRole('columnheader').map((header) => header.textContent)).toEqual(table.columns);
       for (const row of table.rows) expect(row).toHaveLength(table.columns.length);
+      const firstCells = table.rows.map((row) => row[0]);
+      expect(new Set(firstCells).size).toBe(firstCells.length);
     }
+  });
+
+  it('öğrenme çıktıları tablosunda her satır bir kod ya da açık bir "eşleşme yok" bilgisi taşır', () => {
+    const kod = /\b(HB|FB|MAT|GS|ENG)\.\d|\bT\.(D|K|O|Y)\.\d/;
+    const uyum = /^(Doğrudan|Kısmi|Zenginleştirme|Eşleşme yok)|(doğrudan|kısmi|zenginleştirme)/;
+    for (const tablo of OGRENME_CIKTILARI_TABLOLARI) {
+      for (const [etkinlik, cikti, uyumDuzeyi] of tablo.satirlar) {
+        if (uyumDuzeyi === 'Eşleşme yok') continue;
+        expect(cikti, etkinlik).toMatch(kod);
+        expect(uyumDuzeyi, etkinlik).toMatch(uyum);
+      }
+    }
+    // Eski adlar ve kampüste olmayan etkinlikler eşleştirmede yer almaz.
+    const tumu = JSON.stringify(OGRENME_CIKTILARI_TABLOLARI);
+    expect(tumu).not.toMatch(/Keşif ve Üretim Merkezi|Kitap ve Hikâye Dünyası|Kültürel Miras Rotası|ENG\.3\.6/);
+  });
+
+  it('"Bu bölümü yazdır" yalnızca öğrenme çıktıları bölümünü yazdırır, sonra işareti kaldırır', () => {
+    renderGuide();
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {
+      expect(document.documentElement.getAttribute(YAZDIRILAN_BOLUM_ATTR)).toBe('ogrenme-ciktilari');
+    });
+    const region = document.getElementById('ogrenme-ciktilari')!;
+    fireEvent.click(within(region).getByRole('button', { name: 'Bu bölümü yazdır' }));
+    expect(print).toHaveBeenCalledTimes(1);
+    window.dispatchEvent(new Event('afterprint'));
+    expect(document.documentElement.hasAttribute(YAZDIRILAN_BOLUM_ATTR)).toBe(false);
+    expect(screen.getAllByRole('button', { name: 'Bu bölümü yazdır' })).toHaveLength(1);
+    print.mockRestore();
   });
 
   it('verilen metin aynen yer alır; iç not, doğrulama veya kontrol listesi içermez', () => {

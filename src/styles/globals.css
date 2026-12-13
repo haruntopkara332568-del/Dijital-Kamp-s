@@ -246,3 +246,18 @@ html[data-calm='true'] .iso-building-trigger:focus-visible,
 html[data-calm='true'] .iso-building-trigger:active {
   transform: none;
 }
+
+/* Öğretmen kılavuzu: "Bu bölümü yazdır" düğmesiyle yalnızca seçilen bölüm yazdırılır. */
+@media print {
+  html[data-yazdirilan-bolum] main > :not(section) {
+    display: none !important;
+  }
+
+  html[data-yazdirilan-bolum='ogrenme-ciktilari'] main > section:not([data-bolum='ogrenme-ciktilari']) {
+    display: none !important;
+  }
+
+  html[data-yazdirilan-bolum] main > section[data-bolum] {
+    break-inside: auto;
+  }
+}

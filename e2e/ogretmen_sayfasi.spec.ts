@@ -39,17 +39,32 @@ test.describe('/ogretmen sayfası (1366×768)', () => {
     await page.emulateMedia({ media: 'print' });
     await expect(page.getByRole('link', { name: 'Kampüse dön' })).toBeHidden();
     await expect(help(page)).toBeHidden();
-    const table = page.getByRole('table', { name: 'Sahneler ve dersle ilişkisi' });
-    await expect(table.getByRole('columnheader', { name: 'Ders / tema' })).toBeVisible();
+    const table = page.getByRole('table', { name: 'Öğrenme çıktıları: Kızıl Minareli Cami' });
+    await expect(table.getByRole('columnheader', { name: 'Öğrenme çıktısı' })).toBeVisible();
     expect(await noHorizontalScroll(page)).toBe(true);
     const box = await table.boundingBox();
     expect(box!.x + box!.width).toBeLessThanOrEqual(1366);
-    // Üç tablonun hepsi (sahneler, Keşif Merkezi odaları, cami durakları) sayfaya sığar.
-    await expect(page.getByRole('table')).toHaveCount(3);
+    // Tabloların hepsi (öğrenme çıktıları, Keşif Merkezi odaları, cami durakları) sayfaya sığar.
+    await expect(page.getByRole('table')).toHaveCount(9);
     for (const handle of await page.getByRole('table').elementHandles()) {
       const tableBox = (await handle.boundingBox())!;
       expect(tableBox.x + tableBox.width).toBeLessThanOrEqual(1366);
     }
+  });
+
+  test('"Bu bölümü yazdır" seçildiğinde yalnızca öğrenme çıktıları bölümü yazdırılır', async ({ page }) => {
+    await page.goto('/ogretmen');
+    await page.evaluate(() => {
+      window.print = () => {};
+    });
+    await page.getByRole('button', { name: 'Bu bölümü yazdır' }).click();
+    await expect(page.locator('html')).toHaveAttribute('data-yazdirilan-bolum', 'ogrenme-ciktilari');
+    await page.emulateMedia({ media: 'print' });
+    await expect(page.getByRole('heading', { level: 2, name: 'Öğrenme çıktıları eşleştirmesi (öğretmen çıktısı)' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'Gizlilik ve ilkeler' })).toBeHidden();
+    await expect(page.getByRole('navigation', { name: 'İçindekiler' })).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Bu bölümü yazdır' })).toBeHidden();
+    expect(await noHorizontalScroll(page)).toBe(true);
   });
 
   test('en büyük yazı, okumayı kolaylaştır ve yüksek kontrastla yatay taşma olmaz; ayarlar sayfada uygulanır', async ({ page }) => {
@@ -75,14 +90,14 @@ test.describe('/ogretmen sayfası (700×900, tablo düzeni)', () => {
 test.describe('/ogretmen sayfası (412×915 telefon)', () => {
   test.use({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true });
 
-  test('sahne tablosu kartlara dönüşür; büyük yazıda taşma olmaz', async ({ page }) => {
+  test('öğrenme çıktıları tablosu kartlara dönüşür; büyük yazıda taşma olmaz', async ({ page }) => {
     await page.goto('/ogretmen');
-    const table = page.getByRole('table', { name: 'Sahneler ve dersle ilişkisi' });
-    await expect(table.getByRole('columnheader', { name: 'Sahne' })).toBeHidden();
+    const table = page.getByRole('table', { name: 'Öğrenme çıktıları: İngilizce Öğreniyorum (3. sınıf)' });
+    await expect(table.getByRole('columnheader', { name: 'Etkinlik' })).toBeHidden();
     const display = await table.getByRole('row').nth(1).evaluate((el) => getComputedStyle(el).display);
     expect(display).toBe('block');
     const firstCell = table.getByRole('cell').first();
-    await expect(firstCell).toContainText('Kervansaray görevi (Kapıların Anlattığı Hikâye)');
+    await expect(firstCell).toContainText('1. aşama: Hello Garden');
     const mosque = page.getByRole('table', { name: 'Cami durakları ve değer alanları' });
     await expect(mosque.getByRole('row')).toHaveCount(12);
     await expect(mosque.getByRole('cell', { name: /Kapanış: Cami Haritası/ })).toBeVisible();

@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Printer } from 'lucide-react';
 import { AccessibilityButton } from '@/src/components/AccessibilityPanel';
 import { CAMPUS_BRAND } from '@/src/data/brandConfig';
 import { TEACHER_GUIDE, type GuideBlock } from '@/src/data/ogretmenKilavuzu';
@@ -85,6 +85,34 @@ function Block({ block }: { block: GuideBlock }) {
   }
 }
 
+/** Yazdırma sırasında yalnızca hedef bölümün görünmesi için kök öğeye konan işaret. */
+export const YAZDIRILAN_BOLUM_ATTR = 'data-yazdirilan-bolum';
+
+/** Yalnızca verilen bölümü yazdırır; tarayıcı yazdırma penceresi kapanınca işaret kaldırılır. */
+function SectionPrintButton({ sectionId, label }: { sectionId: string; label: string }) {
+  const handlePrint = () => {
+    const root = document.documentElement;
+    const temizle = () => {
+      root.removeAttribute(YAZDIRILAN_BOLUM_ATTR);
+      window.removeEventListener('afterprint', temizle);
+    };
+    root.setAttribute(YAZDIRILAN_BOLUM_ATTR, sectionId);
+    window.addEventListener('afterprint', temizle);
+    window.print();
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={handlePrint}
+      className="inline-flex min-h-12 items-center gap-2 rounded-lg border-2 border-[var(--seljuk-teal)] bg-[var(--campus-surface)] px-4 text-base font-bold text-[var(--seljuk-teal)] hover:bg-[var(--seljuk-teal-soft)] print:hidden"
+    >
+      <Printer className="size-5" aria-hidden="true" />
+      {label}
+    </button>
+  );
+}
+
 /** Öğretmen ve veliler için tek sütunlu, yazdırılabilir kılavuz sayfası (/ogretmen). */
 export function TeacherGuideView() {
   useEffect(() => {
@@ -132,10 +160,19 @@ export function TeacherGuideView() {
         </nav>
 
         {TEACHER_GUIDE.sections.map((section) => (
-          <section key={section.id} id={section.id} aria-labelledby={`${section.id}-baslik`} className="scroll-mt-4 space-y-3 break-inside-avoid-page">
+          <section
+            key={section.id}
+            id={section.id}
+            aria-labelledby={`${section.id}-baslik`}
+            data-bolum={section.id}
+            className="scroll-mt-4 space-y-3 break-inside-avoid-page"
+          >
             <h2 id={`${section.id}-baslik`} className="text-2xl font-bold text-balance text-[var(--seljuk-navy)]">
               {section.title}
             </h2>
+            {'printLabel' in section && section.printLabel && (
+              <SectionPrintButton sectionId={section.id} label={section.printLabel} />
+            )}
             {section.blocks.map((block, index) => (
               <Block key={index} block={block} />
             ))}

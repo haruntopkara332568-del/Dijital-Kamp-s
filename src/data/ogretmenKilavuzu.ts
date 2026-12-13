@@ -3,6 +3,7 @@
  * Sayfa bileşeni yalnızca bu veriyi biçimlendirir; yeni sahne veya bölüm eklemek için
  * ilgili tabloya satır ya da `sections` içine bölüm eklemek yeterlidir.
  */
+import { ogrenmeCiktilariBloklari } from '@/src/data/ogrenmeCiktilari';
 
 export type GuideBlock =
   | { type: 'paragraph'; text: string }
@@ -17,6 +18,8 @@ export interface GuideSection {
   /** Sayfa içi bağlantı (içindekiler) için sabit kimlik. */
   id: string;
   title: string;
+  /** Verilirse bölümün başında yalnızca bu bölümü yazdıran bir düğme gösterilir. */
+  printLabel?: string;
   blocks: GuideBlock[];
 }
 
@@ -59,26 +62,10 @@ export const TEACHER_GUIDE = {
       ],
     },
     {
-      id: 'sahneler',
-      title: 'Sahneler ve dersle ilişkisi',
-      blocks: [
-        { type: 'paragraph', text: 'Eşleştirme tema düzeyindedir; kazanım kodları sonra eklenecektir.' },
-        {
-          type: 'table',
-          caption: 'Sahneler ve dersle ilişkisi',
-          columns: ['Sahne', 'Öğrenci ne yapar', 'Ders / tema'],
-          rows: [
-            ['Kervansaray görevi (Kapıların Anlattığı Hikâye)', 'Kapıları keşfeder, her kapının hikâyesini dinler', 'Sosyal Bilgiler: kültürel miras; Türkçe: dinleme.'],
-            ['Sultanhanı ve Göbeklitepe', 'Gezip bilgi noktalarını dinler', 'Sosyal Bilgiler: yer ve kültür.'],
-            ['Gözlemevi, Dünya-Güneş-Ay', "Ay Gezgini ile Ay'ın yüzeyini ve Dünya-Güneş-Ay ilişkisini inceler", 'Fen Bilimleri.'],
-            ['Gözlemevi, Güneş Sistemi ve Samanyolu', 'Gezegenleri üç boyutlu keşfeder', 'Fen Bilimleri: uzay.'],
-            ['Ziraat Mühendisi', 'Toprak nemini ölçer, nem ölçeri toprağa yerleştirir', 'Fen: toprak ve bitki; Hayat Bilgisi: meslekler.'],
-            ['Deniz Biyoloğu', 'Kıyı canlılarını fotoğraflar, tanır, haritaya yerleştirir', 'Fen: canlılar ve yaşam alanları.'],
-            ['Yazılım Mühendisi', 'Basit bir işi adım adım kurar', 'Bilişim: algoritmik düşünme.'],
-            ['Doktor, Veteriner, İtfaiyeci, Bilim İnsanı, Astronot', 'Meslek sınıfında ilgili görevi yapar', 'Hayat Bilgisi / Sosyal Bilgiler: meslekler.'],
-          ],
-        },
-      ],
+      id: 'ogrenme-ciktilari',
+      title: 'Öğrenme çıktıları eşleştirmesi (öğretmen çıktısı)',
+      printLabel: 'Bu bölümü yazdır',
+      blocks: ogrenmeCiktilariBloklari(),
     },
     {
       id: 'kesif-uretim-merkezi',
@@ -123,7 +110,7 @@ export const TEACHER_GUIDE = {
       blocks: [
         {
           type: 'paragraph',
-          text: 'Cami, avlu ve harimde gezen öğrenciye kendi sesiyle eşlik eder. Her durak bir açılış, en fazla üç adım, kart seçerek yanıtlanan kısa bir soru ve "birlikte tekrar" ile ilerler. Yazı yazdırılmaz, "yanlış" denmez. Her durak bir değer alanıyla etiketlidir; MEB kazanım kodlarıyla eşleştirme henüz yapılmadı.',
+          text: 'Cami, avlu ve harimde gezen öğrenciye kendi sesiyle eşlik eder. Her durak bir açılış, en fazla üç adım, kart seçerek yanıtlanan kısa bir soru ve "birlikte tekrar" ile ilerler. Yazı yazdırılmaz, "yanlış" denmez. Her durak bir değer alanıyla etiketlidir; durakların öğrenme çıktılarıyla eşleştirmesi "Öğrenme çıktıları eşleştirmesi" bölümündedir.',
         },
         {
           type: 'table',

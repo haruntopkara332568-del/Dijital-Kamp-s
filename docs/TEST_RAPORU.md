@@ -1,3 +1,11 @@
+# Test ve Kalite Güvence Raporu — 13 Aralık 2026 (Öğretmen kılavuzu: öğrenme çıktıları)
+
+- `npm run typecheck` geçti; `npm run lint` 0 hata, 3 uyarı (main ile aynı); `npm run test` 517/517 (53 dosya); `npm run build` geçti.
+- `src/test/teacherGuide.test.tsx` 7/7: yeni bölüm başlığı, 9 tablonun satır sayıları, her tabloda tek ilk hücre, her çıktı satırında bir program kodu ya da açık "Eşleşme yok", eski bina adlarının ve kampüste olmayan etkinliklerin bulunmaması, "Bu bölümü yazdır" düğmesinin yalnız bu bölümü işaretleyip yazdırma sonrası işareti kaldırması.
+- `e2e/ogretmen_sayfasi.spec.ts` yeni tablolara göre güncellendi ve yalnız-bölüm yazdırma testi eklendi. **Çalıştırılamadı**: bu ortamda Playwright tarayıcısı indirilemiyor. Elle çalışan `e2e.yml` iş akışıyla ya da yerel makinede koşturulmalı.
+
+---
+
 # Test ve Kalite Güvence Raporu — 13 Aralık 2026 (main birleştirmesi)
 
 ## main birleştirmesi 13 Aralık
