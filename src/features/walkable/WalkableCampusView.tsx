@@ -190,6 +190,7 @@ const SAMANYOLU_STATION_ID = 'observatory-area-galaxies-space';
 const SKY_PAINTER_STATION_ID = 'observatory-area-stars-constellations';
 const SOLAR_SYSTEM_STATION_ID = 'observatory-area-solar-system';
 const EarthSunMoonModal = lazy(() => import('./components/EarthSunMoonModal').then((module) => ({ default: module.EarthSunMoonModal })));
+const PressReaderPanel = lazy(() => import('@/src/features/press-club/PressReaderPanel'));
 const SkyPainterModal = lazy(() => import('./components/SkyPainterModal').then((module) => ({ default: module.SkyPainterModal })));
 const DiscoveryCareerLayer = lazy(() => import('./components/DiscoveryCareerModal').then((module) => ({ default: module.DiscoveryCareerLayer })));
 const DiscoveryCareerModal = lazy(() => import('./components/DiscoveryCareerModal').then((module) => ({ default: module.DiscoveryCareerModal })));
@@ -466,12 +467,6 @@ function WalkableCampusScene({
   const workshopOpenRef = useRef(false);
   const workshopPanelRef = useRef<HTMLDivElement>(null);
 
-  const pressScreenRef = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    const dialog = pressScreenRef.current;
-    if (pressScreenOpen && dialog && !dialog.open) dialog.showModal();
-  }, [pressScreenOpen]);
   const [unreachableMessage, setUnreachableMessage] = useState<string | null>(null);
   const [activeObservatoryStation, setActiveObservatoryStation] =
     useState<ObservatoryStationDefinition | null>(null);
@@ -3716,7 +3711,6 @@ function WalkableCampusScene({
   };
 
   const closePressScreen = () => {
-    pressScreenRef.current?.close();
     setPressScreenOpen(false);
     engineRef.current?.setInputDisabled(false);
   };
@@ -3904,29 +3898,7 @@ function WalkableCampusScene({
         <WorkshopTablePanel panelRef={workshopPanelRef} onLeave={leaveWorkshopTable} />
       )}
 
-      {isPressClub && pressScreenOpen && (
-        <dialog
-          ref={pressScreenRef}
-          aria-labelledby="press-club-screen-title"
-          aria-describedby="press-club-screen-message"
-          onCancel={(event) => {
-            event.preventDefault();
-            closePressScreen();
-          }}
-          className="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-[var(--campus-border)] bg-[var(--campus-surface)] p-6 text-[var(--seljuk-navy)] shadow-2xl backdrop:bg-black/60"
-        >
-          <h2 id="press-club-screen-title" className="text-2xl font-bold">{PRESS_CLUB.screenTitle}</h2>
-          <p id="press-club-screen-message" className="mt-3 text-base">{PRESS_CLUB.screenMessage}</p>
-          <button
-            type="button"
-            autoFocus
-            onClick={closePressScreen}
-            className="mt-6 min-h-[44px] rounded-lg bg-[var(--seljuk-teal)] px-5 py-2 font-semibold text-white"
-          >
-            Sınıfa dön
-          </button>
-        </dialog>
-      )}
+      {isPressClub && pressScreenOpen && <PressReaderPanel onClose={closePressScreen} />}
 
       {currentScene === 'discovery_architect' && (
         <ArchitectExperienceView

@@ -84,7 +84,7 @@ describe('Öğretmen ve veliler kılavuzu', () => {
       'En kolayı tek bir sahneyi tahtada ortak açmak.',
       'Etkinlikler yazı yazdırmadığı için okuma-yazma bilmeyen öğrenciler de katılabilir.',
       'Bu öneriler genel niteliktedir, uzman görüşü yerine geçmez.',
-      'Merkez "Keşfet, Öğren, Üret, Paylaş" ilkesiyle kurulmuş üç odadan oluşur; iki oda çalışır, biri hazırlanıyor.',
+      'Merkez "Keşfet, Öğren, Üret, Paylaş" ilkesiyle kurulmuş üç odadan oluşur; üç oda da çalışır.',
       'Namaz vakti veya ibadet sırasında etkinliği durdurun.',
       'mola sayacı hiçbir yere kaydedilmez',
     ]) {
