@@ -1391,6 +1391,10 @@ Aşağıdaki modeller proje için kesinleşmiş pedagojik çerçevedir (Bu aşam
 - Dokunarak yürüme tüm yürünebilir sahnelerde motor düzeyinde çalışır (tek `WalkableCanvasEngine`, tıkla-yürü ve halkaya dokunma). Deniz biyoloğu kabininde yön tuşu ve düğme gizlidir (kabin kendi kontrollerini kullanır).
 - Masaüstü, klavye ve akıllı tahta davranışı değişmedi; ≥768 px'te dokunmatik basın/asansör odası paneli eskisi gibidir.
 
+## Ziyaretçi Sayacı — 13 Aralık 2026 (`feat/ziyaretci-sayaci`)
+- Vercel Web Analytics eklendi: `@vercel/analytics` paketi, `src/main.tsx` içinde `<Analytics />`. Sitede hiçbir sayı gösterilmez; ziyaret, sayfa ve cihaz bilgileri yalnız Vercel panelindeki Analytics sekmesinde görünür. Çerez kullanmaz, öğrenci adı ya da profil bilgisi göndermez.
+- Analytics, Vercel'de proje sahibince açıldı (13 Aralık). Sayım canlıya çıktığı andan başlar.
+
 ## Tuz Gölü Sanal Gezisi — 11 Aralık 2026 (`feat/tuz-golu-gezisi`)
 - Gezi ve Keşif Kulübü → Gezi Yap masası → E: "Sanal Geziler" ekranı açılır (önceden genel Gezi ve Keşif sayfası açılıyordu). Geziyi Planla (Rota Aksaray) değişmedi.
 - İlk gezi: Tuz Gölü, 6 durak. Veri `src/data/virtualTours.ts`; yeni gezi = yeni veri + `public/gezi/<id>/durak-N.jpg`.
