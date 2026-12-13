@@ -122,7 +122,7 @@ export function SunExplorerView() {
       if (!reduced) schedule();
     }
 
-    function useFallback(event?: Event) {
+    function switchToFallback(event?: Event) {
       event?.preventDefault();
       if (software || !gpu || !canvas) return;
       software = true;
@@ -140,8 +140,8 @@ export function SunExplorerView() {
     }
 
     requestDraw.current = schedule;
-    if (!renderer) useFallback();
-    gpu.addEventListener('webglcontextlost', useFallback);
+    if (!renderer) switchToFallback();
+    gpu.addEventListener('webglcontextlost', switchToFallback);
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(refresh);
     observer?.observe(element);
     window.addEventListener('resize', refresh);
@@ -153,7 +153,7 @@ export function SunExplorerView() {
       cancelAnimationFrame(frame);
       requestDraw.current = () => {};
       observer?.disconnect();
-      gpu.removeEventListener('webglcontextlost', useFallback);
+      gpu.removeEventListener('webglcontextlost', switchToFallback);
       window.removeEventListener('resize', refresh);
       document.removeEventListener('visibilitychange', refresh);
       reducedMotion?.removeEventListener?.('change', refresh);

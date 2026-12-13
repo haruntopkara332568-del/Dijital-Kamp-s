@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { ArrowLeft, MapPin, Newspaper, BookOpen, Square, Volume2, X } from 'lucide-react';
 import {
   PRESS_PUBLICATIONS,
@@ -43,6 +43,41 @@ export function PressReaderPanel({ onClose }: PressReaderPanelProps) {
     stop();
   }, [publicationId, articleId, stop]);
 
+  // Yazı açılınca odak başlığa gider; "Yazılara dön" ile odak açılan karta geri döner.
+  const lastOpenedRef = useRef<string | null>(null);
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (articleId) {
+      lastOpenedRef.current = articleId;
+      dialog.querySelector<HTMLElement>('[data-article-heading]')?.focus({ preventScroll: true });
+      return;
+    }
+    const opened = lastOpenedRef.current;
+    if (!opened) return;
+    lastOpenedRef.current = null;
+    dialog.querySelector<HTMLElement>(`[data-article-card="${opened}"]`)?.focus({ preventScroll: true });
+  }, [articleId, publicationId]);
+
+  // Sekmelerde sağ/sol ok, Home ve End tuşlarıyla gezinme.
+  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const selectTab = (id: PressPublication['id']) => {
+    lastOpenedRef.current = null;
+    setPublicationId(id);
+    setArticleId(null);
+    tabRefs.current[id]?.focus();
+  };
+  const onTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const count = PRESS_PUBLICATIONS.length;
+    const target = event.key === 'ArrowRight' ? (index + 1) % count
+      : event.key === 'ArrowLeft' ? (index - 1 + count) % count
+        : event.key === 'Home' ? 0
+          : event.key === 'End' ? count - 1 : null;
+    if (target === null) return;
+    event.preventDefault();
+    selectTab(PRESS_PUBLICATIONS[target].id);
+  };
+
   const close = () => {
     stop();
     onClose();
@@ -73,19 +108,21 @@ export function PressReaderPanel({ onClose }: PressReaderPanelProps) {
       </header>
 
       <div role="tablist" aria-label="Yayınlar" className="flex gap-2 border-b border-[var(--campus-border)] bg-[var(--campus-surface)] px-3 pb-2">
-        {PRESS_PUBLICATIONS.map(({ id, tabLabel }) => {
+        {PRESS_PUBLICATIONS.map(({ id, tabLabel }, index) => {
           const Icon = TAB_ICONS[id];
           const selected = id === publicationId;
           return (
             <button
               key={id}
+              ref={(element) => { tabRefs.current[id] = element; }}
               type="button"
               role="tab"
+              id={`press-tab-${id}`}
+              aria-controls="press-tabpanel"
               aria-selected={selected}
-              onClick={() => {
-                setPublicationId(id);
-                setArticleId(null);
-              }}
+              tabIndex={selected ? 0 : -1}
+              onKeyDown={(event) => onTabKeyDown(event, index)}
+              onClick={() => selectTab(id)}
               className={
                 'inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border-2 px-3 py-2 text-base font-bold sm:flex-none sm:px-5 ' +
                 (selected
@@ -100,7 +137,7 @@ export function PressReaderPanel({ onClose }: PressReaderPanelProps) {
         })}
       </div>
 
-      <div ref={bodyRef} role="tabpanel" className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6">
+      <div ref={bodyRef} role="tabpanel" id="press-tabpanel" aria-labelledby={`press-tab-${publication.id}`} className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6">
         {article ? (
           <ArticleView
             article={article}
@@ -131,6 +168,7 @@ function IssueView({ publication, onOpen }: { publication: PressPublication; onO
       {lead && (
         <button
           type="button"
+          data-article-card={lead.id}
           onClick={() => onOpen(lead.id)}
           className="block w-full overflow-hidden rounded-2xl border border-[var(--campus-border)] bg-[var(--campus-surface)] text-left shadow-sm hover:border-[var(--seljuk-teal)] focus-visible:outline-3 focus-visible:outline-[var(--seljuk-teal)]"
         >
@@ -151,6 +189,7 @@ function IssueView({ publication, onOpen }: { publication: PressPublication; onO
           <li key={item.id}>
             <button
               type="button"
+              data-article-card={item.id}
               onClick={() => onOpen(item.id)}
               className="flex h-full w-full flex-col rounded-xl border border-[var(--campus-border)] bg-[var(--campus-surface)] p-4 text-left hover:border-[var(--seljuk-teal)] focus-visible:outline-3 focus-visible:outline-[var(--seljuk-teal)]"
             >
@@ -190,7 +229,7 @@ function ArticleView({
 
       <header>
         <p className="text-xs font-bold uppercase tracking-wide text-[var(--seljuk-teal-shade)]">{article.kicker}</p>
-        <h2 id="press-reader-title" className="mt-1 text-3xl font-extrabold leading-tight text-[var(--seljuk-navy)]">{article.title}</h2>
+        <h2 id="press-reader-title" tabIndex={-1} data-article-heading className="mt-1 text-3xl font-extrabold leading-tight text-[var(--seljuk-navy)]">{article.title}</h2>
         {article.date && <p className="mt-1 text-sm text-[var(--campus-ink-muted)]">{article.date}</p>}
       </header>
 

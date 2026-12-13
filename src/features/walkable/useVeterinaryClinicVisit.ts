@@ -151,6 +151,8 @@ export function useVeterinaryClinicVisit(
   }, [showNarration, stopVoice, update]);
 
   useEffect(() => {
+    // Profil ya da sınıf değişince ziyaret kayıttan yeniden kurulur (localStorage ve ses durdurma burada yapılmalı).
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (active && (visit.profileId !== profileId || visit.grade !== profileGrade)) begin(profileId, profileGrade);
   }, [active, begin, profileGrade, profileId, visit.grade, visit.profileId]);
 
@@ -165,6 +167,8 @@ export function useVeterinaryClinicVisit(
     if (current?.line === line && current.status !== 'playing') return;
     const session = openAudio();
     if (!session) {
+      // Ses açılamazsa konuşma yazıyla gösterilir.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       showNarration({ line, status: 'text' });
       return;
     }

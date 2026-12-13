@@ -105,7 +105,7 @@ export function EarthExplorerView() {
     let maps: Awaited<ReturnType<typeof loadEarthMaps>> = null;
     let usingFallback = false;
 
-    function useFallback(event?: Event) {
+    function switchToFallback(event?: Event) {
       event?.preventDefault();
       if (closed || usingFallback || !maps || !gpu || !backup) return;
       usingFallback = true;
@@ -117,7 +117,7 @@ export function EarthExplorerView() {
       requestDraw();
     }
 
-    gpu.addEventListener('webglcontextlost', useFallback);
+    gpu.addEventListener('webglcontextlost', switchToFallback);
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(requestDraw);
     observer?.observe(element);
     window.addEventListener('resize', requestDraw);
@@ -130,7 +130,7 @@ export function EarthExplorerView() {
       }
       renderer.current = createWebGlEarth(gpu, maps);
       if (!renderer.current) {
-        useFallback();
+        switchToFallback();
         return;
       }
       setLoading('ready');
@@ -141,7 +141,7 @@ export function EarthExplorerView() {
       closed = true;
       observer?.disconnect();
       window.removeEventListener('resize', requestDraw);
-      gpu.removeEventListener('webglcontextlost', useFallback);
+      gpu.removeEventListener('webglcontextlost', switchToFallback);
       cancelAnimationFrame(frame.current);
       cancelAnimationFrame(animation.current);
       cancelAnimationFrame(openingAnimation.current);

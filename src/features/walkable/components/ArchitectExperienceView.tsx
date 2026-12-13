@@ -214,7 +214,10 @@ export function ArchitectExperienceView({
     }
   }, [flowState]);
 
-  // Klavye dinleyicisi: Escape her durumda çıkış, yön/WASD tuşları yalnızca INTERIOR_WALK sırasında
+  // Sahne kapanınca (ör. Esc onayıyla sınıfa dönüş) zamanlayıcı ve konuşmalar dursun.
+  useEffect(() => () => cleanup(), [cleanup]);
+
+  // Klavye dinleyicisi: Escape kampüsün ortak çıkış onayına bırakılır; yön/WASD tuşları yalnızca INTERIOR_WALK sırasında
   useEffect(() => {
     const clearHeld = () => {
       heldKeysRef.current.clear();
@@ -223,10 +226,7 @@ export function ArchitectExperienceView({
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        event.preventDefault();
         clearHeld();
-        cleanup();
-        onExit();
         return;
       }
       if (flowState !== 'INTERIOR_WALK' || suspendedRef.current) return;
@@ -255,7 +255,7 @@ export function ArchitectExperienceView({
       document.removeEventListener('visibilitychange', clearHeld);
       clearHeld();
     };
-  }, [cleanup, flowState, onExit]);
+  }, [flowState]);
 
   // Tek animasyon döngüsü (requestAnimationFrame): hem dış mekân hem iç mekân yürüyüşü
   useEffect(() => {

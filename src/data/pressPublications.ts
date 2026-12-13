@@ -123,7 +123,7 @@ export const PRESS_MAGAZINE: PressPublication = {
       paragraphs: [
         'Yeni Nesil Külliye, tarayıcıda açılan bir dijital öğrenme kampüsü. Kurulum ya da hesap gerekmiyor.',
         'Kampüsün kapısından girerken bir karakter seçiyorsun: Ece, Deniz, Elif, Mert, Zeynep, Arda, Selin ya da Kerem. Sonra avluda istediğin yere yürüyorsun.',
-        'Bilgisayarda ve akıllı tahtada ok tuşlarıyla yürürsün. Telefonda ve tablette ekrana dokunarak yürürsün.',
+        'Bilgisayarda ok tuşlarıyla yürürsün. Akıllı tahtada, telefonda ve tablette ekrana dokunarak yürürsün.',
         'Bir yere yaklaşınca yerde bir halka belirir. Halkanın içindeyken E, Enter ya da Boşluk tuşuna basınca kapı açılır ya da etkinlik başlar.',
         'Hangi binanın hangi yönde olduğunu unutursan “Kampüs Yön Rehberi” sana yol gösterir.',
       ],
@@ -213,7 +213,7 @@ export const PRESS_PUBLICATIONS: readonly PressPublication[] = [PRESS_GAZETTE, P
 
 export const PRESS_READER_TEXT = {
   clubName: 'Basın ve Yayın Kulübü',
-  close: 'Sınıfa dön',
+  close: 'Kulübe dön',
   back: 'Yazılara dön',
   listen: 'Dinle',
   stopListening: 'Durdur',

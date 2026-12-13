@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ArrowUp,
   ArrowDown,
@@ -24,6 +24,7 @@ import { CAMPUS_BUILDING_NAMES } from '@/src/data/brandConfig';
 import { isMosqueScene, MOSQUE_NARRATION_TEXT, MOSQUE_ROOMS, MOSQUE_TEXT, type MosqueScene } from '@/src/data/mosque';
 import { MOSQUE_MAP_CONTENT, MOSQUE_TEACHER } from '@/src/data/mosqueContent';
 import { SINIF_SECIMI_ACIK } from '@/src/data/gradeSelectionConfig';
+import { WALK_ERROR_MESSAGES } from '@/src/data/walkMessages';
 import { getLiftRoom, type RoomLiftState } from '@/src/data/liftRooms';
 import {
   PRODUCTION_CENTER_TITLE,
@@ -127,6 +128,17 @@ export function WalkableControlsOverlay({
     STUDENT_AVATARS.find((a) => a.id === activeProfile?.avatarId) ?? STUDENT_AVATARS[0];
 
   const [guideMapOpen, setGuideMapOpen] = useState(false);
+  // Yön rehberi Esc ile de kapanır.
+  useEffect(() => {
+    if (!guideMapOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      event.preventDefault();
+      setGuideMapOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [guideMapOpen]);
   const isProductionScene = isProductionCenterScene(currentScene);
   const inMosque = isMosqueScene(currentScene);
   const returnLabel = currentScene === 'cami_avlusu' ? MOSQUE_TEXT.toCampus
@@ -453,10 +465,10 @@ export function WalkableControlsOverlay({
             <button
               type="button"
               onClick={() => setGuideMapOpen(false)}
-              className="p-1 rounded-md hover:bg-[var(--campus-surface-muted)] text-[var(--campus-ink-muted)] cursor-pointer"
+              className="grid h-11 w-11 place-items-center rounded-lg hover:bg-[var(--campus-surface-muted)] text-[var(--campus-ink-muted)] cursor-pointer"
               aria-label="Rehberi kapat"
             >
-              <X className="w-4 h-4" />
+              <X className="w-5 h-5" />
             </button>
           </div>
 
@@ -553,14 +565,22 @@ export function WalkableControlsOverlay({
         : narrow && !hasWalkTargetZone
         ? 'absolute bottom-3 flex flex-col items-center gap-2 ' + (touchPadVisible ? 'left-40 right-3' : 'inset-x-3')
         : 'flex flex-col items-center gap-2'}>
-        {unreachableMessage && (
+        {unreachableMessage && (WALK_ERROR_MESSAGES.has(unreachableMessage) ? (
           <div
             role="alert"
-            className="pointer-events-auto animate-bounce bg-[var(--alert-rose-soft)] text-[var(--alert-rose)] text-xs font-bold px-4 py-2 rounded-full border border-[var(--alert-rose)]/40 shadow-md"
+            className="pointer-events-auto bg-[var(--alert-rose-soft)] text-[var(--alert-rose)] text-xs font-bold px-4 py-2 rounded-full border border-[var(--alert-rose)]/40 shadow-md"
           >
             {unreachableMessage}
           </div>
-        )}
+        ) : (
+          // Bilgi ve yönlendirme mesajları hata gibi görünmesin: sakin renk, zıplamadan.
+          <div
+            role="status"
+            className="pointer-events-auto max-w-md bg-[var(--campus-surface)] text-[var(--seljuk-navy)] text-xs font-semibold px-4 py-2 rounded-2xl border border-[var(--seljuk-teal)]/50 shadow-md text-center"
+          >
+            {unreachableMessage}
+          </div>
+        ))}
 
         {/* Aktif Etkileşim Balonu (Örn: [E] İngilizce Sınıfına Gir / Akıllı Tahtayı Aç) */}
         {!phone && !isEncounterLocked && [activeZone, spaceZone].map((zone) => zone && (

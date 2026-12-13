@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type RefObject } from 'react';
 import { Info, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
 import { getMoonPhase, MOON_ORBIT_START, MOON_PLACES } from '@/src/data/moonExplorer';
 import {
@@ -22,8 +22,7 @@ const MAX_ZOOM = 3.6;
  * previewOnly: yalnız küçük (1k) dokuyla çizer; büyük dokular hiç yüklenmez (Ay'ın Evreleri için).
  * retry: grafik bağlamı kaybolur ya da doku yüklenemezse yeniden kurar.
  */
-function useMoonCanvas(textureLimit = 4096, previewOnly = false) {
-  const canvas = useRef<HTMLCanvasElement>(null);
+function useMoonCanvas(canvas: RefObject<HTMLCanvasElement | null>, textureLimit = 4096, previewOnly = false) {
   const [scene, setScene] = useState<MoonScene | null>(null);
   const [failed, setFailed] = useState(false);
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -88,9 +87,9 @@ function useMoonCanvas(textureLimit = 4096, previewOnly = false) {
       element.removeEventListener('webglcontextlost', onContextLost);
       renderer?.dispose();
     };
-  }, [textureLimit, previewOnly, attempt]);
+  }, [canvas, textureLimit, previewOnly, attempt]);
 
-  return { canvas, scene, failed, revision, retry, ...size };
+  return { scene, failed, revision, retry, ...size };
 }
 
 function useMoonDraw(target: ReturnType<typeof useMoonCanvas>, bodies: readonly MoonSceneBody[]) {
@@ -132,7 +131,8 @@ function useAnimatedZoom(goal: number) {
 }
 
 function SurfaceView() {
-  const target = useMoonCanvas();
+  const targetCanvas = useRef<HTMLCanvasElement>(null);
+  const target = useMoonCanvas(targetCanvas);
   const [camera, setCamera] = useState(DEFAULT_CAMERA);
   const [zoomGoal, setZoomGoal] = useState(MIN_ZOOM);
   const [showLabels, setShowLabels] = useState(true);
@@ -155,7 +155,7 @@ function SurfaceView() {
   }]);
 
   useEffect(() => {
-    const element = target.canvas.current;
+    const element = targetCanvas.current;
     if (!element) return;
     const onWheel = (event: WheelEvent) => {
       event.preventDefault();
@@ -164,7 +164,7 @@ function SurfaceView() {
     };
     element.addEventListener('wheel', onWheel, { passive: false });
     return () => element.removeEventListener('wheel', onWheel);
-  }, [target.canvas]);
+  }, [targetCanvas]);
 
   function reset() {
     setCamera(DEFAULT_CAMERA);
@@ -222,7 +222,7 @@ function SurfaceView() {
     <div className="flex min-h-0 flex-1 flex-col gap-2">
       <div className={SPACE + ' min-h-[230px] flex-1'}>
         <canvas
-          ref={target.canvas}
+          ref={targetCanvas}
           tabIndex={0}
           aria-label="Ay modeli. Döndürmek için ok tuşlarını, yakınlaştırmak için artı ve eksi tuşlarını kullan."
           className="absolute inset-0 h-full w-full touch-none cursor-grab active:cursor-grabbing focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-sky-300"
@@ -282,8 +282,10 @@ function normalizeAngle(angle: number) {
 
 function OrbitView() {
   // Evrelerde küçük doku yeter; büyük Ay dokuları zayıf cihazı yormasın.
-  const orbit = useMoonCanvas(1024, true);
-  const observer = useMoonCanvas(2048, true);
+  const orbitCanvas = useRef<HTMLCanvasElement>(null);
+  const observerCanvas = useRef<HTMLCanvasElement>(null);
+  const orbit = useMoonCanvas(orbitCanvas, 1024, true);
+  const observer = useMoonCanvas(observerCanvas, 2048, true);
   const drag = useRef<number | null>(null);
   const [angle, setAngle] = useState(MOON_ORBIT_START);
   const radians = angle * Math.PI / 180;
@@ -358,7 +360,7 @@ function OrbitView() {
               className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-[50%] border border-dashed border-sky-100/50"
               style={{ left: centerX, top: centerY, width: radiusX * 2, height: radiusY * 2 }}
             />
-            <canvas ref={orbit.canvas} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" />
+            <canvas ref={orbitCanvas} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" />
             {orbit.scene && ([[sun, 'Güneş'], [earth, 'Dünya'], [moon, 'Ay']] as const).map(([body, name]) => (
               <span key={name} aria-hidden="true" className="pointer-events-none absolute -translate-x-1/2 rounded-lg bg-[#06111f]/90 px-2 py-0.5 text-xs font-bold text-sky-50 sm:text-sm" style={{ left: body.x, top: body.y + body.radius + 5 }}>
                 {name}
@@ -379,7 +381,7 @@ function OrbitView() {
         <section aria-label="Dünya’dan Görünüm" className={SPACE + ' flex min-h-[184px] flex-col p-2 sm:p-3'}>
           <h3 className="text-center text-sm font-bold text-sky-100 sm:text-base">Dünya’dan Görünüm</h3>
           <div className="relative min-h-28 flex-1">
-            <canvas ref={observer.canvas} aria-hidden="true" className="absolute inset-0 h-full w-full" />
+            <canvas ref={observerCanvas} aria-hidden="true" className="absolute inset-0 h-full w-full" />
             {!observer.scene && (observer.failed
               ? (
                 <div role="status" className="absolute inset-0 grid place-items-center text-center text-sm text-sky-100">

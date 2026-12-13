@@ -1,4 +1,4 @@
-import { Sun, Moon, Hand, Clock } from 'lucide-react';
+import { Sun, Moon, Hand, DoorOpen } from 'lucide-react';
 
 export type GreetingId = 'hello' | 'good_morning' | 'goodbye' | 'good_night';
 
@@ -54,7 +54,7 @@ export const GREETINGS_DATA: GreetingItem[] = [
     borderColor: 'border-rose-300 hover:border-rose-500',
     badgeBg: 'bg-rose-500',
     badgeText: 'text-rose-950',
-    icon: Clock,
+    icon: DoorOpen,
   },
   {
     id: 'good_night',

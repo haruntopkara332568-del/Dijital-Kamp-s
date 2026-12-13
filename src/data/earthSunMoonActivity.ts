@@ -204,14 +204,14 @@ export const CELESTIAL_BODIES: readonly CelestialBodyDefinition[] = [
       4: {
         focusBadge: 'Özellik ve İlişki: Kraterli Doğal Uydu',
         summary:
-          "Ay, Dünya'nın tek doğal uydusudur ve Dünya'ya en yakın gök cismidir. İnce atmosferi neredeyse olmadığı için yüzeyindeki kraterler uzun süre korunur.",
+          "Ay, Dünya'nın tek doğal uydusudur ve Dünya'ya en yakın doğal gök cismidir. Atmosferi neredeyse olmadığı için yüzeyindeki kraterler uzun süre korunur.",
         keyPoints: [
           "Kendi ışığını üretmez; gece gökyüzünde Güneş'ten aldığı ışığı yansıtarak görünür.",
           'Yüzeyindeki koyu düzlükler ve yuvarlak kraterler teleskopla ve yakından açıkça seçilir.',
           "İlişki: Dünya'nın çevresinde dolanır ve Dünya ile birlikte Güneş'in çevresinde hareket eder.",
         ],
         spokenText:
-          "Ay, Dünya'nın doğal uydusudur ve Dünya'ya en yakın gök cismidir. Kendi ışığı yoktur, Güneş'ten gelen ışığı yansıtır. Yüzeyinde gök taşlarının açtığı çok sayıda krater görülür.",
+          "Ay, Dünya'nın doğal uydusudur ve Dünya'ya en yakın doğal gök cismidir. Kendi ışığı yoktur, Güneş'ten gelen ışığı yansıtır. Yüzeyinde gök taşlarının açtığı çok sayıda krater görülür.",
       },
     },
   },

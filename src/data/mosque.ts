@@ -70,7 +70,8 @@ const courtyard = defineRoom(
 const hall = defineRoom(
   'harim', MOSQUE_TEXT.hall, 'harim.webp', [2400, 1792], 0.48,
   [[340, 1100], [960, 1087], [2000, 1087], [2155, 1100], [2220, 1785], [204, 1785]],
-  [1220, 1500],
+  // Çocuk dönüş halkasının ~45 px üstünde başlar; bir adım geri atınca "Avluya Dön" çıkmaz.
+  [1220, 1420],
 );
 
 // Source-photo coordinates refer to the stone paving and the bases of the objects.
@@ -238,6 +239,7 @@ export const MOSQUE_PANEL_TEXT = {
     instruction: MOSQUE_HALL_LESSONS.listen.steps[0].instruction,
     start: 'Başla',
     timer: 'Kalan süre',
+    skip: 'Beklemeden geç',
     invitation: 'Birkaç adım sonra neler duyduğuna yeniden kulak ver.',
   },
   compass: {
@@ -398,6 +400,8 @@ export const MOSQUE_NARRATION_TEXT = {
   pause: 'Duraklat',
   resume: 'Sürdür',
   replay: 'Yeniden dinle',
+  mute: 'Sesi kapat',
+  unmute: 'Sesi aç',
 } as const;
 
 export const MOSQUE_TILE = {

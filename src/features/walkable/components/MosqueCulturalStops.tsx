@@ -36,6 +36,8 @@ function LecternStory({ narration, renderHeader, onNext }: Pick<NarratedStopProp
     return () => stop?.('story');
   }, [readStory, stop]);
 
+  const restartStory = useCallback(() => { setLine(0); readStory(true); }, [readStory]);
+
   function turnPage(offset: number) {
     stop?.('story');
     const next = line + offset;
@@ -46,7 +48,9 @@ function LecternStory({ narration, renderHeader, onNext }: Pick<NarratedStopProp
   const highlighted = storyStatus?.sentence === lecternCopy.story[line];
   return (
     <div className="space-y-3">
-      {renderHeader(() => { setLine(0); readStory(true); })}
+      {/* renderHeader düğmeye bağlar; hız ayarı yalnız tıklanınca okunur. */}
+      {/* eslint-disable-next-line react-hooks/refs */}
+      {renderHeader(restartStory)}
       <p>{opening[0]}</p>
       <div aria-live={storyStatus ? 'off' : 'polite'} className="space-y-2">
         <p className="text-xs font-semibold tabular-nums">{line + 1} / {lecternCopy.story.length}</p>

@@ -40,6 +40,20 @@ export const DOCTOR_SPEAKER_NAMES: Record<DoctorSpeaker, string> = {
   student: 'Sen',
 };
 
+/** Hasta, çocuğun seçtiği karakterden farklı biri olur: çocuk Deniz'se hasta Arda'dır. */
+export function doctorPatientCharacterId(playerCharacterId?: string | null): 'arda' | 'deniz' {
+  return playerCharacterId === 'deniz' ? 'arda' : 'deniz';
+}
+
+export function doctorPatientName(playerCharacterId?: string | null): string {
+  return doctorPatientCharacterId(playerCharacterId) === 'arda' ? 'Arda' : 'Deniz';
+}
+
+/** "Deniz'e yaklaş" / "Arda'ya yaklaş" için yönelme eki. */
+export function doctorPatientDative(playerCharacterId?: string | null): string {
+  return doctorPatientCharacterId(playerCharacterId) === 'arda' ? 'Arda’ya' : 'Deniz’e';
+}
+
 export const DOCTOR_INTRO: readonly [DoctorLine, DoctorLine] = [
   {
     speaker: 'guide',

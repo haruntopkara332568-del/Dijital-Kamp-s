@@ -213,7 +213,7 @@ export const OBSERVATORY_STATIONS: readonly ObservatoryStationDefinition[] = [
       'Gözlem pencerelerinin önündeki pirinç teleskop, gece gökyüzündeki Ay’ı, gezegenleri ve yıldızları daha yakından incelemek için hazırlanmıştır.',
     scientificFacts: [
       'Teleskoplar uzaktaki gök cisimlerinden gelen ışığı toplayarak ayrıntıları görmemize yardımcı olur.',
-      'Ay, Dünya’mıza en yakın gök cismidir ve teleskopla yüzeyindeki kraterler seçilebilir.',
+      'Ay, Dünya’mıza en yakın doğal gök cismidir ve teleskopla yüzeyindeki kraterler seçilebilir.',
     ],
     closeUpCrop: { x: 546, y: 256, width: 120, height: 112 },
     interaction: { x: 608, y: 366, radius: 58 },

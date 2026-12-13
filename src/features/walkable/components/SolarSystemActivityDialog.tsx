@@ -84,7 +84,7 @@ export default function SolarSystemActivityDialog({ onClose }: { onClose: () => 
             onClick={onClose}
             className="min-h-12 rounded-lg bg-slate-100 px-5 text-base font-bold text-slate-950 hover:bg-white"
           >
-            Kampüse Dön
+            Gözlemevine Dön
           </button>
         </header>
         <div className="relative min-h-0 flex-1">

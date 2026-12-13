@@ -100,7 +100,7 @@ export function SkyPainterModal({ onClose }: SkyPainterModalProps) {
       data-testid="sky-painter-overlay"
       className="fixed inset-0 z-50 flex flex-col bg-[#050a1e] text-[#f8fafc]"
     >
-      {/* Üst kontrol çubuğu: Belirgin Kampüse Dön + Tam Ekran */}
+      {/* Üst kontrol çubuğu: Belirgin Gözlemevine Dön + Tam Ekran */}
       <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[#38bdf8]/30 bg-[#0b1430]/95 px-3 py-2 sm:px-4 phone:h-12 phone:justify-start phone:border-b-0 phone:px-2 phone:py-0">
         <button
           type="button"
@@ -109,7 +109,7 @@ export function SkyPainterModal({ onClose }: SkyPainterModalProps) {
           className="inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-xl border border-[#fbbf24]/70 bg-[#172855] px-4 py-2 text-sm font-bold text-[#fef3c7] transition-colors hover:bg-[#213874] phone:h-12 phone:shrink-0 phone:px-3 phone:py-0"
         >
           <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>Kampüse Dön</span>
+          <span>Gözlemevine Dön</span>
         </button>
 
         <div className="hidden items-center gap-2 text-sm font-bold text-[#e0f2fe] sm:flex phone:flex phone:min-w-0">
@@ -145,7 +145,7 @@ export function SkyPainterModal({ onClose }: SkyPainterModalProps) {
                 onClick={handleClose}
                 className="inline-flex min-h-[48px] cursor-pointer items-center gap-2 rounded-xl border border-[#fbbf24]/60 bg-[#172855] px-5 py-2.5 text-sm font-bold text-[#fef3c7] hover:bg-[#213874]"
               >
-                <span>Kampüse Dön</span>
+                <span>Gözlemevine Dön</span>
               </button>
             </div>
           </div>

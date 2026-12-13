@@ -1,6 +1,7 @@
 import {
   DOCTOR_HEARTBEAT_MS, DOCTOR_ROOM, DOCTOR_STETHOSCOPE, canReachDoctorPatient,
   doctorStethoscopeGrip, type DoctorSpeaker,
+  doctorPatientCharacterId,
 } from '@/src/data/doctorVisitContent';
 import type { useDoctorVisit } from '../useDoctorVisit';
 import { drawCharacter } from './characterRenderer';
@@ -22,7 +23,7 @@ export const DOCTOR_ROOM_OBSTACLES: SceneObstacle[] = [
   { id: 'doctor-monitor', name: 'Eğitim cihazı', x: 757, y: 346, width: 92, height: 54 },
   { id: 'doctor-cabinets', name: 'Dolaplar', x: 850, y: 346, width: 110, height: 94 },
   { id: 'doctor-guide', name: 'Rehber doktor', x: DOCTOR_ROOM.guide.x - 11, y: DOCTOR_ROOM.guide.y + 7, width: 22, height: 13 },
-  { id: 'doctor-patient', name: 'Deniz', x: DOCTOR_ROOM.patient.x - 10, y: DOCTOR_ROOM.patient.y + 7, width: 20, height: 13 },
+  { id: 'doctor-patient', name: 'Hasta', x: DOCTOR_ROOM.patient.x - 10, y: DOCTOR_ROOM.patient.y + 7, width: 20, height: 13 },
 ];
 
 type DoctorAnimation = ReturnType<ReturnType<typeof useDoctorVisit>['readAnimation']>;
@@ -138,7 +139,7 @@ function drawPatient(ctx: CanvasRenderingContext2D, player: PlayerCharacter, tal
   const { x, y } = DOCTOR_ROOM.patient;
   const nod = talking ? Math.sin(motionTime / 140) * 0.9 : 0;
   drawCharacter(ctx, {
-    characterId: player.characterId === 'deniz' ? 'arda' : 'deniz',
+    characterId: doctorPatientCharacterId(player.characterId),
     x, y: y + nod, direction: 'down', state: 'idle', walkFrame: 0,
   }, 'idle');
 }

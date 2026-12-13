@@ -139,6 +139,8 @@ export function usePilotExperience(active: boolean, profileId: string | null, gr
   }, [update]);
 
   useEffect(() => {
+    // Profil ya da sınıf değişince ziyaret kayıttan yeniden kurulur (localStorage ve ses durdurma burada yapılmalı).
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (active && (state.profileId !== profileId || state.grade !== grade)) begin(profileId, grade);
   }, [active, begin, grade, profileId, state.grade, state.profileId]);
 

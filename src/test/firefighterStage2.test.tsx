@@ -5,6 +5,7 @@ import { CampusProviders } from '@/src/app/CampusProviders';
 import { FIREFIGHTER_DRILL } from '@/src/data/firefighterStationContent';
 import { FIREFIGHTER_ADVANCE_MS } from '@/src/features/walkable/useFirefighterVisit';
 import { WalkableCampusView } from '@/src/features/walkable/WalkableCampusView';
+import { CAREER_EXIT_TEXT } from '@/src/features/walkable/components/CareerExitConfirm';
 import { createInitialStudentState, saveStudentState } from '@/src/services/storage';
 import { prepareCourtyardInterior } from '@/src/features/walkable/engine/courtyardInteriorLoader';
 import { withReadyWalkableImages } from './walkableFixtures';
@@ -139,8 +140,13 @@ describe('İtfaiyeci yangın tatbikatı: öğrenci dinlemek yerine iş yapar', {
     expect(spoken).toHaveLength(1);
     synth.cancel.mockClear();
 
+    if (exit === 'Esc') {
+      // Esc önce "çıkmak istiyor musun?" diye sorar; onaylanınca çıkılır.
+      await act(async () => { fireEvent.keyDown(window, { key: 'Escape' }); });
+      expect(screen.getByRole('alertdialog')).toHaveTextContent(CAREER_EXIT_TEXT.question);
+    }
     await act(async () => {
-      if (exit === 'Esc') fireEvent.keyDown(window, { key: 'Escape' });
+      if (exit === 'Esc') fireEvent.click(screen.getByRole('button', { name: CAREER_EXIT_TEXT.leave }));
       else if (exit === 'bileşenin sökülmesi') view.unmount();
       else fireEvent.click(screen.getByRole('button', { name: /Gözlüğü çıkar ve sınıfa dön/i }));
     });

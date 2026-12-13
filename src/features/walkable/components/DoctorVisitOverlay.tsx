@@ -1,6 +1,6 @@
 import { useEffect, useRef, type PointerEvent, type Ref, type RefObject } from 'react';
 import { Volume2 } from 'lucide-react';
-import { DOCTOR_ROOM, DOCTOR_SPEAKER_NAMES, DOCTOR_STETHOSCOPE } from '@/src/data/doctorVisitContent';
+import { DOCTOR_ROOM, DOCTOR_SPEAKER_NAMES, DOCTOR_STETHOSCOPE, doctorPatientDative, doctorPatientName } from '@/src/data/doctorVisitContent';
 import type { Position } from '../types';
 import type { useDoctorVisit } from '../useDoctorVisit';
 import { keyHintText } from '../touchPadVisibility';
@@ -115,8 +115,9 @@ function StethoscopeControl({ layerRef, canReach, prepareAudio, moveTip }: {
   );
 }
 
-export function DoctorVisitOverlay({ visit, bubbleRef, layerRef, canReach, onPickUp, showInstruction, onExit }: {
+export function DoctorVisitOverlay({ visit, bubbleRef, layerRef, canReach, onPickUp, showInstruction, onExit, playerCharacterId }: {
   visit: VisitController;
+  playerCharacterId?: string | null;
   bubbleRef: Ref<HTMLDivElement>;
   layerRef: RefObject<HTMLDivElement | null>;
   canReach: () => boolean;
@@ -126,7 +127,7 @@ export function DoctorVisitOverlay({ visit, bubbleRef, layerRef, canReach, onPic
 }) {
   const line = visit.bubble;
   const instruction = visit.contact ? (visit.heard ? 'Kalbi dinledin. Şimdi stetoskobu çek.' : 'Temsilî kalp atışı')
-    : visit.stage === 'listen' && !visit.heard ? keyHintText('Deniz’e yaklaş. Stetoskobu işarete sürükle ya da işareti veya E tuşunu basılı tut.')
+    : visit.stage === 'listen' && !visit.heard ? keyHintText(`${doctorPatientDative(playerCharacterId)} yaklaş. Stetoskobu işarete sürükle ya da işareti veya E tuşunu basılı tut.`)
       : null;
 
   return (
@@ -160,7 +161,7 @@ export function DoctorVisitOverlay({ visit, bubbleRef, layerRef, canReach, onPic
             top: 'clamp(185px, var(--doctor-bubble-y, 48%), calc(100% - 224px))',
           }}
         >
-          <p className="text-xs font-bold text-sky-800">{DOCTOR_SPEAKER_NAMES[line.speaker]}</p>
+          <p className="text-xs font-bold text-sky-800">{line.speaker === 'patient' ? doctorPatientName(playerCharacterId) : DOCTOR_SPEAKER_NAMES[line.speaker]}</p>
           <p className="mt-1 text-sm font-semibold leading-snug">{line.text}</p>
           {visit.retrySpeech && (
             <button

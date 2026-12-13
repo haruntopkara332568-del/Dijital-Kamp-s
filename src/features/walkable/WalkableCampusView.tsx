@@ -75,6 +75,8 @@ import {
 } from '@/src/data/discoveryCareerConfig';
 import type { ObservatoryStationDefinition } from '@/src/data/observatoryClassroomConfig';
 import { DOCTOR_ROOM, DOCTOR_STETHOSCOPE, canReachDoctorPatient } from '@/src/data/doctorVisitContent';
+import { CareerExitConfirm, CAREER_ESCAPE_SCENES } from './components/CareerExitConfirm';
+import { WALK_ERROR_TEXT } from '@/src/data/walkMessages';
 import { useDoctorVisit } from './useDoctorVisit';
 import { VETERINARY_CLINIC, VET_ITEM_REACH } from '@/src/data/veterinaryClinicContent';
 import { useVeterinaryClinicVisit } from './useVeterinaryClinicVisit';
@@ -464,6 +466,7 @@ function WalkableCampusScene({
   }, []);
   const [pressSpaceZone, setPressSpaceZone] = useState<InteractiveZone | null>(null);
   const [pressScreenOpen, setPressScreenOpen] = useState(false);
+  const [careerExitConfirmScene, setCareerExitConfirmScene] = useState<string | null>(null);
   const [workshopOpen, setWorkshopOpen] = useState(false);
   const workshopOpenRef = useRef(false);
   const workshopPanelRef = useRef<HTMLDivElement>(null);
@@ -881,7 +884,7 @@ function WalkableCampusScene({
         ? SULTANHANI_TIMINGS.reducedMotionTransitionMs
         : SULTANHANI_TIMINGS.transitionFadeMs;
 
-      setTeleportMessage('Sultanhanı İç Avlusuna Giriliyor... 🏛️✨');
+      setTeleportMessage('Sultanhanı iç avlusuna giriliyor…');
       setIsTeleporting(true);
       sceneTransitionTimer.current = setTimeout(() => {
         sceneTransitionTimer.current = null;
@@ -1297,7 +1300,7 @@ function WalkableCampusScene({
             productionWaitIndicator.current = null;
             setIsTeleporting(false);
             engineRef.current?.setInputDisabled(Boolean(campusRef.current?.isProfileModalOpen));
-            setUnreachableMessage('Hazırlanamadı. Tekrar dene.');
+            setUnreachableMessage(WALK_ERROR_TEXT.prepareFailed);
             return;
           }
           imagesReady = true;
@@ -1808,7 +1811,7 @@ function WalkableCampusScene({
     setIsCareerModalOpen(false);
     setVrState('LANDING');
     setIsTeleporting(true);
-    setTeleportMessage('VR Başlığı Takılıyor... Ay Görevi Başlatılıyor 🚀🌕');
+    setTeleportMessage('Ay’a gidiyorsun…');
     setTimeout(() => {
       setCurrentScene('discovery_moon');
       setIsTeleporting(false);
@@ -1846,7 +1849,7 @@ function WalkableCampusScene({
     setOffScreenIndicator(null);
     setVrState('CLASS_RETURN');
     setIsTeleporting(true);
-    setTeleportMessage('Gözlük Çıkarılıyor... Sınıfa Dönülüyor ✨');
+    setTeleportMessage('Gözlüğü çıkarıyorsun, sınıfa dönülüyor…');
     setTimeout(() => {
       lastDiscoveryClassroomPosRef.current = DISCOVERY_VR_CONFIG.returnClassroomSpawn;
       setCurrentScene('discovery_classroom');
@@ -1991,26 +1994,22 @@ function WalkableCampusScene({
     return () => window.removeEventListener('keydown', handleMoonKeyDown);
   }, [currentScene, handleRemoveGlasses]);
 
+  // Esc her meslekte aynı çalışır: önce kısa bir onay sorulur, yanlışlıkla etkinlikten çıkılmaz.
+  const isCareerScene = CAREER_ESCAPE_SCENES.has(currentScene);
+  // Onay yalnız açıldığı sahnede görünür; sahne değişince kendiliğinden kapanmış sayılır.
+  const careerExitConfirmOpen = isCareerScene && careerExitConfirmScene === currentScene;
   useEffect(() => {
-    if (
-      currentScene !== 'discovery_doctor' &&
-      currentScene !== 'discovery_vet' &&
-      currentScene !== 'discovery_pilot' &&
-      currentScene !== 'discovery_architect' &&
-      currentScene !== 'discovery_firefighter' &&
-      currentScene !== 'discovery_software_engineer' &&
-      currentScene !== 'discovery_marine_biology' &&
-      currentScene !== 'discovery_agricultural'
-    ) return;
+    if (!isCareerScene) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        handleExitClinic();
-      }
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      // Açık bir pencere varsa Esc önce o pencereyi kapatır.
+      if (document.querySelector('dialog[open]')) return;
+      event.preventDefault();
+      setCareerExitConfirmScene((open) => (open === currentScene ? null : currentScene));
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [currentScene, handleExitClinic]);
+  }, [currentScene, isCareerScene]);
 
   // Sahneye göre konfigürasyon belirleme
   const getSceneConfig = useCallback(
@@ -2877,7 +2876,6 @@ function WalkableCampusScene({
       exitMosqueToCampus,
       openMosqueActivity,
       openMosquePanelActivity,
-      navigate,
       resetEncounterState,
       canUseLiftRoomZones,
       seatInRoomLift,
@@ -3090,7 +3088,7 @@ function WalkableCampusScene({
           }
         },
         onUnreachableTarget: () => {
-          setUnreachableMessage('Oraya ulaşılamıyor, lütfen açık bir yola tıkla.');
+          setUnreachableMessage(WALK_ERROR_TEXT.unreachable);
           setTimeout(() => setUnreachableMessage(null), 2500);
         },
         onRenderBackground: (ctx) => {
@@ -3798,8 +3796,8 @@ function WalkableCampusScene({
   const isRoomLiftOccupied = Boolean(liftRoom) && roomLift.phase !== 'standing';
   const activeLiftTable = roomLift.phase === 'standing' ? undefined
     : liftRoom?.tables.find(({ id }) => id === roomLift.tableId);
-  const liftActionLabel = activeLiftTable?.travel ? activeLiftTable.name : 'Etkinlikleri Aç';
-  const liftActionHint = activeLiftTable?.travel ? `${activeLiftTable.name} için E` : 'Etkinlikleri aç için E';
+  const liftActionLabel = activeLiftTable?.travel ? activeLiftTable.name : 'Etkinliği Aç';
+  const liftActionHint = activeLiftTable?.travel ? `${activeLiftTable.name} için E` : 'Etkinliği açmak için E';
   const isEncounterLocked =
     (isMosqueScene(currentScene) && mosquePanelActivity !== null) ||
     (isPressClub && pressScreenOpen) ||
@@ -4004,6 +4002,16 @@ function WalkableCampusScene({
 
       {currentScene === 'discovery_firefighter' && <FirefighterVisitOverlay visit={firefighterVisit} />}
 
+      {careerExitConfirmOpen && (
+        <CareerExitConfirm
+          onStay={() => setCareerExitConfirmScene(null)}
+          onLeave={() => {
+            setCareerExitConfirmScene(null);
+            handleExitClinic();
+          }}
+        />
+      )}
+
       {currentScene === 'discovery_archaeologist' && (
         <Suspense fallback={<p role="status" className="absolute inset-0 grid place-items-center text-white">{GOBEKLI_SCENE.loadingLabel}</p>}>
           <GobeklitepeOverlay
@@ -4093,6 +4101,7 @@ function WalkableCampusScene({
           onPickUp={handleDoctorPickup}
           showInstruction={!activeZone}
           onExit={handleExitClinic}
+          playerCharacterId={characterId ?? campus?.activeProfile?.characterId}
         />
       )}
 

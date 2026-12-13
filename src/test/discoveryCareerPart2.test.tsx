@@ -263,7 +263,7 @@ describe('Hayalden Gerçeğe — VR Ay İnişi ve Merdiven Çıkışı Parça 2 
       });
 
       // Işınlanma mesajı görünür
-      expect(screen.getByText(/Gözlük Çıkarılıyor... Sınıfa Dönülüyor/i)).toBeInTheDocument();
+      expect(screen.getByText(/Gözlüğü çıkarıyorsun, sınıfa dönülüyor/i)).toBeInTheDocument();
 
       // Geçiş süresini ilerlet
       await act(async () => {

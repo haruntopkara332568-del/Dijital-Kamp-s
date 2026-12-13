@@ -45,6 +45,11 @@ export function MosqueTeachingHeader({ title, titleId, titleRef, onClose, onList
           {onListen && narration?.enabled && narration.hasVoice && (
             <button type="button" className={mosquePanelButton} disabled={listenDisabled} onClick={onListen}>{MOSQUE_NARRATION_TEXT.listen}</button>
           )}
+          {narration?.hasVoice && (
+            <button type="button" className={mosquePanelButton} aria-pressed={!narration.enabled} onClick={narration.toggle}>
+              {narration.enabled ? MOSQUE_NARRATION_TEXT.mute : MOSQUE_NARRATION_TEXT.unmute}
+            </button>
+          )}
           <button type="button" className={mosquePanelButton} onClick={onClose}>{MOSQUE_ACTIVITY_TEXT.close}</button>
         </div>
       </div>

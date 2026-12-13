@@ -63,7 +63,7 @@ export default function SamanyoluActivityDialog({ onClose }: { onClose: () => vo
             onClick={onClose}
             className="min-h-12 shrink-0 cursor-pointer rounded-xl border border-[#fbbf24]/70 bg-[#172855] px-4 text-lg font-bold text-[#fef3c7] hover:bg-[#213874]"
           >
-            Sınıfa Dön
+            Gözlemevine Dön
           </button>
           <h2 id="samanyolu-activity-title" className="min-w-0 flex-1 text-center text-lg font-bold leading-tight text-[#fef3c7]">
             {TITLE}

@@ -262,7 +262,7 @@ export function TableStationModal({
                   {showStageFive ? GRADE_3_STAGE_5.stageLabel : showStageFour ? GRADE_3_STAGE_4.stageLabel : showStageThree ? GRADE_3_STAGE_3.stageLabel : showStageTwo ? GRADE_3_STAGE_2.secondStageLabel : headerTitle}
                 </h2>
                 <span className="text-[length:calc(10px*var(--a11y-text-scale,1))] px-2 py-0.5 rounded-full bg-white/10 text-white/90 border border-white/20 hidden sm:inline-block">
-                  {isGrade3HelloGarden && !showStageTwo && !showStageThree && !showStageFour && !showStageFive ? 'Özel Prototip' : 'Öğrenme İstasyonu'}
+                  Öğrenme İstasyonu
                 </span>
               </div>
               <p

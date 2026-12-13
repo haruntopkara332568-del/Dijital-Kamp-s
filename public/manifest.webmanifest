@@ -1,0 +1,17 @@
+{
+  "name": "Yeni Nesil Külliye — Dijital Öğrenme Kampüsü",
+  "short_name": "Yeni Nesil Külliye",
+  "description": "2–4. sınıf öğrencileri için Anadolu motifli dijital öğrenme kampüsü.",
+  "lang": "tr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fbf2df",
+  "theme_color": "#0e768a",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

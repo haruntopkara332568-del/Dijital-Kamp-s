@@ -1,3 +1,22 @@
+# Proje Durum Raporu — 13 Aralık 2026 (Kampüs Paket 6, `fix/paket-6` dalı)
+
+- **Meslek sahnelerinden çıkış**: Esc artık doğrudan çıkarmıyor; "Etkinlikten çıkıp sınıfa dönmek istiyor musun?" penceresi açılıyor (`CareerExitConfirm`). Ay görevi kendi "Gözlüğü çıkar" dönüşünü kullanıyor. Mimar sahnesinde Esc yalnız tuşları bırakıyor.
+- **Doktor**: Hasta, oyuncunun karakterine göre değişiyor (oyuncu Deniz ise hasta Arda). Ad ve yönerge `doctorPatientName` / `doctorPatientDative` ile geliyor.
+- **Cami**: Çocuk salona ilk girişte halının içinde başlıyor. Durak panelinde "Sesi kapat / Sesi aç", dinleme adımında "Beklemeden geç" düğmesi var.
+- **Basın Kulübü**: Asansör etiketi "Etkinliği Aç", okuyucunun kapatma düğmesi "Kulübe dön". Okuyucuda sekmeler ok tuşlarıyla geziliyor; yazı açılınca odak başlığa, dönünce karta geçiyor.
+- **Gözlemevi**: Samanyolu, Güneş Sistemi ve Gökyüzünün Ressamı dönüş düğmeleri "Gözlemevine Dön". Ay cümleleri "en yakın doğal gök cismi" diye düzeltildi.
+- **İngilizce masaları**: Rozet her masada "Öğrenme İstasyonu"; Goodbye simgesi kapı.
+- **Yürüyüş mesajları**: Yalnız gerçek hatalar kırmızı ve uyarı olarak görünüyor (`src/data/walkMessages.ts`); diğer mesajlar sakin bilgi kutusunda. Yön rehberi Esc ile kapanıyor, kapatma düğmesi 44 px.
+- **Sınıf seçme panosu**: Odak pencerede kalıyor, kapanınca eski yerine dönüyor; "Seçimi Onayla" düğmesi kaldırıldı.
+- **Keşif Merkezi gezi masaları**: Geri dönüşte tarayıcı geçmişi döngüye girmiyor.
+- **Işınlanma yazıları**: "Ay’a gidiyorsun…", "Gözlüğü çıkarıyorsun, sınıfa dönülüyor…", "Sultanhanı iç avlusuna giriliyor…".
+- **Konuşma balonları**: Ekran okuyucu için sessiz canlı bölge (`npc-speech-live`) var.
+- **Simgeler ve paylaşım**: Sekme simgesi (`favicon.svg`), telefon simgeleri (`public/icons/`), `manifest.webmanifest` ve paylaşım görseli (`og-image.jpg`).
+- **Kod denetimi**: eslint hata vermiyor; 3 hızlı yenileme uyarısı kaldı. Ay görünümünde tuval referansı çağıran yerde kuruluyor.
+- **Bu pakette yapılmayanlar**: Meslek akışlarını gözle kontrol (H13) öğretmen bakışı istiyor. "Keşif Merkezine" yazımı TDK'ya göre zaten doğru. İngilizce sınıfındaki kürsü ve kitaplık süs olarak kaldı.
+
+---
+
 # Proje Durum Raporu — 13 Aralık 2026 (Kampüs Paket 5, `fix/paket-5` dalı)
 
 - **Trafik Polisi**: Gösterim sırasında "Gösterimi atla" düğmesi var. Yelek ve şapka giyilince "Yaya geçidine yürü" düğmesi çıkıyor; açılış ve yürüme süreleri kısaldı.

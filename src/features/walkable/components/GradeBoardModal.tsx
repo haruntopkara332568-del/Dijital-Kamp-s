@@ -25,11 +25,33 @@ function GradeBoardDialog({
   const [saveSuccess, setSaveSuccess] = useState(false);
   const modalRef = useRef<HTMLDivElement>(null);
 
-  // Escape tuşu ve odak yönetimi
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  // Escape tuşu ve odak yönetimi: pano açılınca odak pencereye girer, kapanınca eski yerine döner.
+  useEffect(() => {
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const firstCard = modalRef.current?.querySelector<HTMLButtonElement>('[data-grade-card]:not([disabled])');
+    (firstCard ?? closeButtonRef.current)?.focus({ preventScroll: true });
+    return () => previous?.focus({ preventScroll: true });
+  }, []);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         onClose();
+        return;
+      }
+      if (e.key !== 'Tab' || !modalRef.current) return;
+      const focusable = Array.from(modalRef.current.querySelectorAll<HTMLButtonElement>('button:not([disabled])'));
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
       }
     };
 
@@ -72,8 +94,9 @@ function GradeBoardDialog({
           {/* Kapat Butonu */}
           <button
             type="button"
+            ref={closeButtonRef}
             onClick={onClose}
-            className="absolute top-4 right-4 p-1.5 rounded-lg text-[#bca888] hover:text-white hover:bg-[#3d2b1d] transition-colors cursor-pointer"
+            className="absolute top-3 right-3 grid h-11 w-11 place-items-center rounded-lg text-[#bca888] hover:text-white hover:bg-[#3d2b1d] transition-colors cursor-pointer"
             aria-label="Panoyu Kapat"
           >
             <X className="w-5 h-5" />
@@ -131,6 +154,8 @@ function GradeBoardDialog({
                   <button
                     key={profile.grade}
                     type="button"
+                    data-grade-card
+                    aria-pressed={isSelected}
                     disabled={!isOpenGrade}
                     onClick={() => {
                       setActiveGrade(profile.grade);
@@ -176,18 +201,9 @@ function GradeBoardDialog({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-semibold bg-[#2f2014] hover:bg-[#3d2b1d] text-[#e2d5c0] border border-[#5c4532] transition-colors cursor-pointer"
+              className="min-h-11 px-5 rounded-xl text-sm font-semibold bg-[#2f2014] hover:bg-[#3d2b1d] text-[#e2d5c0] border border-[#5c4532] transition-colors cursor-pointer"
             >
               Kapat
-            </button>
-            <button
-              type="button"
-              disabled={!activeGrade}
-              onClick={() => handleSave()}
-              className="px-5 py-2 rounded-xl text-xs font-bold bg-[#0e768a] hover:bg-[#118fa6] disabled:opacity-50 disabled:cursor-not-allowed text-white border border-[#fef08a] shadow-md transition-all cursor-pointer flex items-center gap-1.5"
-            >
-              <Check className="w-4 h-4" />
-              <span>Seçimi Onayla</span>
             </button>
           </div>
         </div>

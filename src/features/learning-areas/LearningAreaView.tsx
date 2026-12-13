@@ -154,7 +154,11 @@ export function LearningAreaView({ areaId }: LearningAreaViewProps) {
   const returnLink = (
     <Link
       to="/"
-      state={enteredFromProductionCenter ? PRODUCTION_TRAVEL_STATE : undefined}
+      // Kulübe dönüş geçmişe yeni kayıt eklemez; Android'de geri tuşu çocuğu yeniden geziye götürmez.
+      replace={enteredFromProductionCenter}
+      state={enteredFromProductionCenter
+        ? { ...PRODUCTION_TRAVEL_STATE, ...(isTravelPlanning ? { travelTable: 'planla' } : {}) }
+        : undefined}
       ref={enteredFromProductionCenter ? clubReturnRef : undefined}
       aria-keyshortcuts={enteredFromProductionCenter ? 'E' : undefined}
       className="min-h-[44px] px-3.5 py-2 rounded-lg border border-[var(--campus-border)] bg-[var(--campus-surface)] hover:bg-[var(--campus-surface-muted)] text-xs font-semibold text-[var(--seljuk-navy)] inline-flex items-center gap-2 transition-colors"
@@ -169,7 +173,7 @@ export function LearningAreaView({ areaId }: LearningAreaViewProps) {
     return (
       <Suspense fallback={<div role="status" className="fixed inset-0 flex items-center justify-center bg-[#0f172a] text-lg text-white">Sanal geziler hazırlanıyor…</div>}>
         <VirtualToursView
-          onExit={() => void navigate('/', { state: { ...PRODUCTION_TRAVEL_STATE, travelTable: 'yap' } })}
+          onExit={() => void navigate('/', { replace: true, state: { ...PRODUCTION_TRAVEL_STATE, travelTable: 'yap' } })}
         />
       </Suspense>
     );

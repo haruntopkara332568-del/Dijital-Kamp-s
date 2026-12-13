@@ -55,9 +55,13 @@ export function NpcSpeechBubble({
 
   return (
     <>
+      {/* Ekran okuyucu her yeni konuşma balonunu duyurur; bölge hep sayfada kalır ki duyuru kaçmasın. */}
+      <p className="sr-only" role="status" aria-live="polite" aria-atomic="true" data-testid="npc-speech-live">
+        {activeBubble ? `${activeBubble.speakerLabel}: ${activeBubble.text}` : ''}
+      </p>
       {activeBubble && (
         <div
-          role="dialog"
+          role="group"
           aria-label={`${activeBubble.speakerLabel} konuşması`}
           data-testid="npc-speech-bubble"
           data-speaker={activeBubble.speaker}

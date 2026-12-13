@@ -111,6 +111,9 @@ function Listen({ onCalm, onComplete, narration, renderHeader, audio, bindAnchor
         <span ref={counter} role="timer" aria-label={text.listen.timer} tabIndex={-1}>{clock}</span>
       </div>
       {seconds > 0 && audio.enabled && <p className="text-center text-xs">{hallCopy.ambience}</p>}
+      {seconds > 0 && (
+        <button type="button" className={buttonClass} onClick={() => setDeadline(performance.now())}>{text.listen.skip}</button>
+      )}
       {seconds === 0 && (
         <>
           <p>{text.listen.invitation}</p>

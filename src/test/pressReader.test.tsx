@@ -86,7 +86,7 @@ describe('PressReaderPanel', () => {
     expect(within(dialog).getByRole('heading', { name: PRESS_MAGAZINE.name })).toBeVisible();
     expect(within(dialog).getByText('Yeni Nesil Külliye’ye hoş geldin')).toBeVisible();
 
-    fireEvent.click(within(dialog).getByRole('button', { name: /Sınıfa dön/ }));
+    fireEvent.click(within(dialog).getByRole('button', { name: /Kulübe dön/ }));
     expect(onClose).toHaveBeenCalledTimes(1);
     unmount();
   });
