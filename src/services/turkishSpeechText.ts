@@ -2,9 +2,19 @@ import { TURKISH_PRONUNCIATIONS } from '@/src/data/turkishPronunciation';
 
 const lower = (value: string) => value.toLocaleLowerCase('tr-TR');
 
+/** Kısaltmaları açık okunuşa çevirir: "Hz." -> "Hazreti". Cümlelere bölmeden önce de çağrılır. */
+export function expandTurkishAbbreviations(text: string): string {
+  return text.replace(/(?<![\p{L}\p{M}])Hz\.\s*/gu, 'Hazreti ');
+}
+
+/** Metni cümlelere böler; "Hz." gibi kısaltmalardaki nokta cümle sonu sayılmaz. */
+export function splitTurkishSentences(text: string): string[] {
+  return expandTurkishAbbreviations(text.trim()).split(/(?<=[.!?…])\s+/u).filter(Boolean);
+}
+
 /** Türkçe metni ses motoruna vermeden önce hazırlar. İngilizce metinlerde kullanılmaz. */
 export function prepareTurkishForSpeech(text: string): string {
-  return text
+  return expandTurkishAbbreviations(text)
     // Ek kesme işareti okumayı böler: Kervansarayı'na -> Kervansarayına
     .replace(/(?<=\p{L})['’](?=\p{L})/gu, '')
     // Sözlük yalnızca kelime başından eşleşir; büyük/küçük harf Türkçe kurallarıyla karşılaştırılır.

@@ -1,9 +1,16 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { speakSegments } from '@/src/services/speech';
-import { prepareTurkishForSpeech } from '@/src/services/turkishSpeechText';
+import { prepareTurkishForSpeech, splitTurkishSentences } from '@/src/services/turkishSpeechText';
 
 describe('Türkçe seslendirme metni', () => {
   afterEach(() => vi.unstubAllGlobals());
+
+  it('"Hz." kısaltması "Hazreti" diye okunur ve cümleyi bölmez', () => {
+    expect(prepareTurkishForSpeech("Hz. İbrahim'in taşı")).toBe('Hazreti İbrahimin taşı');
+    expect(splitTurkishSentences("Hz. Hacer'in su aradığı anlatılır. Buna sa'y denir.")).toEqual([
+      "Hazreti Hacer'in su aradığı anlatılır.", "Buna sa'y denir.",
+    ]);
+  });
 
   it.each([
     ["Kervansarayı'na", 'Kervan Sarayına'],

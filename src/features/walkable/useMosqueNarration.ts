@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
-import { prepareTurkishForSpeech } from '@/src/services/turkishSpeechText';
+import { prepareTurkishForSpeech, splitTurkishSentences } from '@/src/services/turkishSpeechText';
 import type { MosqueScene } from '@/src/data/mosque';
 import { MOSQUE_TEACHER } from '@/src/data/mosqueContent';
 import { scaleSpeechRate } from '@/src/services/accessibilityRuntime';
@@ -69,7 +69,7 @@ export function useMosqueNarration(scene: MosqueScene | null, blockEffects: (blo
     const voice = voices.current[(options.voiceIndex ?? 0) % voices.current.length];
     if (!voice || typeof SpeechSynthesisUtterance === 'undefined') return false;
     const sentences = lines.flatMap((line, index) =>
-      line.trim().split(/(?<=[.!?…])\s+/u).filter(Boolean).map((text) => ({ text, index })));
+      splitTurkishSentences(line).map((text) => ({ text, index })));
     if (!sentences.length) return false;
     if (options.append && reading.current?.owner === options.owner) {
       reading.current.append(sentences);

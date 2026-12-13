@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { pickTurkishFemaleVoice } from '@/src/services/speech';
-import { prepareTurkishForSpeech } from '@/src/services/turkishSpeechText';
+import { prepareTurkishForSpeech, splitTurkishSentences } from '@/src/services/turkishSpeechText';
 import { scaleSpeechRate } from '@/src/services/accessibilityRuntime';
 
 /**
@@ -54,7 +54,7 @@ export function useTourNarration() {
       setTurkishVoice('no');
       return;
     }
-    const sentences = text.trim().split(/(?<=[.!?…])\s+/u).filter(Boolean);
+    const sentences = splitTurkishSentences(text);
     const token = run.current;
     setTurkishVoice('yes');
     setSpeakingId(id);
