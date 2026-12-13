@@ -1,3 +1,13 @@
+# Proje Durum Raporu — 13 Aralık 2026 (Öğretmen kılavuzu: Maarif Modeli ile ilişkilendirme, 2. sürüm, `feat/ogretmen-ogrenme-ciktilari` dalı)
+
+- Harun'un isteğiyle bölüm yarışma incelemesine uygun biçimde yeniden yazıldı; başlığı "Türkiye Yüzyılı Maarif Modeli ile ilişkilendirme" oldu (bölüm kimliği `ogrenme-ciktilari` değişmedi).
+- Yalnız 2, 3 ve 4. sınıf çıktıları kullanılır. 5. sınıf kodları kaldırıldı. Bu sınıflarda karşılığı olmayan 10 etkinlik "Zenginleştirme etkinliği: …" açıklamasıyla yazıldı. İlişki düzeyleri: Doğrudan, Destekleyici, Zenginleştirme. Her satırda "Sınıf içi uygulama önerisi" var.
+- Cami tablosuna "Değer ve eylem" sütunu eklendi: her durak Erdem-Değer-Eylem Çerçevesi'ndeki değer ve eylem kodlarıyla (ör. D14.1, D17.2) eşleşti.
+- Yeni alt bölüm: Kesirleri Kodluyorum (MAT 3. sınıf "Sayılar ve Nicelikler (2)" teması) ve Rota Aksaray (HB 3. sınıf "Yaşadığım Yer ve Ülkem") için Maarif Modeli bileşenleri tablosu (öğrenme çıktısı, alan becerisi, kavramsal beceri, eğilim, SDB, değer, okuryazarlık, disiplinler arası).
+- Sayfadaki uyarı ve çekince notları ("Bilmeniz gerekenler", "Eşleşme yok" vb.) kaldırıldı; bunlar yalnız sahibine raporda iletildi.
+
+---
+
 # Proje Durum Raporu — 13 Aralık 2026 (Öğretmen kılavuzu: öğrenme çıktıları, `feat/ogretmen-ogrenme-ciktilari` dalı)
 
 - **Öğrenme çıktıları eşleştirmesi (öğretmen çıktısı)**: `/ogretmen` sayfasındaki "Sahneler ve dersle ilişkisi" bölümü kaldırıldı; yerine "Öğrenme çıktıları eşleştirmesi (öğretmen çıktısı)" bölümü geldi. Veri `src/data/ogrenmeCiktilari.ts` dosyasında: uyum düzeyleri tablosu, 6 alan tablosu (İngilizce, Kapıların Anlattığı Hikâye, meslekler, gözlemevi, Keşif Merkezi, cami; 52 etkinlik satırı), bilinmesi gerekenler ve kaynaklar.

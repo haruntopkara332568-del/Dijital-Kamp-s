@@ -5,7 +5,7 @@ import { CampusProviders } from '@/src/app/CampusProviders';
 import { campusRouter } from '@/src/app/router';
 import { ACCESSIBILITY_TEXT } from '@/src/data/accessibilityContent';
 import { TEACHER_GUIDE, type GuideBlock } from '@/src/data/ogretmenKilavuzu';
-import { OGRENME_CIKTILARI_TABLOLARI } from '@/src/data/ogrenmeCiktilari';
+import { OGRENME_CIKTILARI_TABLOLARI, UYGULAMA_DEGERLENDIRMELERI } from '@/src/data/ogrenmeCiktilari';
 import { TeacherGuideView, YAZDIRILAN_BOLUM_ATTR } from '@/src/features/teacher-guide/TeacherGuideView';
 
 const renderGuide = () =>
@@ -35,7 +35,7 @@ describe('Öğretmen ve veliler kılavuzu', () => {
     expect(TEACHER_GUIDE.sections.map((section) => section.title)).toEqual([
       'Kampüs kısaca',
       'Nasıl oynanır',
-      'Öğrenme çıktıları eşleştirmesi (öğretmen çıktısı)',
+      'Türkiye Yüzyılı Maarif Modeli ile ilişkilendirme',
       'Keşif Merkezi',
       'Cami: Konuşan Cami ve değer alanları',
       'Sınıfta kullanım',
@@ -69,7 +69,7 @@ describe('Öğretmen ve veliler kılavuzu', () => {
         for (const text of texts) expect(region.textContent).toContain(text);
       }
     }
-    expect(tables.map((table) => table.rows.length)).toEqual([4, 6, 4, 13, 10, 7, 12, 4, 12]);
+    expect(tables.map((table) => table.rows.length)).toEqual([3, 6, 4, 13, 10, 7, 12, 8, 7, 4, 12]);
     expect(screen.getAllByRole('row').length).toBe(tables.reduce((sum, table) => sum + table.rows.length + 1, 0));
     for (const table of tables) {
       const element = screen.getByRole('table', { name: table.caption });
@@ -80,19 +80,23 @@ describe('Öğretmen ve veliler kılavuzu', () => {
     }
   });
 
-  it('öğrenme çıktıları tablosunda her satır bir kod ya da açık bir "eşleşme yok" bilgisi taşır', () => {
-    const kod = /\b(HB|FB|MAT|GS|ENG)\.\d|\bT\.(D|K|O|Y)\.\d/;
-    const uyum = /^(Doğrudan|Kısmi|Zenginleştirme|Eşleşme yok)|(doğrudan|kısmi|zenginleştirme)/;
+  it('öğrenme çıktıları tablosunda her satır 2–4. sınıf kodu ya da zenginleştirme etkinliği taşır', () => {
+    const kod = /\b(HB|FB|MAT|GS|ENG)\.[234]\b|\bT\.(D|K|O|Y)\.\d/;
+    const iliski = /^(Doğrudan|Destekleyici|Zenginleştirme)\b/;
     for (const tablo of OGRENME_CIKTILARI_TABLOLARI) {
-      for (const [etkinlik, cikti, uyumDuzeyi] of tablo.satirlar) {
-        if (uyumDuzeyi === 'Eşleşme yok') continue;
-        expect(cikti, etkinlik).toMatch(kod);
-        expect(uyumDuzeyi, etkinlik).toMatch(uyum);
+      for (const [etkinlik, cikti, iliskiDuzeyi] of tablo.satirlar) {
+        expect(iliskiDuzeyi, etkinlik).toMatch(iliski);
+        if (iliskiDuzeyi === 'Zenginleştirme') expect(cikti, etkinlik).toMatch(/^Zenginleştirme etkinliği: /);
+        else expect(cikti, etkinlik).toMatch(kod);
       }
     }
-    // Eski adlar ve kampüste olmayan etkinlikler eşleştirmede yer almaz.
-    const tumu = JSON.stringify(OGRENME_CIKTILARI_TABLOLARI);
+    // Cami duraklarının hepsinde Erdem-Değer-Eylem Çerçevesi'nden bir değer bulunur.
+    const cami = OGRENME_CIKTILARI_TABLOLARI.find((tablo) => tablo.baslik === 'Kızıl Minareli Cami')!;
+    for (const satir of cami.satirlar) expect(satir[3], satir[0]).toMatch(/\bD\d{1,2}\b/);
+    // Eski adlar, 5. sınıf kodları, uyarı notları ve kampüste olmayan etkinlikler yer almaz.
+    const tumu = JSON.stringify([OGRENME_CIKTILARI_TABLOLARI, UYGULAMA_DEGERLENDIRMELERI]);
     expect(tumu).not.toMatch(/Keşif ve Üretim Merkezi|Kitap ve Hikâye Dünyası|Kültürel Miras Rotası|ENG\.3\.6/);
+    expect(tumu).not.toMatch(/\b(FB|HB|MAT|SB)\.[5-9]\.|5\. sınıf|Eşleşme yok|Kısmi|incelenmedi|Bilmeniz gerekenler/);
   });
 
   it('"Bu bölümü yazdır" yalnızca öğrenme çıktıları bölümünü yazdırır, sonra işareti kaldırır', () => {

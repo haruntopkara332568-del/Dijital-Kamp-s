@@ -1,3 +1,11 @@
+# Test ve Kalite Güvence Raporu — 13 Aralık 2026 (Maarif Modeli ile ilişkilendirme, 2. sürüm)
+
+- `npm run typecheck` geçti; `npm run lint` 0 hata, 3 uyarı (main ile aynı); `npm run test` 517/517 (53 dosya); `npm run build` geçti.
+- `src/test/teacherGuide.test.tsx` 7/7: yeni başlık; 11 tablonun satır sayıları; her satırda Doğrudan/Destekleyici/Zenginleştirme; zenginleştirme dışındaki her satırda 2–4. sınıf kodu; her cami durağında bir değer kodu; 5. sınıf kodu, "Eşleşme yok", "Kısmi" ve uyarı notlarının bulunmaması.
+- `e2e/ogretmen_sayfasi.spec.ts` yeni başlık ve 11 tabloya göre güncellendi. **Çalıştırılamadı**: bu ortamda Playwright tarayıcısı indirilemiyor.
+
+---
+
 # Test ve Kalite Güvence Raporu — 13 Aralık 2026 (Öğretmen kılavuzu: öğrenme çıktıları)
 
 - `npm run typecheck` geçti; `npm run lint` 0 hata, 3 uyarı (main ile aynı); `npm run test` 517/517 (53 dosya); `npm run build` geçti.

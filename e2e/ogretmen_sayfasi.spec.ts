@@ -45,7 +45,7 @@ test.describe('/ogretmen sayfası (1366×768)', () => {
     const box = await table.boundingBox();
     expect(box!.x + box!.width).toBeLessThanOrEqual(1366);
     // Tabloların hepsi (öğrenme çıktıları, Keşif Merkezi odaları, cami durakları) sayfaya sığar.
-    await expect(page.getByRole('table')).toHaveCount(9);
+    await expect(page.getByRole('table')).toHaveCount(11);
     for (const handle of await page.getByRole('table').elementHandles()) {
       const tableBox = (await handle.boundingBox())!;
       expect(tableBox.x + tableBox.width).toBeLessThanOrEqual(1366);
@@ -60,7 +60,7 @@ test.describe('/ogretmen sayfası (1366×768)', () => {
     await page.getByRole('button', { name: 'Bu bölümü yazdır' }).click();
     await expect(page.locator('html')).toHaveAttribute('data-yazdirilan-bolum', 'ogrenme-ciktilari');
     await page.emulateMedia({ media: 'print' });
-    await expect(page.getByRole('heading', { level: 2, name: 'Öğrenme çıktıları eşleştirmesi (öğretmen çıktısı)' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'Türkiye Yüzyılı Maarif Modeli ile ilişkilendirme' })).toBeVisible();
     await expect(page.getByRole('heading', { level: 2, name: 'Gizlilik ve ilkeler' })).toBeHidden();
     await expect(page.getByRole('navigation', { name: 'İçindekiler' })).toBeHidden();
     await expect(page.getByRole('button', { name: 'Bu bölümü yazdır' })).toBeHidden();
@@ -92,7 +92,7 @@ test.describe('/ogretmen sayfası (412×915 telefon)', () => {
 
   test('öğrenme çıktıları tablosu kartlara dönüşür; büyük yazıda taşma olmaz', async ({ page }) => {
     await page.goto('/ogretmen');
-    const table = page.getByRole('table', { name: 'Öğrenme çıktıları: İngilizce Öğreniyorum (3. sınıf)' });
+    const table = page.getByRole('table', { name: 'Öğrenme çıktıları: İngilizce Öğreniyorum' });
     await expect(table.getByRole('columnheader', { name: 'Etkinlik' })).toBeHidden();
     const display = await table.getByRole('row').nth(1).evaluate((el) => getComputedStyle(el).display);
     expect(display).toBe('block');

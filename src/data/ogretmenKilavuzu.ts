@@ -63,7 +63,7 @@ export const TEACHER_GUIDE = {
     },
     {
       id: 'ogrenme-ciktilari',
-      title: 'Öğrenme çıktıları eşleştirmesi (öğretmen çıktısı)',
+      title: 'Türkiye Yüzyılı Maarif Modeli ile ilişkilendirme',
       printLabel: 'Bu bölümü yazdır',
       blocks: ogrenmeCiktilariBloklari(),
     },
