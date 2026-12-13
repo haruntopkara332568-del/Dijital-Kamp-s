@@ -195,6 +195,7 @@ export const TEACHER_GUIDE = {
             'Konuşma hızı (Normal/Yavaş)',
             'Mola önerisi (açık/kapalı)',
             'Yön tuşları (telefon)',
+            'Bu cihazdaki verileri sil (iki adımlı onayla; ortak tahtada sonraki öğrenci için temiz başlangıç, gözlemevi etkinliklerinin kayıtları dahil)',
           ],
         },
         { type: 'subheading', text: 'Sınırlar' },

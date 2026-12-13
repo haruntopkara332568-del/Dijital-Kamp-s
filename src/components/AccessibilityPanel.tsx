@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AudioLines, BookOpen, Contrast, Coffee, ExternalLink, Gamepad2, HelpCircle, Leaf, Type, X } from 'lucide-react';
+import { AudioLines, BookOpen, Contrast, Coffee, ExternalLink, Gamepad2, HelpCircle, Leaf, Trash2, Type, X } from 'lucide-react';
+import { DeleteDataModal } from '@/src/components/DeleteDataModal';
 import { useOptionalCampus } from '@/src/app/CampusProviders';
 import { ACCESSIBILITY_TEXT as T } from '@/src/data/accessibilityContent';
 import { useIsNarrowViewport } from '@/src/features/walkable/touchPadVisibility';
@@ -18,6 +19,7 @@ interface Position {
 export function AccessibilityButton({ className = '' }: { className?: string }) {
   const campus = useOptionalCampus();
   const [open, setOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const [position, setPosition] = useState<Position | null>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -110,7 +112,23 @@ export function AccessibilityButton({ className = '' }: { className?: string }) 
             }
             style={!narrow && position ? { top: position.top, right: position.right } : undefined}
           >
-            <AccessibilitySettingsForm titleId={`${panelId}-title`} onClose={() => close(true)} showTouchPad={narrow} />
+            <AccessibilitySettingsForm
+              titleId={`${panelId}-title`}
+              onClose={() => close(true)}
+              showTouchPad={narrow}
+              onRequestDeleteData={() => {
+                close(false);
+                setDeleteOpen(true);
+              }}
+            />
+          </div>,
+          document.body,
+        )}
+      {deleteOpen &&
+        createPortal(
+          // Yürünebilir kampüsün katmanlarının üstünde kalması için ayrı bir üst katman
+          <div className="relative z-[1001]">
+            <DeleteDataModal open onClose={() => setDeleteOpen(false)} />
           </div>,
           document.body,
         )}
@@ -209,10 +227,12 @@ export function AccessibilitySettingsForm({
   titleId,
   onClose,
   showTouchPad,
+  onRequestDeleteData,
 }: {
   titleId: string;
   onClose: () => void;
   showTouchPad: boolean;
+  onRequestDeleteData?: () => void;
 }) {
   const campus = useOptionalCampus();
   const calm = useCalmMode();
@@ -313,6 +333,19 @@ export function AccessibilitySettingsForm({
             onChange={(enabled) => campus.setTouchPadEnabled(enabled)}
             testId="a11y-touch-pad"
           />
+        </Section>
+      )}
+      {onRequestDeleteData && (
+        <Section icon={<Trash2 className="w-5 h-5" />}>
+          <button
+            type="button"
+            onClick={onRequestDeleteData}
+            data-testid="help-delete-data"
+            className={`${BUTTON_CLASS} w-full justify-start gap-2 px-3 bg-[var(--stone-cream)] hover:bg-[var(--alert-rose-soft)] text-[var(--alert-rose)] border-[var(--alert-rose)]/40 text-sm font-semibold`}
+          >
+            {T.deleteData.label}
+          </button>
+          <p className="mt-1 text-xs text-[var(--campus-ink-muted)]">{T.deleteData.hint}</p>
         </Section>
       )}
     </div>

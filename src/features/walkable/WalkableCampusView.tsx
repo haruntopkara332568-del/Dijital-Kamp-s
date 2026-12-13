@@ -3682,6 +3682,12 @@ function WalkableCampusScene({
     [],
   );
 
+  // Kesirleri Kodluyorum masası ya da gazete ekranı kampüsü kapladığında arkadaki çizim boşa döner;
+  // tahtada akıcılık için bu iki pencere açıkken kampüs motoru da duraklar.
+  const isFullScreenPanelOpen =
+    (liftRoom?.tableAction === 'activities' && workshopOpen && roomLift.phase === 'raised') ||
+    (currentScene === 'production_press' && pressScreenOpen);
+
   // Modallar açıldığında motoru duraklat
   useEffect(() => {
     if (!engineRef.current) return;
@@ -3694,6 +3700,7 @@ function WalkableCampusScene({
       isMissionCompletedModalOpen ||
       activeObservatoryStation !== null ||
       isEarthSunMoonOpen ||
+      isFullScreenPanelOpen ||
       breakPhase !== 'idle'
     ) {
       engineRef.current.pause();
@@ -3709,6 +3716,7 @@ function WalkableCampusScene({
     isMissionCompletedModalOpen,
     activeObservatoryStation,
     isEarthSunMoonOpen,
+    isFullScreenPanelOpen,
     breakPhase,
   ]);
 

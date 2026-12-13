@@ -243,12 +243,20 @@ describe('Sultanhanı Dış Meydan Etkileşimli Konuşma ve Geçiş Doğrulamas�
     ).toEqual([
       'Welcome, Alex! -> Thank you! Where are we?',
       "This is Sultanhanı Caravanserai. -> Wow! It's beautiful!",
-      "Yes! It's very old. -> How old are you?",
+      "Yes, it is! It's very old. -> How old are you?",
       "I'm nine years old. -> NEXT",
       "How old are you? -> I'm twenty-five years old.",
     ]);
     expect(innerExchanges[1].learningNote?.phrase).toBe('Where are we?');
     expect(innerExchanges[2].learningNote?.phrase).toBe("It's very old.");
+    // Prova ile aynı kalıp: "Yes, it is!" ve yaş seçimi provadaki gibi çocuğa bırakılır
+    expect(innerExchanges[2].studentText.startsWith('Yes, it is!')).toBe(true);
+    expect(innerExchanges[3].options.map((o) => o.text).sort()).toEqual([
+      "I'm eight years old.",
+      "I'm nine years old.",
+      "I'm ten years old.",
+    ]);
+    expect(innerExchanges[3].options.every((o) => o.isCorrect)).toBe(true);
     expect(innerExchanges.some((ex) => /\bCan\b/.test(ex.studentText))).toBe(false);
 
     // Dış mekân durum makinesi geçişleri
@@ -634,7 +642,7 @@ describe('Sultanhanı Dış Meydan Etkileşimli Konuşma ve Geçiş Doğrulamas�
     expect(screen.getByTestId('learning-note-card').textContent).toContain('Where are we?');
     await chooseAnswerAndFinishExchange('This is Sultanhanı Caravanserai.', "Wow! It's beautiful!");
     expect(screen.getByTestId('learning-note-card').textContent).toContain("It's very old.");
-    await chooseAnswerAndFinishExchange("Yes! It's very old.", 'How old are you?');
+    await chooseAnswerAndFinishExchange("Yes, it is! It's very old.", 'How old are you?');
     await chooseAnswerAndFinishExchange("I'm nine years old.", null);
     await chooseAnswerAndFinishExchange('How old are you?', "I'm twenty-five years old.");
 

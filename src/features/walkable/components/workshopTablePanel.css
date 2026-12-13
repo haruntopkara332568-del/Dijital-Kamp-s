@@ -68,6 +68,35 @@
   transition: background-color 150ms ease, border-color 150ms ease;
 }
 
+.workshop-game-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.workshop-game-newtab-link {
+  text-decoration: none;
+}
+
+/* Dar ekranda başlık yer kaplamasın: yalnız simge kalır, erişilebilir ad korunur */
+@media (max-width: 480px) {
+  .workshop-game-newtab-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+.workshop-game-status-hint {
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+
 .workshop-game-exit-btn {
   border: 1px solid var(--campus-border);
   background: var(--stone-cream);
@@ -89,7 +118,8 @@
   background: var(--seljuk-teal-hover, #0b5f6f);
 }
 
-.workshop-table-dialog button:focus-visible {
+.workshop-table-dialog button:focus-visible,
+.workshop-table-dialog a:focus-visible {
   outline: 2px solid var(--seljuk-navy);
   outline-offset: 2px;
 }

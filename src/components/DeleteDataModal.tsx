@@ -73,6 +73,7 @@ export function DeleteDataModal({ open, onClose }: DeleteDataModalProps) {
               <li>Seçtiğin sınıf düzeyi ve ses ayarların</li>
               <li>Görevlerdeki ilerlemen ve seçimlerin</li>
               <li>Bu tarayıcıya kaydettiğin çizimler ve yazılar</li>
+              <li>Gözlemevindeki Güneş Sistemi ve Gökyüzünün Ressamı kayıtların</li>
             </ul>
             <p className="text-xs text-[var(--campus-ink-muted)]">
               İndirdiğin PNG görselleri bilgisayarında veya tabletinde kalmaya devam eder.

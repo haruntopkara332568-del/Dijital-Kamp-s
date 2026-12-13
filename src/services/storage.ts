@@ -854,6 +854,17 @@ export async function getArtifactById(id: string): Promise<SavedArtifact | null>
   return all.find((item) => item.id === id) ?? null;
 }
 
+/**
+ * Gözlemevindeki gömülü etkinliklerin bu cihazdaki kayıt anahtarları.
+ * Güneş Sistemi Kâşifi "gunes_sistemi_" önekini, Gökyüzünün Ressamı tek bir anahtarı kullanır.
+ * Samanyolu öğrenci kaydı tutmaz.
+ */
+export const OBSERVATORY_STORAGE_PREFIXES = ['gunes_sistemi_', 'gokyuzu_ressami_'] as const;
+
+export function isCampusOwnedStorageKey(key: string): boolean {
+  return key.startsWith('dek_') || OBSERVATORY_STORAGE_PREFIXES.some((prefix) => key.startsWith(prefix));
+}
+
 export async function clearAllCampusData(): Promise<void> {
   inMemoryState = createInitialStudentState();
   inMemoryArtifacts = {};
@@ -864,11 +875,12 @@ export async function clearAllCampusData(): Promise<void> {
   if (typeof window === 'undefined') return;
 
   try {
-    // Yalnızca dek_ önekli anahtarları temizle
+    // Yalnızca kampüsün kendi anahtarlarını temizle: dek_ önekli kayıtlar ve
+    // gözlemevindeki gömülü etkinliklerin (Güneş Sistemi, Gökyüzünün Ressamı) kayıtları.
     const keysToRemove: string[] = [];
     for (let i = 0; i < window.localStorage.length; i++) {
       const key = window.localStorage.key(i);
-      if (key && key.startsWith('dek_')) {
+      if (key && isCampusOwnedStorageKey(key)) {
         keysToRemove.push(key);
       }
     }

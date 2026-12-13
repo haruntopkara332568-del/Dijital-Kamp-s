@@ -1,4 +1,4 @@
-import { useEffect, useRef, type Ref } from 'react';
+import { useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent, type Ref } from 'react';
 import { X } from 'lucide-react';
 import { CAREER_ATLAS, CAREER_LIST, type CareerDefinition } from '@/src/data/discoveryCareerConfig';
 import {
@@ -30,6 +30,34 @@ export function DiscoveryCareerLayer({ activeSlot, onSelectSlot, layerRef }: {
   layerRef: Ref<HTMLDivElement>;
 }) {
   const selected = CAREER_LIST[activeSlot];
+  const slotCount = Math.min(DISCOVERY_NICHE_LAYOUT.length, CAREER_LIST.length);
+  const buttonRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  // Ok tuşlarıyla meslekler arasında gezinme (klavye ve ekran okuyucu kullanan çocuklar için).
+  // Odak bu gruptayken yürüme motoru ok tuşlarını yok sayar (data-captures-arrow-keys).
+  const handleKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>, slot: number) => {
+    const step =
+      event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 :
+      event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0;
+    if (event.key === 'Home' || event.key === 'End') {
+      event.preventDefault();
+      const target = event.key === 'Home' ? 0 : slotCount - 1;
+      onSelectSlot(target);
+      buttonRefs.current[target]?.focus();
+      return;
+    }
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      event.currentTarget.blur();
+      return;
+    }
+    if (!step || slotCount === 0) return;
+    event.preventDefault();
+    const target = (slot + step + slotCount) % slotCount;
+    onSelectSlot(target);
+    buttonRefs.current[target]?.focus();
+  };
+
   return (
     <div
       ref={layerRef}
@@ -41,6 +69,12 @@ export function DiscoveryCareerLayer({ activeSlot, onSelectSlot, layerRef }: {
         <p className="mt-2 text-[length:calc(11.5px*var(--a11y-text-scale,1))] font-bold leading-tight">Büyüyünce ne olabilirim?</p>
       </header>
 
+      <div
+        role="group"
+        aria-label="Meslekler. Ok tuşlarıyla seç, gözlüğe gidip E ile başla."
+        data-captures-arrow-keys=""
+        className="contents"
+      >
       {DISCOVERY_NICHE_LAYOUT.map(({ portrait, plaque }, slot) => {
         const career = CAREER_LIST[slot];
         if (!career) return null;
@@ -48,9 +82,13 @@ export function DiscoveryCareerLayer({ activeSlot, onSelectSlot, layerRef }: {
           <button
             type="button"
             key={career.id}
-            tabIndex={-1}
+            ref={(node) => {
+              buttonRefs.current[slot] = node;
+            }}
+            tabIndex={slot === activeSlot ? 0 : -1}
             aria-pressed={slot === activeSlot}
             onClick={() => onSelectSlot(slot)}
+            onKeyDown={(event) => handleKeyDown(event, slot)}
             className="group pointer-events-auto absolute text-[#fff4dd] outline-offset-2 focus-visible:outline-2 focus-visible:outline-[#fff0a4]"
             style={{
               left: plaque.left,
@@ -75,11 +113,16 @@ export function DiscoveryCareerLayer({ activeSlot, onSelectSlot, layerRef }: {
           </button>
         );
       })}
+      </div>
+
+      {/* Seçilen meslek ekran okuyucuya duyurulur */}
+      <p className="sr-only" aria-live="polite" data-testid="career-announcement">
+        {selected ? `${selected.title} seçildi.${selected.sceneId ? '' : ' Bu meslek yakında açılacak.'}` : ''}
+      </p>
 
       {selected && (
         <section
           aria-label={selected.title}
-          aria-live="polite"
           className="absolute flex items-center justify-center gap-2 overflow-hidden rounded-lg p-1.5 text-[#fff1cc]"
           style={DISCOVERY_PREVIEW_LAYOUT}
         >
