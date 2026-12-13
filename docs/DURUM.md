@@ -1,3 +1,16 @@
+# Proje Durum Raporu — 13 Aralık 2026 (Kampüs Paket 7, `fix/paket-7` dalı)
+
+- **Meslek akış testleri (H14)**: Doktor, veteriner, pilot, mimar ve trafik polisi için "başla, bitir, yeniden oyna, çık" testleri (`src/test/meslekAkislari.test.tsx`).
+- **İngilizce 5. bölüm (İ14)**: Görev listesi, ilerlemenin kaydı, bozuk kaydın temizlenmesi ve masa kilidi testleri (`src/test/grade3StageFive.test.tsx`).
+- **Gözlemevi (Y9)**: Gökyüzünün Ressamı artık sayfa iskeleti geldi diye "hazır" sayılmıyor. Etkinliğin kendi kodu durak çubuğunu doldurana kadar bekleniyor; 10 saniyede dolmazsa "Yeniden dene" ekranı çıkıyor. Açılış, hata, yeniden deneme, Esc ve kapatma testleri (`src/test/gozlemeviAkislari.test.tsx`).
+- **Cami (C9)**: 11 durağın her biri test içinde açılıp çocuğun yapacağı gibi sonuna kadar götürülüyor (`src/test/camiDurakAkislari.test.tsx`).
+- **Cihaz profilleri (G16)**: Playwright'a "akilli-tahta" (1920×1080, dokunmatik) ve "tablet" (yatay Android tablet) projeleri eklendi. Yalnız `e2e/cihaz_profilleri.spec.ts` kısa denemesini çalıştırıyorlar. Firefox için e2e iş akışına ayrıca Firefox kurulumu eklemek gerekir; eklenmedi.
+- **Hız (G13)**: 8 öğrenci karakteri resmi PNG yerine WebP (toplam 2,28 MB → 0,72 MB; görünüşte fark yok). Harimdeki durak panelleri ayrı parçaya ayrıldı ve cami sahnesine girilince arka planda indiriliyor; kampüs ana parçası 512 KB → 451 KB.
+- **CI**: Lint adımı artık hata olursa CI'yi durduruyor (`continue-on-error` kaldırıldı).
+- **Bu pakette yapılmayanlar**: Kampüs ana dosyasının (WalkableCampusView) daha fazla bölünmesi büyük bir yeniden düzenleme ister; ayrı iş. Diğer büyük resimler (meslek atlasları, ağaç, bayrak) dönüştürülmedi. Tarayıcı testleri bu ortamda çalıştırılamadı.
+
+---
+
 # Proje Durum Raporu — 13 Aralık 2026 (Kampüs Paket 6, `fix/paket-6` dalı)
 
 - **Meslek sahnelerinden çıkış**: Esc artık doğrudan çıkarmıyor; "Etkinlikten çıkıp sınıfa dönmek istiyor musun?" penceresi açılıyor (`CareerExitConfirm`). Ay görevi kendi "Gözlüğü çıkar" dönüşünü kullanıyor. Mimar sahnesinde Esc yalnız tuşları bırakıyor.

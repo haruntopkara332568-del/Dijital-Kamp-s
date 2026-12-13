@@ -45,7 +45,6 @@ import { useMosqueCourtyardActivities } from './useMosqueCourtyardActivities';
 import { useMosqueNarration } from './useMosqueNarration';
 import { MosqueCourtyardActivities } from './components/MosqueCourtyardActivities';
 import { MosqueCourtyardInformation, type MosqueCourtyardHandle } from './components/MosqueCourtyardInformation';
-import { MosqueStopActivities } from './components/MosqueHallActivities';
 import {
   canPreloadCourtyardInterior, courtyardInteriorByZone, DOOR_ENTRY_TIMEOUT_MS, interiorRenderers,
   isDoorInteriorReady, prefetchDoorInterior, prepareDoorEntry, prepareCourtyardInterior, type CourtyardInterior, type DoorInterior,
@@ -195,6 +194,9 @@ const SKY_PAINTER_STATION_ID = 'observatory-area-stars-constellations';
 const SOLAR_SYSTEM_STATION_ID = 'observatory-area-solar-system';
 const EarthSunMoonModal = lazy(() => import('./components/EarthSunMoonModal').then((module) => ({ default: module.EarthSunMoonModal })));
 const PressReaderPanel = lazy(() => import('@/src/features/press-club/PressReaderPanel'));
+// Harimdeki durak panelleri yalnız bir durak açılınca indirilir (G13: ilk yükü küçültür).
+const loadMosqueHallActivities = () => import('./components/MosqueHallActivities');
+const MosqueStopActivities = lazy(() => loadMosqueHallActivities().then((module) => ({ default: module.MosqueStopActivities })));
 const SkyPainterModal = lazy(() => import('./components/SkyPainterModal').then((module) => ({ default: module.SkyPainterModal })));
 const DiscoveryCareerLayer = lazy(() => import('./components/DiscoveryCareerModal').then((module) => ({ default: module.DiscoveryCareerLayer })));
 const DiscoveryCareerModal = lazy(() => import('./components/DiscoveryCareerModal').then((module) => ({ default: module.DiscoveryCareerModal })));
@@ -565,6 +567,11 @@ function WalkableCampusScene({
     mosqueAudio.setNarrationBlocked,
   );
   const stopMosqueNarration = mosqueNarration.stop;
+  // Cami sahnesine girilince durak panellerini arka planda indir; ilk durak beklemeden açılsın.
+  const inMosqueScene = isMosqueScene(currentScene);
+  useEffect(() => {
+    if (inMosqueScene) void loadMosqueHallActivities().catch(() => undefined);
+  }, [inMosqueScene]);
   const stopMosqueTone = mosqueAudio.stopTone;
   const doctorVisit = useDoctorVisit(
     currentScene === 'discovery_doctor' && !isTeleporting && !campus?.isProfileModalOpen,
@@ -3933,6 +3940,7 @@ function WalkableCampusScene({
       )}
 
       {isMosqueScene(currentScene) && mosquePanelActivity && !isTeleporting && (
+        <Suspense fallback={null}>
         <MosqueStopActivities
           activity={mosquePanelActivity} onLeave={closeMosquePanelActivity} onVisual={updateMosqueHallVisual}
           tileCompleted={mosqueTileCompleted} onTileComplete={completeMosqueTile}
@@ -3941,6 +3949,7 @@ function WalkableCampusScene({
           narration={mosqueNarration}
           anchors={mosqueHallAnchors}
         />
+        </Suspense>
       )}
 
       {currentScene === 'cami_avlusu' && !isTeleporting && !campus?.isProfileModalOpen && (mosqueActivity || mosqueFountainPreview) && (

@@ -23,9 +23,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck
-      # Lint, 9 Aralık 2026 ölçümünde 20 hata ve 4 uyarıyla başarısız (react-hooks/set-state-in-effect vb.).
-      # Hatalar giderilene kadar bu adım CI'yi durdurmaz; giderilince continue-on-error kaldırılmalıdır.
+      # Lint hataları Paket 6'da giderildi (0 hata); artık yeni bir lint hatası CI'yi durdurur.
       - run: npm run lint
-        continue-on-error: true
       - run: npm run test
       - run: npm run build

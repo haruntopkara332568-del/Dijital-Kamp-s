@@ -3,6 +3,19 @@ import { ArrowLeft, RefreshCw, Sparkles } from 'lucide-react';
 import { FullscreenButton } from '@/src/components/FullscreenButton';
 
 export const SKY_PAINTER_IFRAME_SRC = '/gokyuzunun-ressami/index.html';
+/** Etkinliğin kendi kodu durak çubuğunu doldurana kadar beklenecek en uzun süre. */
+export const SKY_PAINTER_READY_TIMEOUT_MS = 10000;
+const SKY_PAINTER_READY_POLL_MS = 250;
+
+/**
+ * Sayfa iskeleti (#uygulama, #durak-cubugu) HTML'de hazır gelir; asıl kod çalışınca
+ * durak çubuğu düğmelerle dolar. Çubuk boş kalırsa etkinliğin kodu çalışmamış demektir.
+ */
+function skyPainterStopsRendered(doc: Document): boolean | null {
+  const stops = doc.getElementById('durak-cubugu');
+  if (!stops) return null;
+  return stops.childElementCount > 0;
+}
 
 export interface SkyPainterModalProps {
   onClose: () => void;
@@ -18,6 +31,16 @@ export function SkyPainterModal({ onClose }: SkyPainterModalProps) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const [retryKey, setRetryKey] = useState(0);
   const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading');
+  const readyPollRef = useRef<number | null>(null);
+
+  const stopReadyPoll = useCallback(() => {
+    if (readyPollRef.current !== null) {
+      window.clearInterval(readyPollRef.current);
+      readyPollRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => stopReadyPoll, [stopReadyPoll]);
 
   const stopFrameActivity = useCallback(() => {
     try {
@@ -79,18 +102,52 @@ export function SkyPainterModal({ onClose }: SkyPainterModalProps) {
       // Same-origin erişimi kısıtlıysa iframe içeriğini göstermeye devam et
     }
 
-    setLoadState('ready');
-    frame.focus();
-  }, [handleClose]);
+    const markReady = () => {
+      setLoadState('ready');
+      frame.focus();
+    };
+
+    stopReadyPoll();
+    let rendered: boolean | null = null;
+    try {
+      rendered = frame.contentDocument ? skyPainterStopsRendered(frame.contentDocument) : null;
+    } catch {
+      rendered = null;
+    }
+    if (rendered !== false) {
+      markReady();
+      return;
+    }
+
+    // Etkinliğin kodu henüz durakları çizmedi: kısa aralıklarla bak, süre dolarsa hata göster.
+    const startedAt = Date.now();
+    readyPollRef.current = window.setInterval(() => {
+      let nowRendered: boolean | null = null;
+      try {
+        const doc = iframeRef.current?.contentDocument;
+        nowRendered = doc ? skyPainterStopsRendered(doc) : null;
+      } catch {
+        nowRendered = null;
+      }
+      if (nowRendered !== false) {
+        stopReadyPoll();
+        markReady();
+      } else if (Date.now() - startedAt >= SKY_PAINTER_READY_TIMEOUT_MS) {
+        stopReadyPoll();
+        setLoadState('error');
+      }
+    }, SKY_PAINTER_READY_POLL_MS);
+  }, [handleClose, stopReadyPoll]);
 
   const handleIframeError = useCallback(() => {
     setLoadState('error');
   }, []);
 
   const handleRetry = useCallback(() => {
+    stopReadyPoll();
     setLoadState('loading');
     setRetryKey((k) => k + 1);
-  }, []);
+  }, [stopReadyPoll]);
 
   return (
     <div
