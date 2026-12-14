@@ -89,7 +89,9 @@ export function useSoftwareEngineerExperience({
     return () => mq.removeEventListener?.('change', onChange);
   }, []);
 
-  // Açılış repliğini ses açıksa bir kez oku; ses kapatılırsa veya sahne askıya alınırsa sustur
+  // Önce mühendis kendini tanıtır, sonra görevi söyler. Ses açıksa bir kez okunur;
+  // ses kapatılırsa veya sahne askıya alınırsa susturulur. Kayıtlı ses dosyası yok,
+  // diğer meslekler gibi cihazın Türkçe sesi kullanılır.
   useEffect(() => {
     if (suspended || !speechEnabled) {
       stopSpeaking();
@@ -97,7 +99,10 @@ export function useSoftwareEngineerExperience({
     }
     if (!openingSpokenRef.current) {
       openingSpokenRef.current = true;
-      void speakSegments([{ lang: 'tr-TR', text: SOFTWARE_ENGINEER_TEXT.openingLine }]);
+      void speakSegments([
+        { lang: 'tr-TR', text: SOFTWARE_ENGINEER_TEXT.welcomeLine },
+        { lang: 'tr-TR', text: SOFTWARE_ENGINEER_TEXT.openingLine },
+      ]);
     }
   }, [speechEnabled, suspended]);
 

@@ -243,6 +243,12 @@
 
 # Proje Durum Raporu — 8 Aralık 2026 (Ziraat Mühendisi)
 
+## Yazılım Mühendisi Karşılaması — 15 Aralık 2026 (`feat/yazilim-muhendisi-karsilama`)
+
+- Hayalden Gerçeğe sınıfında yazılım mühendisi sahnesi açılınca mühendis önce "Hoş geldin, ben yazılım mühendisiyim. Seninle birlikte yazılım yaparak robotu hedefe ulaştıracağız." der, sonra görev cümlesini okur.
+- Kayıtlı ses dosyası yok; diğer meslekler gibi cihazın Türkçe sesiyle okunur (`speakSegments`).
+- Metin: `SOFTWARE_ENGINEER_TEXT.welcomeLine`. Test: `softwareEngineer.test.tsx` iki cümlenin sırasını denetler.
+- Canlıya yalnız Harun'un onayıyla.
 ## Keşif Merkezi Kapısı "Gir" Balonu — 15 Aralık 2026 (`fix/kesif-kapisi`)
 
 - Sorun: Öğrenci Keşif Merkezi kapısına gelince bir kısmı kayboluyordu. Çizim sırası doğruydu; kapının "Gir" balonu yalnız kapıya göre konduğu için büyük ekranlarda (akıllı tahta, yakınlaştırma büyük) öğrencinin üstüne biniyordu.
