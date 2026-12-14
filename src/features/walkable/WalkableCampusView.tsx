@@ -186,6 +186,7 @@ import { useOptionalCampus } from '../../app/CampusProviders';
 import type { CharacterDirection, InteractiveZone, Position, SceneObstacle, WalkableSceneConfig } from './types';
 import type { MissionStageId } from '@/src/types/campus';
 import { reducedMotionQuery } from '@/src/services/accessibilityRuntime';
+import { placeCourtyardDoorHint, studentWorldBox } from './courtyardDoorHintPlacement';
 
 const ObservatoryArchitecturalLabels = lazy(() => import('./components/ObservatoryClassroomOverlay').then((module) => ({ default: module.ObservatoryArchitecturalLabels })));
 const ObservatoryStationCard = lazy(() => import('./components/ObservatoryClassroomOverlay').then((module) => ({ default: module.ObservatoryStationCard })));
@@ -3382,17 +3383,28 @@ function WalkableCampusScene({
             renderCourtyardForeground(ctx, config.width, config.height);
             const hint = courtyardDoorHintRef.current;
             if (hint && courtyardDoor?.walkTarget) {
-              const anchor = ctx.getTransform().transformPoint(courtyardDoor.walkTarget);
-              const viewportWidth = canvas.width * careerOverlayScaleX;
-              const viewportHeight = canvas.height * careerOverlayScaleY;
-              const doorX = anchor.x * careerOverlayScaleX;
-              const doorY = anchor.y * careerOverlayScaleY;
-              const compact = viewportWidth < 600;
-              const side = doorX < viewportWidth / 2 ? 1 : -1;
-              const x = Math.round(Math.max(130, Math.min(viewportWidth - 130, doorX + (compact ? 0 : side * 165))));
-              const y = Math.round(compact
-                ? (doorY + 148 < viewportHeight ? doorY + 34 : doorY - 182)
-                : Math.max(76, Math.min(viewportHeight - 120, doorY - 18)));
+              const transform = ctx.getTransform();
+              const toScreen = (point: { x: number; y: number }) => {
+                const p = transform.transformPoint(point);
+                return { x: p.x * careerOverlayScaleX, y: p.y * careerOverlayScaleY };
+              };
+              const door = toScreen(courtyardDoor.walkTarget);
+              const studentPos = engineRef.current?.player;
+              let student = null;
+              if (studentPos) {
+                const world = studentWorldBox(studentPos.x, studentPos.y);
+                const topLeft = toScreen({ x: world.left, y: world.top });
+                const bottomRight = toScreen({ x: world.right, y: world.bottom });
+                student = { left: topLeft.x, top: topLeft.y, right: bottomRight.x, bottom: bottomRight.y };
+              }
+              // Balon öğrencinin üstüne binmesin: öğrenci yarım görünüyordu (Keşif Merkezi kapısı, akıllı tahta).
+              const { x, y } = placeCourtyardDoorHint({
+                viewportWidth: canvas.width * careerOverlayScaleX,
+                viewportHeight: canvas.height * careerOverlayScaleY,
+                door,
+                student,
+                hint: { width: hint.offsetWidth, height: hint.offsetHeight },
+              });
               if (hint.style.left !== `${x}px`) hint.style.left = `${x}px`;
               if (hint.style.top !== `${y}px`) hint.style.top = `${y}px`;
             }

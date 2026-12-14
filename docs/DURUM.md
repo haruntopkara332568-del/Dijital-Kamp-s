@@ -243,6 +243,12 @@
 
 # Proje Durum Raporu — 8 Aralık 2026 (Ziraat Mühendisi)
 
+## Keşif Merkezi Kapısı "Gir" Balonu — 15 Aralık 2026 (`fix/kesif-kapisi`)
+
+- Sorun: Öğrenci Keşif Merkezi kapısına gelince bir kısmı kayboluyordu. Çizim sırası doğruydu; kapının "Gir" balonu yalnız kapıya göre konduğu için büyük ekranlarda (akıllı tahta, yakınlaştırma büyük) öğrencinin üstüne biniyordu.
+- Çözüm: `src/features/walkable/courtyardDoorHintPlacement.ts` balonu önce eski yerine koyar; öğrenciyle çakışırsa aynı yanda uzaklaştırır, sonra öbür yana, öğrencinin altına ya da üstüne alır. Balon hep ekranın içinde kalır.
+- Test: `src/test/courtyardDoorHintPlacement.test.ts` (masaüstü, dar ekran, akıllı tahta yakınlaştırmaları).
+
 ## Cami Sesi, Akıllı Tahta — 14 Aralık 2026 (`fix/cami-ses`)
 
 - Sorun: Akıllı tahtada camide anlatım hiç duyulmuyordu; Hayalden Gerçeğe binasında ses geliyordu.
