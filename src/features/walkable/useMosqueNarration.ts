@@ -32,6 +32,19 @@ function turkishVoices(synth: SpeechSynthesis) {
       || Number(second.lang.toLowerCase() === 'tr-tr') - Number(first.lang.toLowerCase() === 'tr-tr'));
 }
 
+/**
+ * Akıllı tahtalar ve bazı Android tarayıcıları ses listesini hiç doldurmaz (getVoices() boş döner),
+ * ama `lang = 'tr-TR'` verilen cümleyi varsayılan Türkçe motorla okur. Diğer binalardaki ortak
+ * konuşma motoru da böyle davranır. Liste doluysa ve içinde Türkçe ses yoksa okumayız; aksi
+ * hâlde Türkçe metin yabancı aksanla okunur.
+ */
+export function mosqueSpeechPlan(synth: SpeechSynthesis | undefined | null): { canSpeak: boolean; voices: SpeechSynthesisVoice[] } {
+  if (!synth || typeof SpeechSynthesisUtterance === 'undefined') return { canSpeak: false, voices: [] };
+  const all = synth.getVoices();
+  const voices = turkishVoices(synth);
+  return { canSpeak: voices.length > 0 || all.length === 0, voices };
+}
+
 export function useMosqueNarration(scene: MosqueScene | null, blockEffects: (blocked: boolean) => void) {
   const [enabled, setEnabled] = useState(() => narrationEnabled);
   const [hasVoice, setHasVoice] = useState(false);
@@ -66,8 +79,13 @@ export function useMosqueNarration(scene: MosqueScene | null, blockEffects: (blo
   const play = useCallback((lines: readonly string[], options: NarrationOptions) => {
     const synth = window.speechSynthesis;
     if (!narrationEnabled || quiet.current || !synth || !activated.current) return false;
-    const voice = voices.current[(options.voiceIndex ?? 0) % voices.current.length];
-    if (!voice || typeof SpeechSynthesisUtterance === 'undefined') return false;
+    // Sesler sayfa açıldıktan çok sonra yüklenebilir; her okumada listeyi yeniden sor.
+    const plan = mosqueSpeechPlan(synth);
+    if (!plan.canSpeak) return false;
+    voices.current = plan.voices;
+    const voice: SpeechSynthesisVoice | undefined = plan.voices.length
+      ? plan.voices[(options.voiceIndex ?? 0) % plan.voices.length]
+      : undefined;
     const sentences = lines.flatMap((line, index) =>
       line.trim().split(/(?<=[.!?…])\s+/u).filter(Boolean).map((text) => ({ text, index })));
     if (!sentences.length) return false;
@@ -93,7 +111,7 @@ export function useMosqueNarration(scene: MosqueScene | null, blockEffects: (blo
         }
         const utterance = new SpeechSynthesisUtterance(prepareTurkishForSpeech(sentence.text));
         utterance.lang = 'tr-TR';
-        utterance.voice = voice;
+        if (voice) utterance.voice = voice;
         utterance.pitch = options.pitch ?? 1;
         utterance.rate = scaleSpeechRate(typeof options.rate === 'function' ? options.rate() : options.rate ?? 0.92);
         current.utterance = utterance;
@@ -116,6 +134,8 @@ export function useMosqueNarration(scene: MosqueScene | null, blockEffects: (blo
           advance();
         }, Math.max(5000, sentence.text.length * 180));
         try {
+          // Bazı Chromium sürümleri motoru duraklatılmış bırakır; konuşmadan önce uyandır.
+          if (synth.paused) synth.resume();
           synth.speak(utterance);
         } catch {
           advance();
@@ -171,14 +191,15 @@ export function useMosqueNarration(scene: MosqueScene | null, blockEffects: (blo
     if (!scene || !window.speechSynthesis) return;
     const synth = window.speechSynthesis;
     const refresh = () => {
-      voices.current = typeof SpeechSynthesisUtterance === 'undefined' ? [] : turkishVoices(synth);
-      setHasVoice(voices.current.length > 0);
+      const plan = mosqueSpeechPlan(synth);
+      voices.current = plan.voices;
+      setHasVoice(plan.canSpeak);
     };
     refresh();
-    const retry = window.setTimeout(refresh, 1000);
+    const retries = [1000, 3000].map((delay) => window.setTimeout(refresh, delay));
     synth.addEventListener('voiceschanged', refresh);
     return () => {
-      window.clearTimeout(retry);
+      retries.forEach((retry) => window.clearTimeout(retry));
       synth.removeEventListener('voiceschanged', refresh);
       quiet.current = false;
       stop();

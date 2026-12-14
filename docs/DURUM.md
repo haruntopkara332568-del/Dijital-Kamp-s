@@ -243,6 +243,15 @@
 
 # Proje Durum Raporu — 8 Aralık 2026 (Ziraat Mühendisi)
 
+## Cami Sesi, Akıllı Tahta — 14 Aralık 2026 (`fix/cami-ses`)
+
+- Sorun: Akıllı tahtada camide anlatım hiç duyulmuyordu; Hayalden Gerçeğe binasında ses geliyordu.
+- Neden: Cami anlatımı yalnız tarayıcının ses listesinde Türkçe ses görünürse konuşuyordu. Akıllı tahtalar ve bazı Android tarayıcıları bu listeyi boş bırakır. Diğer binalar ortak konuşma motorunu kullanır; o motor liste boşken de `tr-TR` diliyle okur.
+- Düzeltme (`useMosqueNarration.ts`): Liste boşsa cami de `tr-TR` diliyle, ses seçmeden okur. Liste her okumada yeniden sorulur (sesler geç yüklenebilir); 1 ve 3 saniyede yeniden denenir. Motor duraklatılmışsa konuşmadan önce uyandırılır. Listede yalnız yabancı sesler varsa eskisi gibi okunmaz.
+- Dinle düğmeleri de liste boşken görünür.
+- Test: `src/test/mosqueNarrationVoices.test.tsx` (6 test).
+- Gerçek akıllı tahtada denenmedi; Harun tahtada deneyecek.
+
 ## Ziraat Mühendisi: "Toprak Nemi ve Sulama Kararı" (yürünebilir sahne)
 
 - Hayalden Gerçeğe sınıfında "Ziraat Mühendisi" `discovery_agricultural` sahnesini açar. Önceki DOM sürümü, çiftçi karakteri ve görselleri kaldırıldı.
