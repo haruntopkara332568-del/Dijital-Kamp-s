@@ -170,12 +170,19 @@ describe('SoftwareEngineerExperience component', () => {
     vi.restoreAllMocks();
   });
 
-  it('speaks the opening line when speech is enabled and stays silent when disabled', () => {
+  it('speaks the opening line when speech is enabled and stays silent when disabled', async () => {
     const { speak } = installSpeechMock();
 
     const { unmount } = render(<SoftwareEngineerExperience speechEnabled />);
     expect(screen.getByText(SOFTWARE_ENGINEER_TEXT.openingLine)).toBeTruthy();
-    expect(speak).toHaveBeenCalledTimes(1);
+    // Mühendis önce kendini tanıtır, sonra görevi söyler.
+    await act(async () => { await vi.advanceTimersByTimeAsync(2000); });
+    const spokenTexts = speak.mock.calls.map(([utterance]) => (utterance as unknown as { text: string }).text);
+    expect(spokenTexts[0]).toContain('ben yazılım mühendisiyim');
+    expect(spokenTexts).toEqual([
+      expect.stringContaining('Hoş geldin'),
+      expect.stringContaining('Kitap kolisini'),
+    ]);
     unmount();
 
     speak.mockClear();

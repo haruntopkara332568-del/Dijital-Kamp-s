@@ -75,6 +75,8 @@ export const SOFTWARE_ENGINEER_TEXT = {
   careerTitle: 'Yazılım Mühendisi',
   transitionMessage: 'Kampüs avlusundaki robot alanına gidiyorsun…',
   loadingLabel: 'Robot etkinlik alanı hazırlanıyor…',
+  /** Sahne açılınca mühendisin ilk sözü; ardından openingLine okunur. */
+  welcomeLine: 'Hoş geldin, ben yazılım mühendisiyim. Seninle birlikte yazılım yaparak robotu hedefe ulaştıracağız.',
   openingLine: 'Kitap kolisini atölyeye ulaştıracak robotu sen programla.',
   workshopTitle: 'Tasarım Atölyesi',
   startLabel: 'Başlangıç',

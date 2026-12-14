@@ -243,6 +243,13 @@
 
 # Proje Durum Raporu — 8 Aralık 2026 (Ziraat Mühendisi)
 
+## Yazılım Mühendisi Karşılaması — 15 Aralık 2026 (`feat/yazilim-muhendisi-karsilama`)
+
+- Hayalden Gerçeğe sınıfında yazılım mühendisi sahnesi açılınca mühendis önce "Hoş geldin, ben yazılım mühendisiyim. Seninle birlikte yazılım yaparak robotu hedefe ulaştıracağız." der, sonra görev cümlesini okur.
+- Kayıtlı ses dosyası yok; diğer meslekler gibi cihazın Türkçe sesiyle okunur (`speakSegments`).
+- Metin: `SOFTWARE_ENGINEER_TEXT.welcomeLine`. Test: `softwareEngineer.test.tsx` iki cümlenin sırasını denetler.
+- Canlıya yalnız Harun'un onayıyla.
+
 ## Cami Sesi, Akıllı Tahta — 14 Aralık 2026 (`fix/cami-ses`)
 
 - Sorun: Akıllı tahtada camide anlatım hiç duyulmuyordu; Hayalden Gerçeğe binasında ses geliyordu.
