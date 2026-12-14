@@ -32,6 +32,14 @@ export interface TourStop {
   task: string;
   /** Bitiş ekranındaki "Öğrendiklerim" satırı. */
   learned: string;
+  /** Düz fotoğraf (360° değil): görüntüleyici yalnız bu açı kadar alanı gösterir, dışına çıkmaz. */
+  photo?: PhotoFrame;
+}
+
+/** Düz fotoğrafın kapladığı açı (derece). Oran fotoğrafın en/boy oranıyla aynıdır. */
+export interface PhotoFrame {
+  haov: number;
+  vaov: number;
 }
 
 export interface VirtualTour {
@@ -150,87 +158,170 @@ export const TUZ_GOLU_TOUR: VirtualTour = {
  * noktası açıları fotoğraflar gelince `?gezi-ayar=1` ile düzeltilmelidir. Metinler öğretmen
  * doğrulaması bekler (bkz. `docs/referanslar/kabe-gezisi/GORSELLER.md`).
  */
+/** Düz fotoğrafın çerçevesi: geniş kenar 90° kabul edilir, diğeri en/boy oranından gelir. */
+export function photoFrame(width: number, height: number, longSide = 90): PhotoFrame {
+  return width >= height
+    ? { haov: longSide, vaov: Math.round((longSide * height / width) * 10) / 10 }
+    : { haov: Math.round((longSide * width / height) * 10) / 10, vaov: longSide };
+}
+
+/** Fotoğraf üzerindeki bir noktanın (soldan ve üstten 0–1 oranı) açıları, veri dosyası kuralıyla. */
+function spot(frame: PhotoFrame, x: number, y: number): { yaw: number; pitch: number } {
+  const yaw = Math.round((x - 0.5) * frame.haov * 10) / 10;
+  return { yaw: toDataYaw(yaw), pitch: Math.round((0.5 - y) * frame.vaov * 10) / 10 };
+}
+
+const photoInfo = (frame: PhotoFrame, id: string, x: number, y: number, title: string, text: string): TourInfo => {
+  const { yaw, pitch } = spot(frame, x, y);
+  return info(id, yaw, title, text, pitch);
+};
+
+/** Fotoğrafta ileri ok sağ altta, geri ok sol altta durur. */
+const photoArrows = (frame: PhotoFrame, next?: string, previous?: string): TourArrow[] => {
+  const arrows: TourArrow[] = [];
+  if (next) { const at = spot(frame, 0.84, 0.82); arrows.push(arrow(next, at.yaw, at.pitch)); }
+  if (previous) { const at = spot(frame, 0.16, 0.82); arrows.push(arrow(previous, at.yaw, at.pitch)); }
+  return arrows;
+};
+
+const KABE_FRAMES = {
+  harita: photoFrame(4096, 2656),
+  giris: photoFrame(3072, 4096),
+  avlu: photoFrame(4096, 2315),
+  hacer: photoFrame(4096, 3073),
+  kapi: photoFrame(3075, 4096),
+  makam: photoFrame(4096, 3072),
+  zemzem: photoFrame(4096, 3072),
+  safaMerve: photoFrame(4096, 2713),
+} as const;
+
 export const KABE_TOUR: VirtualTour = {
   id: 'kabe',
   title: 'Kâbe Sanal Gezisi',
   imageDir: '/gezi/kabe/',
-  coverStopId: 'durak-2',
+  coverStopId: 'durak-3',
   coverImage: 'kapak.jpg',
   badge: 'Kıble Gezgini',
   placeholder: { sky: '#9cc3e6', ground: '#ebe6dc' },
   stops: [
     {
       id: 'durak-1',
-      title: "Mescid-i Haram'a Giriş",
-      arrows: [arrow('durak-2', 0)],
+      title: "Mescid-i Haram'ın Haritası",
+      photo: KABE_FRAMES.harita,
+      arrows: photoArrows(KABE_FRAMES.harita, 'durak-2'),
       infos: [
-        info('mekke', 330, 'Mekke Nerede?',
+        photoInfo(KABE_FRAMES.harita, 'mekke', 0.5, 0.12, 'Mekke Nerede?',
           "Mekke, Suudi Arabistan'da bir şehirdir. Mescid-i Haram bu şehrin ortasındaki büyük camidir."),
-        info('kapilar', 40, 'Kapılar ve Minareler',
-          'Caminin çok sayıda kapısı ve yüksek minareleri vardır. Her gün çok kalabalık bir ziyaretçi topluluğunu ağırlar.', 10),
+        photoInfo(KABE_FRAMES.harita, 'kabe', 0.47, 0.4, 'Kâbe',
+          'Kâbe, avlunun ortasındaki küpe benzeyen taş yapıdır. Haritada siyah renkle gösterilmiştir.'),
+        photoInfo(KABE_FRAMES.harita, 'hatim', 0.6, 0.55, 'Hatim',
+          "Hatim, Kâbe'nin bir yanındaki yarım daire biçimli alçak duvardır."),
+        photoInfo(KABE_FRAMES.harita, 'tavaf-yonu', 0.42, 0.76, 'Tavaf Yönü',
+          "Kırmızı ok tavaf yönünü gösterir. Ziyaretçiler Kâbe'nin çevresinde yedi kez dolaşır."),
       ],
-      task: 'Kapılarda ve minarelerde hangi şekilleri görüyorsun?',
-      learned: "Kâbe, Mekke'deki Mescid-i Haram'ın avlusundadır.",
+      task: "Haritada Zemzem kuyusunu bulabilir misin? Kâbe'nin hangi yanında?",
+      learned: "Kâbe, Mekke'deki Mescid-i Haram'ın avlusunun ortasındadır.",
     },
     {
       id: 'durak-2',
-      title: 'Avludan Kâbe',
-      arrows: [arrow('durak-3', 0), arrow('durak-1', 180)],
+      title: "Mescid-i Haram'a Giriş",
+      photo: KABE_FRAMES.giris,
+      arrows: photoArrows(KABE_FRAMES.giris, 'durak-3', 'durak-1'),
       infos: [
-        info('kabe', 0, 'Kâbe',
-          'Kâbe, küpe benzeyen taş bir yapıdır. Üzeri, altın sarısı yazılarla süslü siyah bir örtüyle kaplıdır. Bu örtüye kisve denir.', 5),
-        info('kible', 90, 'Kıble Ne Demek?',
-          "Müslümanlar namaz kılarken dünyanın her yerinden Kâbe'ye doğru döner. Bu yöne kıble denir. Türkiye'den bakınca kıble yaklaşık güneydedir."),
+        photoInfo(KABE_FRAMES.giris, 'kapilar', 0.68, 0.66, 'Kapılar ve Minareler',
+          'Bu büyük kapının iki yanında yüksek minareler var. Caminin çok sayıda kapısı vardır.'),
+        photoInfo(KABE_FRAMES.giris, 'ziyaretciler', 0.35, 0.9, 'Ziyaretçiler',
+          'Her gün dünyanın dört bir yanından gelen çok sayıda ziyaretçi camiye girer.'),
       ],
-      task: 'Avludaki insanlar Kâbe çevresinde nasıl bir şekil oluşturuyor?',
-      learned: "Kıble, Kâbe'nin bulunduğu yöndür.",
+      task: 'Büyük kapının altında kaç kemer sayabiliyorsun?',
+      learned: "Mescid-i Haram'ın çok sayıda kapısı ve yüksek minareleri vardır.",
     },
     {
       id: 'durak-3',
-      title: 'Makam-ı İbrahim',
-      arrows: [arrow('durak-4', 0), arrow('durak-2', 180)],
+      title: 'Avludan Kâbe',
+      photo: KABE_FRAMES.avlu,
+      arrows: photoArrows(KABE_FRAMES.avlu, 'durak-4', 'durak-2'),
       infos: [
-        info('makam', 300, 'Makam-ı İbrahim',
-          "Kâbe'nin yakınındaki bu yerde bir taş korunur. Hz. İbrahim'in Kâbe'yi yaparken bu taşın üzerinde durduğuna inanılır.", -10),
+        photoInfo(KABE_FRAMES.avlu, 'kabe', 0.5, 0.42, 'Kâbe',
+          'Kâbe, küpe benzeyen taş bir yapıdır. Üzeri, altın sarısı yazılarla süslü siyah bir örtüyle kaplıdır. Bu örtüye kisve denir.'),
+        photoInfo(KABE_FRAMES.avlu, 'kible', 0.3, 0.22, 'Kıble Ne Demek?',
+          "Müslümanlar namaz kılarken dünyanın her yerinden Kâbe'ye doğru döner. Bu yöne kıble denir. Türkiye'den bakınca kıble yaklaşık güneydedir."),
+      ],
+      task: "Kâbe'nin örtüsündeki altın sarısı kuşağı bulabilir misin?",
+      learned: "Kıble, Kâbe'nin bulunduğu yöndür.",
+    },
+    {
+      id: 'durak-4',
+      title: "Hacerü'l-Esved Köşesi",
+      photo: KABE_FRAMES.hacer,
+      arrows: photoArrows(KABE_FRAMES.hacer, 'durak-5', 'durak-3'),
+      infos: [
+        photoInfo(KABE_FRAMES.hacer, 'hacerulesved', 0.43, 0.64, "Hacerü'l-Esved",
+          "Kâbe'nin doğu köşesinde gümüş bir çerçeve içinde siyah bir taş vardır. Adı, \"siyah taş\" anlamına gelir."),
+        photoInfo(KABE_FRAMES.hacer, 'tavaf', 0.2, 0.3, 'Tavaf',
+          "Ziyaretçiler Kâbe'nin çevresinde yedi kez dolaşır. Buna tavaf denir. Tavaf bu köşeden başlar."),
+      ],
+      task: 'Taşın çevresindeki çerçeve hangi renkte?',
+      learned: "Kâbe'nin çevresinde yedi kez dolaşmaya tavaf denir.",
+    },
+    {
+      id: 'durak-5',
+      title: "Kâbe'nin Kapısı",
+      photo: KABE_FRAMES.kapi,
+      arrows: photoArrows(KABE_FRAMES.kapi, 'durak-6', 'durak-4'),
+      infos: [
+        photoInfo(KABE_FRAMES.kapi, 'kapi', 0.5, 0.6, 'Kapı',
+          "Kâbe'nin kapısı yerden yüksekte durur. Altın sarısı süslerle kaplıdır."),
+        photoInfo(KABE_FRAMES.kapi, 'perde', 0.2, 0.3, 'Kapı Perdesi',
+          'Kapıyı süsleyen örtüye kapı perdesi denir. Üzerine ayetler ve dualar işlenmiştir.'),
+        photoInfo(KABE_FRAMES.kapi, 'multezem', 0.12, 0.66, 'Mültezem',
+          "Kapı ile Hacerü'l-Esved köşesi arasındaki duvara Mültezem denir. Ziyaretçiler burada dua eder."),
+      ],
+      task: 'Kapının üzerinde hangi şekilleri görüyorsun?',
+      learned: "Kâbe'nin kapısı yerden yüksektedir; kapı ile Hacerü'l-Esved arasına Mültezem denir.",
+    },
+    {
+      id: 'durak-6',
+      title: 'Makam-ı İbrahim',
+      photo: KABE_FRAMES.makam,
+      arrows: photoArrows(KABE_FRAMES.makam, 'durak-7', 'durak-5'),
+      infos: [
+        photoInfo(KABE_FRAMES.makam, 'makam', 0.72, 0.45, 'Makam-ı İbrahim',
+          "Kâbe'nin yakınındaki bu yerde bir taş korunur. Hz. İbrahim'in Kâbe'yi yaparken bu taşın üzerinde durduğuna inanılır."),
+        photoInfo(KABE_FRAMES.makam, 'kapi-karsisi', 0.31, 0.3, 'Kapının Karşısında',
+          "Arkadaki süslü bölüm Kâbe'nin kapısıdır. Makam-ı İbrahim kapının karşısında durur."),
       ],
       task: 'Taşı korumak için nasıl bir koruma yapılmış?',
       learned: "Makam-ı İbrahim, Hz. İbrahim'le anılan taşın korunduğu yerdir.",
     },
     {
-      id: 'durak-4',
-      title: "Hacerü'l-Esved Köşesi",
-      arrows: [arrow('durak-5', 0), arrow('durak-3', 180)],
-      infos: [
-        info('hacerulesved', 330, "Hacerü'l-Esved",
-          "Kâbe'nin doğu köşesinde gümüş bir çerçeve içinde siyah bir taş vardır. Adı, \"siyah taş\" anlamına gelir."),
-        info('tavaf', 60, 'Tavaf',
-          "Ziyaretçiler Kâbe'nin çevresinde yedi kez dolaşır. Buna tavaf denir. Tavaf bu köşeden başlar.", -15),
-      ],
-      task: 'Tavaf edenler hangi yöne doğru dönüyor?',
-      learned: "Kâbe'nin çevresinde yedi kez dolaşmaya tavaf denir.",
-    },
-    {
-      id: 'durak-5',
+      id: 'durak-7',
       title: 'Zemzem',
-      arrows: [arrow('durak-6', 0), arrow('durak-4', 180)],
+      photo: KABE_FRAMES.zemzem,
+      arrows: photoArrows(KABE_FRAMES.zemzem, 'durak-8', 'durak-6'),
       infos: [
-        info('zemzem', 270, 'Zemzem Suyu',
-          'Zemzem, Mescid-i Haram içindeki bir kuyunun suyudur. Ziyaretçiler bu suyu çeşmelerden içer.', -10),
+        photoInfo(KABE_FRAMES.zemzem, 'zemzem', 0.5, 0.48, 'Zemzem Suyu',
+          'Zemzem, Mescid-i Haram içindeki bir kuyunun suyudur. Bugün ziyaretçiler bu suyu çeşmelerden içer.'),
+        photoInfo(KABE_FRAMES.zemzem, 'eski-kuyu', 0.51, 0.16, 'Eski Kuyu Ağzı',
+          "Fotoğraftaki eski kuyu ağzı ve makara Mekke'de bir müzede sergilenir. Eskiden su bu makarayla kovayla çekilirdi."),
       ],
-      task: 'Su ziyaretçilere nasıl ulaştırılıyor?',
+      task: 'Eskiden kuyudan su çekmek için ne kullanılıyordu?',
       learned: 'Zemzem, Mescid-i Haram içindeki kuyunun suyudur.',
     },
     {
-      id: 'durak-6',
+      id: 'durak-8',
       title: 'Safa ile Merve',
-      arrows: [arrow('durak-5', 180)],
+      photo: KABE_FRAMES.safaMerve,
+      arrows: photoArrows(KABE_FRAMES.safaMerve, undefined, 'durak-7'),
       infos: [
-        info('safa-merve', 0, 'İki Tepe',
-          "Safa ile Merve iki küçük tepedir. Hz. Hacer'in oğlu İsmail için su ararken bu iki tepe arasında yedi kez gidip geldiği anlatılır.", 0),
-        info('sai', 120, "Sa'y",
+        photoInfo(KABE_FRAMES.safaMerve, 'safa-merve', 0.15, 0.5, 'İki Tepe',
+          "Safa ile Merve iki küçük tepedir. Kayaları bugün de görülür. Hz. Hacer'in oğlu İsmail için su ararken bu iki tepe arasında yedi kez gidip geldiği anlatılır."),
+        photoInfo(KABE_FRAMES.safaMerve, 'ayet', 0.5, 0.26, 'Tabeladaki Ayet',
+          "Ortadaki tabelada Bakara suresinin 158. ayeti yazar: \"Şüphesiz Safa ile Merve, Allah'ın (dinin) şeairindendir.\""),
+        photoInfo(KABE_FRAMES.safaMerve, 'sai', 0.5, 0.62, "Sa'y",
           "Ziyaretçiler de bu iki tepe arasında yedi kez yürür. Buna sa'y denir. Bu yol bugün caminin içinde, üstü kapalı uzun bir koridordur."),
       ],
-      task: 'Koridorda yürüyenlerin yönlerini gösteren neler var?',
+      task: 'Tabelalarda hangi iki ismi okuyabiliyorsun?',
       learned: "Safa ile Merve arasında yedi kez yürümeye sa'y denir.",
     },
   ],

@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { createRef } from 'react';
 import { MemoryRouter } from 'react-router';
-import { getVirtualTour, KABE_TOUR, stopImageUrls, VIRTUAL_TOURS } from '@/src/data/virtualTours';
+import { getVirtualTour, KABE_TOUR, photoFrame, stopImageUrls, toViewerYaw, VIRTUAL_TOURS } from '@/src/data/virtualTours';
 import { MOSQUE_PANEL_TEXT } from '@/src/data/mosque';
 import type { MosqueNarration } from '@/src/features/walkable/useMosqueNarration';
 
@@ -30,11 +30,13 @@ function narrationProbe() {
 }
 
 describe('Kâbe gezi verisi', () => {
-  it('6 durak, fotoğraf yolları public/gezi/kabe altında; Gezi Yap listesinde yok ama kimlikle bulunur', () => {
+  it('8 durak, fotoğraf yolları public/gezi/kabe altında; Gezi Yap listesinde yok ama kimlikle bulunur', () => {
     expect(KABE_TOUR.stops.map((stop) => stop.title)).toEqual([
-      "Mescid-i Haram'a Giriş", 'Avludan Kâbe', 'Makam-ı İbrahim', "Hacerü'l-Esved Köşesi", 'Zemzem', 'Safa ile Merve',
+      "Mescid-i Haram'ın Haritası", "Mescid-i Haram'a Giriş", 'Avludan Kâbe', "Hacerü'l-Esved Köşesi",
+      "Kâbe'nin Kapısı", 'Makam-ı İbrahim', 'Zemzem', 'Safa ile Merve',
     ]);
-    expect(KABE_TOUR.stops.map((stop) => stop.id)).toEqual(['durak-1', 'durak-2', 'durak-3', 'durak-4', 'durak-5', 'durak-6']);
+    expect(KABE_TOUR.stops.map((stop) => stop.id)).toEqual(
+      ['durak-1', 'durak-2', 'durak-3', 'durak-4', 'durak-5', 'durak-6', 'durak-7', 'durak-8']);
     expect(stopImageUrls(KABE_TOUR, 'durak-1').standard).toBe('/gezi/kabe/durak-1.jpg');
     expect(KABE_TOUR.imageDir + KABE_TOUR.coverImage).toBe('/gezi/kabe/kapak.jpg');
     expect(VIRTUAL_TOURS).not.toContain(KABE_TOUR);
@@ -55,6 +57,22 @@ describe('Kâbe gezi verisi', () => {
       expect(stop.learned.trim()).not.toBe('');
     });
   });
+
+  it('her durak düz fotoğraf; oklar ve bilgi noktaları fotoğrafın içinde kalır', () => {
+    for (const stop of KABE_TOUR.stops) {
+      expect(stop.photo).toBeDefined();
+      const { haov, vaov } = stop.photo!;
+      for (const point of [...stop.arrows, ...stop.infos]) {
+        expect(Math.abs(toViewerYaw(point.yaw))).toBeLessThanOrEqual(haov / 2);
+        expect(Math.abs(point.pitch)).toBeLessThanOrEqual(vaov / 2);
+      }
+    }
+  });
+
+  it('fotoğraf çerçevesi en/boy oranını korur', () => {
+    expect(photoFrame(4096, 3072)).toEqual({ haov: 90, vaov: 67.5 });
+    expect(photoFrame(3072, 4096)).toEqual({ haov: 67.5, vaov: 90 });
+  });
 });
 
 describe('Kâbe gezisi ekranı', () => {
@@ -63,7 +81,7 @@ describe('Kâbe gezisi ekranı', () => {
     render(<MemoryRouter><VirtualToursView tourId="kabe" exitLabel="Camiye dön" onExit={onExit} /></MemoryRouter>);
     expect(screen.queryByRole('heading', { name: 'Sanal Geziler' })).not.toBeInTheDocument();
     expect(screen.getByTestId('panorama')).toHaveTextContent('durak-1');
-    expect(screen.getByText("Durak 1 / 6 — Mescid-i Haram'a Giriş")).toBeInTheDocument();
+    expect(screen.getByText("Durak 1 / 8 — Mescid-i Haram'ın Haritası")).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Masadan Çık' })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Camiye dön' }));
     expect(onExit).toHaveBeenCalledOnce();
@@ -98,7 +116,7 @@ describe('Kâbe gezisi ekranı', () => {
     const panorama = await screen.findByTestId('panorama');
     expect(panorama).toHaveTextContent('durak-1');
     expect(panorama.closest('dialog')).not.toBeNull();
-    expect(within(document.body).getByText("Durak 1 / 6 — Mescid-i Haram'a Giriş")).toBeInTheDocument();
+    expect(within(document.body).getByText("Durak 1 / 8 — Mescid-i Haram'ın Haritası")).toBeInTheDocument();
     await act(async () => { fireEvent.click(screen.getByRole('button', { name: text.visitExit })); });
     expect(screen.queryByTestId('panorama')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: text.visit })).toBeInTheDocument();

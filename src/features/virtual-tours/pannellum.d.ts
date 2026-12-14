@@ -17,6 +17,17 @@ export interface PannellumSceneConfig {
   pitch?: number;
   hfov?: number;
   hotSpots?: PannellumHotSpot[];
+  /** Kısmi (düz fotoğraf) görsel: yatay ve dikey kapsama açısı. */
+  haov?: number;
+  vaov?: number;
+  vOffset?: number;
+  minYaw?: number;
+  maxYaw?: number;
+  minPitch?: number;
+  maxPitch?: number;
+  minHfov?: number;
+  maxHfov?: number;
+  avoidShowingBackground?: boolean;
 }
 
 export interface PannellumConfig extends Partial<PannellumSceneConfig> {

@@ -1396,10 +1396,10 @@ Aşağıdaki modeller proje için kesinleşmiş pedagojik çerçevedir (Bu aşam
 - Analytics, Vercel'de proje sahibince açıldı (13 Aralık). Sayım canlıya çıktığı andan başlar.
 
 ## Kâbe Sanal Gezisi — 13 Aralık 2026 (`feat/kabe-gezisi`)
-- Cami harimindeki "Yönü bul" etkinliğinde hedef seçilince çıkan **Kâbe'ye git** düğmesi artık etkin ("Yakında" kalktı, altında "360° sanal gezi" notu var). Basınca Tuz Gölü gezisiyle aynı 360° görüntüleyici cami panelinin içinde tam ekran açılır; çıkış düğmesi "Camiye dön".
-- Veri `src/data/virtualTours.ts` → `KABE_TOUR` (6 durak). Gezi Yap masasının listesi değişmedi (`VIRTUAL_TOURS` yalnız Tuz Gölü); `getVirtualTour` tüm gezilerde arar.
+- Cami harimindeki "Yönü bul" etkinliğinde hedef seçilince çıkan **Kâbe'ye git** düğmesi artık etkin ("Yakında" kalktı, altında "Fotoğraflı sanal gezi" notu var). Basınca Tuz Gölü gezisiyle aynı 360° görüntüleyici cami panelinin içinde tam ekran açılır; çıkış düğmesi "Camiye dön".
+- Veri `src/data/virtualTours.ts` → `KABE_TOUR` (8 durak). Gezi Yap masasının listesi değişmedi (`VIRTUAL_TOURS` yalnız Tuz Gölü); `getVirtualTour` tüm gezilerde arar.
 - `VirtualToursView` yeni `tourId` (listeyi atlar) ve `exitLabel` seçeneklerini alır.
-- Fotoğraflar henüz yok; duraklar yer tutucuyla çalışır. Gereken dosyalar ve doğrulama listesi: `docs/referanslar/kabe-gezisi/GORSELLER.md`.
+- 14 Aralık: öğretmenin gönderdiği 9 fotoğraf eklendi; gezi 8 durak oldu (Harita, Giriş, Avlu, Hacerü'l-Esved, Kapı, Makam-ı İbrahim, Zemzem, Safa ile Merve), kapak tepeden çekim. Fotoğraflar düz olduğu için duraklarda `photo` çerçevesi var; görüntüleyici fotoğrafın dışına çıkmaz. Ayrıntı: `docs/referanslar/kabe-gezisi/GORSELLER.md`.
 - Test: `src/test/kabeGezisi.test.tsx`; e2e cami senaryosu düğmenin etkin olduğunu bekleyecek biçimde güncellendi.
 
 ## Tuz Gölü Sanal Gezisi — 11 Aralık 2026 (`feat/tuz-golu-gezisi`)

@@ -3,25 +3,26 @@
 Cami harimindeki "Yönü bul" etkinliğinde hedef seçildikten sonra **Kâbe'ye git** düğmesi bu geziyi açar.
 Veri: `src/data/virtualTours.ts` → `KABE_TOUR`. Gezi Yap masasının listesinde yer almaz.
 
-## Fotoğraflar (öğretmen hazırlayacak)
+## Fotoğraflar (14 Aralık 2026, öğretmen gönderdi)
 
-Klasör: `public/gezi/kabe/`
+Klasör: `public/gezi/kabe/`. Fotoğraflar 360° değil, düz fotoğraftır; her durakta `photo` alanı vardır
+ve görüntüleyici yalnız fotoğrafın içinde gezdirir (Pannellum kısmi görsel: `haov`/`vaov`, uzun kenar 90°).
 
-| Dosya | Durak | Boyut |
-|---|---|---|
-| `durak-1.jpg` | Mescid-i Haram'a Giriş | 4096 × 2048, 360° |
-| `durak-2.jpg` | Avludan Kâbe | 4096 × 2048, 360° |
-| `durak-3.jpg` | Makam-ı İbrahim | 4096 × 2048, 360° |
-| `durak-4.jpg` | Hacerü'l-Esved Köşesi | 4096 × 2048, 360° |
-| `durak-5.jpg` | Zemzem | 4096 × 2048, 360° |
-| `durak-6.jpg` | Safa ile Merve | 4096 × 2048, 360° |
-| `kapak.jpg` | Kapak önizlemesi | 800 × 400 |
+| Dosya | Durak | Kaynak dosya | Boyut |
+|---|---|---|---|
+| `durak-1.jpg` | Mescid-i Haram'ın Haritası | kabe tanıtım (etiketli şema) | 4096 × 2656 |
+| `durak-2.jpg` | Mescid-i Haram'a Giriş | giriş | 3072 × 4096 |
+| `durak-3.jpg` | Avludan Kâbe | kabe avlu | 4096 × 2315 |
+| `durak-4.jpg` | Hacerü'l-Esved Köşesi | hacerul esved | 4096 × 3073 |
+| `durak-5.jpg` | Kâbe'nin Kapısı | kabe kapısı | 3075 × 4096 |
+| `durak-6.jpg` | Makam-ı İbrahim | makamı ibrahim | 4096 × 3072 |
+| `durak-7.jpg` | Zemzem (müzedeki eski kuyu ağzı) | zemzem | 4096 × 3072 |
+| `durak-8.jpg` | Safa ile Merve | safa merve | 4096 × 2713 |
+| `kapak.jpg` | Kapak | kabe tepeden çekim (kırpıldı) | 800 × 400 |
 
-- 360° fotoğraflar eşdikdörtgen (equirectangular, en/boy 2:1), JPEG kalite 85 civarı, EXIF yok, her biri 1 MB'ın altında.
-- Yürüme yönü fotoğrafın yatay ortasında (0°) olursa ileri ok doğru yerde durur.
-- Kullanım hakkı açık olmayan ya da yapay zekâyla üretilmiş görsel eklenmez.
-- Fotoğraf yoksa durak düz renkli yer tutucu ve "Bu durağın fotoğrafı yakında eklenecek" yazısıyla çalışır.
-- Fotoğraflar eklenince ok ve bilgi noktası açıları `?gezi-ayar=1` ayar moduyla düzeltilmelidir (şu an varsayılan açılar).
+- Kullanım hakkını öğretmen onayladı (14 Aralık 2026).
+- "kabe avlu" görseli gerçek bir fotoğraf olmayabilir (boş avlu, arkada yakın dağlar); değiştirmek için `durak-3.jpg` yerine yeni dosya koymak yeterli.
+- Ok ve bilgi noktaları fotoğraf üzerindeki oranlarla (`photoInfo`, `photoArrows`) yerleştirildi; ileri ok sağ altta, geri ok sol altta.
 
 ## Öğretmen doğrulaması bekleyen metinler
 

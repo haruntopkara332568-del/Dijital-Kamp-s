@@ -266,7 +266,7 @@ export const MOSQUE_PANEL_TEXT = {
     goal: 'Hedefim',
     goals: MOSQUE_HALL_LEARNING.goals,
     visit: "Kâbe'ye git",
-    visitNote: '360° sanal gezi',
+    visitNote: 'Fotoğraflı sanal gezi',
     visitLoading: 'Kâbe sanal gezisi hazırlanıyor…',
     visitExit: 'Camiye dön',
   },

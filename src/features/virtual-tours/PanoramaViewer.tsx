@@ -3,7 +3,7 @@ import 'pannellum/build/pannellum.js';
 import 'pannellum/build/pannellum.css';
 import './virtualTour.css';
 import {
-  arrowLabel, toDataYaw, toViewerYaw, type TourArrow, type TourInfo, type VirtualTour,
+  arrowLabel, toDataYaw, toViewerYaw, type TourArrow, type TourInfo, type TourStop, type VirtualTour,
 } from '@/src/data/virtualTours';
 import { resolveStopImage } from './panoramaSource';
 import type { PannellumHotSpot, PannellumSceneConfig, PannellumViewer } from './pannellum';
@@ -18,6 +18,25 @@ const defaultHfov = (element: HTMLElement | null) => {
   return element.clientHeight < 500 ? 120 : 100;
 };
 const TRANSITION_MS = 700;
+const FULL_SPHERE: Partial<PannellumSceneConfig> = {
+  haov: 360, vaov: 180, vOffset: 0, minYaw: -180, maxYaw: 180, minPitch: -85, maxPitch: 85, minHfov: 50, maxHfov: 120,
+  avoidShowingBackground: false,
+};
+
+/** Düz fotoğraf: görüntü yalnız fotoğrafın içinde gezilir, dışındaki boşluk gösterilmez. */
+function sceneFrame(stop: TourStop): Partial<PannellumSceneConfig> {
+  if (!stop.photo) return FULL_SPHERE;
+  const { haov, vaov } = stop.photo;
+  return {
+    haov, vaov, vOffset: 0,
+    minYaw: -haov / 2, maxYaw: haov / 2, minPitch: -vaov / 2, maxPitch: vaov / 2,
+    minHfov: Math.min(30, haov), maxHfov: haov, avoidShowingBackground: true,
+  };
+}
+
+/** Açılış yakınlığı fotoğrafın genişliğini aşmaz. */
+const openingHfov = (stop: TourStop, element: HTMLElement | null) =>
+  stop.photo ? Math.min(defaultHfov(element), stop.photo.haov) : defaultHfov(element);
 const ZOOM_IN_DEGREES = 30;
 
 export interface PanoramaApi {
@@ -127,12 +146,13 @@ export function PanoramaViewer({ tour, stopId, onArrow, onInfo, onPick, onPlaceh
         ...stop.infos.map((info) => infoHotSpot(info, () => handlers.current.onInfo(info))),
       ];
       const scene: PannellumSceneConfig = {
-        type: 'equirectangular', panorama: source.url, yaw: 0, pitch: 0, hfov: defaultHfov(containerRef.current), hotSpots,
+        type: 'equirectangular', panorama: source.url, yaw: 0, pitch: 0, hfov: openingHfov(stop, containerRef.current), hotSpots,
+        ...sceneFrame(stop),
       };
       const current = viewerRef.current;
       if (current) {
         current.addScene(stopId, scene);
-        current.loadScene(stopId, 0, 0, defaultHfov(containerRef.current));
+        current.loadScene(stopId, 0, 0, openingHfov(stop, containerRef.current));
         return;
       }
       const container = containerRef.current;
