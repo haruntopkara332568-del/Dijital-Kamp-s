@@ -1,9 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { Check, Compass, Copy, DoorOpen, Maximize, Minimize, Smartphone, Volume2, X } from 'lucide-react';
+import { Check, Compass, Copy, DoorOpen, Globe, Maximize, Minimize, Smartphone, Volume2, X } from 'lucide-react';
 import { useOptionalCampus } from '@/src/app/CampusProviders';
 import { useIsPhoneLayout } from '@/src/features/walkable/phoneLayout';
 import {
-  getVirtualTour, stopImageUrls, stopIndex, VIRTUAL_TOURS, type TourArrow, type TourInfo, type VirtualTour,
+  getVirtualTour, stopImageUrls, stopIndex, streetViewEmbedUrl, VIRTUAL_TOURS,
+  type StreetViewLink, type TourArrow, type TourInfo, type VirtualTour,
 } from '@/src/data/virtualTours';
 import {
   emptyTourProgress, hasResumableProgress, loadTourProgress, saveTourProgress, type VirtualTourProgress,
@@ -252,6 +253,7 @@ function TourScreen({ tour, progress, onProgress, onFinish, onExit }: TourScreen
   const [orientation, setOrientation] = useState(false);
   const [pick, setPick] = useState<{ yaw: number; pitch: number } | null>(null);
   const [copied, setCopied] = useState(false);
+  const [realViewOpen, setRealViewOpen] = useState(false);
   const settingsMode = useState(isSettingsMode)[0];
   const fullscreen = useFullscreen(rootRef);
   const narration = useTourNarration();
@@ -264,6 +266,7 @@ function TourScreen({ tour, progress, onProgress, onFinish, onExit }: TourScreen
   const goTo = useCallback((target: string) => {
     if (target === stopId) return;
     narration.stop();
+    setRealViewOpen(false);
     setStopId(target);
     setTaskOpen(!phone && !isShortScreen());
     onProgress({
@@ -275,6 +278,11 @@ function TourScreen({ tour, progress, onProgress, onFinish, onExit }: TourScreen
 
   const onArrow = useCallback((arrow: TourArrow) => goTo(arrow.to), [goTo]);
   const onInfo = useCallback((info: TourInfo) => setCard(info), []);
+  const openRealView = () => {
+    narration.stop();
+    setCard(null);
+    setRealViewOpen(true);
+  };
   const toggleOrientation = () => {
     apiRef.current?.toggleOrientation();
     // İzin akışı tarayıcıya bağlı; gerçek durum kısa süre sonra okunur.
@@ -336,6 +344,11 @@ function TourScreen({ tour, progress, onProgress, onFinish, onExit }: TourScreen
             </ol>
           </div>
           <div className="pointer-events-auto flex shrink-0 gap-2">
+            {stop.streetView && (
+              <button type="button" className={PHONE_ICON_BUTTON} aria-label="Gerçek 360° görünüm" onClick={openRealView}>
+                <Globe className="size-6" aria-hidden="true" />
+              </button>
+            )}
             {motionCapable && !unavailable && (
               <button type="button" className={PHONE_ICON_BUTTON + ' aria-pressed:bg-teal-600'} aria-pressed={orientation}
                 aria-label="Cihazı hareket ettirerek bak" onClick={toggleOrientation}>
@@ -378,6 +391,12 @@ function TourScreen({ tour, progress, onProgress, onFinish, onExit }: TourScreen
           </ol>
         </div>
         <div className="pointer-events-auto flex flex-wrap justify-end gap-2">
+          {stop.streetView && (
+            <button type="button" className={SECONDARY} onClick={openRealView}>
+              <Globe className="h-6 w-6" aria-hidden="true" />
+              <span>Gerçek 360° görünüm</span>
+            </button>
+          )}
           {motionCapable && !unavailable && (
             <button
               type="button"
@@ -465,6 +484,10 @@ function TourScreen({ tour, progress, onProgress, onFinish, onExit }: TourScreen
             <Copy className="h-5 w-5" aria-hidden="true" /> {copied ? 'Kopyalandı' : 'Kopyala'}
           </button>
         </div>
+      )}
+
+      {realViewOpen && stop.streetView && (
+        <RealViewDialog view={stop.streetView} place={stop.title} onClose={() => setRealViewOpen(false)} />
       )}
 
       {card && (
@@ -555,6 +578,75 @@ function InfoCard({ info, speaking, speechUnavailable, onSpeak, onClose }: InfoC
           </button>
           <button type="button" onClick={onClose} className={SECONDARY}>Kapat</button>
         </div>
+      </div>
+    </div>
+  );
+}
+
+interface RealViewDialogProps {
+  view: StreetViewLink;
+  place: string;
+  onClose: () => void;
+}
+
+/**
+ * Gerçek 360° görünüm: Google Haritalar'daki ziyaretçi fotoğrafı, yerleştirilmiş çerçevede.
+ * Çerçeve yalnız öğrenci düğmeye basınca yüklenir; gezi açılırken Google'a hiçbir istek gitmez.
+ */
+function RealViewDialog({ view, place, onClose }: RealViewDialogProps) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const returnFocus = useRef<Element | null>(null);
+
+  useEffect(() => {
+    returnFocus.current = document.activeElement;
+    dialogRef.current?.querySelector<HTMLButtonElement>('button')?.focus();
+    return () => {
+      const target = returnFocus.current;
+      if (target instanceof HTMLElement && target.isConnected) target.focus();
+    };
+  }, []);
+
+  const onKeyDown = (event: React.KeyboardEvent) => {
+    if (event.key === 'Escape') {
+      event.stopPropagation();
+      onClose();
+    }
+  };
+
+  return (
+    <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/80 p-2 sm:p-4">
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="tour-real-view-title"
+        aria-describedby="tour-real-view-note"
+        onKeyDown={onKeyDown}
+        className="flex h-full max-h-[56rem] w-full max-w-6xl flex-col gap-2 rounded-2xl border-2 border-white/30 bg-[#0f172a] p-2 sm:gap-3 sm:p-4"
+      >
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <h2 id="tour-real-view-title" className="text-lg font-bold sm:text-2xl">Gerçek 360° görünüm: {place}</h2>
+            <p id="tour-real-view-note" className="text-base leading-snug text-white/85 sm:text-lg">
+              Bu, bir ziyaretçinin çektiği gerçek fotoğraftır. Parmağınla ya da fareyle çevirerek her yöne bakabilirsin.
+            </p>
+          </div>
+          <button type="button" onClick={onClose} className={SECONDARY + ' shrink-0'}>
+            <X className="h-6 w-6" aria-hidden="true" />
+            <span>Kapat</span>
+          </button>
+        </div>
+        <iframe
+          title={`${place}: Google Haritalar 360° görünümü`}
+          src={streetViewEmbedUrl(view)}
+          className="min-h-0 w-full flex-1 rounded-xl border-0 bg-black"
+          allowFullScreen
+          loading="lazy"
+          referrerPolicy="strict-origin-when-cross-origin"
+        />
+        <p className="text-sm text-white/75">
+          Fotoğraf: {view.credit}, {view.captured}. Kaynak: Google Haritalar.
+        </p>
       </div>
     </div>
   );

@@ -34,6 +34,33 @@ export interface TourStop {
   learned: string;
   /** Düz fotoğraf (360° değil): görüntüleyici yalnız bu açı kadar alanı gösterir, dışına çıkmaz. */
   photo?: PhotoFrame;
+  /** Aynı yerin Google Haritalar'daki gerçek 360° görünümü; yalnız düğmeye basılınca yüklenir. */
+  streetView?: StreetViewLink;
+}
+
+/**
+ * Google Haritalar'da bir ziyaretçinin paylaştığı 360° fotoğraf (Photo Sphere).
+ * Görünüm Google Haritalar'ın ücretsiz "Haritayı yerleştir" çerçevesiyle açılır; API anahtarı gerekmez.
+ */
+export interface StreetViewLink {
+  /** Google Haritalar'daki fotoğraf kimliği (adres çubuğundaki `!1s…` değeri). */
+  panoId: string;
+  lat: number;
+  lng: number;
+  /** Açılıştaki bakış yönü (pusula derecesi) ve eğimi (ufuk 0°, yukarı artı). */
+  heading: number;
+  pitch: number;
+  /** Fotoğrafı çeken kişinin Google Haritalar'daki adı ve çekim tarihi (Google çerçevede de gösterir). */
+  credit: string;
+  captured: string;
+}
+
+/** Google Haritalar yerleştirme adresi. Kimlik, Google'ın kullandığı biçimde base64 ile sarılır. */
+export function streetViewEmbedUrl(view: StreetViewLink): string {
+  const bytes = [8, 10, 18, view.panoId.length, ...Array.from(view.panoId, (ch) => ch.charCodeAt(0))];
+  const encoded = btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '.');
+  return 'https://www.google.com/maps/embed?pb=!4v0!6m8!1m7!1s' + encoded +
+    `!2m2!1d${view.lat}!2d${view.lng}!3f${view.heading}!4f${view.pitch}!5f0.78`;
 }
 
 /** Düz fotoğrafın kapladığı açı (derece). Oran fotoğrafın en/boy oranıyla aynıdır. */
@@ -225,6 +252,10 @@ export const KABE_TOUR: VirtualTour = {
     {
       id: 'durak-2',
       title: "Mescid-i Haram'a Giriş",
+      streetView: {
+        panoId: 'CIHM0ogKEICAgIC4xrHs5QE', lat: 21.4210839, lng: 39.8238533, heading: 33, pitch: 20,
+        credit: 'Afyan Mat Rawi', captured: 'Ağustos 2017',
+      },
       photo: KABE_FRAMES.giris,
       arrows: photoArrows(KABE_FRAMES.giris, 'durak-3', 'durak-1'),
       infos: [
@@ -239,6 +270,10 @@ export const KABE_TOUR: VirtualTour = {
     {
       id: 'durak-3',
       title: 'Avludan Kâbe',
+      streetView: {
+        panoId: 'CIHM0ogKEICAgID4idqzdA', lat: 21.42246081899177, lng: 39.82649197537432, heading: 263, pitch: 11,
+        credit: 'İsa ÖZTAŞ', captured: 'Nisan 2017',
+      },
       photo: KABE_FRAMES.avlu,
       arrows: photoArrows(KABE_FRAMES.avlu, 'durak-4', 'durak-2'),
       infos: [
@@ -311,6 +346,10 @@ export const KABE_TOUR: VirtualTour = {
     {
       id: 'durak-8',
       title: 'Safa ile Merve',
+      streetView: {
+        panoId: 'CIHM0ogKEICAgID4r8mFbA', lat: 21.4238665, lng: 39.8269063, heading: 0, pitch: 5,
+        credit: 'Gazaly Samsadeen', captured: 'Ocak 2017',
+      },
       photo: KABE_FRAMES.safaMerve,
       arrows: photoArrows(KABE_FRAMES.safaMerve, undefined, 'durak-7'),
       infos: [
