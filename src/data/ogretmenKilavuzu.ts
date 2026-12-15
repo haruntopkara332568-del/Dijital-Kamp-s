@@ -219,7 +219,8 @@ export const TEACHER_GUIDE = {
         {
           type: 'list',
           items: [
-            'Öğrenci adı ve hesap istenmez; ilerleme ve tercihler yalnızca cihazın tarayıcısında saklanır; mola sayacı hiçbir yere kaydedilmez; dış yazı tipi veya izleme yoktur.',
+            'Öğrenci adı ve hesap istenmez. İlerleme ve tercihler yalnızca cihazın tarayıcısında saklanır. Sitenin kaç kez ziyaret edildiğini görmek için çerez kullanmayan, kişileri tanıtmayan bir ziyaret sayacı (Vercel Web Analytics) kullanılır. Reklam yoktur.',
+            'Dış yazı tipi kullanılmaz; mola sayacı hiçbir yere kaydedilmez.',
             'Puan, rozet ve ilerleme çubuğu yoktur; "yanlış" denmez; çocuk metin yazmaz.',
           ],
         },
