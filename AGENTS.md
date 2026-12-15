@@ -30,7 +30,7 @@ Bu belge, projede çalışan tüm geliştiriciler ve yapay zekâ kodlama araçla
 - `docs/`: Durum (`DURUM.md`), test raporu, mimari, içerik rehberi, lisanslar.
 
 ## 4. Mimari ve Güvenlik Kuralları
-1. **Ağ kısıtı**: Uygulama kendi alan adından yüklenir. Google Fonts, harici CDN, analitik veya izleyici eklenmez. Başka siteyi çerçeve içinde açan yerler bellidir (Rota Aksaray, Atölye'deki Kesirleri Kodluyorum); yenisi proje sahibinin onayıyla eklenir.
+1. **Ağ kısıtı**: Uygulama kendi alan adından yüklenir. Google Fonts, harici CDN, analitik veya izleyici eklenmez. Tek istisna, proje sahibinin onayladığı çerezsiz ziyaret sayacı Vercel Web Analytics'tir (`src/main.tsx`); sahibinin onayı olmadan kaldırılmaz veya kapsamı genişletilmez. Başka siteyi çerçeve içinde açan yerler bellidir (Rota Aksaray, Atölye'deki Kesirleri Kodluyorum); yenisi proje sahibinin onayıyla eklenir.
 2. **Cihaz içi depolama**: Tercih ve ilerlemeler `dek_` önekli `localStorage` anahtarlarında (`dek_campus_v1_state`, `dek_campus_profiles_v1`, `dek_campus_active_profile_id_v1`), çizimler `IndexedDB` (`dek_campus_db`) içinde tutulur. Anahtar adları değiştirilmez.
 3. **Verilerimi Sil**: Yalnız `dek_` önekli anahtarları ve `dek_campus_db` veritabanını temizler; iki adımlı ve vazgeçilebilir onay ister.
 4. **Onaylı metinler**: Karşılama metni ve görev metinleri veri dosyalarındaki biçimiyle korunur.
@@ -46,7 +46,7 @@ Bu belge, projede çalışan tüm geliştiriciler ve yapay zekâ kodlama araçla
 - Eski 2–7. sınıf yapısını, sınıf seçimini ya da ortaokul içeriğini geri getirmek.
 - Bina adlarını değiştirmek veya eski adları geri yazmak.
 - `public/gokyuzunun-ressami/` içindeki derlenmiş dosyaları elle düzenlemek.
-- Öğretmen paneli, üyelik/hesap sistemi, herkese açık galeri, sıralama tablosu, mesajlaşma, reklam veya takip eklemek.
+- Öğretmen paneli, üyelik/hesap sistemi, herkese açık galeri, sıralama tablosu, mesajlaşma, reklam veya takip eklemek (onaylı ziyaret sayacı için bkz. §4.1).
 - Yapay zekâ API'si (`@google/genai` vb.) ya da sunucu veritabanı bağlamak.
 - İşlevsiz düğme veya "Yakında" yazan sahte etkileşim eklemek.
 - Çalıştırılmamış testi geçmiş gibi raporlamak.

@@ -12,7 +12,7 @@ Geliştirme kuralları için önce [AGENTS.md](AGENTS.md) dosyasını okuyun.
 - **Yerden Göklere**: Gözlemevi; Dünya–Güneş–Ay deneyleri, Güneş Sistemi, Samanyolu ve Gökyüzünün Ressamı.
 - **Kızıl Minareli Cami**: Avlu ve harim etkinlikleri (kitabe, pusula vb.).
 - **Öğretmen kılavuzu**: `/ogretmen` sayfasında öğretmenler için binaları ve etkinlikleri anlatan kılavuz.
-- **Gizlilik**: Uygulamanın kendi içeriği kişisel veri toplamaz; kayıtlar tarayıcıda (`localStorage` + `IndexedDB`) tutulur ve iki adımlı "Verilerimi Sil" ile temizlenir. "Rota Aksaray" ve atölye masasındaki bazı etkinlikler başka web sitelerini çerçeve içinde açar; o sitelerin veri davranışı ayrıca kontrol edilmelidir.
+- **Gizlilik**: Uygulamanın kendi içeriği kişisel veri toplamaz; kayıtlar tarayıcıda (`localStorage` + `IndexedDB`) tutulur ve iki adımlı "Verilerimi Sil" ile temizlenir. Sitenin kaç kez ziyaret edildiğini görmek için çerez kullanmayan, kişileri tanıtmayan bir ziyaret sayacı (Vercel Web Analytics) kullanılır. "Rota Aksaray" ve atölye masasındaki bazı etkinlikler başka web sitelerini çerçeve içinde açar; o sitelerin veri davranışı ayrıca kontrol edilmelidir.
 
 Bina adları tek kaynaktan gelir: `src/data/brandConfig.ts`.
 
@@ -60,10 +60,10 @@ npm run test:e2e
 > **Not:** Bu bölüm, uygulamanın kamuya açık yayımı öncesinde ilgili alan uzmanları ve hukuk danışmanları tarafından incelenmesi gereken başlıkları listelemek amacıyla hazırlanmıştır. Burada yer alan maddeler kesinleşmiş bir hukuki uygunluk beyanı, resmî onay iddiası veya bağlayıcı mevzuat yorumu niteliği taşımaz.
 
 1. **Kişisel Verilerin Korunması**:
-   - Uygulama tasarım gereği öğrenci adı, soyadı, okul numarası, e-posta, telefon, adres, konum, kamera veya mikrofon verisi istemez; tercihler ve çalışmalar tarayıcı içinde (`localStorage` / `IndexedDB`) tutulur ve iki adımlı "Verilerimi Sil" işleviyle temizlenebilir. Uygulamanın kendi içeriği kişisel veri toplamaz; ancak "Rota Aksaray" ve atölye masasındaki bazı etkinlikler başka web sitelerini çerçeve içinde açar ve o sitelerin veri davranışı ayrıca kontrol edilmelidir.
+   - Uygulama tasarım gereği öğrenci adı, soyadı, okul numarası, e-posta, telefon, adres, konum, kamera veya mikrofon verisi istemez; tercihler ve çalışmalar tarayıcı içinde (`localStorage` / `IndexedDB`) tutulur ve iki adımlı "Verilerimi Sil" işleviyle temizlenebilir. Uygulamanın kendi içeriği kişisel veri toplamaz; ziyaret sayısı çerez kullanmayan Vercel Web Analytics ile ölçülür ve bu sayaca öğrenci ya da profil bilgisi gönderilmez. Ancak "Rota Aksaray" ve atölye masasındaki bazı etkinlikler başka web sitelerini çerçeve içinde açar ve o sitelerin veri davranışı ayrıca kontrol edilmelidir.
    - Buna karşın kamuya açık bir eğitim platformu yayını öncesinde; cihaz içi saklanan verilerin uygulanacak kişisel veri mevzuatı kapsamındaki durumu, aydınlatma metni gereksinimi ve ebeveyn/okul bilgilendirme süreçleri hukuk uzmanlarınca değerlendirilmelidir.
 2. **Çocukların Dijital Ortamda Güvenliği**:
-   - Hedef kitle Türkiye'deki ilkokul 2–4. sınıf öğrencileri olduğundan; yaş grubuna uygunluk, reklamsız ve izleyicisiz yapı, herkese açık paylaşım/mesajlaşma kanallarının kapalı tutulması, cihaz içi seslendirme (`speechSynthesis`) kullanımının erişilebilirlik ve güvenlik boyutu ile veli/öğretmen yönlendirme metinlerinin çocukların çevrim içi güvenliği ilkeleri açısından gözden geçirilmesi gerekir.
+   - Hedef kitle Türkiye'deki ilkokul 2–4. sınıf öğrencileri olduğundan; yaş grubuna uygunluk, reklamsız yapı (çerezsiz ziyaret sayacı dışında izleyici yoktur), herkese açık paylaşım/mesajlaşma kanallarının kapalı tutulması, cihaz içi seslendirme (`speechSynthesis`) kullanımının erişilebilirlik ve güvenlik boyutu ile veli/öğretmen yönlendirme metinlerinin çocukların çevrim içi güvenliği ilkeleri açısından gözden geçirilmesi gerekir.
 3. **İçerik ve Görsel Telif Hakları**:
    - İlk sürümdeki SVG çizimler (`src/components/svg/`) proje kapsamında özgün olarak üretilmiş, tarihî yapılar birebir kopyalanmamış ve açık kaynak bağımlılıkların lisans bilgileri `docs/LISANSLAR.md` dosyasında belgelenmiştir.
    - İlerleyen aşamalarda eklenecek yeni eğitim içerikleri, kültürel anlatımlar, görseller veya örnek metinler için kaynak doğrulaması, alıntı/atıf kuralları ve fikrî mülkiyet hakları ayrıca incelenmelidir.

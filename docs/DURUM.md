@@ -1415,7 +1415,7 @@ Aşağıdaki modeller proje için kesinleşmiş pedagojik çerçevedir (Bu aşam
 ## Ziyaretçi Sayacı — 13 Aralık 2026 (`feat/ziyaretci-sayaci`)
 - Vercel Web Analytics eklendi: `@vercel/analytics` paketi, `src/main.tsx` içinde `<Analytics />`. Sitede hiçbir sayı gösterilmez; ziyaret, sayfa ve cihaz bilgileri yalnız Vercel panelindeki Analytics sekmesinde görünür. Çerez kullanmaz, öğrenci adı ya da profil bilgisi göndermez.
 - Analytics, Vercel'de proje sahibince açıldı (13 Aralık). Sayım canlıya çıktığı andan başlar.
-- Öğretmen kılavuzunun gizlilik maddesi sayaca göre düzeltildi (15 Aralık, `fix/gizlilik-metni`): "izleme yoktur" ifadesi kaldırıldı, çerez kullanmayan ziyaret sayacı açıkça yazıldı. typecheck, lint (0 hata, 3 uyarı), birim testleri ve derleme geçti; E2E koşulmadı.
+- Öğretmen kılavuzunun gizlilik maddesi sayaca göre düzeltildi (15 Aralık, `fix/gizlilik-metni`): "izleme yoktur" ifadesi kaldırıldı, çerez kullanmayan ziyaret sayacı açıkça yazıldı. README, AGENTS.md ve GEMINI.md'ye sayaç istisnası eklendi. typecheck, lint (0 hata, 3 uyarı), birim testleri ve derleme geçti; E2E koşulmadı.
 
 ## Tuz Gölü Sanal Gezisi — 11 Aralık 2026 (`feat/tuz-golu-gezisi`)
 - Gezi ve Keşif Kulübü → Gezi Yap masası → E: "Sanal Geziler" ekranı açılır (önceden genel Gezi ve Keşif sayfası açılıyordu). Geziyi Planla (Rota Aksaray) değişmedi.
