@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
 
-/** Esc ile çıkış sorulan meslek sahneleri. Ay görevi kendi "Gözlüğü çıkar" dönüşünü kullanır. */
+/** Esc ile çıkış sorulan meslek sahneleri. */
 export const CAREER_ESCAPE_SCENES: ReadonlySet<string> = new Set([
+  'discovery_moon',
   'discovery_doctor',
   'discovery_vet',
   'discovery_pilot',

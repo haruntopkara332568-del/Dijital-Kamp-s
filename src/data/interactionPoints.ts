@@ -219,6 +219,9 @@ export const COURTYARD_POINTS = {
   exitGate: doorRing(700, 860, 130, 'back'),
 };
 
+/** Taç kapıdan giren öğrencinin yeri. Çıkış halkasının dışındadır: ilk görülen öneri "Kampüsten Çık" olmaz. */
+export const COURTYARD_GATE_ARRIVAL: Position = { x: 700, y: 730 };
+
 // ---------------------------------------------------------------------------
 // İç mekânlar
 // ---------------------------------------------------------------------------

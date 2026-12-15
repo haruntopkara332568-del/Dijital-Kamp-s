@@ -31,7 +31,8 @@ import { renderPressClubBackground, renderPressClubStudent } from './engine/pres
 import { WORKSHOP_TITLE } from '@/src/data/workshop';
 import { createCourtyardLavenderLayer } from './engine/courtyardLavender';
 import {
-  CLASSROOM_POINTS, CLINIC_EXITS, COURTYARD_DOORS, COURTYARD_POINTS, courtyardDoorZone, DISCOVERY_CLASSROOM_EXIT, doorZone,
+  CLASSROOM_POINTS, CLINIC_EXITS, COURTYARD_DOORS,
+  COURTYARD_GATE_ARRIVAL, COURTYARD_POINTS, courtyardDoorZone, DISCOVERY_CLASSROOM_EXIT, doorZone,
   FIREFIGHTER_POINTS, GOBEKLI_POINTS, HALL_DOORS, liftRoomExitRing, MOON_POINTS, OBSERVATORY_POINTS, PRESS_EXIT,
   ringActivates, ringZone, standRing, SULTANHANI_POINTS,
 } from '@/src/data/interactionPoints';
@@ -234,7 +235,6 @@ const WorkshopTablePanel = lazy(() => loadWorkshopTablePanel().then((module) => 
 
 const REQUIRE_TABLE_COMPLETION_FOR_SMARTBOARD = false;
 const ROOM_LIFT_DISMOUNT_LOCK_MS = 400;
-const COURTYARD_GATE_ARRIVAL: Position = { x: 700, y: 780 };
 const COURTYARD_START_TIMEOUT_MS = 3000;
 const LOADING_INDICATOR_DELAY_MS = 350;
 const LOADING_INDICATOR_MIN_MS = 400;
@@ -2004,18 +2004,6 @@ function WalkableCampusScene({
     };
   }, [currentScene]);
 
-  useEffect(() => {
-    if (currentScene !== 'discovery_moon') return;
-    const handleMoonKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        handleRemoveGlasses();
-      }
-    };
-    window.addEventListener('keydown', handleMoonKeyDown);
-    return () => window.removeEventListener('keydown', handleMoonKeyDown);
-  }, [currentScene, handleRemoveGlasses]);
-
   // Esc her meslekte aynı çalışır: önce kısa bir onay sorulur, yanlışlıkla etkinlikten çıkılmaz.
   const isCareerScene = CAREER_ESCAPE_SCENES.has(currentScene);
   // Onay yalnız açıldığı sahnede görünür; sahne değişince kendiliğinden kapanmış sayılır.
@@ -2027,11 +2015,16 @@ function WalkableCampusScene({
       // Açık bir pencere varsa Esc önce o pencereyi kapatır.
       if (document.querySelector('dialog[open]')) return;
       event.preventDefault();
+      // Ay görevi bittiyse kaybedilecek bir şey yoktur; bitiş penceresinden doğrudan sınıfa dönülür.
+      if (currentScene === 'discovery_moon' && isMissionCompletedModalOpen) {
+        handleRemoveGlasses();
+        return;
+      }
       setCareerExitConfirmScene((open) => (open === currentScene ? null : currentScene));
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [currentScene, isCareerScene]);
+  }, [currentScene, isCareerScene, isMissionCompletedModalOpen, handleRemoveGlasses]);
 
   // Sahneye göre konfigürasyon belirleme
   const getSceneConfig = useCallback(
@@ -4047,7 +4040,8 @@ function WalkableCampusScene({
           onStay={() => setCareerExitConfirmScene(null)}
           onLeave={() => {
             setCareerExitConfirmScene(null);
-            handleExitClinic();
+            if (currentScene === 'discovery_moon') handleRemoveGlasses();
+            else handleExitClinic();
           }}
         />
       )}

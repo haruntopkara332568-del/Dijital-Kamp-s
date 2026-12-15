@@ -1,3 +1,13 @@
+# Proje Durum Raporu — 15 Aralık 2026 (Akış sorunları: D-013, D-020, D-021, D-025, `fix/akis-sorunlari` dalı)
+
+- **Başlangıç noktaları (D-013)**: Avluya ve Keşif Merkezi salonuna giren öğrenci artık çıkış halkasının dışında başlar; ilk öneri "Kampüsten Çık" ya da "Avluya Dön" olmaz. Avlu noktası `COURTYARD_GATE_ARRIVAL` (`interactionPoints.ts`).
+- **Tuz Gölü görev kartı (D-020)**: Küçük ekranda "Düşündüm" deyince kart "Gözlem görevi ✓" düğmesine küçülür. Yatay telefonda açık kart daraltıldı, ileri oku örtmez.
+- **Trafik Polisi (D-021)**: Sahne, yönerge satırından kalan yere sığar (`.traffic-fit`, kapsayıcı ölçüsü). Yatay telefonda yönerge üstteki iki düğmenin arasına, eylem düğmeleri sahnenin sağ altına geçer.
+- **Ay görevi (D-025)**: Esc, diğer mesleklerdeki onay penceresini açar. Görev bitti penceresinde Esc doğrudan sınıfa döndürür.
+- **Bekleyen**: Cami sesi (D-014) Harun'un akıllı tahtadaki denemesinden sonra ele alınacak.
+
+---
+
 # Proje Durum Raporu — 15 Aralık 2026 (Güneş Sistemi ve Samanyolu dili, `fix/hazir-paket-dili` dalı)
 
 - Harun'un onayıyla, **bir defalık istisna** olarak iki hazır paket elle düzenlendi. Genel kural (elle düzenlenmez) sürüyor.

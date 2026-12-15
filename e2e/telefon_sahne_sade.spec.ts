@@ -100,7 +100,21 @@ for (const size of [{ width: 844, height: 390 }, { width: 412, height: 915 }]) {
           if (onScreen) expect(await uncovered(info), `Durak ${n} bilgi noktası örtülü`).toBe(true);
         }
         if (n === TUZ_GOLU_TOUR.stops.length) break;
-        await page.getByRole('button', { name: `Durak ${n + 1}: ${TUZ_GOLU_TOUR.stops[n].title} durağına git` }).dispatchEvent('click');
+        const forward = page.getByRole('button', { name: `Durak ${n + 1}: ${TUZ_GOLU_TOUR.stops[n].title} durağına git` });
+        if (n === 2) {
+          // "Düşündüm" deyince kart küçülür ve ileri oku örtmez; yatayda kart açıkken de ok açıktadır (D-020).
+          await chip.tap();
+          const thought = page.getByRole('button', { name: 'Düşündüm', exact: true });
+          await expect(thought).toBeVisible();
+          if (size.width > size.height) expect(await uncovered(forward), 'kart açıkken ileri ok').toBe(true);
+          await page.screenshot({ path: test.info().outputPath('tuz-kart-acik.png') });
+          await thought.tap();
+          await expect(thought).toHaveCount(0);
+          await expect(page.getByRole('button', { name: 'Gözlem görevi ✓' })).toBeVisible();
+          expect(await uncovered(forward), 'kart küçülünce ileri ok').toBe(true);
+          await page.screenshot({ path: test.info().outputPath('tuz-kart-kapali.png') });
+        }
+        await forward.dispatchEvent('click');
       }
       await bar.getByRole('button', { name: 'Masadan Çık' }).tap();
       await expect(bar).toHaveCount(0);

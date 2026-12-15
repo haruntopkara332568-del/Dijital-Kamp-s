@@ -28,10 +28,10 @@ describe('Paket 6', () => {
     expect(onLeave).toHaveBeenCalledTimes(1);
   });
 
-  it('Ay görevi kendi dönüşünü kullanır, diğer meslekler Esc ile sorar', () => {
+  it('Ay görevi dahil bütün meslekler Esc ile çıkışı sorar', () => {
     expect(CAREER_ESCAPE_SCENES.has('discovery_doctor')).toBe(true);
     expect(CAREER_ESCAPE_SCENES.has('discovery_architect')).toBe(true);
-    expect([...CAREER_ESCAPE_SCENES].some((scene) => scene.includes('moon'))).toBe(false);
+    expect(CAREER_ESCAPE_SCENES.has('discovery_moon')).toBe(true);
   });
 
   it('yalnız gerçek hatalar hata mesajı sayılır', () => {

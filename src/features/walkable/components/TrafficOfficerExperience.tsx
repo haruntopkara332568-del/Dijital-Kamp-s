@@ -48,6 +48,7 @@ export function TrafficOfficerExperience({ characterId, speechEnabled, suspended
           {!assetsReady ? content.loading : phase === 'done' ? content.badge : cue}
         </p>
 
+        <div className="traffic-fit">
         <div className="traffic-world">
           <div className="traffic-scene">
             <TrafficOfficerScene session={session} player={player} pedestrians={pedestrians} assetsReady={assetsReady} active={active} />
@@ -113,6 +114,7 @@ export function TrafficOfficerExperience({ characterId, speechEnabled, suspended
               </button>
             </div>
           )}
+        </div>
         </div>
       </div>
     </section>

@@ -248,6 +248,9 @@ function TourScreen({ tour, progress, onProgress, onFinish, onExit }: TourScreen
     if (finished) {
       narration.stop();
       onFinish();
+    } else if (phone || isShortScreen()) {
+      // Küçük ekranda kart ileri okunu örtmesin diye düğmeye küçülür ("Gözlem görevi ✓").
+      setTaskOpen(false);
     }
   };
 
@@ -386,7 +389,7 @@ function TourScreen({ tour, progress, onProgress, onFinish, onExit }: TourScreen
       )}
 
       {/* Gözlem görevi */}
-      <aside aria-label="Gözlem görevi" className="absolute bottom-2 left-2 max-w-[min(26rem,calc(100%-1rem))] sm:bottom-4 sm:left-4">
+      <aside aria-label="Gözlem görevi" className="absolute bottom-2 left-2 max-w-[min(26rem,calc(100%-1rem))] phone:landscape:max-w-[19rem] sm:bottom-4 sm:left-4">
         {taskOpen ? (
           <div className={'flex flex-col rounded-2xl bg-black/75 ' + (phone ? 'gap-2 p-3' : 'gap-3 p-4')}>
             <div className="flex items-start justify-between gap-2">

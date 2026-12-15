@@ -9,8 +9,11 @@
   padding: max(4.875rem, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
 }
 
-.traffic-content { width: min(100%, max(36rem, (100dvh - 8.5rem) * 16 / 9)); margin-inline: auto; }
+.traffic-content { display: flex; flex-direction: column; height: 100%; }
+/* Sahne, yönerge satırından kalan yere sığar: yazı iki satır olsa da alttaki düğme kesilmez. */
+.traffic-fit { flex: 1; min-height: 0; container-type: size; }
 .traffic-line {
+  flex: none;
   min-height: 34px;
   margin: 0 0 8px;
   display: grid;
@@ -20,7 +23,7 @@
   font-size: clamp(1rem, 2vw, 1.45rem);
 }
 
-.traffic-world { position: relative; border-radius: clamp(12px, 2vw, 25px); }
+.traffic-world { position: relative; width: min(100cqw, 100cqh * 16 / 9); margin-inline: auto; border-radius: clamp(12px, 2vw, 25px); }
 .traffic-scene {
   position: relative;
   isolation: isolate;
@@ -130,6 +133,14 @@
   .traffic-experience { padding-top: max(8rem, env(safe-area-inset-top)); }
   .traffic-actions { position: static; margin-top: 12px; }
   .traffic-dress { justify-content: center; }
+}
+/* Yatay telefon: yönerge, köşedeki Menü ve Ses düğmelerinin arasına girer; sahneye yer kalır. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .traffic-experience { padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  .traffic-line { margin-inline: 72px; margin-bottom: 6px; }
+  /* Düğmeler öğrencinin üstünü örtmesin diye sahnenin sağ altında durur. */
+  .traffic-actions:not(.traffic-dress) { justify-content: flex-end; padding-right: .6rem; }
+  .traffic-exit { min-height: 56px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .traffic-action .traffic-arrow, .traffic-badge { animation: none; }

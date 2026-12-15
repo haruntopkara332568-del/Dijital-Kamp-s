@@ -46,8 +46,8 @@ export const PRODUCTION_HALL = {
   cameraFrame: { x: 0, y: 0, width: HALL_WIDTH, height: HALL_HEIGHT, fit: 'cover', coverAnchorY: 0.65 },
   feetOffset: HALL_FEET_OFFSET,
   rearFloorY: HALL_REAR_FLOOR_Y * HALL_PHOTO_SCALE,
-  // Salon geniş görünür ve avlu çıkışı başlangıç noktasından ayrı kalır.
-  spawn: hallWalkPosition(1200, 1664),
+  // Başlangıç noktası çıkış halkasının ve atölye kapısının etkileşim alanları dışındadır.
+  spawn: hallWalkPosition(1200, 1605),
   courtyardExit: { ...hallWalkPosition(1200, 1763), radius: 24 },
 } as const;
 
