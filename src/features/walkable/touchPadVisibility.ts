@@ -68,6 +68,8 @@ const TOUCH_PHRASES: readonly [RegExp, string][] = [
   [/Boşluk veya E ile hızlı temizle/g, 'Dokunarak hızlı temizle'],
   [/↑ veya W ile yüksel · E ile kalk/g, 'Yukarı ile yüksel · Kalk ile kalk'],
   [/↓ veya S ile in/g, 'Aşağı ile in'],
+  [/ ve E'ye bas/g, ' ve çıkan düğmeye dokun'],
+  [/Yön tuşlarını kullan veya kumandaya dokun/g, 'Kumandaya dokun'],
 ];
 
 /**
@@ -78,5 +80,5 @@ export function keyHintText(text: string, coarse: boolean = isCoarsePointerNow()
   if (!coarse) return text;
   let result = text;
   for (const [pattern, replacement] of TOUCH_PHRASES) result = result.replace(pattern, replacement);
-  return result.replace(/\s*\[E\]/g, '').replace(/\[E\]\s*/g, '');
+  return result.replace(/\s*\[E\]/g, '').replace(/\[E\]\s*/g, '').replace(/^(E|Boşluk)\s*·\s*/, '');
 }

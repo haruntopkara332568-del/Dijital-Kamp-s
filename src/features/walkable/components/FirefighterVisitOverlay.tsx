@@ -20,7 +20,7 @@ export function FirefighterVisitOverlay({ visit }: { visit: ReturnType<typeof us
     <div
       data-testid="firefighter-drill"
       data-step={step}
-      className="absolute top-[max(6.5rem,env(safe-area-inset-top))] md:top-20 inset-x-3 z-20 mx-auto flex max-h-[calc(100%-8rem)] max-w-md flex-col items-center gap-2 overflow-y-auto rounded-2xl border border-sky-200 bg-white/95 px-4 py-3 text-center text-sky-950 shadow-lg"
+      className="absolute top-[max(6.5rem,env(safe-area-inset-top))] md:top-20 inset-x-3 z-20 mx-auto flex max-h-[calc(100%-8rem)] max-w-md flex-col items-center gap-2 overflow-y-auto rounded-2xl border border-sky-200 bg-white/95 px-4 py-3 text-center text-sky-950 shadow-lg phone:landscape:inset-x-[4.5rem] phone:landscape:top-2! phone:landscape:max-h-[calc(100%-1rem)] phone:landscape:max-w-xl phone:landscape:py-2"
     >
       <p role="status" data-testid="firefighter-bubble" className="text-sm font-semibold sm:text-base">
         <span className="block text-xs font-bold text-red-700">
@@ -59,7 +59,8 @@ export function FirefighterVisitOverlay({ visit }: { visit: ReturnType<typeof us
       )}
 
       {step === 'call' && (
-        <div className="flex w-full max-w-[15rem] flex-col items-center gap-2">
+        /* Yatay telefonda iki sütun: solda numara ve Ara, sağda tuşlar; hepsi kaydırmadan görünür. */
+        <div className="flex w-full max-w-[15rem] flex-col items-center gap-2 phone:landscape:grid phone:landscape:max-w-none phone:landscape:grid-cols-2 phone:landscape:content-start phone:landscape:gap-x-4">
           <output
             data-testid="firefighter-dial-display"
             aria-label="Tuşlanan numara"
@@ -67,7 +68,7 @@ export function FirefighterVisitOverlay({ visit }: { visit: ReturnType<typeof us
           >
             {visit.dialed || ' '}
           </output>
-          <div className="grid w-full grid-cols-3 gap-1.5" role="group" aria-label="Telefon tuşları">
+          <div className="grid w-full grid-cols-3 gap-1.5 phone:landscape:col-start-2 phone:landscape:row-span-3 phone:landscape:row-start-1 phone:landscape:gap-1" role="group" aria-label="Telefon tuşları">
             {DIGITS.map((digit) => (
               <button
                 key={digit}

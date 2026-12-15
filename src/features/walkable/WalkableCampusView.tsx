@@ -4327,7 +4327,7 @@ function WalkableCampusScene({
             >
               <DoorOpen className="w-5 h-5 text-stone-950" />
               <span>Gözlüğü Çıkar</span>
-              <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[length:calc(10px*var(--a11y-text-scale,1))] rounded bg-amber-600/30 border border-amber-700/50 text-stone-900 font-mono">
+              <kbd className="hidden sm:inline-block pointer-coarse:hidden! px-1.5 py-0.5 text-[length:calc(10px*var(--a11y-text-scale,1))] rounded bg-amber-600/30 border border-amber-700/50 text-stone-900 font-mono">
                 Esc
               </kbd>
             </button>
@@ -4345,7 +4345,7 @@ function WalkableCampusScene({
           >
             <DoorOpen className="w-5 h-5 text-stone-950" aria-hidden="true" />
             <span>Gözlüğü Çıkar</span>
-            <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[length:calc(10px*var(--a11y-text-scale,1))] rounded bg-amber-600/30 border border-amber-700/50 text-stone-900 font-mono">
+            <kbd className="hidden sm:inline-block pointer-coarse:hidden! px-1.5 py-0.5 text-[length:calc(10px*var(--a11y-text-scale,1))] rounded bg-amber-600/30 border border-amber-700/50 text-stone-900 font-mono">
               Esc
             </kbd>
           </button>

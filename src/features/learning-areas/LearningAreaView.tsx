@@ -152,7 +152,7 @@ export function LearningAreaView({ areaId }: LearningAreaViewProps) {
     >
       <ArrowLeft className="w-4 h-4" aria-hidden="true" />
       <span>{isTravelPlanning ? 'Kulübe dön' : enteredFromProductionCenter ? 'Masadan Çık' : 'Kampüs Avlusuna Dön'}</span>
-      {enteredFromProductionCenter && <kbd className="rounded bg-[var(--seljuk-teal)] px-1.5 py-0.5 text-white">E</kbd>}
+      {enteredFromProductionCenter && <kbd className="pointer-coarse:hidden! rounded bg-[var(--seljuk-teal)] px-1.5 py-0.5 text-white">E</kbd>}
     </Link>
   );
 

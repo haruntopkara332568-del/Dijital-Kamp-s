@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { FIREFIGHTER_DRILL } from '@/src/data/firefighterStationContent';
 import { canToggleTouchPad, isTouchPadVisible, keyHintText } from '@/src/features/walkable/touchPadVisibility';
 import { completeGrade3StageFourTable, loadGrade3StageFourProgress } from '@/src/services/grade3Stage4Progress';
 import { hasStartedLaterGrade3Stage } from '@/src/services/grade3LaterStageProgress';
@@ -47,6 +48,9 @@ describe('Dokunmatikte klavye ipuçları', () => {
     expect(keyHintText('Stetoskobu işarete sürükle ya da işareti veya E tuşunu basılı tut.', true))
       .toBe('Stetoskobu işarete sürükle ya da işareti basılı tut.');
     expect(keyHintText('↑ veya W ile yüksel · E ile kalk', true)).not.toMatch(/\bW\b|\bE ile/);
+    expect(keyHintText('Boşluk · Basamağa çık', true)).toBe('Basamağa çık');
+    expect(keyHintText('E · Ekranı aç', true)).toBe('Ekranı aç');
+    expect(keyHintText(FIREFIGHTER_DRILL.walk.text, true)).toBe('Şimdi sakince yeşil halkadaki toplanma alanına yürü ve çıkan düğmeye dokun.');
   });
 });
 

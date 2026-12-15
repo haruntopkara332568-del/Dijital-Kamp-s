@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type RefObject } from 'react';
 import { VETERINARY_CLINIC, VET_CARE_ITEMS, type VetCareItemId } from '@/src/data/veterinaryClinicContent';
 import type { Position } from '../types';
+import { SceneTargetArrow } from './SceneTargetArrow';
 
 type CareItem = (typeof VET_CARE_ITEMS)[number];
 type Drag = { item: CareItem; pointerId: number; clientX: number; clientY: number; offset: Position };
@@ -18,7 +19,12 @@ export function VeterinaryClinicActivities({ layerRef, placed, reachItem, moveIt
 }) {
   const drag = useRef<Drag | null>(null);
   const [selected, setSelected] = useState<{ item: CareItem; keyboard: boolean } | null>(null);
+  const [carried, setCarried] = useState<CareItem | null>(null);
   const targetRef = useRef<HTMLButtonElement>(null);
+  // Ok sıradaki işi gösterir: önce alınacak eşya, eşya eldeyken bırakılacak yer.
+  const held = carried ?? selected?.item;
+  const next = VET_CARE_ITEMS.find(({ id }) => !placed[id]);
+  const arrowTarget = held ? held.target : next?.source;
 
   useEffect(() => {
     if (selected?.keyboard) targetRef.current?.focus({ preventScroll: true });
@@ -49,6 +55,7 @@ export function VeterinaryClinicActivities({ layerRef, placed, reachItem, moveIt
       item, pointerId: event.pointerId, clientX: event.clientX, clientY: event.clientY,
       offset: { x: item.source.x - point.x, y: item.source.y - point.y },
     };
+    setCarried(item);
     moveItem(item.id, item.source);
   }
 
@@ -63,6 +70,7 @@ export function VeterinaryClinicActivities({ layerRef, placed, reachItem, moveIt
     const current = drag.current;
     if (current?.pointerId !== event.pointerId) return;
     drag.current = null;
+    setCarried(null);
     const { item, offset } = current;
     moveItem(item.id, null);
     if (!drop) return;
@@ -81,6 +89,8 @@ export function VeterinaryClinicActivities({ layerRef, placed, reachItem, moveIt
   }
 
   return (
+    <>
+    {arrowTarget && <SceneTargetArrow layerRef={layerRef} scene={VETERINARY_CLINIC} target={arrowTarget} />}
     <div
       ref={layerRef}
       className="pointer-events-none invisible absolute left-0 top-0 z-10 origin-top-left"
@@ -134,5 +144,6 @@ export function VeterinaryClinicActivities({ layerRef, placed, reachItem, moveIt
         </button>
       )}
     </div>
+    </>
   );
 }

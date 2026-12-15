@@ -1,3 +1,11 @@
+# Proje Durum Raporu — 15 Aralık 2026 (Küçük ekran ve klavye ipuçları: D-022, D-023, `fix/kucuk-ekran-ipuclari` dalı)
+
+- **Veteriner (D-022)**: Bakım adımında yön oku (`SceneTargetArrow`) önce alınacak eşyayı, eşya eldeyken bırakılacak yeri gösterir. Ekran dışındaki hedefte ok kenarda durur.
+- **İtfaiyeci (D-022)**: Yatay telefonda 112 adımı iki sütundur (solda numara ve Ara, sağda tuşlar). Panel Menü ile Ses düğmelerinin arasına çıkar; kaydırma gerekmez.
+- **Klavye ipuçları (D-023)**: Dokunmatikte "E'ye bas" yerine "çıkan düğmeye dokun" yazılır ve okunur. "Kulübe dön" ve "Gözlüğü Çıkar" düğmelerindeki E/Esc işareti dokunmatikte gizlenir. Basın Kulübü'nde "Space" yerine "Boşluk" yazar; dokunmatikte o da kalkar.
+
+---
+
 # Proje Durum Raporu — 15 Aralık 2026 (Akış sorunları: D-013, D-020, D-021, D-025, `fix/akis-sorunlari` dalı)
 
 - **Başlangıç noktaları (D-013)**: Avluya ve Keşif Merkezi salonuna giren öğrenci artık çıkış halkasının dışında başlar; ilk öneri "Kampüsten Çık" ya da "Avluya Dön" olmaz. Avlu noktası `COURTYARD_GATE_ARRIVAL` (`interactionPoints.ts`).

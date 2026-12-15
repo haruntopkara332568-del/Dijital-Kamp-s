@@ -5,6 +5,7 @@ import {
   type FirefighterChoice,
   type FirefighterStep,
 } from '@/src/data/firefighterStationContent';
+import { keyHintText } from './touchPadVisibility';
 import { getSpeechVoices, speakSegments, stopSpeaking } from '@/src/services/speech';
 
 /** take: her yeni söz için artar; ekranda ve seste aynı metin kullanılır. */
@@ -15,7 +16,8 @@ const DIAL_LENGTH = EMERGENCY_NUMBER.length;
 export const FIREFIGHTER_ADVANCE_MS = 2200;
 
 function promptFor(step: FirefighterStep): string {
-  return FIREFIGHTER_DRILL[step].text;
+  // Balon ve ses aynı metni kullanır; dokunmatikte "E'ye bas" yerine düğme söylenir.
+  return keyHintText(FIREFIGHTER_DRILL[step].text);
 }
 
 /**

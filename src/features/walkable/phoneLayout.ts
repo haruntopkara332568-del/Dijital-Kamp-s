@@ -27,7 +27,7 @@ export function useIsPhoneLayout(): boolean {
 
 /** "[E]", "E ·" gibi klavye ipuçlarını metinden ayıklar. */
 export function stripKeyHint(text: string): string {
-  return text.replace(/\s*\[E\]/g, '').replace(/^(E|Space)\s*·\s*/, '').trim();
+  return text.replace(/\s*\[E\]/g, '').replace(/^(E|Boşluk)\s*·\s*/, '').trim();
 }
 
 /** Canvas yazıları için: telefonda klavye ipucu gösterilmez, diğer cihazlarda metin aynen kalır. */

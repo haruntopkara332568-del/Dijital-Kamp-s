@@ -3,6 +3,7 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Check, Compass, Gauge, Navig
 import {
   PILOT_COURSES, PILOT_INTRO, PILOT_LANDING, PILOT_TITLE, type PilotCheckpoint, type PilotLine,
 } from '@/src/data/pilotExperienceContent';
+import { keyHintText } from '../touchPadVisibility';
 import type { StudentCharacterId } from '@/src/data/studentCharacters';
 import type { SupportedGrade } from '@/src/types/campus';
 import {
@@ -333,7 +334,7 @@ export function PilotCockpit({ milestone, grade, characterId, speechEnabled, sus
             )}
             {grade === 4 && stage === 'course' && <p>Halka yeşil olana kadar küçük rota düzeltmeleri yap.</p>}
             {grade >= 3 && stage === 'course' && <RouteMap points={course.points} point={point} side={hud.side} />}
-            <p className="hidden text-slate-200 sm:block">Yön tuşlarını kullan veya kumandaya dokun.</p>
+            <p className="hidden text-slate-200 sm:block">{keyHintText('Yön tuşlarını kullan veya kumandaya dokun.')}</p>
           </section>
         </>
       )}

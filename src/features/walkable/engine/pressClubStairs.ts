@@ -59,7 +59,7 @@ export function connectPressClubStairs(
       zones.push({
         id: 'press-club-stair',
         name: 'Basamağa çık',
-        prompt: 'Space · Basamağa çık',
+        prompt: 'Boşluk · Basamağa çık',
         buttonLabel: 'Basamağa çık',
         interactionKey: 'space',
         ...edgeAt(level)[0],
