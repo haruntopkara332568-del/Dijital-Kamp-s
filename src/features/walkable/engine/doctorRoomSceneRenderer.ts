@@ -246,14 +246,14 @@ function updateStethoscopeLayer(
   if (!projection) return;
   const visible = pickingUp || canReachDoctorPatient(player) ? 'visible' : 'hidden';
   if (layer.style.visibility !== visible) layer.style.visibility = visible;
-  if (visible === 'hidden') return;
 
+  // Yön oku uzaktayken de bu katmandan ölçtüğü için dönüşüm her karede güncellenir.
   const transform = 'matrix(' + [
     projection.a * scaleX, 0, 0, projection.d * scaleY, projection.e * scaleX, projection.f * scaleY,
   ].join(',') + ')';
   if (layer.style.transform !== transform) layer.style.transform = transform;
 
-  if (pickingUp) return;
+  if (pickingUp || visible === 'hidden') return;
   const grip = doctorStethoscopeGrip(player);
   const x = grip.x + 'px';
   const y = grip.y + 'px';

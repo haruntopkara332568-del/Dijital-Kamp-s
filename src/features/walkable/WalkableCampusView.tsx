@@ -491,6 +491,7 @@ function WalkableCampusScene({
   const clinicTransitionRef = useRef<number | null>(null);
   const doctorBubbleRef = useRef<HTMLDivElement>(null);
   const doctorToolLayerRef = useRef<HTMLDivElement>(null);
+  const doctorPickupPendingRef = useRef(false);
   const vetBubbleRef = useRef<HTMLDivElement>(null);
   const vetCareLayerRef = useRef<HTMLDivElement>(null);
   const vetReducedMotionRef = useRef(false);
@@ -1605,6 +1606,7 @@ function WalkableCampusScene({
       void loadDoctorVisitOverlay().catch((error: unknown) => {
         console.warn('[walkable] Doktor paneli önyüklenemedi.', error);
       });
+      doctorPickupPendingRef.current = false;
       beginDoctorVisit();
     }
     if (target === 'discovery_vet') {
@@ -1737,12 +1739,22 @@ function WalkableCampusScene({
     const student = engine.getPosition();
     const { pickup, pickupRadius } = DOCTOR_STETHOSCOPE;
     if (Math.hypot(student.x - pickup.x, student.y - pickup.y) > pickupRadius) {
+      // Çocuk tezgâha varınca stetoskop kendiliğinden alınır; ikinci dokunuş gerekmez.
+      doctorPickupPendingRef.current = true;
       engine.navigateWalkToTarget(pickup.x, pickup.y);
       return;
     }
+    doctorPickupPendingRef.current = false;
     engine.stopMoving();
     pickUpDoctorStethoscope();
   }, [pickUpDoctorStethoscope, readDoctorVisit]);
+
+  const walkToDoctorPatient = useCallback(() => {
+    const engine = engineRef.current;
+    if (!engine || engine.getInputDisabled()) return;
+    const { approach } = DOCTOR_STETHOSCOPE;
+    engine.navigateWalkToTarget(approach.x, approach.y);
+  }, []);
 
   const canUseDoctorStethoscope = useCallback(() => {
     const engine = engineRef.current;
@@ -3087,8 +3099,12 @@ function WalkableCampusScene({
             lastSultanhaniPosRef.current = pos;
           } else if (currentScene === 'observatory_classroom') {
             lastObservatoryClassroomPosRef.current = pos;
-          } else if (currentScene === 'discovery_doctor' && !canReachDoctorPatient(pos)) {
-            moveDoctorTip(null);
+          } else if (currentScene === 'discovery_doctor') {
+            if (!canReachDoctorPatient(pos)) moveDoctorTip(null);
+            const { pickup, pickupRadius } = DOCTOR_STETHOSCOPE;
+            if (doctorPickupPendingRef.current && Math.hypot(pos.x - pickup.x, pos.y - pickup.y) <= pickupRadius / 2) {
+              handleDoctorPickup();
+            }
           } else if (currentScene === 'discovery_classroom') {
             lastDiscoveryClassroomPosRef.current = pos;
           } else if (currentScene === 'classroom') {
@@ -3627,6 +3643,7 @@ function WalkableCampusScene({
     dispatchFlowEvent,
     dispatchInnerFlowEvent,
     getSceneConfig,
+    handleDoctorPickup,
     getGobekliRenderState,
     getStudentVoiceMeta,
     liftRoom,
@@ -4122,7 +4139,8 @@ function WalkableCampusScene({
           layerRef={doctorToolLayerRef}
           canReach={canUseDoctorStethoscope}
           onPickUp={handleDoctorPickup}
-          showInstruction={!activeZone}
+          onWalkToPatient={walkToDoctorPatient}
+          showInstruction={!activeZone || activeZone.id === 'doctor-stethoscope'}
           onExit={handleExitClinic}
           playerCharacterId={characterId ?? campus?.activeProfile?.characterId}
         />

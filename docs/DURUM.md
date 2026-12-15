@@ -1420,6 +1420,11 @@ Aşağıdaki modeller proje için kesinleşmiş pedagojik çerçevedir (Bu aşam
 - Dokunarak yürüme tüm yürünebilir sahnelerde motor düzeyinde çalışır (tek `WalkableCanvasEngine`, tıkla-yürü ve halkaya dokunma). Deniz biyoloğu kabininde yön tuşu ve düğme gizlidir (kabin kendi kontrollerini kullanır).
 - Masaüstü, klavye ve akıllı tahta davranışı değişmedi; ≥768 px'te dokunmatik basın/asansör odası paneli eskisi gibidir.
 
+## Doktor Sahnesi: Kalıcı Yönerge ve Hedef Oku — 15 Aralık 2026 (`fix/doktor-telefon-yonerge`)
+- Konuşma balonu kapandıktan sonra da her adımda yönerge ekranda kalır (denetim D-001): "Stetoskobu al" → "Deniz’e yaklaş" → "Stetoskobu işarete sürükle ya da işareti basılı tut." Yürünecek adımlarda yönerge düğmedir; dokununca karakter oraya yürür, stetoskop varınca kendiliğinden alınır.
+- Turuncu ok sıradaki hedefi gösterir; hedef ekran dışındaysa kenarda yönünü gösterir (`SceneTargetArrow.tsx`, `targetArrow.ts`; başka sahnelerde de kullanılabilir).
+- Doğrulama: typecheck ve derleme geçti, lint 0 hata / 3 uyarı, birim 547/547, yeni `e2e/doktor_yonerge.spec.ts` 412×915, 360×640 ve 844×390 telefonda 3/3; 1366×768 bilgisayarda aynı akış elle yazılmış geçici testle doğrulandı. E2E paketinin tamamı koşulmadı.
+
 ## Gökyüzünün Ressamı Yenilendi — 15 Aralık 2026 (`feat/gokyuzunun-ressami-yeni`)
 - Eski derlenmiş paket (`public/gokyuzunun-ressami/`, iframe) kaldırıldı; etkinlik kampüsün kendi bileşenidir (`SkyPainterModal.tsx`, `skyCamera.ts`, `src/data/skyPainterContent.ts`). Eski `gokyuzu_ressami_` kayıtları "Verilerimi Sil" ile temizlenmeye devam eder; yeni etkinlik kayıt tutmaz.
 - Altı durak: Büyük Ayı, Küçük Ayı, Kutup Yıldızı, Kraliçe, Zürafa ve çocuğun dokunarak seçtiği serbest gökyüzü. Seçilen takımyıldızı altın çizgiyle çizilir.

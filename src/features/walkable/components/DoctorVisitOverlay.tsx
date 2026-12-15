@@ -1,13 +1,29 @@
-import { useEffect, useRef, type PointerEvent, type Ref, type RefObject } from 'react';
-import { Volume2 } from 'lucide-react';
+import { useEffect, useRef, useState, type PointerEvent, type Ref, type RefObject } from 'react';
+import { Hand, Stethoscope, Volume2 } from 'lucide-react';
+import { useOptionalCampus } from '@/src/app/CampusProviders';
 import { DOCTOR_ROOM, DOCTOR_SPEAKER_NAMES, DOCTOR_STETHOSCOPE, doctorPatientDative, doctorPatientName } from '@/src/data/doctorVisitContent';
 import type { Position } from '../types';
 import type { useDoctorVisit } from '../useDoctorVisit';
 import { keyHintText } from '../touchPadVisibility';
+import { SceneTargetArrow } from './SceneTargetArrow';
 
 type VisitController = ReturnType<typeof useDoctorVisit>;
 type ToolGesture = { kind: 'keyboard' } | { kind: 'pointer'; id: number; offset: Position };
 const target = DOCTOR_STETHOSCOPE.chest;
+const PICKUP_TARGET = { x: DOCTOR_STETHOSCOPE.pickup.x, y: DOCTOR_STETHOSCOPE.pickup.y + 15 };
+/** Ok hastanın başının üstünde durur; göğüsteki işareti örtmez. */
+const PATIENT_TARGET = { x: DOCTOR_ROOM.patient.x, y: DOCTOR_ROOM.patient.y - 52 };
+
+/** Çocuk hastaya uzanabilecek yakınlıkta mı? */
+function useNearPatient(active: boolean, canReach: () => boolean) {
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    if (!active) return;
+    const timer = window.setInterval(() => setNear(canReach()), 150);
+    return () => window.clearInterval(timer);
+  }, [active, canReach]);
+  return active && near;
+}
 
 function StethoscopeControl({ layerRef, canReach, prepareAudio, moveTip }: {
   layerRef: RefObject<HTMLDivElement | null>;
@@ -115,19 +131,28 @@ function StethoscopeControl({ layerRef, canReach, prepareAudio, moveTip }: {
   );
 }
 
-export function DoctorVisitOverlay({ visit, bubbleRef, layerRef, canReach, onPickUp, showInstruction, onExit, playerCharacterId }: {
+export function DoctorVisitOverlay({ visit, bubbleRef, layerRef, canReach, onPickUp, onWalkToPatient, showInstruction, onExit, playerCharacterId }: {
   visit: VisitController;
   playerCharacterId?: string | null;
   bubbleRef: Ref<HTMLDivElement>;
   layerRef: RefObject<HTMLDivElement | null>;
   canReach: () => boolean;
   onPickUp: () => void;
+  onWalkToPatient: () => void;
   showInstruction: boolean;
   onExit: () => void;
 }) {
   const line = visit.bubble;
+  // Dikey telefonda yön tuşları açıksa yönerge onların üstünde kalır.
+  const padVisible = useOptionalCampus()?.state.touchPadEnabled ?? false;
+  const listening = visit.canUseTool && !visit.heard && !visit.contact;
+  const nearPatient = useNearPatient(visit.canUseTool, canReach);
+  // Her adımda ne yapılacağı ekranda kalır. Yürünecek adımlarda yönerge düğmedir: dokununca karakter oraya gider.
+  const walkStep = visit.canPickUp ? { label: 'Stetoskobu al', go: onPickUp }
+    : listening && !nearPatient ? { label: `${doctorPatientDative(playerCharacterId)} yaklaş`, go: onWalkToPatient }
+      : null;
   const instruction = visit.contact ? (visit.heard ? 'Kalbi dinledin. Şimdi stetoskobu çek.' : 'Temsilî kalp atışı')
-    : visit.stage === 'listen' && !visit.heard ? keyHintText(`${doctorPatientDative(playerCharacterId)} yaklaş. Stetoskobu işarete sürükle ya da işareti veya E tuşunu basılı tut.`)
+    : listening && nearPatient ? keyHintText('Stetoskobu işarete sürükle ya da işareti veya E tuşunu basılı tut.')
       : null;
 
   return (
@@ -175,10 +200,28 @@ export function DoctorVisitOverlay({ visit, bubbleRef, layerRef, canReach, onPic
           )}
         </div>
       )}
-      {instruction && showInstruction && (
-        <p role="status" className="pointer-events-none absolute bottom-[10.75rem] left-3 z-20 max-w-[calc(100%-24px)] rounded-lg border border-sky-100 bg-white/95 px-3 py-2 text-sm font-semibold text-sky-950 shadow-sm sm:bottom-16 sm:left-5">
-          {instruction}
-        </p>
+      {walkStep && (
+        <SceneTargetArrow layerRef={layerRef} scene={DOCTOR_ROOM} target={visit.canPickUp ? PICKUP_TARGET : PATIENT_TARGET} />
+      )}
+      {showInstruction && (walkStep || instruction) && (
+        <div role="status" className={`pointer-events-none absolute inset-x-3 z-20 flex justify-center sm:inset-x-5 sm:bottom-5 sm:justify-end ${padVisible ? 'bottom-[10.75rem]' : 'bottom-24'}`}>
+          {walkStep ? (
+            <button
+              type="button"
+              data-testid="doctor-step"
+              onClick={walkStep.go}
+              className="pointer-events-auto inline-flex min-h-12 touch-manipulation cursor-pointer items-center gap-2 rounded-full border-2 border-white bg-sky-800 px-5 py-2 text-base font-bold text-white shadow-lg hover:bg-sky-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+            >
+              <Stethoscope className="size-6 shrink-0" aria-hidden="true" />
+              <span>{walkStep.label}</span>
+            </button>
+          ) : (
+            <p className="inline-flex items-center gap-2 rounded-xl border border-sky-100 bg-white/95 px-3 py-2 text-sm font-semibold text-sky-950 shadow-sm">
+              {listening && <Hand className="size-5 shrink-0 text-sky-800" aria-hidden="true" />}
+              <span>{instruction}</span>
+            </p>
+          )}
+        </div>
       )}
       {visit.heard && !visit.contact && (
         <button
