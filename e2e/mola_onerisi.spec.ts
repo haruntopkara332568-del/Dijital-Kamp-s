@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { CLASSROOM_POINTS } from '../src/data/interactionPoints';
-import { enterEnglishClassroom, ringStandPoint, setWalkablePosition } from './walkableEntry';
+import { enterEnglishClassroom, INTERACT_BUTTON, ringStandPoint, setWalkablePosition } from './walkableEntry';
 
 const MINUTE = 60_000;
 
@@ -12,6 +12,18 @@ async function useCampusFor(page: Page, minutes: number) {
   }
 }
 
+const help = (page: Page) => page.getByRole('button', { name: 'Yardım ve erişilebilirlik ayarları', exact: true });
+
+/**
+ * Süre, tuvali olmayan kılavuz sayfasında ölçülür: kampüste sahte saat her kareyi çizdirir ve dakikalar sürer.
+ * Kampüsün içinde kartın çıkışını "sınıf panosu" testi denetler.
+ */
+async function openGuide(page: Page) {
+  await page.clock.install();
+  await page.goto('/ogretmen');
+  await expect(help(page)).toBeVisible();
+}
+
 const card = (page: Page) => page.getByRole('dialog', { name: 'Biraz dinlenelim mi?' });
 const rest = (page: Page) => page.getByRole('dialog', { name: 'Hazır olunca devam edebilirsin.' });
 
@@ -19,9 +31,7 @@ test.describe('Mola önerisi (1366×768)', () => {
   test.use({ viewport: { width: 1366, height: 768 } });
 
   test('15 dakikalık etkin kullanımdan sonra kart çıkar; "Devam et" ve "Biraz dinleneyim" akışı', async ({ page }) => {
-    await page.clock.install();
-    await page.goto('/yolculugum');
-    await expect(page.getByRole('button', { name: 'Yardım ve erişilebilirlik ayarları', exact: true })).toBeVisible();
+    await openGuide(page);
 
     await useCampusFor(page, 14);
     await expect(card(page)).toHaveCount(0);
@@ -63,16 +73,13 @@ test.describe('Mola önerisi (1366×768)', () => {
   });
 
   test('etkileşimsiz geçen süre sayılmaz', async ({ page }) => {
-    await page.clock.install();
-    await page.goto('/yolculugum');
-    await expect(page.getByRole('button', { name: 'Yardım ve erişilebilirlik ayarları', exact: true })).toBeVisible();
+    await openGuide(page);
     await page.clock.runFor(30 * MINUTE);
     await expect(card(page)).toHaveCount(0);
   });
 
   test('panelden kapatılır; ayar yeniden yüklemede kalır ve kart çıkmaz', async ({ page }) => {
-    await page.clock.install();
-    await page.goto('/yolculugum');
+    await openGuide(page);
     await page.getByRole('button', { name: 'Yardım ve erişilebilirlik ayarları', exact: true }).click();
     const toggle = page.getByRole('switch', { name: /Mola önerisi/ });
     await expect(toggle).toBeChecked();
@@ -103,7 +110,7 @@ test.describe('Mola önerisi (1366×768)', () => {
     await enterEnglishClassroom(page);
     await setWalkablePosition(page, ringStandPoint(CLASSROOM_POINTS.gradeBoard));
     await expect(page.getByText(/Sınıfını Seç \/ Değiştir/i)).toBeVisible({ timeout: 8000 });
-    await page.getByRole('button', { name: 'Etkileşimi Başlat [E]', exact: true }).click();
+    await page.getByRole('button', { name: INTERACT_BUTTON }).click();
     const board = page.getByRole('dialog').first();
     await expect(board).toBeVisible();
 
@@ -129,9 +136,7 @@ test.describe('Mola önerisi (412×915 telefon)', () => {
   test.use({ viewport: { width: 412, height: 915 }, hasTouch: true, isMobile: true });
 
   test('kart ekranı kapatmayacak kadar kompakt; dinlenme ekranı tam ekran', async ({ page }) => {
-    await page.clock.install();
-    await page.goto('/yolculugum');
-    await expect(page.getByRole('button', { name: 'Yardım ve erişilebilirlik ayarları', exact: true })).toBeVisible();
+    await openGuide(page);
     for (let i = 0; i < 16; i += 1) {
       await page.dispatchEvent('body', 'pointerdown');
       await page.clock.runFor(MINUTE);

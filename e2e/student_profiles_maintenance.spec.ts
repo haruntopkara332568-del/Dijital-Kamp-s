@@ -100,7 +100,7 @@ test.describe('ONARIM 03A — Cihaz Tabanlı Öğrenci Profil Altyapısı E2E Do
     // 1. Üst barda Gezgin görünür
     // 2. Gezgin düğmesine (telefonda Menü satırı) tıklayarak profil modalını aç
     await openProfileSwitcher(page, 'Gezgin');
-    await expect(page.getByRole('heading', { name: 'Profil Seç' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Sen kimsin?' })).toBeVisible();
 
     if (!testInfo.project.name.includes('mobile')) {
       await page.screenshot({ path: test.info().outputPath('profile_modal_select_desktop.png') });
@@ -191,6 +191,10 @@ test.describe('ONARIM 03A — Cihaz Tabanlı Öğrenci Profil Altyapısı E2E Do
     // Profil modalını aç
     await openProfileSwitcher(page, 'Gezgin');
 
+    // Silme yalnız öğretmen düzenlemesinde görünür
+    await expect(page.getByTestId('delete-btn-Gezgin')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Öğretmen: profilleri düzenle' }).click();
+
     // Gezgin kartındaki çöp kutusu düğmesine tıkla
     const deleteGezginBtn = page.getByTestId('delete-btn-Gezgin');
     await expect(deleteGezginBtn).toBeVisible();
@@ -206,7 +210,7 @@ test.describe('ONARIM 03A — Cihaz Tabanlı Öğrenci Profil Altyapısı E2E Do
     await confirmDeleteBtn.click();
 
     // Açık profil listesinde yalnızca Bilgin kalır.
-    const profiles = page.getByRole('dialog', { name: 'Profil Seç' });
+    const profiles = page.getByRole('dialog', { name: 'Sen kimsin?' });
     await expect(profiles.getByText('Bilgin', { exact: true })).toBeVisible();
     await expect(profiles.getByText('Gezgin', { exact: true })).toHaveCount(0);
     await profiles.getByRole('button', { name: 'Kapat', exact: true }).click();

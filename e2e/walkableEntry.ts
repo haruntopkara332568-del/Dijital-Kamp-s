@@ -21,6 +21,13 @@ export async function finishWalkableEntry(page: Page, character = 'Ece') {
   }
 
   await expect(canvas.or(confirm).first()).toBeVisible({ timeout: 10000 });
+  // Cihazda birden çok profil varsa kapıdan sonra "Sen kimsin?" sorulur; etkin profille devam edilir.
+  const activeProfile = page.getByRole('group', { name: 'Kayıtlı Öğrenci Profilleri' }).locator('[aria-pressed="true"]');
+  if (await activeProfile.waitFor({ timeout: 400 }).then(() => true, () => false)) {
+    await activeProfile.click();
+    await expect(activeProfile).toHaveCount(0);
+  }
+  await expect(canvas.or(confirm).first()).toBeVisible({ timeout: 10000 });
   if (await confirm.isVisible()) {
     await page.getByRole('group', { name: 'Yürüyüş karakteri' }).getByText(character, { exact: true }).click();
     await expect(page.getByRole('radio', { name: character, exact: true })).toBeChecked();
@@ -51,6 +58,11 @@ export async function setWalkablePosition(page: Page, position: Position) {
 export async function enterEnglishClassroom(page: Page) {
   await finishWalkableEntry(page);
   await setWalkablePosition(page, COURTYARD_DOORS.english.approach);
+  // Avlu görselleri yüklenirken motor duraklatılmıştır; o sırada basılan düğme işlemez.
+  await page.waitForFunction(() => {
+    const engine = (window as unknown as EngineWindow).__WALKABLE_ENGINE__;
+    return Boolean(engine && !engine.getIsPaused() && !engine.getInputDisabled());
+  });
   await triggerZone(page, { prompt: 'İngilizce Sınıfına Gir' });
   await expect(page.locator('[data-scene="classroom"]')).toBeVisible({ timeout: 12000 });
 }
@@ -76,16 +88,22 @@ export async function zonePrompt(page: Page, prompt: string | RegExp, options?: 
   return (await usesPhoneLayout(page)) ? phoneActionWith(page, prompt) : page.getByText(prompt, options);
 }
 
+/** Dokunmatik ekranda "[E]" ipucu gösterilmez; büyük dokunmatik ekranda düğmenin adı ipuçsuzdur. */
+export const INTERACT_BUTTON = /^Etkileşimi Başlat( \[E\])?$/;
+
 interface ZoneButtonOptions {
   /** Telefonda düğmenin hangi noktaya ait olduğunu doğrular. */
   prompt: string | RegExp;
-  /** Masaüstü kart düğmesinin adı; verilmezse "Etkileşimi Başlat [E]". */
+  /** Masaüstü kart düğmesinin adı; verilmezse `INTERACT_BUTTON`. */
   desktop?: string | RegExp | Locator;
 }
 
-export async function zoneButton(page: Page, { prompt, desktop = 'Etkileşimi Başlat [E]' }: ZoneButtonOptions): Promise<Locator> {
+export async function zoneButton(page: Page, { prompt, desktop = INTERACT_BUTTON }: ZoneButtonOptions): Promise<Locator> {
   if (await usesPhoneLayout(page)) return phoneActionWith(page, prompt);
-  if (typeof desktop === 'string') return page.getByRole('button', { name: desktop, exact: true });
+  if (typeof desktop === 'string') {
+    const label = desktop.replace(/\s*\[E\]$/, '');
+    return page.getByRole('button', { name: new RegExp(`^${escapeRegExp(label)}( \\[E\\])?$`) });
+  }
   return desktop instanceof RegExp ? page.getByRole('button', { name: desktop }) : desktop;
 }
 

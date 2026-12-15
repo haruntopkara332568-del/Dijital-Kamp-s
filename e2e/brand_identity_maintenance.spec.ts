@@ -224,12 +224,16 @@ test.describe('ONARIM 02 — Marka Kimliği, Mimari Kitabeler ve 20 Senaryo Doğ
       );
     });
 
-    await page.goto('/yolculugum');
-    await expect(page.getByText(/Arşiv Kaydı \(5\. Sınıf\)/i)).toBeVisible();
+    const legacyRecord = () => page.evaluate(() =>
+      JSON.parse(localStorage.getItem('dek_campus_v1_state') ?? '{}').missionProgressByKey?.['kapilarin-anlattigi-hikaye::grade-5']);
+
+    await page.goto('/');
+    await expect(page.getByRole('heading', { name: 'Yeni Nesil Külliye' }).or(page.getByTestId('walkable-canvas')).first()).toBeVisible();
+    expect(await legacyRecord()).toMatchObject({ grade: 5 });
 
     // Sayfa yenileme
     await page.reload();
-    await expect(page.getByText(/Arşiv Kaydı \(5\. Sınıf\)/i)).toBeVisible();
-    await expect(page.getByRole('link', { name: /Yeni Nesil Külliye/i })).toBeVisible();
+    await finishWalkableEntry(page);
+    expect(await legacyRecord()).toMatchObject({ grade: 5 });
   });
 });

@@ -1420,6 +1420,13 @@ Aşağıdaki modeller proje için kesinleşmiş pedagojik çerçevedir (Bu aşam
 - Dokunarak yürüme tüm yürünebilir sahnelerde motor düzeyinde çalışır (tek `WalkableCanvasEngine`, tıkla-yürü ve halkaya dokunma). Deniz biyoloğu kabininde yön tuşu ve düğme gizlidir (kabin kendi kontrollerini kullanır).
 - Masaüstü, klavye ve akıllı tahta davranışı değişmedi; ≥768 px'te dokunmatik basın/asansör odası paneli eskisi gibidir.
 
+## Cami, Mimar ve Tarayıcı Testleri — 15 Aralık 2026 (`fix/yuksek-bulgular`)
+- **Cami (denetim D-006)**: Telefonda şadırvan ve revak panelleri sahne işaretlerinden ayrı durur: dikeyde altta, yatayda yanda (şadırvanda solda, revakta sağda). Panel açıkken karşılama balonu gizlenir.
+- **Mimar (D-004)**: Yatay telefonda parça paneli sağ sütundadır, köşk kalan alanın ortasına çizilir. Son ekranda düğmeler sağ alttadır, kapıyı örtmez.
+- **Ziraat Mühendisi (D-040)**: Yatay telefondaki 8 px taşma giderildi.
+- **Tarayıcı testleri (D-007)**: Kapatılan sayfaları (`/gorev/...`, `/yolculugum`) denetleyen üç eski test kaldırıldı; yerine bu adreslerin kampüse döndüğünü ve kayıtların silinmediğini denetleyen test kondu. Diğerleri güncel düğme adlarına, telefon düzenine ve profil ekranına uyarlandı. `e2e/telefon_paneller.spec.ts` eklendi. `npm run test:e2e:duman` kısa paketi CI'de her PR'da ve `main` itmesinde koşar.
+- Doğrulama: typecheck ve derleme geçti, lint 0 hata / 3 uyarı, birim 547/547, E2E paketinin tamamı 217 geçti / 0 düştü / 1 atlandı (Tuz Gölü klavye akışı telefonda koşmaz).
+
 ## Doktor Sahnesi: Kalıcı Yönerge ve Hedef Oku — 15 Aralık 2026 (`fix/doktor-telefon-yonerge`)
 - Konuşma balonu kapandıktan sonra da her adımda yönerge ekranda kalır (denetim D-001): "Stetoskobu al" → "Deniz’e yaklaş" → "Stetoskobu işarete sürükle ya da işareti basılı tut." Yürünecek adımlarda yönerge düğmedir; dokununca karakter oraya yürür, stetoskop varınca kendiliğinden alınır.
 - Turuncu ok sıradaki hedefi gösterir; hedef ekran dışındaysa kenarda yönünü gösterir (`SceneTargetArrow.tsx`, `targetArrow.ts`; başka sahnelerde de kullanılabilir).

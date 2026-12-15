@@ -9,7 +9,13 @@ import { mosqueDropCount, type MosqueActivitySession, type MosqueFountainSession
 import type { MosqueNarration } from '../useMosqueNarration';
 import { CevapKartlari, KisaSoru, MosqueTeachingHeader, mosquePanelButton } from './MosqueTeachingPanel';
 
-const spotStyle = 'pointer-events-auto invisible absolute left-0 top-0 z-30 grid h-12 w-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-white bg-[var(--seljuk-navy)] text-base font-bold text-white shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
+const spotStyle = 'pointer-events-auto invisible absolute left-0 top-0 z-20 grid h-12 w-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-white bg-[var(--seljuk-navy)] text-base font-bold text-white shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white';
+/**
+ * Telefonda panel sahnedeki işaretlerden ayrı bir bölgede durur: dikeyde altta, yatayda yanda.
+ * Yatayda musluklar sağda kaldığı için şadırvan paneli solda açılır.
+ */
+const phonePanel = ' phone:bottom-[max(0.75rem,env(safe-area-inset-bottom))] phone:left-3 phone:right-3 phone:top-auto phone:w-auto phone:max-h-[42dvh] phone:p-3'
+  + ' phone:landscape:top-[4.25rem] phone:landscape:max-h-none phone:landscape:w-[min(20rem,44vw)]';
 const thresholdQuestion: MosqueQuestion = {
   kind: 'reflection', prompt: legacyText.threshold.invitation,
   cards: legacyText.threshold.choices.map((label) => ({ id: label, label })),
@@ -240,9 +246,10 @@ function CourtyardLesson({ session, narration, bindAnchor, onClose, onThresholdC
       })}
       <section
         ref={panel} tabIndex={-1} aria-labelledby={titleId}
-        className={'pointer-events-auto absolute right-3 z-20 w-[min(21rem,calc(100%-1.5rem))] space-y-3 overflow-auto rounded-2xl border border-[var(--campus-border)] bg-[var(--campus-surface)] p-4 text-sm text-[var(--seljuk-navy)] shadow-xl outline-none sm:right-5' +
+        className={'pointer-events-auto absolute right-3 z-30 w-[min(21rem,calc(100%-1.5rem))] space-y-3 overflow-auto rounded-2xl border border-[var(--campus-border)] bg-[var(--campus-surface)] p-4 text-sm text-[var(--seljuk-navy)] shadow-xl outline-none sm:right-5' +
           (isObserving ? ' bottom-3 max-h-[40dvh] sm:bottom-auto sm:top-20 sm:max-h-[calc(100dvh-7rem)]'
-            : ' top-24 max-h-[calc(100dvh-7rem)] sm:top-20')}
+            : ' top-24 max-h-[calc(100dvh-7rem)] sm:top-20') +
+          phonePanel + (session.kind === 'fountain' ? ' phone:landscape:right-auto' : ' phone:landscape:left-auto')}
       >
         <MosqueTeachingHeader
           title={title} titleId={titleId} narration={narration}

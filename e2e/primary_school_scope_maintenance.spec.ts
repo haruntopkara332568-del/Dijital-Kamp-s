@@ -134,10 +134,12 @@ test.describe('ONARIM 01 — İlkokul Kapsamı (2, 3, 4. Sınıflar) ve 18 Senar
     });
     expect(hasLegacyProgress).toBe(true);
 
-    // Yolculuğum sayfasına gidildiğinde eski kayıt Arşiv Kaydı olarak görünmeli
-    await page.goto('/yolculugum');
-    await expect(page.getByText(/Arşiv Kaydı \(6\. Sınıf\)/i)).toBeVisible();
-    await expect(page.getByRole('link', { name: /Tamamlanan Görevi İncele/i })).toHaveCount(0);
+    // Kampüse girip yenileyince de kayıt durur (eski "Yolculuğum" sayfası kapandı).
+    await page.reload();
+    await finishWalkableEntry(page);
+    expect(await page.evaluate(() => Boolean(
+      JSON.parse(localStorage.getItem('dek_campus_v1_state') ?? '{}').missionProgressByKey?.['kapilarin-anlattigi-hikaye::grade-6'],
+    ))).toBe(true);
   });
 
   test('Senaryo 10: Bozuk veya geçersiz sınıf verisi uygulamanın çökmesini engeller', async ({

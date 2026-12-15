@@ -239,7 +239,7 @@ test.describe('Aşama 4.8 — Bütünleşik İşlevsel Test ve Kalite Güvence',
     await page.getByRole('button', { name: 'Sınıfa dön', exact: true }).click();
     await expect(page.locator('[data-scene="classroom"]')).toBeVisible();
     await setWalkablePosition(page, ringStandPoint(CLASSROOM_POINTS.exit));
-    await page.getByRole('button', { name: 'Çık [E]', exact: true }).click();
+    await page.getByRole('button', { name: /^Çık( \[E\])?$/ }).click();
     await expect(page.locator('[data-scene="courtyard"]')).toBeVisible();
     await expect.poll(() => page.evaluate(() => (window as EngineWindow).__WALKABLE_ENGINE__?.player.x))
       .toBeCloseTo(COURTYARD_DOORS.english.returnPosition.x);

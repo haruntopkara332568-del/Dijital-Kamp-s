@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { finishWalkableEntry, setWalkablePosition } from './walkableEntry';
+import { finishWalkableEntry, INTERACT_BUTTON, setWalkablePosition } from './walkableEntry';
 import { COURTYARD_DOORS } from '../src/data/interactionPoints';
 
 const panel = (page: Page) => page.getByRole('dialog', { name: 'Yardım' });
@@ -114,7 +114,7 @@ test.describe('Erişilebilirlik paneli (1366×768)', () => {
     await page.goto('/');
     await finishWalkableEntry(page);
     await setWalkablePosition(page, COURTYARD_DOORS.english.approach);
-    await expect(page.getByRole('button', { name: 'Etkileşimi Başlat [E]', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: INTERACT_BUTTON })).toBeVisible();
 
     // Odak düğmedeyken Enter düğmenin kendi işini yapar (panel açılır), sahne değişmez.
     await button(page).focus();

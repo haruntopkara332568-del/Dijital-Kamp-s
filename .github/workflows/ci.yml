@@ -27,3 +27,18 @@ jobs:
       - run: npm run lint
       - run: npm run test
       - run: npm run build
+
+  # Kısa tarayıcı denetimi: giriş, akıllı tahta ve tablet, dış etkinlikler, telefonda cami ve mimar.
+  # Paketin tamamı e2e.yml ile elle çalıştırılır.
+  duman:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e:duman

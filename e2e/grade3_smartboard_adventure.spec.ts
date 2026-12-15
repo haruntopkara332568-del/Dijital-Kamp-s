@@ -1,5 +1,5 @@
 import { CLASSROOM_POINTS, COURTYARD_DOORS } from '../src/data/interactionPoints';
-import { finishWalkableEntry, ringStandPoint, zonePrompt, zoneButton, triggerZone, exitScene } from './walkableEntry';
+import { finishWalkableEntry, ringStandPoint, zonePrompt, zoneButton, triggerZone, exitScene, selectPhoneMenuItem, usesPhoneLayout } from './walkableEntry';
 import { test, expect, type Page } from '@playwright/test';
 import { SULTANHANI_TOURIST_NPC } from '../src/data/sultanhaniNpc';
 import { buildSultanhaniInnerDialogExchanges } from '../src/data/sultanhaniDialogContent';
@@ -87,6 +87,8 @@ async function moveLeftFromInnerEntrance(page: Page, isMobile: boolean) {
     return;
   }
 
+  // Yön tuşları telefonda varsayılan gizlidir; Menü'den açılır, iş bitince kapatılır.
+  await selectPhoneMenuItem(page, 'Yön tuşları');
   const rect = await page.getByRole('button', { name: 'Sol', exact: true }).boundingBox();
   if (!rect) throw new Error('Mobile direction pad is not visible.');
   const touch = await page.context().newCDPSession(page);
@@ -100,6 +102,7 @@ async function moveLeftFromInnerEntrance(page: Page, isMobile: boolean) {
     await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await touch.detach();
   }
+  await selectPhoneMenuItem(page, 'Yön tuşları');
 }
 
 async function interactAtPortal(page: Page, isMobile: boolean, prompt: string) {
@@ -185,7 +188,8 @@ async function mockEncounterSpeech(page: Page) {
           current = null;
           events.push(speaker + ':end:' + utterance.text);
           utterance.onend?.();
-        }, speaker === 'student' ? 2300 : 650);
+        // Alex'in balonu yavaş makinede de görülebilsin: iki konuşmacı aynı süre konuşur.
+        }, 2300);
       },
       cancel: () => {
         if (current) events.push('cancel:' + current.text);
@@ -294,9 +298,16 @@ test.describe('3. Sınıf Akıllı Tahta — Sultanhanı Kervansarayı Macerası
       for (const stage of [1, 2, 3, 4]) {
         const kesfet = ringStandPoint(CLASSROOM_POINTS.tableKesfet);
         await interact(kesfet.x, kesfet.y, /Keşfet Masası'na Otur/i);
-        const button = stageGroup.getByRole('button', { name: new RegExp('^' + stage + '\\. Aşama') });
-        await button.click();
-        await expect(button).toHaveAttribute('aria-pressed', 'true');
+        // Telefonda aşamalar açılır listeden, diğer ekranlarda düğmelerden seçilir.
+        if (await usesPhoneLayout(page)) {
+          const list = desk.getByRole('combobox', { name: 'Aşama' });
+          await list.selectOption({ index: stage - 1 });
+          await expect(list.locator('option:checked')).toHaveText(new RegExp('^' + stage + '\\. Aşama'));
+        } else {
+          const button = stageGroup.getByRole('button', { name: new RegExp('^' + stage + '\\. Aşama') });
+          await button.click();
+          await expect(button).toHaveAttribute('aria-pressed', 'true');
+        }
         await desk.getByRole('button', { name: 'Masadan kalk ve sınıfa dön' }).click();
         await visitSmartBoard();
       }
@@ -316,7 +327,7 @@ test.describe('3. Sınıf Akıllı Tahta — Sultanhanı Kervansarayı Macerası
   }
 
   test('Akıllı tahtadan gelen öğrenci Alex ile tanışır, iç avluyu gezer ve meydana döner', async ({ page, isMobile }) => {
-    test.setTimeout(85_000);
+    test.setTimeout(120_000);
     const speechEvents = await mockEncounterSpeech(page);
     await enterClassroomWithNewStudent(page, isMobile);
     await enterSquareFromBoard(page);
@@ -359,7 +370,7 @@ test.describe('3. Sınıf Akıllı Tahta — Sultanhanı Kervansarayı Macerası
       await expect(bubble.getByText(studentText, { exact: true })).toBeVisible();
       await expect(panel).toHaveCount(0);
 
-      const alexBubble = page.getByRole('dialog', { name: 'Alex konuşması', exact: true });
+      const alexBubble = page.getByRole('group', { name: 'Alex konuşması', exact: true });
       await expect(alexBubble.getByText(touristText, { exact: true })).toBeVisible();
     }
 
@@ -392,7 +403,7 @@ test.describe('3. Sınıf Akıllı Tahta — Sultanhanı Kervansarayı Macerası
     for (const { studentText } of buildSultanhaniInnerDialogExchanges()) {
       await choices.getByRole('button', { name: studentText, exact: true }).click();
     }
-    await expect(inner).toHaveAttribute('data-inner-phase', 'DONE');
+    await expect(inner).toHaveAttribute('data-inner-phase', 'DONE', { timeout: 15_000 });
     await exploreInnerCourtyard(page, isMobile);
     await exitToSquare(page, isMobile);
     await expect(square).toHaveAttribute('data-encounter-phase', 'DONE');

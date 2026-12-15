@@ -22,7 +22,7 @@ test('Aşama 5.1: dört masa, masa ön koşulları ve akıllı tahtaya doğrudan
     await setWalkablePosition(page, position);
     await expect(await zonePrompt(page, prompt, { exact: true })).toBeVisible();
     await triggerZone(page, { prompt });
-    await expect(page.getByRole('alert')).toContainText(/etkinliği tamamlamalısın/i);
+    await expect(page.getByRole('status').filter({ hasText: 'tamamlamalısın' })).toContainText(/etkinliği tamamlamalısın/i);
     await expect(dialog).not.toBeVisible();
   }
 

@@ -13,7 +13,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:e2e:duman": "playwright test e2e/campus.spec.ts e2e/cihaz_profilleri.spec.ts e2e/production_rooms.spec.ts e2e/telefon_paneller.spec.ts"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",

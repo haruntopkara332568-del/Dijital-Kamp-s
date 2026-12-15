@@ -8,7 +8,7 @@ async function enterMarineBiologist(page: Page) {
   await finishWalkableEntry(page, 'Ece');
 
   await setWalkablePosition(page, COURTYARD_DOORS.discovery.approach);
-  await triggerZone(page, { prompt: 'Hayalden Gerçeğe Sınıfına Gir', desktop: /Gir \[E\]|Etkileşimi Başlat \[E\]/i });
+  await triggerZone(page, { prompt: 'Hayalden Gerçeğe Sınıfına Gir', desktop: /^(Gir|Etkileşimi Başlat)/i });
   await expect(page.locator('[data-scene="discovery_classroom"]')).toBeVisible({ timeout: 10000 });
 
   await page.getByRole('button', { name: 'Deniz Biyoloğu' }).click();
@@ -24,7 +24,8 @@ test.describe('Deniz Biyoloğu — Kayalık Kıyının Canlı Haritası', () => 
     await page.setViewportSize({ width: 1280, height: 720 });
     const errors: string[] = [];
     page.on('console', (msg) => {
-      if (msg.type() === 'error') errors.push(msg.text());
+      // Geliştirme sunucusunda ziyaret sayacı betiği dış adresten gelir; ağ engeli etkinliğin hatası değildir.
+      if (msg.type() === 'error' && !msg.location().url.includes('vercel-scripts.com')) errors.push(msg.text());
     });
 
     await enterMarineBiologist(page);

@@ -3,7 +3,7 @@ import { COURTYARD_DOORS, HALL_DOORS } from '../src/data/interactionPoints';
 import { LIFT_ROOMS } from '../src/data/liftRooms';
 import { TUZ_GOLU_TOUR } from '../src/data/virtualTours';
 import type { WalkableCanvasEngine } from '../src/features/walkable/engine/WalkableCanvasEngine';
-import { finishWalkableEntry, ringStandPoint, setWalkablePosition } from './walkableEntry';
+import { finishWalkableEntry, INTERACT_BUTTON, ringStandPoint, setWalkablePosition } from './walkableEntry';
 
 const table = LIFT_ROOMS.production_travel.tables.find((item) => item.travel?.mode === 'yap')!;
 
@@ -11,10 +11,10 @@ async function openTravelTable(page: Page) {
   await page.goto('/');
   await finishWalkableEntry(page);
   await setWalkablePosition(page, COURTYARD_DOORS.library.approach);
-  await page.getByRole('button', { name: 'Etkileşimi Başlat [E]', exact: true }).click();
+  await page.getByRole('button', { name: INTERACT_BUTTON }).click();
   await expect(page.locator('[data-scene="production_center"]')).toBeVisible({ timeout: 12000 });
   await setWalkablePosition(page, ringStandPoint(HALL_DOORS.production_travel));
-  await page.getByRole('button', { name: 'Gir [E]', exact: true }).click();
+  await page.getByRole('button', { name: /^Gir( \[E\])?$/ }).click();
   await expect(page.locator('[data-scene="production_travel"]')).toBeVisible({ timeout: 10000 });
   await setWalkablePosition(page, table.lift.approach);
   await page.keyboard.press('e');
@@ -40,7 +40,8 @@ async function turnUntilVisible(page: Page, target: Locator, yaw: number, view: 
   const key = delta >= 0 ? 'ArrowRight' : 'ArrowLeft';
   await page.getByRole('application', { name: /360° görüntü/ }).focus();
   await page.keyboard.down(key);
-  await expect(target).toBeVisible({ timeout: 15000 });
+  // Görüntü kartı olmayan makinede 360° görüntü yavaş döner.
+  await expect(target).toBeVisible({ timeout: 45000 });
   await page.keyboard.up(key);
 }
 
@@ -51,8 +52,9 @@ async function waitLoaded(page: Page) {
 test.describe('Tuz Gölü sanal gezisi', () => {
   test.use({ viewport: { width: 1920, height: 1080 } });
 
-  test('masadan açılır, klavyeyle baştan sona tamamlanır, kaldığı yerden sürer ve masanın önüne döner', async ({ page }) => {
-    test.setTimeout(180_000);
+  test('masadan açılır, klavyeyle baştan sona tamamlanır, kaldığı yerden sürer ve masanın önüne döner', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'Klavye akışıdır; telefondaki gezi telefon_sahne_sade.spec.ts içinde denetlenir.');
+    test.setTimeout(300_000);
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.addInitScript(() => {

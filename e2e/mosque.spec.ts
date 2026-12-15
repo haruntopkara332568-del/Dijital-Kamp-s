@@ -139,7 +139,7 @@ async function approachHallExit(page: Page, isMobile: boolean) {
   // Etkileşim 7 Aralık 2026'dan beri (f0ecb74) yalnız halkanın içinde çalışır. Eski iniş noktası (üst basamağın
   // görünen kenarı, y = 1548 * ölçek) halkanın yaklaşık 2 px üstünde kalıyor; halkanın zemin merkezine tıklanır.
   const landing = { x: MOSQUE_DOORS.courtyard.x, y: MOSQUE_DOORS.courtyard.y };
-  const point = await page.getByTestId('walkable-canvas').evaluate((canvas: HTMLCanvasElement, target) => {
+  const locate = () => page.getByTestId('walkable-canvas').evaluate((canvas: HTMLCanvasElement, target) => {
     const { __WALKABLE_ENGINE__: engine } = window as unknown as {
       __WALKABLE_ENGINE__: { getRenderTransform: () => { zoom: number; offsetX: number; offsetY: number } };
     };
@@ -150,8 +150,17 @@ async function approachHallExit(page: Page, isMobile: boolean) {
       y: bounds.top + (target.y * zoom + offsetY) * bounds.height / canvas.height,
     };
   }, landing);
-  if (isMobile) await page.touchscreen.tap(point.x, point.y);
-  else await page.mouse.click(point.x, point.y);
+  // Kısa ekranda halka başta görünmez; görünen zemine tıklanıp yaklaşılır, kamera inince halkaya basılır.
+  const height = page.viewportSize()!.height;
+  for (let step = 0; step < 4; step += 1) {
+    const point = await locate();
+    const y = Math.min(point.y, height - 24);
+    if (isMobile) await page.touchscreen.tap(point.x, y);
+    else await page.mouse.click(point.x, y);
+    if (y === point.y) return;
+    await expect.poll(() => page.evaluate(() =>
+      (window as unknown as EngineWindow).__WALKABLE_ENGINE__!.getPathWaypoints().length)).toBe(0);
+  }
 }
 
 async function enterMosque(page: Page, isMobile: boolean) {
@@ -386,12 +395,17 @@ test.describe('Kızıl Minareli Cami', () => {
     await mockSpeech(page);
     await enterMosque(page, isMobile);
     const firstWelcome = MOSQUE_TEACHER.welcome.cami_avlusu.split('. ')[0] + '.';
-    await expect.poll(() => page.evaluate(() => window.mosqueSpeech.spoken[0])).toEqual({
+    // Avludaki kapı sesi ("Burası Kızıl Minareli Cami.") anlatımdan önce okunur; karşılama ondan sonra gelir.
+    const fromWelcome = () => page.evaluate((text) => {
+      const { spoken } = window.mosqueSpeech;
+      return spoken.slice(spoken.findIndex((line) => line.text === text));
+    }, firstWelcome);
+    await expect.poll(async () => (await fromWelcome())[0]).toEqual({
       text: firstWelcome, lang: 'tr-TR', voiceLang: 'tr-TR',
     });
     await page.evaluate(() => window.mosqueSpeech.finish());
     const secondWelcome = MOSQUE_TEACHER.welcome.cami_avlusu.split('. ')[1] + '.';
-    await expect.poll(() => page.evaluate(() => window.mosqueSpeech.spoken[1]?.text)).toBe(secondWelcome);
+    await expect.poll(async () => (await fromWelcome())[1]?.text).toBe(secondWelcome);
 
     const stop = MOSQUE_STOPS.find(({ number }) => number === 1)!;
     const { panel, close } = await openStop(page, stop, isMobile);

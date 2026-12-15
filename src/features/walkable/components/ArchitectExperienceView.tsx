@@ -122,6 +122,7 @@ export function ArchitectExperienceView({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const bubbleRef = useRef<HTMLDivElement>(null);
   const offscreenArrowRef = useRef<HTMLDivElement>(null);
+  const controlsRef = useRef<HTMLElement>(null);
   const debugSlotsRef = useRef<boolean>(isKoskDebugEnabled());
 
   // İç mekân gerçek karakter hareketi ve kamera durumu (tek rAF döngüsünde güncellenir)
@@ -294,6 +295,7 @@ export function ArchitectExperienceView({
 
     let rafId = 0;
     let lastTime = 0;
+    let sceneShift = 0;
 
     const renderFrame = (now: number) => {
       const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 0.016;
@@ -307,9 +309,15 @@ export function ArchitectExperienceView({
         snapshot.flowState === 'DONE';
 
       if (!isInteriorScene) {
+        // Yatay telefonda parça paneli sağda sütundur: köşk kalan alanın ortasına çizilir.
+        const controls = controlsRef.current;
+        const sidePanel = controls?.dataset.building === 'true' && controls.offsetLeft > cssWidth * 0.4
+          ? cssWidth - controls.offsetLeft : 0;
+        sceneShift += (sidePanel - sceneShift) * (reducedMotion ? 1 : Math.min(1, dt * 8));
+        ctx.translate(-sceneShift, 0);
         const anchors = renderArchitectExteriorScene(
           ctx,
-          cssWidth,
+          cssWidth + sceneShift,
           cssHeight,
           snapshot,
           debugSlotsRef.current,
@@ -322,7 +330,7 @@ export function ArchitectExperienceView({
 
         const bubbleEl = bubbleRef.current;
         if (bubbleEl) {
-          bubbleEl.style.left = `${Math.round(anchors.architectBubbleX)}px`;
+          bubbleEl.style.left = `${Math.round(anchors.architectBubbleX - sceneShift)}px`;
           bubbleEl.style.top = `${Math.round(anchors.architectBubbleY)}px`;
         }
         if (offscreenArrowRef.current) {
@@ -540,7 +548,7 @@ export function ArchitectExperienceView({
           role="status"
           aria-live="polite"
           data-testid="architect-instruction"
-          className="pointer-events-none absolute left-1/2 top-[4.4rem] z-30 w-max max-w-[calc(100%-24px)] -translate-x-1/2 rounded-xl border border-[#c7a169] bg-[#fffaf0]/95 px-4 py-2 text-center text-sm font-extrabold text-[#362314] shadow-md sm:top-[4.75rem] sm:text-base"
+          className="pointer-events-none absolute left-1/2 top-[4.4rem] z-30 w-max max-w-[calc(100%-24px)] -translate-x-1/2 rounded-xl border border-[#c7a169] bg-[#fffaf0]/95 px-4 py-2 text-center text-sm font-extrabold text-[#362314] shadow-md sm:top-[4.75rem] sm:text-base phone:landscape:top-3 phone:landscape:text-sm"
         >
           {topInstruction}
         </div>
@@ -658,9 +666,13 @@ export function ArchitectExperienceView({
 
       {/* Alt Kontrol Paneli — Yalnızca izin verilen kontroller: Seçenek Kartları, Yerleştir, Yeniden Başla, Sınıfa Dön */}
       <section
+        ref={controlsRef}
+        data-building={Boolean(activeBuildStep)}
         aria-label="Köşk kontrolleri"
         className={`pointer-events-auto absolute inset-x-2 bottom-2 z-30 mx-auto rounded-2xl border-2 border-[#c69c5b] bg-[#fffaf0]/96 p-2.5 text-[#332011] shadow-2xl backdrop-blur-xs sm:bottom-4 sm:p-3.5 ${
-          activeBuildStep ? 'max-w-[640px]' : 'w-max max-w-[calc(100%-16px)]'
+          activeBuildStep
+            ? 'max-w-[640px] phone:landscape:left-auto phone:landscape:mx-0 phone:landscape:w-[19rem]'
+            : 'w-max max-w-[calc(100%-16px)] phone:landscape:left-auto phone:landscape:mx-0'
         }`}
       >
         {activeBuildStep && (
@@ -744,7 +756,7 @@ export function ArchitectExperienceView({
               data-testid="architect-place-btn"
               disabled={!previewValue || isControlsLocked}
               onClick={confirmPlacement}
-              className="inline-flex min-h-[44px] min-w-[116px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#0f766e] px-4 py-2 text-sm font-extrabold text-white shadow-md transition-colors hover:bg-[#0b5c56] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f766e] disabled:cursor-not-allowed disabled:bg-[#9fb5b2] disabled:shadow-none sm:flex-none sm:px-6"
+              className="inline-flex min-h-[44px] min-w-[116px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#0f766e] px-4 py-2 text-sm font-extrabold text-white shadow-md transition-colors hover:bg-[#0b5c56] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f766e] disabled:cursor-not-allowed disabled:bg-[#9fb5b2] disabled:shadow-none sm:flex-none sm:px-6 phone:flex-1"
             >
               <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{ARCHITECT_UI_LABELS.place}</span>

@@ -3959,7 +3959,7 @@ function WalkableCampusScene({
         } : undefined}
       />
 
-      {mosqueMarkerHint === currentScene && !isTeleporting && (
+      {mosqueMarkerHint === currentScene && !isTeleporting && !mosqueActivity && !mosquePanelActivity && (
         <p role="status" className="pointer-events-none absolute inset-x-3 top-[max(6.5rem,env(safe-area-inset-top))] z-20 mx-auto w-fit max-w-[calc(100%-1.5rem)] rounded-xl border border-[var(--campus-border)] bg-[var(--campus-surface)] px-4 py-2 text-center text-sm font-semibold text-[var(--seljuk-navy)] shadow-sm md:top-20">
           <span className="font-bold text-[var(--seljuk-teal)]">{MOSQUE_TEACHER.speaker}</span>{' '}
           <span>{MOSQUE_TEACHER.welcome[mosqueMarkerHint]}</span>

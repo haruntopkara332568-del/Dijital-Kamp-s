@@ -4,8 +4,6 @@ import { test, expect, type Page } from '@playwright/test';
 import { buildSultanhaniDialogExchanges, buildSultanhaniInnerDialogExchanges } from '../src/data/sultanhaniDialogContent';
 import { PORTAL, SULTANHANI_INNER } from '../src/features/walkable/engine/sultanhaniSceneRenderer';
 
-test.use({ video: 'on' });
-
 test.describe('Aşama 6.5: Sultanhanı Meydanında Aynı Karakterle Yürüyüş ve Taç Kapıdan Geçiş', () => {
 
   test('Masaüstü ve Mobil: Sınıftan ışınlanma, öğrenci kontrollü yürüyüş ve taç kapıdan geçiş', async ({ page }, testInfo) => {
