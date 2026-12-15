@@ -213,7 +213,7 @@ const photoArrows = (frame: PhotoFrame, next?: string, previous?: string): TourA
 
 const KABE_FRAMES = {
   harita: photoFrame(4096, 3072),
-  giris: photoFrame(4096, 3072),
+  giris: photoFrame(2336, 1752, 160),
   avlu: photoFrame(4096, 3072),
   hacer: photoFrame(4096, 3073),
   kapi: photoFrame(3075, 4096),
@@ -259,9 +259,9 @@ export const KABE_TOUR: VirtualTour = {
       photo: KABE_FRAMES.giris,
       arrows: photoArrows(KABE_FRAMES.giris, 'durak-3', 'durak-1'),
       infos: [
-        photoInfo(KABE_FRAMES.giris, 'kapilar', 0.6, 0.62, 'Kapılar ve Minareler',
+        photoInfo(KABE_FRAMES.giris, 'kapilar', 0.57, 0.68, 'Kapılar ve Minareler',
           'Bu büyük kapının iki yanında yüksek minareler var. Caminin çok sayıda kapısı vardır.'),
-        photoInfo(KABE_FRAMES.giris, 'ziyaretciler', 0.35, 0.88, 'Ziyaretçiler',
+        photoInfo(KABE_FRAMES.giris, 'ziyaretciler', 0.28, 0.84, 'Ziyaretçiler',
           'Her gün dünyanın dört bir yanından gelen çok sayıda ziyaretçi camiye girer.'),
       ],
       task: 'Büyük kapının altında kaç kemer sayabiliyorsun?',

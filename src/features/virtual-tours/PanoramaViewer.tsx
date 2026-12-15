@@ -30,7 +30,7 @@ function sceneFrame(stop: TourStop): Partial<PannellumSceneConfig> {
   return {
     haov, vaov, vOffset: 0,
     minYaw: -haov / 2, maxYaw: haov / 2, minPitch: -vaov / 2, maxPitch: vaov / 2,
-    minHfov: Math.min(30, haov), maxHfov: haov, avoidShowingBackground: true,
+    minHfov: Math.min(30, haov), maxHfov: Math.min(120, haov), avoidShowingBackground: true,
   };
 }
 
