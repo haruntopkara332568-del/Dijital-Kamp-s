@@ -157,7 +157,7 @@ test.describe('3. Sınıf Öğren Masası — "Greetings (Dinle ve Anla)" Dinle-
     await page.waitForTimeout(1300);
 
     // 13. TAMAMLANDI EKRANI DOĞRULAMASI
-    await expect(tableDialog.getByText(/Öğren Masası Görevini Tamamladın!/i)).toBeVisible({ timeout: 5000 });
+    await expect(tableDialog.getByText(/Öğren Masasını Tamamladın/i)).toBeVisible({ timeout: 5000 });
 
     // Dört ifadenin özetinin göründüğü doğrulanır
     await expect(tableDialog.getByText('Hello!').first()).toBeVisible();

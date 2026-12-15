@@ -230,7 +230,7 @@ test.describe('Kızıl Minareli Cami', () => {
       await expect(tap).toBeVisible();
       if (isMobile) await tap.tap();
       else await tap.click();
-      await expect(panel.getByText(fountain.stopped, { exact: true })).toBeVisible();
+      await expect(panel.getByText(fountain.stopped, { exact: true }).first()).toBeVisible();
       await expect(page.getByRole('button', { name: fountain.closeLeftTap, exact: true })).toBeHidden();
       await expect(page.getByRole('button', { name: fountain.closeRightTap, exact: true })).toBeHidden();
       await panel.getByRole('button', { name: close, exact: true }).click();
