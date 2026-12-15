@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { COURTYARD_DOORS, HALL_DOORS, OBSERVATORY_POINTS } from '../src/data/interactionPoints';
 import { LIFT_ROOMS } from '../src/data/liftRooms';
 import { MOSQUE_STOP_POINTS } from '../src/data/mosque';
+import { SKY_PHOTOS, SKY_STOPS, type SkyFigureId } from '../src/data/skyPainterContent';
 import { TUZ_GOLU_TOUR } from '../src/data/virtualTours';
 import { finishWalkableEntry, ringStandPoint, setWalkablePosition } from './walkableEntry';
 
@@ -105,22 +106,28 @@ for (const size of [{ width: 844, height: 390 }, { width: 412, height: 915 }]) {
       await expect(bar).toHaveCount(0);
     });
 
-    test('Yıldız Ressamı: ≤48 px tek satır çerçeve, iframe kalanı kaplar, tam ekran yok', async ({ page }) => {
+    test('Yıldız Ressamı: gökyüzü bütün ekranı kaplar, panel ve yazı yok, duraklar gezilir', async ({ page }) => {
       await courtyard(page, 'observatory', 'observatory_classroom');
       await press(page, ringStandPoint(OBSERVATORY_POINTS.starsConstellations));
       const overlay = page.getByTestId('sky-painter-overlay');
       await expect(overlay).toBeVisible({ timeout: 20000 });
       const close = page.getByTestId('sky-painter-close-btn');
-      const button = await box48(close);
-      const title = overlay.getByText('Gökyüzünün Ressamı', { exact: true });
-      await expect(title).toBeVisible();
-      const titleBox = (await title.boundingBox())!;
-      expect(titleBox.y + titleBox.height).toBeLessThanOrEqual(button.y + button.height);
-      const frame = (await overlay.locator('iframe').boundingBox())!;
-      expect(frame.y).toBeLessThanOrEqual(48);
-      expect(frame.y + frame.height).toBeGreaterThanOrEqual(size.height - 1);
-      expect(frame.width).toBe(size.width);
+      await box48(close);
+      expect(await overlay.boundingBox()).toEqual({ x: 0, y: 0, ...size });
       await expect(overlay.getByRole('button', { name: /Tam ekran/ })).toHaveCount(0);
+      for (const [index, stop] of SKY_STOPS.entries()) {
+        await expect(overlay).toHaveAttribute('data-stop', stop.id);
+        await page.waitForTimeout(1000);
+        const figures = stop.figure ? [stop.figure] : (Object.keys(SKY_PHOTOS[stop.photo].lines) as SkyFigureId[]);
+        for (const figure of figures) {
+          const target = overlay.locator(`.sky-photo[data-active="true"] [data-testid="sky-figure-${figure}"]`);
+          const box = (await target.boundingBox())!;
+          expect(box.width, figure).toBeGreaterThanOrEqual(48);
+          expect(box.height, figure).toBeGreaterThanOrEqual(48);
+          await target.tap();
+        }
+        if (index < SKY_STOPS.length - 1) await overlay.getByRole('button', { name: 'Sonraki' }).tap();
+      }
       await close.tap();
       await expect(overlay).toHaveCount(0);
     });

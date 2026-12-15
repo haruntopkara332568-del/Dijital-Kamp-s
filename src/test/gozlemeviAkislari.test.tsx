@@ -1,164 +1,111 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { SkyPainterModal, SKY_PAINTER_IFRAME_SRC, SKY_PAINTER_READY_TIMEOUT_MS } from '@/src/features/walkable/components/SkyPainterModal';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { SKY_PHOTOS, SKY_STOPS } from '@/src/data/skyPainterContent';
+import { SkyPainterModal } from '@/src/features/walkable/components/SkyPainterModal';
+import { skyCamera } from '@/src/features/walkable/skyCamera';
 
-function getFrame(): HTMLIFrameElement {
-  return screen.getByTitle('Gökyüzünün Ressamı') as HTMLIFrameElement;
-}
+const overlay = () => screen.getByTestId('sky-painter-overlay');
+const loadPhotos = () => act(() => {
+  for (const image of overlay().querySelectorAll('.sky-photo-camera > img')) fireEvent.load(image);
+});
+const next = () => fireEvent.click(screen.getByRole('button', { name: 'Sonraki' }));
 
-function addSkyPainterRoot(frame: HTMLIFrameElement, stops: 'yok' | 'bos' | 'dolu' = 'yok') {
-  const doc = frame.contentDocument;
-  if (!doc) throw new Error('iframe belgesi yok');
-  if (!doc.documentElement) doc.appendChild(doc.createElement('html'));
-  if (!doc.body) doc.documentElement.appendChild(doc.createElement('body'));
-  const root = doc.createElement('div');
-  root.id = 'uygulama';
-  doc.body.appendChild(root);
-  const innerModal = doc.createElement('div');
-  innerModal.id = 'modal-katmani';
-  innerModal.className = 'gizli';
-  doc.body.appendChild(innerModal);
-  if (stops !== 'yok') {
-    const bar = doc.createElement('nav');
-    bar.id = 'durak-cubugu';
-    if (stops === 'dolu') bar.appendChild(doc.createElement('button'));
-    doc.body.appendChild(bar);
-  }
-  return doc;
-}
+describe('Gözlemevi: Gökyüzünün Ressamı', () => {
+  const spoken: string[] = [];
+  let voices: { name: string; lang: string }[];
 
-describe('Gözlemevi: Gökyüzünün Ressamı penceresi', () => {
-  afterEach(() => {
-    vi.useRealTimers();
-    vi.restoreAllMocks();
+  beforeEach(() => {
+    spoken.length = 0;
+    voices = [{ name: 'Emel', lang: 'tr-TR' }];
+    vi.stubGlobal('SpeechSynthesisUtterance', class { constructor(public text: string) {} });
+    vi.stubGlobal('speechSynthesis', {
+      speaking: false, pending: false, getVoices: () => voices, cancel: vi.fn(),
+      speak: (utterance: { text: string; onend?: () => void }) => { spoken.push(utterance.text); utterance.onend?.(); },
+      addEventListener: vi.fn(), removeEventListener: vi.fn(),
+    });
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('fotoğraf gelince şekli çizer ve bilgiyi sesle okur; ekrana bilgi yazısı gelmez', () => {
+    render(<SkyPainterModal onClose={vi.fn()} />);
+    expect(spoken).toEqual([]);
+    loadPhotos();
+    expect(spoken.join(' ')).toContain('Büyük Ayı');
+    expect(overlay().querySelector('.sky-line')).not.toBeNull();
+    expect(screen.queryByTestId('sky-caption')).not.toBeInTheDocument();
   });
 
-  it('etkinliğin kodu durakları çizmişse hemen hazır olur', () => {
+  it('ileri ve geri bütün durakları gezer; uçlarda düğme kapalıdır', () => {
     render(<SkyPainterModal onClose={vi.fn()} />);
-    const frame = getFrame();
-    addSkyPainterRoot(frame, 'dolu');
-    act(() => {
-      fireEvent.load(frame);
-    });
-    expect(screen.queryByText(/hazırlanıyor/)).not.toBeInTheDocument();
+    loadPhotos();
+    expect(overlay().querySelector('[aria-label="Önceki"]')).toBeDisabled();
+    for (const stop of SKY_STOPS.slice(1)) {
+      next();
+      loadPhotos();
+      expect(overlay()).toHaveAttribute('data-stop', stop.id);
+    }
+    expect(overlay().querySelector('[aria-label="Sonraki"]')).toBeDisabled();
+    expect(spoken.join(' ')).toContain('sıra sende');
+    fireEvent.keyDown(window, { key: 'ArrowLeft' });
+    expect(overlay()).toHaveAttribute('data-stop', 'zurafa');
   });
 
-  it('duraklar biraz geç çizilirse bekler, sonra hazır olur', () => {
-    vi.useFakeTimers();
+  it('dokunulan takımyıldızına gider; son durakta kadrajı bozmadan çizer ve okur', () => {
     render(<SkyPainterModal onClose={vi.fn()} />);
-    const frame = getFrame();
-    const doc = addSkyPainterRoot(frame, 'bos');
-    act(() => {
-      fireEvent.load(frame);
-    });
-    expect(screen.getByText(/hazırlanıyor/)).toBeInTheDocument();
-    act(() => {
-      vi.advanceTimersByTime(1000);
-    });
-    expect(screen.getByText(/hazırlanıyor/)).toBeInTheDocument();
-    doc.getElementById('durak-cubugu')?.appendChild(doc.createElement('button'));
-    act(() => {
-      vi.advanceTimersByTime(300);
-    });
-    expect(screen.queryByText(/hazırlanıyor/)).not.toBeInTheDocument();
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    loadPhotos();
+    fireEvent.click(screen.getByRole('button', { name: 'Küçük Ayı' }));
+    expect(overlay()).toHaveAttribute('data-stop', 'kucuk-ayi');
+    for (let i = 0; i < 4; i++) { next(); loadPhotos(); }
+    expect(overlay()).toHaveAttribute('data-stop', 'serbest');
+    expect(overlay().querySelector('.sky-photo[data-active="true"] .sky-line')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Zürafa' }));
+    expect(overlay()).toHaveAttribute('data-stop', 'serbest');
+    expect(overlay().querySelector('.sky-photo[data-active="true"] .sky-line')).not.toBeNull();
+    expect(spoken.at(-3)).toContain('Zürafa');
   });
 
-  it('etkinliğin kodu hiç çalışmazsa süre dolunca hata gösterir', () => {
-    vi.useFakeTimers();
+  it('cihazda Türkçe ses yoksa bilgi tek satır yazıyla verilir', () => {
+    voices = [{ name: 'Samantha', lang: 'en-US' }];
     render(<SkyPainterModal onClose={vi.fn()} />);
-    const frame = getFrame();
-    addSkyPainterRoot(frame, 'bos');
-    act(() => {
-      fireEvent.load(frame);
-    });
-    act(() => {
-      vi.advanceTimersByTime(SKY_PAINTER_READY_TIMEOUT_MS - 500);
-    });
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    act(() => {
-      vi.advanceTimersByTime(1000);
-    });
+    loadPhotos();
+    expect(spoken).toEqual([]);
+    expect(screen.getByTestId('sky-caption')).toHaveTextContent('Büyük Ayı');
+  });
+
+  it('fotoğraf yüklenemezse hata ve Yeniden dene gösterir', () => {
+    render(<SkyPainterModal onClose={vi.fn()} />);
+    fireEvent.error(overlay().querySelector('.sky-photo-camera > img')!);
     expect(screen.getByRole('alert')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Yeniden dene/ })).toBeInTheDocument();
-  });
-
-  it('açılır, yüklenirken bekleme yazısı gösterir ve doğru sayfayı yükler', () => {
-    render(<SkyPainterModal onClose={vi.fn()} />);
-    expect(screen.getByTestId('sky-painter-overlay')).toBeInTheDocument();
-    expect(screen.getByRole('dialog', { name: 'Gökyüzünün Ressamı' })).toBeInTheDocument();
-    expect(screen.getByText(/hazırlanıyor/)).toBeInTheDocument();
-    expect(getFrame().getAttribute('src')).toBe(SKY_PAINTER_IFRAME_SRC);
-  });
-
-  it('etkinlik kökü varsa hazır olur ve bekleme yazısı kalkar', () => {
-    render(<SkyPainterModal onClose={vi.fn()} />);
-    const frame = getFrame();
-    addSkyPainterRoot(frame);
-    act(() => {
-      fireEvent.load(frame);
-    });
-    expect(screen.queryByText(/hazırlanıyor/)).not.toBeInTheDocument();
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-  });
-
-  it('etkinlik kökü yoksa hata gösterir, Yeniden dene ile tekrar yükler', () => {
-    render(<SkyPainterModal onClose={vi.fn()} />);
-    act(() => {
-      fireEvent.load(getFrame());
-    });
-    expect(screen.getByRole('alert')).toBeInTheDocument();
-    expect(screen.queryByTitle('Gökyüzünün Ressamı')).not.toBeInTheDocument();
-
     fireEvent.click(screen.getByRole('button', { name: /Yeniden dene/ }));
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    expect(screen.getByText(/hazırlanıyor/)).toBeInTheDocument();
-
-    const frame = getFrame();
-    addSkyPainterRoot(frame);
-    act(() => {
-      fireEvent.load(frame);
-    });
-    expect(screen.queryByText(/hazırlanıyor/)).not.toBeInTheDocument();
+    loadPhotos();
+    expect(spoken.join(' ')).toContain('Büyük Ayı');
   });
 
-  it('hata ekranından Gözlemevine Dön ile çıkılır', () => {
+  it('geri düğmesi ve Esc kapatır; tuşlar arkadaki kampüse geçmez', () => {
     const onClose = vi.fn();
+    const behind = vi.fn();
+    window.addEventListener('keydown', behind);
     render(<SkyPainterModal onClose={onClose} />);
-    act(() => {
-      fireEvent.load(getFrame());
-    });
-    const alert = screen.getByRole('alert');
-    fireEvent.click(within(alert).getByRole('button', { name: 'Gözlemevine Dön' }));
-    expect(onClose).toHaveBeenCalledTimes(1);
-  });
-
-  it('kapat düğmesi ve Esc pencereyi kapatır', () => {
-    const onClose = vi.fn();
-    render(<SkyPainterModal onClose={onClose} />);
-    fireEvent.click(screen.getByTestId('sky-painter-close-btn'));
-    expect(onClose).toHaveBeenCalledTimes(1);
-    fireEvent.keyDown(window, { key: 'Escape' });
+    fireEvent.click(screen.getByRole('button', { name: 'Gözlemevine Dön' }));
+    fireEvent.keyDown(overlay(), { key: 'Escape' });
+    fireEvent.keyDown(overlay(), { key: 'ArrowUp' });
+    window.removeEventListener('keydown', behind);
     expect(onClose).toHaveBeenCalledTimes(2);
+    expect(behind).not.toHaveBeenCalled();
   });
 
-  it('etkinliğin içinde Esc, iç pencere kapalıysa gözlemevine döner; açıksa dönmez', () => {
-    const onClose = vi.fn();
-    render(<SkyPainterModal onClose={onClose} />);
-    const frame = getFrame();
-    addSkyPainterRoot(frame);
-    act(() => {
-      fireEvent.load(frame);
-    });
-    const win = frame.contentWindow as Window & typeof globalThis;
-    const doc = frame.contentDocument as Document;
-
-    doc.getElementById('modal-katmani')?.classList.remove('gizli');
-    win.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
-    expect(onClose).not.toHaveBeenCalled();
-
-    doc.getElementById('modal-katmani')?.classList.add('gizli');
-    win.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
-    expect(onClose).toHaveBeenCalledTimes(1);
+  it.each([[360, 640], [412, 915], [844, 390], [1366, 768], [1920, 1080], [3840, 2160]])('%i×%i ekranda duraktaki bütün yıldızlar görünür', (width, height) => {
+    for (const stop of SKY_STOPS) {
+      const photo = SKY_PHOTOS[stop.photo];
+      const camera = skyCamera({ width, height }, photo, stop.focus);
+      const lines = stop.figure ? [photo.lines[stop.figure]!] : Object.values(photo.lines);
+      for (const [x, y] of lines.flat()) {
+        expect(x * camera.scale + camera.x).toBeGreaterThanOrEqual(0);
+        expect(x * camera.scale + camera.x).toBeLessThanOrEqual(width);
+        expect(y * camera.scale + camera.y).toBeGreaterThanOrEqual(0);
+        expect(y * camera.scale + camera.y).toBeLessThanOrEqual(height);
+      }
+    }
   });
 });

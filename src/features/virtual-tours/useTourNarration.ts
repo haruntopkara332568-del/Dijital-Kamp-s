@@ -113,5 +113,5 @@ export function useTourNarration() {
     };
   }, [turkishVoice]);
 
-  return { speak, stop, speakingId, unavailable: turkishVoice === 'no' };
+  return { speak, stop, speakingId, unavailable: turkishVoice === 'no', voicesReady: turkishVoice !== 'unknown' };
 }

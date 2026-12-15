@@ -26,7 +26,7 @@ Bu belge, projede çalışan tüm geliştiriciler ve yapay zekâ kodlama araçla
 - `src/components/`: Ortak arayüz bileşenleri ve özgün SVG'ler.
 - `src/services/`: Seslendirme (`speech.ts`), cihaz içi depolama (`storage.ts`) ve ilerleme kayıtları.
 - `src/test/`: Vitest birim testleri. `e2e/`: Playwright testleri (masaüstü ve Mobile Chrome).
-- `public/`: Hazır paketler. `public/gokyuzunun-ressami/` **yalnız derlenmiş çıktıdır; kaynağı bu depoda değildir**. Bu klasördeki dosyalar elle düzenlenmez; değişiklik kaynağında yapılır, yeniden derlenen paket kopyalanır. `public/gunes-sistemi/`, `public/samanyolu/` ve `public/gezi/` de hazır paketlerdir.
+- `public/`: Hazır paketler. `public/gunes-sistemi/`, `public/samanyolu/` ve `public/gezi/` hazır paketlerdir; derlenmiş dosyalar elle düzenlenmez. Gökyüzünün Ressamı paket değildir: `SkyPainterModal.tsx` ve `src/data/skyPainterContent.ts`.
 - `docs/`: Durum (`DURUM.md`), test raporu, mimari, içerik rehberi, lisanslar.
 
 ## 4. Mimari ve Güvenlik Kuralları
@@ -45,7 +45,7 @@ Bu belge, projede çalışan tüm geliştiriciler ve yapay zekâ kodlama araçla
 ## 6. Yapılmayacaklar
 - Eski 2–7. sınıf yapısını, sınıf seçimini ya da ortaokul içeriğini geri getirmek.
 - Bina adlarını değiştirmek veya eski adları geri yazmak.
-- `public/gokyuzunun-ressami/` içindeki derlenmiş dosyaları elle düzenlemek.
+- `public/gunes-sistemi/` ve `public/samanyolu/` içindeki derlenmiş dosyaları elle düzenlemek.
 - Öğretmen paneli, üyelik/hesap sistemi, herkese açık galeri, sıralama tablosu, mesajlaşma, reklam veya takip eklemek (onaylı ziyaret sayacı için bkz. §4.1).
 - Yapay zekâ API'si (`@google/genai` vb.) ya da sunucu veritabanı bağlamak.
 - İşlevsiz düğme veya "Yakında" yazan sahte etkileşim eklemek.

@@ -1412,6 +1412,13 @@ Aşağıdaki modeller proje için kesinleşmiş pedagojik çerçevedir (Bu aşam
 - Dokunarak yürüme tüm yürünebilir sahnelerde motor düzeyinde çalışır (tek `WalkableCanvasEngine`, tıkla-yürü ve halkaya dokunma). Deniz biyoloğu kabininde yön tuşu ve düğme gizlidir (kabin kendi kontrollerini kullanır).
 - Masaüstü, klavye ve akıllı tahta davranışı değişmedi; ≥768 px'te dokunmatik basın/asansör odası paneli eskisi gibidir.
 
+## Gökyüzünün Ressamı Yenilendi — 15 Aralık 2026 (`feat/gokyuzunun-ressami-yeni`)
+- Eski derlenmiş paket (`public/gokyuzunun-ressami/`, iframe) kaldırıldı; etkinlik kampüsün kendi bileşenidir (`SkyPainterModal.tsx`, `skyCamera.ts`, `src/data/skyPainterContent.ts`). Eski `gokyuzu_ressami_` kayıtları "Verilerimi Sil" ile temizlenmeye devam eder; yeni etkinlik kayıt tutmaz.
+- Altı durak: Büyük Ayı, Küçük Ayı, Kutup Yıldızı, Kraliçe, Zürafa ve çocuğun dokunarak seçtiği serbest gökyüzü. Seçilen takımyıldızı altın çizgiyle çizilir.
+- Proje sahibinin isteğiyle bilgi yalnız sesle verilir (Web Speech, tr-TR). Ses kapalıysa ya da cihazda Türkçe ses yoksa tek satır yazı çıkar. Panel yoktur; kadraj her ekranda duraktaki bütün yıldızları gösterir.
+- Üç fotoğrafı proje sahibi verdi (`public/assets/walkable/gokyuzu/`); gece fotoğrafındaki İngilizce yazılar silindi. Fotoğrafların kaynağı ve kullanım izni proje sahibince doğrulanmalıdır.
+- Doğrulama: typecheck ve derleme geçti, lint 0 hata / 3 uyarı, birim 540/540, ilgili telefon E2E testi 2/2; 412×915, 844×390, 1366×768 ve 1920×1080 ekranlarda bütün duraklar görüntüyle denetlendi. E2E paketinin tamamı koşulmadı, gerçek sesle dinlenmedi.
+
 ## Dış Etkinlik Hata Ekranı — 15 Aralık 2026 (`fix/dis-etkinlik-hata-ekrani`)
 - Kesirleri Kodluyorum ve Rota Aksaray ağda engellenince boş çerçeve yerine hata ekranı çıkar (denetim D-003). Çerçevenin `load` olayı tek başına "hazır" sayılmaz; ortak denetim `src/hooks/useExternalFrame.ts` içindedir.
 - Kesirleri Kodluyorum: oyunun gönderdiği `hazir` iletisi beklenir. Oyun bu iletiyi yalnız `https://dijital-kamp-s.vercel.app` adresine yollar; kampüs başka adresteyse (önizleme, yerel) erişim denemesi ve `load` yeter.

@@ -69,7 +69,7 @@ export const OGRENME_CIKTILARI_TABLOLARI: { baslik: string; sutunlar: string[]; 
       ['Hangisi Nedir: yıldız, gezegen, uydu', 'Zenginleştirme etkinliği: Yıldız, gezegen ve uydu kavramlarını ayırt ederek temel uzay kavramlarını tanır.', 'Zenginleştirme', 'Kavramlar sınıfta görsel kartlarla gruplandırılır.'],
       ["Ay'ın Evrelerini Keşfediyorum", "Zenginleştirme etkinliği: Ay'ın görünüşündeki değişimi model üzerinde inceler.", 'Zenginleştirme', "Öğrenciler bir ay boyunca Ay'ın görünüşünü takvime çizer."],
       ['Güneş Sistemi Kâşifi', 'Zenginleştirme etkinliği: Gezegenlerin Güneş çevresindeki dizilişini üç boyutlu modelde inceler.', 'Zenginleştirme', 'Gezegenlerin sırası okul bahçesinde adımlarla ölçeklendirilir.'],
-      ['Gökyüzünün Ressamı: takımyıldızlar', 'Zenginleştirme etkinliği: Büyük Ayı, Kassiopeia ve Orion takımyıldızlarını tanır; gökyüzü gözlemine ilgi geliştirir.', 'Zenginleştirme', 'Aileyle birlikte açık bir gecede Büyük Ayı gözlemi önerilir.'],
+      ['Gökyüzünün Ressamı: takımyıldızlar', 'Zenginleştirme etkinliği: Büyük Ayı, Küçük Ayı, Kraliçe ve Zürafa takımyıldızlarını ve Kutup Yıldızı\'nı tanır; gökyüzü gözlemine ilgi geliştirir.', 'Zenginleştirme', 'Aileyle birlikte açık bir gecede Büyük Ayı gözlemi önerilir.'],
       ['Samanyolu: galaktik adres', "Zenginleştirme etkinliği: Dünya'nın evrendeki yerini Güneş Sistemi ve Samanyolu ölçeğinde adım adım keşfeder.", 'Zenginleştirme', 'Öğrenciler okuldan galaksiye uzanan kendi "evren adresini" yazar.'],
       ['Teleskop ve Güneş sistemi tanıtım kartları', 'Zenginleştirme etkinliği: Teleskobun işlevini ve Güneş sistemini tanıtan kısa bilgi metinlerini okur.', 'Zenginleştirme', 'Kartlardaki bilgilerden sınıf için bir uzay sözlüğü oluşturulur.'],
     ],

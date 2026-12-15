@@ -191,7 +191,7 @@ export const TEACHER_GUIDE = {
           items: [
             'Sahne içi tabela ve halka yazıları büyümez.',
             'Doktor, veteriner ve ziraat sahnelerindeki kayıtlı anlatımlar yavaşlamaz.',
-            'Güneş Sistemi, Gökyüzünün Ressamı, Samanyolu ve 360° gezi bu ayarlardan etkilenmez.',
+            'Güneş Sistemi, Samanyolu ve 360° gezi bu ayarlardan etkilenmez.',
           ],
         },
       ],
