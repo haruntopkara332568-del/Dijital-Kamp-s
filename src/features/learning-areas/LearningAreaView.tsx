@@ -1,11 +1,12 @@
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
-import { isProductionTravelState, PRODUCTION_TRAVEL_STATE, ROTA_AKSARAY_URL } from '@/src/data/productionCenter';
+import { isProductionTravelState, PRODUCTION_TRAVEL_STATE, ROTA_AKSARAY_FRAME, ROTA_AKSARAY_URL } from '@/src/data/productionCenter';
 import { ArrowLeft, ArrowRight, ExternalLink, Play, Volume2 } from 'lucide-react';
 import { getCampusAreaById } from '@/src/data/campusAreas';
 import { CAMPUS_BUILDING_NAMES } from '@/src/data/brandConfig';
 import { MISSIONS, getActiveMissions, getMissionById } from '@/src/data/missions';
 import { useCampus } from '@/src/app/CampusProviders';
+import { useExternalFrame } from '@/src/hooks/useExternalFrame';
 import { speakSegments } from '@/src/services/speech';
 import { CampusTopBar } from '@/src/components/CampusTopBar';
 import { DoorIllustrationSvg } from '@/src/components/svg/DoorIllustrationSvg';
@@ -25,24 +26,9 @@ function subscribeToNetworkStatus(onChange: () => void) {
 
 const isOnline = () => navigator.onLine;
 
-/** Rota Aksaray bu sürede açılmazsa hata ekranı gösterilir. */
-const TRAVEL_PLANNER_TIMEOUT_MS = 12_000;
-
 function TravelPlannerFrame() {
   const online = useSyncExternalStore(subscribeToNetworkStatus, isOnline);
-  const [attempt, setAttempt] = useState(0);
-  const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
-
-  useEffect(() => {
-    if (status !== 'loading') return;
-    const timer = window.setTimeout(() => setStatus('failed'), TRAVEL_PLANNER_TIMEOUT_MS);
-    return () => window.clearTimeout(timer);
-  }, [status, attempt]);
-
-  const retry = () => {
-    setStatus('loading');
-    setAttempt((value) => value + 1);
-  };
+  const { frameRef, status, attempt, handleLoad, retry } = useExternalFrame(ROTA_AKSARAY_FRAME);
 
   return (
     <>
@@ -58,20 +44,21 @@ function TravelPlannerFrame() {
       <div className="relative flex min-h-[60dvh] flex-1 flex-col">
         <iframe
           key={attempt}
+          ref={frameRef}
           title="Rota Aksaray"
           aria-describedby="rota-aksaray-frame-help"
           src={ROTA_AKSARAY_URL}
           sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
           allow="camera 'none'; microphone 'none'; geolocation 'none'; fullscreen 'none'"
           referrerPolicy="no-referrer"
-          onLoad={() => setStatus('ready')}
+          onLoad={handleLoad}
           className="block min-h-[60dvh] w-full flex-1 border-0 bg-[var(--campus-surface)]"
         />
         {status === 'failed' && (
           <div role="alert" className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[var(--campus-surface)] p-6 text-center">
             <p className="text-lg font-bold text-[var(--seljuk-navy)]">Rota Aksaray açılamadı</p>
             <p className="max-w-md text-sm text-[var(--campus-ink-muted)]">
-              Bağlantı yavaş olabilir. Tekrar deneyebilir, yeni sekmede açabilir ya da kulübe dönebilirsin.
+              İnternet kesik olabilir ya da okul ağı bu siteyi engelliyor olabilir. Öğretmenine haber ver. Tekrar deneyebilir ya da kulübe dönebilirsin.
             </p>
             <div className="flex flex-wrap justify-center gap-2">
               <button

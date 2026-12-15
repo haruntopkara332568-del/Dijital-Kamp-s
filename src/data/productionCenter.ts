@@ -5,6 +5,11 @@ export const PRODUCTION_CENTER_TITLE = CAMPUS_BUILDING_NAMES.library;
 export const PRODUCTION_CENTER_FRIEZE = 'Keşfet, Öğren, Üret, Paylaş';
 export const PRODUCTION_TRAVEL_ROUTE = '/alan/gezi-ve-kesif';
 export const ROTA_AKSARAY_URL = 'https://okul-disi-ogrenme-ortamlari.vercel.app/';
+/** Rota Aksaray'ın açılıp açılmadığını anlamak için denenen görseller; ikisi de o sitenin `public/` klasöründedir. */
+export const ROTA_AKSARAY_FRAME = {
+  url: ROTA_AKSARAY_URL,
+  probeImages: ['/meb/logoyazisiz.png', '/images/aksaray-bilim-merkezi.jpg'],
+} as const;
 export const PRODUCTION_TRAVEL_STATE = { fromProductionTravelRoom: true } as const;
 
 export const PRODUCTION_CENTER = {

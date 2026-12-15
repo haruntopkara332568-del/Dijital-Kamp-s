@@ -14,22 +14,34 @@ const renderPlanner = () => render(
 );
 
 describe('Geziyi Planla (Rota Aksaray)', () => {
-  afterEach(() => vi.useRealTimers());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
 
-  it('yeni pencereye izin verir, açılmazsa hata ekranı ve Tekrar dene sunar', () => {
+  it('yeni pencereye izin verir, açılmazsa hata ekranı ve Tekrar dene sunar', async () => {
     vi.useFakeTimers();
+    let reachable = false;
+    vi.stubGlobal('Image', class {
+      onload?: () => void;
+      onerror?: () => void;
+      set src(_value: string) { queueMicrotask(() => (reachable ? this.onload?.() : this.onerror?.())); }
+    });
     renderPlanner();
     const frame = screen.getByTitle('Rota Aksaray');
     expect((frame.getAttribute('sandbox') ?? '').split(/\s+/)).toEqual(expect.arrayContaining(['allow-popups']));
     expect(screen.getByText('Rota Aksaray yükleniyor…')).toBeInTheDocument();
 
-    act(() => { vi.advanceTimersByTime(12_000); });
+    // Engelli sayfada da `load` gelir; hata ekranı yine çıkmalı.
+    fireEvent.load(frame);
+    await act(async () => { await vi.advanceTimersByTimeAsync(0); });
     expect(screen.getByRole('alert')).toHaveTextContent('Rota Aksaray açılamadı');
 
+    reachable = true;
     fireEvent.click(screen.getByRole('button', { name: 'Tekrar dene' }));
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     fireEvent.load(screen.getByTitle('Rota Aksaray'));
-    act(() => { vi.advanceTimersByTime(12_000); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(12_000); });
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(screen.queryByText('Rota Aksaray yükleniyor…')).not.toBeInTheDocument();
   });

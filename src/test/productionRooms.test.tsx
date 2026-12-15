@@ -8,8 +8,10 @@ it('Gezi Kulübü iki masayı sırasıyla planlama ve gezi kipleriyle sunar', ()
     .toEqual([['Geziyi Planla', 'planla'], ['Gezi Yap', 'yap']]);
 });
 
-it('Etkinlik Masası doğrudan Kesirleri Kodluyorum oyununu iframe ile açar, Esc ile kapatmaz ve zaman aşımında tekrar dene sunar', () => {
+it('Etkinlik Masası doğrudan Kesirleri Kodluyorum oyununu iframe ile açar, Esc ile kapatmaz ve açılmazsa tekrar dene sunar', async () => {
   vi.useFakeTimers();
+  // Ağ engeli: ilk deneme düşer, "Tekrar dene" sonrası site açılır.
+  vi.stubGlobal('fetch', vi.fn().mockRejectedValueOnce(new TypeError('Failed to fetch')).mockResolvedValue(new Response()));
   expect(LIFT_ROOMS.production_workshop.tables.map(({ name }) => name)).toEqual(['Etkinlik Masası']);
   const onLeave = vi.fn();
   const originalShowModal = HTMLDialogElement.prototype.showModal;
@@ -35,10 +37,9 @@ it('Etkinlik Masası doğrudan Kesirleri Kodluyorum oyununu iframe ile açar, Es
     fireEvent(dialog, new Event('cancel', { cancelable: true }));
     expect(onLeave).not.toHaveBeenCalled();
 
-    // 12 saniyede yüklenmezse hata mesajı ve Tekrar dene görünür
-    act(() => {
-      vi.advanceTimersByTime(12_000);
-    });
+    // Engelli sayfada da `load` gelir; yine de hata mesajı ve Tekrar dene görünür
+    fireEvent.load(iframe);
+    await act(async () => { await vi.advanceTimersByTimeAsync(0); });
     expect(within(dialog).getByText('Oyun yüklenemedi')).toBeVisible();
     fireEvent.click(within(dialog).getByRole('button', { name: 'Tekrar dene' }));
     expect(within(dialog).queryByText('Oyun yüklenemedi')).not.toBeInTheDocument();
@@ -46,6 +47,8 @@ it('Etkinlik Masası doğrudan Kesirleri Kodluyorum oyununu iframe ile açar, Es
     // Yükleme tamamlanınca bekleme göstergesi kalkar
     const refreshedIframe = within(dialog).getByTitle('Kesirleri Kodluyorum');
     fireEvent.load(refreshedIframe);
+    await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+    expect(within(dialog).queryByText('Oyun yüklenemedi')).not.toBeInTheDocument();
     expect(within(dialog).queryByText(/yükleniyor/i)).not.toBeInTheDocument();
 
     // Masadan Çık düğmesi atölyeye döndürür
@@ -54,6 +57,7 @@ it('Etkinlik Masası doğrudan Kesirleri Kodluyorum oyununu iframe ile açar, Es
 
     unmount();
   } finally {
+    vi.unstubAllGlobals();
     HTMLDialogElement.prototype.showModal = originalShowModal;
     HTMLDialogElement.prototype.close = originalClose;
     vi.useRealTimers();

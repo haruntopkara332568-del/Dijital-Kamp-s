@@ -1,9 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type Ref } from 'react';
 import { ExternalLink, Loader2, RotateCcw } from 'lucide-react';
 import { WORKSHOP_ACTIVITIES, type WorkshopActivity } from '@/src/data/workshopActivities';
+import { useExternalFrame } from '@/src/hooks/useExternalFrame';
 import './workshopTablePanel.css';
-
-const LOAD_TIMEOUT_MS = 12_000;
 
 interface WorkshopTablePanelProps {
   panelRef: Ref<HTMLDivElement>;
@@ -14,13 +13,11 @@ export function WorkshopTablePanel({ panelRef, onLeave }: WorkshopTablePanelProp
   const [selectedActivity, setSelectedActivity] = useState<WorkshopActivity | null>(() =>
     WORKSHOP_ACTIVITIES.length === 1 ? WORKSHOP_ACTIVITIES[0] : null,
   );
-  const [loadStatus, setLoadStatus] = useState<'loading' | 'ready' | 'error'>('loading');
-  const [reloadKey, setReloadKey] = useState(0);
 
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const iframeRef = useRef<HTMLIFrameElement>(null);
 
   const activeActivity = selectedActivity ?? WORKSHOP_ACTIVITIES[0];
+  const { frameRef, status: loadStatus, attempt, handleLoad, retry } = useExternalFrame(activeActivity);
 
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
@@ -29,35 +26,13 @@ export function WorkshopTablePanel({ panelRef, onLeave }: WorkshopTablePanelProp
     return () => dialog.close();
   }, []);
 
-  // Açılışta ve tekrar denemede 12 saniyelik yükleme zaman aşımı ve odak aktarımı
+  // Açılışta ve tekrar denemede odak oyuna geçer
   useEffect(() => {
-    if (!activeActivity || loadStatus !== 'loading') return;
-
-    iframeRef.current?.focus();
-
-    const timer = window.setTimeout(() => {
-      setLoadStatus('error');
-    }, LOAD_TIMEOUT_MS);
-
-    return () => window.clearTimeout(timer);
-  }, [activeActivity, loadStatus, reloadKey]);
-
-  const handleIframeLoad = () => {
-    setLoadStatus('ready');
-    iframeRef.current?.focus();
-  };
-
-  const handleIframeError = () => {
-    setLoadStatus('error');
-  };
-
-  const handleRetry = () => {
-    setLoadStatus('loading');
-    setReloadKey((prev) => prev + 1);
-  };
+    if (loadStatus !== 'failed') frameRef.current?.focus();
+  }, [frameRef, loadStatus, attempt]);
 
   const handleStageMouseDown = () => {
-    iframeRef.current?.focus();
+    frameRef.current?.focus();
   };
 
   // Gelecekte birden fazla etkinlik eklenirse seçim işlevi korunur; tek kayıtta doğrudan açılır
@@ -102,16 +77,15 @@ export function WorkshopTablePanel({ panelRef, onLeave }: WorkshopTablePanelProp
 
         <div className="workshop-game-stage" onMouseDown={handleStageMouseDown}>
           <iframe
-            key={`${activeActivity.id}-${reloadKey}`}
-            ref={iframeRef}
+            key={`${activeActivity.id}-${attempt}`}
+            ref={frameRef}
             src={activeActivity.url}
             title={activeActivity.name}
             allowFullScreen
             allow="fullscreen; autoplay"
             sandbox="allow-scripts allow-same-origin allow-forms"
             referrerPolicy="no-referrer"
-            onLoad={handleIframeLoad}
-            onError={handleIframeError}
+            onLoad={handleLoad}
             className="workshop-game-frame"
           />
 
@@ -122,13 +96,13 @@ export function WorkshopTablePanel({ panelRef, onLeave }: WorkshopTablePanelProp
             </div>
           )}
 
-          {loadStatus === 'error' && (
+          {loadStatus === 'failed' && (
             <div role="alert" className="workshop-game-overlay">
               <p className="workshop-game-status-text">Oyun yüklenemedi</p>
               <div className="workshop-game-actions">
                 <button
                   type="button"
-                  onClick={handleRetry}
+                  onClick={retry}
                   className="workshop-game-retry-btn"
                 >
                   <RotateCcw className="size-4" aria-hidden="true" />
@@ -145,7 +119,7 @@ export function WorkshopTablePanel({ panelRef, onLeave }: WorkshopTablePanelProp
                 </a>
               </div>
               <p className="workshop-game-status-text workshop-game-status-hint">
-                Oyun boş görünürse ya da açılmazsa yeni sekmede açabilirsin.
+                İnternet kesik olabilir ya da okul ağı bu oyunu engelliyor olabilir. Öğretmenine haber ver.
               </p>
             </div>
           )}

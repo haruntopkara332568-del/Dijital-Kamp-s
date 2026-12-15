@@ -19,7 +19,38 @@ async function enterRoom(page: Page, room: 'production_travel' | 'production_wor
   await expectExit(page, 'Salona dön');
 }
 
+async function openTable(page: Page, room: 'production_travel' | 'production_workshop', openLabel: string) {
+  await enterRoom(page, room);
+  const table = LIFT_ROOMS[room].tables[0];
+  await setWalkablePosition(page, table.lift.approach);
+  await triggerZone(page, { prompt: `${table.name}: koltuğa oturmak için E`, desktop: 'Koltuğa otur [E]' });
+  const lift = page.getByRole('group', { name: `${table.name}: asansörlü koltuk kontrolleri` });
+  await lift.getByRole('button', { name: 'Yukarı', exact: true }).click();
+  await lift.getByRole('button', { name: openLabel, exact: true }).click();
+}
+
+test('Ağ iki dış etkinliği engellerse boş ekran yerine hata ekranı çıkar', async ({ page }) => {
+  await page.route('https://kesirleri-kodluyorum.vercel.app/**', (route) => route.abort('connectionreset'));
+  await openTable(page, 'production_workshop', 'Etkinliği Aç');
+  const game = page.getByRole('dialog', { name: 'Kesirleri Kodluyorum' });
+  await expect(game.getByRole('alert')).toContainText('Oyun yüklenemedi');
+  await expect(game.getByRole('button', { name: 'Tekrar dene' })).toBeVisible();
+
+  // Filtre kendi "engellendi" sayfasını 200 ile döndürse de etkinlik açılmış sayılmaz.
+  await page.route(`${ROTA_AKSARAY_URL}**`, (route) => route.fulfill({
+    contentType: 'text/html; charset=utf-8',
+    body: '<h1>Bu siteye erişim engellendi</h1>',
+  }));
+  await openTable(page, 'production_travel', 'Geziyi Planla');
+  await expect(page.getByRole('alert')).toContainText('Rota Aksaray açılamadı');
+  await expect(page.getByRole('link', { name: /Kulübe dön/ })).toBeVisible();
+});
+
 test('Gezi masaları ayrı kiplerle açılır ve iki geri dönüş yolu kulübe döner', async ({ page }) => {
+  await page.route(`${ROTA_AKSARAY_URL}meb/**`, (route) => route.fulfill({
+    contentType: 'image/svg+xml',
+    body: '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>',
+  }));
   await page.route(ROTA_AKSARAY_URL, (route) => route.fulfill({
     contentType: 'text/html; charset=utf-8',
     body: '<main><h1>Rota Aksaray örnek yanıtı</h1></main>',
@@ -41,6 +72,8 @@ test('Gezi masaları ayrı kiplerle açılır ve iki geri dönüş yolu kulübe 
     if (table.travel?.mode === 'planla') {
       await expect(planner).toHaveAttribute('src', ROTA_AKSARAY_URL);
       await expect(planner.contentFrame().getByRole('heading', { name: 'Rota Aksaray örnek yanıtı' })).toBeVisible();
+      await expect(page.getByText('Rota Aksaray yükleniyor…')).toHaveCount(0);
+      await expect(page.getByRole('alert')).toHaveCount(0);
       await expect(page.getByRole('link', { name: /Kulübe dön/ })).toBeVisible();
       await page.goBack();
     } else {
@@ -66,7 +99,7 @@ test('Atölye kaldırılan koltuktan Kesirleri Kodluyorum oyununu doğrudan aça
   await triggerZone(page, { prompt: 'Etkinlik Masası: koltuğa oturmak için E', desktop: 'Koltuğa otur [E]' });
   const lift = page.getByRole('group', { name: 'Etkinlik Masası: asansörlü koltuk kontrolleri' });
   await lift.getByRole('button', { name: 'Yukarı', exact: true }).click();
-  await lift.getByRole('button', { name: 'Etkinlikleri Aç', exact: true }).click();
+  await lift.getByRole('button', { name: 'Etkinliği Aç', exact: true }).click();
 
   // Etkinlik Masası 4 Aralık 2026'dan beri (e5a3909) seçici açmaz; Kesirleri Kodluyorum'u doğrudan açar.
   const game = page.getByRole('dialog', { name: 'Kesirleri Kodluyorum' });
@@ -74,6 +107,8 @@ test('Atölye kaldırılan koltuktan Kesirleri Kodluyorum oyununu doğrudan aça
   await expect(game.getByRole('button', { name: /^Motifi Tamamla/ })).toHaveCount(0);
   await expect(game.getByRole('button', { name: /^Gezi Rotamı Oluştur/ })).toHaveCount(0);
   await expect(game.locator('iframe[title="Kesirleri Kodluyorum"]')).toHaveAttribute('src', 'https://kesirleri-kodluyorum.vercel.app/');
+  await expect(game.getByText(/yükleniyor/)).toHaveCount(0);
+  await expect(game.getByRole('alert')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(game).toBeVisible();
   // Masadan Çık: koltuk kendiliğinden iner, öğrenci masanın önünde ayağa kalkar.

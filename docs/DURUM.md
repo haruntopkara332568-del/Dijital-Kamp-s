@@ -1412,6 +1412,13 @@ Aşağıdaki modeller proje için kesinleşmiş pedagojik çerçevedir (Bu aşam
 - Dokunarak yürüme tüm yürünebilir sahnelerde motor düzeyinde çalışır (tek `WalkableCanvasEngine`, tıkla-yürü ve halkaya dokunma). Deniz biyoloğu kabininde yön tuşu ve düğme gizlidir (kabin kendi kontrollerini kullanır).
 - Masaüstü, klavye ve akıllı tahta davranışı değişmedi; ≥768 px'te dokunmatik basın/asansör odası paneli eskisi gibidir.
 
+## Dış Etkinlik Hata Ekranı — 15 Aralık 2026 (`fix/dis-etkinlik-hata-ekrani`)
+- Kesirleri Kodluyorum ve Rota Aksaray ağda engellenince boş çerçeve yerine hata ekranı çıkar (denetim D-003). Çerçevenin `load` olayı tek başına "hazır" sayılmaz; ortak denetim `src/hooks/useExternalFrame.ts` içindedir.
+- Kesirleri Kodluyorum: oyunun gönderdiği `hazir` iletisi beklenir. Oyun bu iletiyi yalnız `https://dijital-kamp-s.vercel.app` adresine yollar; kampüs başka adresteyse (önizleme, yerel) erişim denemesi ve `load` yeter.
+- Rota Aksaray: sitenin kendi görseli yüklenirse açılmış sayılır (`ROTA_AKSARAY_FRAME`). O depodan iki görselin ikisi de silinirse kampüs hata ekranı gösterir; biri kalmalıdır.
+- Erişim yoksa hata beklemeden, yanıt gelmezse 12 saniyede çıkar. Kampüsün alan adı değişirse oyunun `campus-bridge.ts` dosyasındaki ve `workshopActivities.ts` içindeki adres birlikte güncellenir.
+- Doğrulama: typecheck ve derleme geçti, lint 0 hata / 3 uyarı, birim 537/537, `e2e/production_rooms.spec.ts` 6/6 (masaüstü ve mobil). E2E paketinin tamamı koşulmadı.
+
 ## Ziyaretçi Sayacı — 13 Aralık 2026 (`feat/ziyaretci-sayaci`)
 - Vercel Web Analytics eklendi: `@vercel/analytics` paketi, `src/main.tsx` içinde `<Analytics />`. Sitede hiçbir sayı gösterilmez; ziyaret, sayfa ve cihaz bilgileri yalnız Vercel panelindeki Analytics sekmesinde görünür. Çerez kullanmaz, öğrenci adı ya da profil bilgisi göndermez.
 - Analytics, Vercel'de proje sahibince açıldı (13 Aralık). Sayım canlıya çıktığı andan başlar.
