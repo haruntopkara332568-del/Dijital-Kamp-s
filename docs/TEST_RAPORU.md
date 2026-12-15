@@ -1,3 +1,11 @@
+# Test ve Kalite Güvence Raporu — 15 Aralık 2026 (Pirinç teleskop: Kutup Yıldızı görünümü)
+
+- `npm run typecheck` geçti; `npm run lint` 0 hata, 3 uyarı (main ile aynı); `npm run test` 542/542 (57 dosya); `npm run build` geçti.
+- `src/test/telescopeView.test.tsx` 5/5: fotoğrafın mercekte görünmesi, ekranda görünür yazı olmaması, açılınca sesli okuma ve kapanınca susma, seslendirme kapalıyken yalnız düğmeyle okuma, kapat düğmesi, Kutup Yıldızı'nın merceği ortalaması.
+- Tarayıcı testleri bu ortamda çalıştırılamadı (Playwright tarayıcısı yok).
+
+---
+
 # Test ve Kalite Güvence Raporu — 13 Aralık 2026 (Maarif Modeli ile ilişkilendirme, 2. sürüm)
 
 - `npm run typecheck` geçti; `npm run lint` 0 hata, 3 uyarı (main ile aynı); `npm run test` 517/517 (53 dosya); `npm run build` geçti.

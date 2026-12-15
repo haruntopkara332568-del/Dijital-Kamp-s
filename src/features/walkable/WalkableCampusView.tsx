@@ -190,9 +190,11 @@ import { placeCourtyardDoorHint, studentWorldBox } from './courtyardDoorHintPlac
 
 const ObservatoryArchitecturalLabels = lazy(() => import('./components/ObservatoryClassroomOverlay').then((module) => ({ default: module.ObservatoryArchitecturalLabels })));
 const ObservatoryStationCard = lazy(() => import('./components/ObservatoryClassroomOverlay').then((module) => ({ default: module.ObservatoryStationCard })));
+const TelescopeView = lazy(() => import('./components/TelescopeView'));
 const SAMANYOLU_STATION_ID = 'observatory-area-galaxies-space';
 const SKY_PAINTER_STATION_ID = 'observatory-area-stars-constellations';
 const SOLAR_SYSTEM_STATION_ID = 'observatory-area-solar-system';
+const TELESCOPE_STATION_ID = 'observatory-telescope';
 const EarthSunMoonModal = lazy(() => import('./components/EarthSunMoonModal').then((module) => ({ default: module.EarthSunMoonModal })));
 const PressReaderPanel = lazy(() => import('@/src/features/press-club/PressReaderPanel'));
 // Harimdeki durak panelleri yalnız bir durak açılınca indirilir (G13: ilk yükü küçültür).
@@ -4135,6 +4137,11 @@ function WalkableCampusScene({
             <SkyPainterModal onClose={closeObservatoryStation} />
           ) : activeObservatoryStation?.id === SOLAR_SYSTEM_STATION_ID ? (
             <SolarSystemActivityDialog onClose={closeObservatoryStation} />
+          ) : activeObservatoryStation?.id === TELESCOPE_STATION_ID ? (
+            <TelescopeView
+              onClose={closeObservatoryStation}
+              speechEnabled={campus?.state.speechEnabled ?? true}
+            />
           ) : (
             <ObservatoryStationCard station={activeObservatoryStation} onClose={closeObservatoryStation} />
           )}
