@@ -1,3 +1,12 @@
+# Proje Durum Raporu — 15 Aralık 2026 (Güneş Sistemi ve Samanyolu dili, `fix/hazir-paket-dili` dalı)
+
+- Harun'un onayıyla, **bir defalık istisna** olarak iki hazır paket elle düzenlendi. Genel kural (elle düzenlenmez) sürüyor.
+- **Güneş Sistemi**: "Yanlış yerdekileri…" ipucu değişti; görev sayacı, ilerleme çubuğu, madalya, konfeti ve "Tebrikler!" kalktı. Dosya bir yıl önbellekte tutulduğu için adı `index-DKYM9qrH-v2.js` oldu. **Dikkat**: kaynak proje (`Downloads\gunes-sistemi`) değişmedi; oradan yeniden derlenirse bu düzeltmeler orada da yapılmalıdır.
+- **Samanyolu**: Galaktik adres sonundaki yazı kutusu kalktı; çocuk cümlesini sesli anlatır.
+- Öğretmen kılavuzundaki iki etkinlik istisnası kaldırıldı.
+
+---
+
 # Proje Durum Raporu — 15 Aralık 2026 (Pedagoji uyumu: D-008, D-009, D-011, D-012, `fix/pedagoji-uyumu` dalı)
 
 - **Rozet (D-008)**: Tuz Gölü gezisinin sonundaki ve gezi kartındaki rozet kaldırıldı; "Öğrendiklerim" özeti kaldı. Eski kayıtlardaki `badge` alanı okunmadan geçilir.

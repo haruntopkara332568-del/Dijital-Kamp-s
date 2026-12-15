@@ -221,7 +221,7 @@ export const TEACHER_GUIDE = {
           items: [
             'Öğrenci adı ve hesap istenmez. İlerleme ve tercihler yalnızca cihazın tarayıcısında saklanır. Sitenin kaç kez ziyaret edildiğini görmek için çerez kullanmayan, kişileri tanıtmayan bir ziyaret sayacı (Vercel Web Analytics) kullanılır. Reklam yoktur.',
             'Dış yazı tipi kullanılmaz; mola sayacı hiçbir yere kaydedilmez.',
-            'Puan, rozet ve görev sayacı yoktur; "yanlış" denmez; çocuk metin yazmaz. İki hazır etkinlik bundan ayrılır: Güneş Sistemi kendi görev sayacını ve bitiş kutlamasını gösterir, Samanyolu\'nda isteğe bağlı bir cümle kutusu vardır. Kutuya yazılan kaydedilmez ve gönderilmez.',
+            'Puan, rozet ve görev sayacı yoktur; "yanlış" denmez; çocuk metin yazmaz.',
           ],
         },
       ],

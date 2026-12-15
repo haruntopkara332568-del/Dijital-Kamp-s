@@ -15,7 +15,7 @@ p { margin: 0; }
 /* Kampüs katmanı başlığı zaten gösterirken ikinci kez yer kaplamasın. */
 .gomulu h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-button, textarea { font: inherit; }
+button { font: inherit; }
 button {
   min-width: 44px;
   min-height: 48px;
@@ -132,18 +132,8 @@ button.sade { border-color: #38bdf84d; background: #0b1430; color: #e0f2fe; font
 #zincir li { margin-bottom: 4px; }
 #zincir span { color: #cbd5e1; }
 #anlatim { width: 100%; }
-#anlatim label { display: block; font-weight: 700; }
-#cumle-not { color: #cbd5e1; }
-textarea {
-  width: 100%;
-  margin-top: 8px;
-  padding: 10px 12px;
-  border: 1px solid #94a3b8;
-  border-radius: 10px;
-  background: #050a1e;
-  color: #f8fafc;
-  resize: vertical;
-}
+#anlatim .anlat-soru { font-weight: 700; }
+#anlatim .anlat-not { color: #cbd5e1; }
 
 @media (orientation: portrait) {
   .calisma { flex-direction: column; }
