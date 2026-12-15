@@ -11,7 +11,7 @@ ve görüntüleyici yalnız fotoğrafın içinde gezdirir (Pannellum kısmi gör
 | Dosya | Durak | Kaynak dosya | Boyut |
 |---|---|---|---|
 | `durak-1.jpg` | Mescid-i Haram'ın Haritası | 3kapak (etiketli gerçek fotoğraf, 15 Aralık) | 4096 × 3072 |
-| `durak-2.jpg` | Mescid-i Haram'a Giriş | Flow 360 denemesi, büyütülmüş (geniş panorama, 15 Aralık; 180° × 135° gösterilir, tam 360° değil) | 4096 × 3072 |
+| `durak-2.jpg` | Mescid-i Haram'a Giriş | Flow 21:9 panorama, büyütülmüş (15 Aralık). 2:1'e getirildi: sol kenardan 256 px sağ kenara yumuşak geçişle eklendi, üste 165 px gökyüzü dolgusu kondu; tam tur döner, arkadaki birleşme yerinde hafif iz var | 3840 × 1920 |
 | `durak-3.jpg` | Avludan Kâbe | 2 kabe avlu (15 Aralık) | 4096 × 3072 |
 | `durak-4.jpg` | Hacerü'l-Esved Köşesi | hacerul esved | 4096 × 3073 |
 | `durak-5.jpg` | Kâbe'nin Kapısı | kabe kapısı | 3075 × 4096 |

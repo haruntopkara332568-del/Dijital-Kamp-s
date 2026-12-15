@@ -58,9 +58,10 @@ describe('Kâbe gezi verisi', () => {
     });
   });
 
-  it('her durak düz fotoğraf; oklar ve bilgi noktaları fotoğrafın içinde kalır', () => {
+  it('giriş tam tur panorama, diğer duraklar düz fotoğraf; oklar ve bilgi noktaları fotoğrafın içinde kalır', () => {
+    expect(KABE_TOUR.stops.filter((stop) => !stop.photo).map((stop) => stop.id)).toEqual(['durak-2']);
     for (const stop of KABE_TOUR.stops) {
-      expect(stop.photo).toBeDefined();
+      if (!stop.photo) continue;
       const { haov, vaov } = stop.photo!;
       for (const point of [...stop.arrows, ...stop.infos]) {
         expect(Math.abs(toViewerYaw(point.yaw))).toBeLessThanOrEqual(haov / 2);
