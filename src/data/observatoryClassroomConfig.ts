@@ -221,6 +221,21 @@ export const OBSERVATORY_STATIONS: readonly ObservatoryStationDefinition[] = [
 ] as const;
 
 /**
+ * Pirinç teleskoptan bakış: öğrenci teleskoba yaklaşıp etkileşim başlatınca gökyüzü fotoğrafı
+ * dairesel mercek içinde açılır. Proje sahibinin isteğiyle ekranda yazı gösterilmez; Kutup Yıldızı
+ * bilgisi yalnız sesli okunur (ekran okuyucular için görünmez metin olarak da bulunur).
+ * focus: fotoğrafta Kutup Yıldızı'nın yeri (0–1 oranı), mercek bu noktayı ortalar.
+ */
+export const OBSERVATORY_TELESCOPE_VIEW = {
+  stationId: 'observatory-telescope' as const,
+  imageSrc: '/assets/walkable/gozlemevi/kutup-yildizi-teleskop.webp',
+  imageAlt: 'Teleskobun merceğinden görülen gece gökyüzü ve parlak Kutup Yıldızı',
+  focus: { x: 0.3815, y: 0.325 },
+  narration:
+    'Teleskopta gördüğün bu parlak yıldız, Kutup Yıldızı. Gökyüzünde hep kuzey yönünde durur; insanlar yüzyıllardır yönlerini ona bakarak bulur.',
+} as const;
+
+/**
  * Gözlemevi iç mekân çarpışma engelleri (1024 × 576 gerçek zemin geometrisi ve A* 25px ızgarası ile tam uyumlu).
  * Merkezî oval Güneş Sistemi düzeneği iki kademeli AABB ile sarılarak ön-sol ve ön-sağ geçişler
  * tamamen açık bırakılmıştır; öğrenci dört panoya, teleskoba ve düzenek çevresine kesintisiz ulaşabilir.

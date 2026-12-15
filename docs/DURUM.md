@@ -1,3 +1,11 @@
+# Proje Durum Raporu — 15 Aralık 2026 (Pirinç teleskop: Kutup Yıldızı görünümü, `feat/teleskop-kutup-yildizi` dalı)
+
+- Harun'un isteğiyle gözlemevindeki pirinç teleskoba yaklaşıp etkileşim başlatınca bilgi kartı yerine teleskoptan bakış açılır (`src/features/walkable/components/TelescopeView.tsx`).
+- Harun'un gönderdiği gökyüzü fotoğrafı (`public/assets/walkable/gozlemevi/kutup-yildizi-teleskop.webp`, 1800×1200) pirinç çerçeveli yuvarlak mercekte, Kutup Yıldızı ortada görünür; açılırken kısa bir netleşme olur (azaltılmış harekette yok).
+- Ekranda yazı yoktur. Kutup Yıldızı bilgisi iki cümleyle sesli okunur (metin `src/data/observatoryClassroomConfig.ts` → `OBSERVATORY_TELESCOPE_VIEW`). Seslendirme kapalıysa kendiliğinden okumaz; hoparlör düğmesiyle dinlenir. Ekran okuyucular aynı bilgiyi görünmez metinden okur. Kapatma: çarpı düğmesi, Esc veya merceğin dışına dokunmak.
+
+---
+
 # Proje Durum Raporu — 13 Aralık 2026 (Öğretmen kılavuzu: Maarif Modeli ile ilişkilendirme, 2. sürüm, `feat/ogretmen-ogrenme-ciktilari` dalı)
 
 - Harun'un isteğiyle bölüm yarışma incelemesine uygun biçimde yeniden yazıldı; başlığı "Türkiye Yüzyılı Maarif Modeli ile ilişkilendirme" oldu (bölüm kimliği `ogrenme-ciktilari` değişmedi).
