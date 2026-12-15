@@ -59,7 +59,7 @@ export interface StreetViewLink {
 export function streetViewEmbedUrl(view: StreetViewLink): string {
   const bytes = [8, 10, 18, view.panoId.length, ...Array.from(view.panoId, (ch) => ch.charCodeAt(0))];
   const encoded = btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=/g, '.');
-  return 'https://www.google.com/maps/embed?pb=!4v0!6m8!1m7!1s' + encoded +
+  return 'https://www.google.com/maps/embed?pb=!4v1797322816359!6m8!1m7!1s' + encoded +
     `!2m2!1d${view.lat}!2d${view.lng}!3f${view.heading}!4f${view.pitch}!5f0.78`;
 }
 

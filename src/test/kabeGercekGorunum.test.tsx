@@ -35,7 +35,7 @@ describe('Kâbe gezisi: gerçek 360° görünüm verisi', () => {
   it('yerleştirme adresi Google Haritalar biçiminde; kimlik doğru sarılır', () => {
     const avlu = KABE_TOUR.stops.find((stop) => stop.id === 'durak-3')!.streetView!;
     expect(streetViewEmbedUrl(avlu)).toBe(
-      'https://www.google.com/maps/embed?pb=!4v0!6m8!1m7!1sCAoSFkNJSE0wb2dLRUlDQWdJRDRpZHF6ZEE.' +
+      'https://www.google.com/maps/embed?pb=!4v1797322816359!6m8!1m7!1sCAoSFkNJSE0wb2dLRUlDQWdJRDRpZHF6ZEE.' +
       '!2m2!1d21.42246081899177!2d39.82649197537432!3f263!4f11!5f0.78');
     const giris = KABE_TOUR.stops.find((stop) => stop.id === 'durak-2')!.streetView!;
     expect(streetViewEmbedUrl(giris)).toContain('!1sCAoSF0NJSE0wb2dLRUlDQWdJQzR4ckhzNVFF!2m2');
