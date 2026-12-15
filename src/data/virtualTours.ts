@@ -213,7 +213,7 @@ const photoArrows = (frame: PhotoFrame, next?: string, previous?: string): TourA
 
 const KABE_FRAMES = {
   harita: photoFrame(4096, 3072),
-  giris: photoFrame(2336, 1752, 160),
+  giris: photoFrame(4096, 3072, 160),
   avlu: photoFrame(4096, 3072),
   hacer: photoFrame(4096, 3073),
   kapi: photoFrame(3075, 4096),
