@@ -22,7 +22,7 @@
 ## Yönetici özeti: en kritik 10 bulgu
 
 1. **D-001**: Doktor sahnesinde telefonda çocuk yönergesiz kalıyor; alması gereken stetoskop ekranda görünmüyor.
-2. **D-002**: Kılavuz "izleme yoktur" diyor ama canlı sitede Vercel ziyaret sayacı çalışıyor.
+2. **D-002** (15 Aralık'ta giderildi, önemi Düşük yapıldı): Kılavuz "izleme yoktur" diyordu ama canlı sitede Vercel ziyaret sayacı çalışıyor.
 3. **D-003**: Okul ağı Kesirleri Kodluyorum'u ya da Rota Aksaray'ı engellerse çocuk boş ekran görüyor, hata iletisi çıkmıyor.
 4. **D-004**: Mimar sahnesinde yatay telefonda seçim paneli köşkü tamamen kapatıyor.
 5. **D-005**: Gökyüzünün Ressamı telefonda oynanamıyor; düzeltme dalı hâlâ birleştirilmemiş.
@@ -44,19 +44,19 @@
 | pedagoji | 0 | 0 | 5 | 1 | 6 |
 | erişilebilirlik | 0 | 0 | 5 | 1 | 6 |
 | kod | 0 | 0 | 1 | 4 | 5 |
-| gizlilik | 1 | 0 | 1 | 2 | 4 |
+| gizlilik | 0 | 0 | 1 | 3 | 4 |
 | performans | 0 | 0 | 2 | 1 | 3 |
 | test | 0 | 1 | 0 | 0 | 1 |
-| **Toplam** | 2 | 5 | 25 | 14 | 46 |
+| **Toplam** | 1 | 5 | 25 | 15 | 46 |
 
 ## Bulgular
 
-Önem ölçütü istekteki gibidir. D-001 "çocuk takılıyor", D-002 "çocuk verisine ilişkin beyan riski" nedeniyle Kritik sayıldı. Emek: S yarım güne kadar, M 1–3 gün, L bir haftaya yakın (tahmin).
+Önem ölçütü istekteki gibidir. D-001 "çocuk takılıyor" nedeniyle Kritik sayıldı. D-002 ilk raporda beyan riski nedeniyle Kritikti; proje sahibinin kararı ve metinlerin düzeltilmesi üzerine 15 Aralık 2026'da Düşük yapıldı. Emek: S yarım güne kadar, M 1–3 gün, L bir haftaya yakın (tahmin).
 
 | Kimlik | Alan | Önem | Bulgu | Konum | Kanıt | Yeniden üretme | Önerilen çözüm | Emek | Bilinen |
 |---|---|---|---|---|---|---|---|---|---|
 | D-001 | mobil | Kritik | **Doktor sahnesinde konuşma balonu kapanınca ekranda ne yapılacağını söyleyen yazı kalmıyor; telefonda stetoskop da ekran dışında ve yön oku yok. Görünen tek halka çıkış halkası.** | `src/features/walkable/useDoctorVisit.ts:268` (pickup adımı), `src/data/doctorVisitContent.ts:13`; sahne `discovery_doctor`, 412×915. Yatayda stetoskop Menü düğmesinin altında kalıyor. | [doktor-dikey](gorseller/doktor-dikey.jpg) [doktor-yatay](gorseller/doktor-yatay.jpg) | Telefon dikey → Hayalden Gerçeğe → Doktor → iki balonun kapanmasını bekle | "Stetoskobu al" yönergesini kalıcı göster; ekran dışı hedef için yön oku ekle (Ay ve Mimar sahnelerinde var) | S | hayır |
-| D-002 | gizlilik | Kritik | **Canlı sitede Vercel Web Analytics çalışıyor. Öğretmen kılavuzu "izleme yoktur" diyor, AGENTS.md "analitik veya izleyici eklenmez" diyor. Beyan ile gerçek uyuşmuyor. Koddaki nota göre çerez kullanmıyor; bu, ayrıca doğrulanmadı.** | `src/main.tsx:4,15`, `package.json`, `src/data/ogretmenKilavuzu.ts:222`, `AGENTS.md` §4.1 | Canlı sitede ağ kaydı: `/_vercel/insights/script.js` (200) ve `/_vercel/insights/view` isteği gönderildi | Canlı `/ogretmen` sayfasını aç → ağ sekmesinde `insights` ara | Proje sahibi karar vermeli: ya kaldır ya da kılavuz, AGENTS.md ve README metnini gerçeğe göre düzelt | S | hayır |
+| D-002 | gizlilik | Düşük | **[Giderildi, 15 Aralık 2026, `main` 47009ef] Canlı sitede Vercel Web Analytics çalışıyor. Öğretmen kılavuzu "izleme yoktur" diyor, AGENTS.md "analitik veya izleyici eklenmez" diyor. Beyan ile gerçek uyuşmuyor. Koddaki nota göre çerez kullanmıyor; bu, ayrıca doğrulanmadı.** | `src/main.tsx:4,15`, `package.json`, `src/data/ogretmenKilavuzu.ts:222`, `AGENTS.md` §4.1 | Canlı sitede ağ kaydı: `/_vercel/insights/script.js` (200) ve `/_vercel/insights/view` isteği gönderildi | Canlı `/ogretmen` sayfasını aç → ağ sekmesinde `insights` ara | Proje sahibi karar vermeli: ya kaldır ya da kılavuz, AGENTS.md ve README metnini gerçeğe göre düzelt. **Yapılan:** sayaç kaldı; kılavuz, README, AGENTS.md ve GEMINI.md düzeltildi | S | hayır |
 | D-003 | işlev | Yüksek | **Dış etkinlikler (Kesirleri Kodluyorum, Rota Aksaray) ağda engellenirse ekran boş kalıyor, hata ekranı çıkmıyor. Çerçevenin `load` olayı engelli sayfada da geldiği için durum "hazır" sayılıyor.** | `src/features/walkable/components/WorkshopTablePanel.tsx:45`, `src/features/learning-areas/LearningAreaView.tsx:67`; dört boyut | [atolye-bos](gorseller/atolye-bos.jpg) [rota-bos-dikey](gorseller/rota-bos-dikey.jpg); ağ kaydı: `ERR_TUNNEL_CONNECTION_FAILED`, 16 sn sonra da boş. Normal Chrome kendi hata sayfasını gösterebilir (tahmin). | İki adresi ağda engelle → masadan etkinliği aç | Etkinlikten `postMessage` ile "hazırım" iletisi bekle; gelmezse mevcut hata ekranını göster | M | hayır |
 | D-004 | mobil | Yüksek | **Mimar sahnesinde yatay telefonda seçim paneli köşkün üstünü kaplıyor. Çocuk neyi tamamladığını göremiyor. Son ekranda "Sınıfa Dön" düğmesi köşkün kapısının önünde duruyor.** | `src/features/walkable/components/ArchitectExperienceView.tsx:661`; 844×390 | [mimar-yatay](gorseller/mimar-yatay.jpg) [mimar-son-yatay](gorseller/mimar-son-yatay.jpg) | Yatay telefon → Mimar → parça seçimi | Yatayda paneli yana al ya da tek satır küçük kart yap | M | hayır |
 | D-005 | mobil | Yüksek | **Gökyüzünün Ressamı telefonda kullanılamıyor: paneller gökyüzünü kapatıyor, alt çubuk "Dinle" düğmesinin üstüne biniyor; yatayda çizim alanı görünmüyor.** | `public/gokyuzunun-ressami/` (derlenmiş); 412×915 ve 844×390 | [ressam-dikey](gorseller/ressam-dikey.jpg) [ressam-yatay](gorseller/ressam-yatay.jpg) | Telefon → Gözlemevi → Yıldızlar ve Takımyıldızları | `fix/gokyuzu-ressami-telefon` dalını inceleyip birleştir | M | evet |
@@ -432,7 +432,7 @@ Kararsız görünen tek test `tuz_golu_gezisi:54` (masaüstü): yükte 53 sn'de 
 - **Iframe:** Kamera, mikrofon ve konum Rota Aksaray'da kapalı; iki dış sitede `no-referrer` var. Kendi paketlerimiz için D-031.
 - **Başlıklar (canlı):** HSTS, `nosniff`, `Referrer-Policy`, `Permissions-Policy` var. CSP ve çerçeve koruması yok.
 - **npm audit:** D-045.
-- **Çocuk verisi riski:** düşük. Hesap ve sunucu yok. Kalan riskler: sayaç beyanı (D-002), takma ad kutusuna gerçek ad yazılması (D-012), ortak tahtada profillerin kalması (silme düğmesi var) ve iki dış sitenin kendi veri davranışı (denetlenemedi).
+- **Çocuk verisi riski:** düşük. Hesap ve sunucu yok. Kalan riskler: takma ad kutusuna gerçek ad yazılması (D-012), ortak tahtada profillerin kalması (silme düğmesi var) ve iki dış sitenin kendi veri davranışı (denetlenemedi).
 
 ## 10. Geliştirme fırsatları
 
@@ -454,7 +454,7 @@ Kararsız görünen tek test `tuz_golu_gezisi:54` (masaüstü): yükte 53 sn'de 
 | Sıra | Dal | Kapsam | Emek |
 |---|---|---|---|
 | 1 | `fix/telefon-takilmalar` | D-001, D-004, D-006, D-020, D-021, D-022, D-040 | M |
-| 2 | `fix/beyan-ve-kilavuz` | D-002, D-027, D-036 (önce sahibinin sayaç kararı) | S |
+| 2 | `fix/beyan-ve-kilavuz` | D-027, D-036 (D-002 giderildi) | S |
 | 3 | `fix/dis-etkinlik-hata-ekrani` | D-003 | M |
 | 4 | `fix/pedagoji-kurallari` | D-008, D-009, D-010, D-011, D-012, D-037 | M |
 | 5 | `test/e2e-guncelleme` | D-007; ardından CI duman paketi | L |
