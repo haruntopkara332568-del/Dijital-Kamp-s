@@ -76,7 +76,7 @@ export const FIREFIGHTER_DRILL = {
     text: "Şimdi sakince yeşil halkadaki toplanma alanına yürü ve E'ye bas.",
   },
   done: {
-    text: "Tebrikler! Alarma bastın, 112'yi aradın ve güvenle çıktın. İtfaiyecilik takım işidir!",
+    text: "Alarma bastın, 112'yi aradın ve güvenle çıktın. İtfaiyecilik takım işidir!",
     action: 'Tatbikatı yeniden yap',
   },
 } as const;

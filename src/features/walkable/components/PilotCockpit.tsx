@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Award, Check, Compass, Gauge, Navigation } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Check, Compass, Gauge, Navigation } from 'lucide-react';
 import {
   PILOT_COURSES, PILOT_INTRO, PILOT_LANDING, PILOT_TITLE, type PilotCheckpoint, type PilotLine,
 } from '@/src/data/pilotExperienceContent';
@@ -368,7 +368,7 @@ export function PilotCockpit({ milestone, grade, characterId, speechEnabled, sus
 
       {stage === 'landed' && (
         <section ref={controlsRef} tabIndex={-1} aria-labelledby="pilot-achievement" className={panel + ' text-center'}>
-          <Award className="mx-auto size-9 text-amber-700" aria-hidden="true" />
+          <Check className="mx-auto size-9 text-amber-700" aria-hidden="true" />
           <h2 id="pilot-achievement" className="text-xl font-bold">{PILOT_TITLE}</h2>
           <div className="grid grid-cols-2 gap-2">
             <button type="button" className={option + ' text-center'} onClick={flyAgain}>Yeniden Uç</button>

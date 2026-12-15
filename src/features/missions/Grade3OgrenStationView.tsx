@@ -169,7 +169,7 @@ export function Grade3OgrenStationView({
       // Doğru görsel!
       setIsAnswerLockedA(true);
       setFeedbackA({
-        text: `Harika! "${currentTargetA.english}" görselini doğru buldun! 🎉`,
+        text: `"${currentTargetA.english}" görselini doğru buldun.`,
         isError: false,
       });
 
@@ -210,7 +210,7 @@ export function Grade3OgrenStationView({
       // Doğru ifade!
       setIsAnswerLockedB(true);
       setFeedbackB({
-        text: `Tebrikler! Doğru ifade: "${currentTargetB.english}" (${currentTargetB.turkish}) 🌟`,
+        text: `Doğru ifade: "${currentTargetB.english}" (${currentTargetB.turkish})`,
         isError: false,
       });
 
@@ -311,23 +311,25 @@ export function Grade3OgrenStationView({
                 {activeStep === 'activityA' && 'Etkinlik A — Dinle ve Bul'}
                 {activeStep === 'transition' && 'Etkinlik A Tamamlandı!'}
                 {activeStep === 'activityB' && 'Etkinlik B — Sesleri Ayırt Et'}
-                {activeStep === 'completed' && 'Tebrikler! Öğren Masası Görevi Tamamlandı'}
+                {activeStep === 'completed' && 'Öğren Masası Tamamlandı'}
               </h1>
             </div>
           </div>
 
-          {/* İlerleme Adım Rozeti */}
+          {/* Etkinlik adı */}
           <div className="flex items-center gap-2">
             <div
+              data-round={activeStep === 'activityA' ? `A${roundA + 1}` : undefined}
               className={`px-3 py-1 rounded-full text-xs font-bold transition-all ${
                 activeStep === 'activityA'
                   ? 'bg-amber-500 text-white shadow-xs'
                   : 'bg-emerald-100 text-emerald-800 border border-emerald-300'
               }`}
             >
-              {activeStep === 'activityA' ? `Dinle ve Bul (${roundA + 1}/4)` : '1. Etkinlik ✓'}
+              {activeStep === 'activityA' ? 'Dinle ve Bul' : '1. Etkinlik ✓'}
             </div>
             <div
+              data-round={activeStep === 'activityB' ? `B${roundB + 1}` : undefined}
               className={`px-3 py-1 rounded-full text-xs font-bold transition-all ${
                 activeStep === 'activityB'
                   ? 'bg-amber-500 text-white shadow-xs'
@@ -337,7 +339,7 @@ export function Grade3OgrenStationView({
               }`}
             >
               {activeStep === 'activityB'
-                ? `Sesleri Ayırt Et (${roundB + 1}/4)`
+                ? 'Sesleri Ayırt Et'
                 : activeStep === 'completed'
                   ? '2. Etkinlik ✓'
                   : '2. Etkinlik'}
@@ -468,10 +470,10 @@ export function Grade3OgrenStationView({
             1. Etkinlik Tamamlandı
           </span>
           <h2 className="text-xl sm:text-2xl font-black text-amber-950 mt-1 mb-2 font-serif">
-            Harika Başardın! 🎉
+            Dört Görseli de Eşleştirdin
           </h2>
           <p className="text-xs sm:text-sm text-amber-900 mb-6">
-            Dört görseli de duyduğun seslerle başarıyla eşleştirdin. Şimdi duyduğun sesleri iki yazılı ifade arasından ayırt etme zamanı!
+            Şimdi duyduğun sesleri iki yazılı ifade arasından ayırt etme zamanı!
           </p>
 
           <button
@@ -607,7 +609,7 @@ export function Grade3OgrenStationView({
             2. MASA BAŞARIYLA TAMAMLANDI
           </span>
           <h2 className="text-xl sm:text-2xl font-black text-amber-950 mt-1 mb-2 font-serif">
-            Tebrikler! Öğren Masası Görevini Tamamladın! 🏆
+            Öğren Masasını Tamamladın
           </h2>
           <p className="text-xs sm:text-sm text-amber-900 max-w-lg mb-6">
             Dört selamlaşma ifadesini dinleyerek tanıdın, görsellerle eşleştirdin ve sesleri başarıyla ayırt ettin. İlerlemen kaydedildi!

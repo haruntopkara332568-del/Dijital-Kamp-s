@@ -239,7 +239,7 @@ export function Grade3UretStationView({
       clearPendingTimer();
 
       setFeedbackA({
-        text: `Harika! "${currentTaskA.finalSentence}" doğru oluşturuldu! 🎉`,
+        text: `"${currentTaskA.finalSentence}" cümlesini doğru oluşturdun.`,
         isError: false,
       });
 
@@ -353,7 +353,7 @@ export function Grade3UretStationView({
       clearPendingTimer();
 
       setFeedbackB({
-        text: `Tebrikler! "${option.text}" doğru ifade! 🌟`,
+        text: `Doğru ifade: "${option.text}"`,
         isError: false,
       });
 
@@ -464,23 +464,25 @@ export function Grade3UretStationView({
                 {activeStep === 'activityA' && 'Etkinlik A — Cümlemi Oluştur'}
                 {activeStep === 'transition' && 'Etkinlik A Tamamlandı!'}
                 {activeStep === 'activityB' && 'Etkinlik B — Doğru Cümleyi Bul'}
-                {activeStep === 'completed' && 'Tebrikler! Üret Masası Görevi Tamamlandı'}
+                {activeStep === 'completed' && 'Üret Masası Tamamlandı'}
               </h1>
             </div>
           </div>
 
-          {/* İlerleme Adım Rozeti */}
+          {/* Etkinlik adı */}
           <div className="flex items-center gap-2">
             <div
+              data-round={activeStep === 'activityA' ? `A${taskIndexA + 1}` : undefined}
               className={`px-3 py-1 rounded-full text-xs font-bold transition-all ${
                 activeStep === 'activityA'
                   ? 'bg-emerald-600 text-white shadow-xs'
                   : 'bg-emerald-100 text-emerald-800 border border-emerald-300'
               }`}
             >
-              {activeStep === 'activityA' ? `Cümlemi Oluştur (${taskIndexA + 1}/4)` : '1. Etkinlik ✓'}
+              {activeStep === 'activityA' ? 'Cümlemi Oluştur' : '1. Etkinlik ✓'}
             </div>
             <div
+              data-round={activeStep === 'activityB' ? `B${roundIndexB + 1}` : undefined}
               className={`px-3 py-1 rounded-full text-xs font-bold transition-all ${
                 activeStep === 'activityB'
                   ? 'bg-emerald-600 text-white shadow-xs'
@@ -490,7 +492,7 @@ export function Grade3UretStationView({
               }`}
             >
               {activeStep === 'activityB'
-                ? `Doğru Cümleyi Bul (${roundIndexB + 1}/4)`
+                ? 'Doğru Cümleyi Bul'
                 : activeStep === 'completed'
                   ? '2. Etkinlik ✓'
                   : '2. Etkinlik'}
@@ -783,7 +785,7 @@ export function Grade3UretStationView({
             3. MASA BAŞARIYLA TAMAMLANDI
           </span>
           <h2 className="text-xl sm:text-2xl font-black text-emerald-950 mt-1 mb-2 font-serif">
-            Tebrikler! Üret Masası Görevini Tamamladın! 🏆
+            Üret Masasını Tamamladın
           </h2>
           <p className="text-xs sm:text-sm text-emerald-900 max-w-lg mb-6">
             Dört selamlaşma ifadesini kelimeleri birleştirerek başarıyla ürettin ve görsellerle eşleştirdin. İlerlemen kaydedildi!

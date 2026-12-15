@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, Compass, Copy, DoorOpen, Maximize, Minimize, Smartphone, Volume2, X } from 'lucide-react';
+import { Check, Copy, DoorOpen, Maximize, Minimize, Smartphone, Volume2, X } from 'lucide-react';
 import { useOptionalCampus } from '@/src/app/CampusProviders';
 import { useIsPhoneLayout } from '@/src/features/walkable/phoneLayout';
 import {
@@ -91,9 +91,7 @@ export function VirtualToursView({ onExit }: { onExit: () => void }) {
   };
 
   const restart = (tour: VirtualTour) => {
-    const saved = loadTourProgress(profileId, tour);
-    // Rozet kalır; duraklar ve görevler sıfırlanır.
-    begin(tour, { ...emptyTourProgress(tour), badge: saved?.badge ?? false });
+    begin(tour, emptyTourProgress(tour));
   };
 
   if (screen.kind === 'tour' && progress) {
@@ -121,16 +119,12 @@ export function VirtualToursView({ onExit }: { onExit: () => void }) {
           </div>
           <ul className="grid gap-6 sm:grid-cols-2" aria-label="Sanal geziler">
             {VIRTUAL_TOURS.map((tour) => {
-              const saved = loadTourProgress(profileId, tour);
               return (
                 <li key={tour.id} className="overflow-hidden rounded-2xl border-2 border-white/20 bg-white/5">
                   <TourCover tour={tour} />
                   <div className="flex flex-col gap-3 p-5">
                     <h2 className="text-2xl font-bold">{tour.title}</h2>
                     <p className="text-lg text-white/85">{tour.stops.length} durak</p>
-                    {saved?.badge && (
-                      <p className="text-lg font-semibold text-yellow-300">Rozet: {tour.badge}</p>
-                    )}
                     <button type="button" onClick={() => start(tour)} className={PRIMARY + ' self-start px-8'}
                       aria-label={tour.title + ': Başla'}>
                       Başla
@@ -166,11 +160,6 @@ export function VirtualToursView({ onExit }: { onExit: () => void }) {
       {screen.kind === 'finish' && (
         <main className="mx-auto flex min-h-full max-w-2xl flex-col items-center justify-center gap-6 p-6 text-center">
           <h1 className="text-3xl font-bold sm:text-4xl">Geziyi Tamamladın!</h1>
-          <div role="img" aria-label={'Rozet: ' + screen.tour.badge}
-            className="flex h-40 w-40 flex-col items-center justify-center rounded-full border-8 border-yellow-300 bg-gradient-to-br from-pink-400 to-teal-600 shadow-xl">
-            <Compass className="h-14 w-14" aria-hidden="true" />
-            <span className="px-3 text-base font-extrabold leading-tight">{screen.tour.badge}</span>
-          </div>
           <section className="w-full rounded-2xl bg-white/10 p-5 text-left" aria-labelledby="ogrendiklerim">
             <h2 id="ogrendiklerim" className="mb-3 text-2xl font-bold">Öğrendiklerim</h2>
             <ol className="space-y-2 text-lg">
@@ -255,7 +244,7 @@ function TourScreen({ tour, progress, onProgress, onFinish, onExit }: TourScreen
   const complete = () => {
     const completed = done ? progress.completed : [...progress.completed, stopId];
     const finished = index === tour.stops.length - 1;
-    onProgress({ ...progress, completed, badge: progress.badge || finished });
+    onProgress({ ...progress, completed });
     if (finished) {
       narration.stop();
       onFinish();

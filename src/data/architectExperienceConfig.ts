@@ -79,10 +79,10 @@ export const ARCHITECT_DIALOGUE = {
 } as const;
 
 export const ARCHITECT_STEP_INSTRUCTIONS: Record<ArchitectBuildStep, string> = {
-  STEP_DOOR: '1/4 — Giriş kapısını seç.',
-  STEP_WINDOW: '2/4 — Pencere desenini seç.',
-  STEP_ROOF: '3/4 — Çatıyı seç.',
-  STEP_ORNAMENT: '4/4 — Süsleme desenini seç.',
+  STEP_DOOR: 'Giriş kapısını seç.',
+  STEP_WINDOW: 'Pencere desenini seç.',
+  STEP_ROOF: 'Çatıyı seç.',
+  STEP_ORNAMENT: 'Süsleme desenini seç.',
 } as const;
 
 export const ARCHITECT_UI_LABELS = {

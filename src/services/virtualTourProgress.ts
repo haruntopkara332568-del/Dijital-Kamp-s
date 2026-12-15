@@ -8,13 +8,11 @@ export interface VirtualTourProgress {
   visited: string[];
   /** Görevi tamamlanan duraklar. */
   completed: string[];
-  /** Gezi tamamlandı ve rozet kazanıldı. */
-  badge: boolean;
 }
 
 export function emptyTourProgress(tour: VirtualTour): VirtualTourProgress {
   const first = tour.stops[0].id;
-  return { lastStopId: first, visited: [first], completed: [], badge: false };
+  return { lastStopId: first, visited: [first], completed: [] };
 }
 
 /** Bozuk veya eski kayıt uygulamayı çökertmez; bilinmeyen duraklar ayıklanır. */
@@ -33,7 +31,7 @@ export function loadTourProgress(profileId: string | null, tour: VirtualTour): V
       ? record.lastStopId : tour.stops[0].id;
     const visited = list(record.visited);
     if (!visited.includes(lastStopId)) visited.push(lastStopId);
-    return { lastStopId, visited, completed: list(record.completed), badge: record.badge === true };
+    return { lastStopId, visited, completed: list(record.completed) };
   } catch {
     return null;
   }
@@ -51,5 +49,5 @@ export function saveTourProgress(profileId: string | null, tour: VirtualTour, pr
 /** Kayıt "kaldığın yerden devam" seçeneği sunacak kadar ilerlemiş mi? */
 export function hasResumableProgress(tour: VirtualTour, progress: VirtualTourProgress | null): boolean {
   if (!progress) return false;
-  return progress.badge || progress.completed.length > 0 || progress.lastStopId !== tour.stops[0].id;
+  return progress.completed.length > 0 || progress.lastStopId !== tour.stops[0].id;
 }

@@ -43,7 +43,6 @@ export interface VirtualTour {
   coverStopId: string;
   /** Kapak için küçük önizleme (imageDir içinde); yoksa durağın tam görseli kullanılır. */
   coverImage?: string;
-  badge: string;
   /** Görsel yoksa yer tutucunun gök ve zemin renkleri. */
   placeholder: { sky: string; ground: string };
   stops: readonly TourStop[];
@@ -63,7 +62,6 @@ export const TUZ_GOLU_TOUR: VirtualTour = {
   imageDir: '/gezi/tuz-golu/',
   coverStopId: 'durak-6',
   coverImage: 'kapak.jpg',
-  badge: 'Tuz Gölü Kâşifi',
   placeholder: { sky: '#7fa9d9', ground: '#d9c8ad' },
   stops: [
     {

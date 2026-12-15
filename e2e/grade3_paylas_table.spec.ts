@@ -89,7 +89,7 @@ test.describe('3. Sınıf Paylaş Masası — "Greetings (Birlikte Konuşalım)"
     // 8. ETKİNLİK A — ARKADAŞIM NE SÖYLÜYOR?
     // ==========================================
     await expect(tableDialog.getByText(/Etkinlik A — Arkadaşım Ne Söylüyor\?/i)).toBeVisible();
-    await expect(tableDialog.getByText(/Karşılık Ver \(1\/4\)/i)).toBeVisible();
+    await expect(tableDialog.locator('[data-round="A1"]')).toBeVisible();
 
     // Dinle butonları
     const listenBtn = tableDialog.getByRole('button', { name: /ifadesini dinle/i }).first();
@@ -114,19 +114,19 @@ test.describe('3. Sınıf Paylaş Masası — "Greetings (Birlikte Konuşalım)"
     await page.waitForTimeout(1600);
 
     // Durum 2 (Zeynep -> Hello!)
-    await expect(tableDialog.getByText(/Karşılık Ver \(2\/4\)/i)).toBeVisible({ timeout: 5000 });
+    await expect(tableDialog.locator('[data-round="A2"]')).toBeVisible({ timeout: 5000 });
     const correctOptA2 = tableDialog.getByRole('button', { name: /"Hello!" ifadesini seç/i });
     await correctOptA2.click();
     await page.waitForTimeout(1600);
 
     // Durum 3 (Emir -> Goodbye!)
-    await expect(tableDialog.getByText(/Karşılık Ver \(3\/4\)/i)).toBeVisible({ timeout: 5000 });
+    await expect(tableDialog.locator('[data-round="A3"]')).toBeVisible({ timeout: 5000 });
     const correctOptA3 = tableDialog.getByRole('button', { name: /"Goodbye!" ifadesini seç/i });
     await correctOptA3.click();
     await page.waitForTimeout(1600);
 
     // Durum 4 (Annesi -> Good night!)
-    await expect(tableDialog.getByText(/Karşılık Ver \(4\/4\)/i)).toBeVisible({ timeout: 5000 });
+    await expect(tableDialog.locator('[data-round="A4"]')).toBeVisible({ timeout: 5000 });
     const correctOptA4 = tableDialog.getByRole('button', { name: /"Good night!" ifadesini seç/i });
     await correctOptA4.click();
     await page.waitForTimeout(1600);
@@ -148,7 +148,7 @@ test.describe('3. Sınıf Paylaş Masası — "Greetings (Birlikte Konuşalım)"
     // 10. ETKİNLİK B — ŞİMDİ SEN KONUŞ!
     // ==========================================
     await expect(tableDialog.getByText(/Etkinlik B — Şimdi Sen Konuş!/i)).toBeVisible({ timeout: 5000 });
-    await expect(tableDialog.getByText(/Sen Başlat \(1\/4\)/i)).toBeVisible();
+    await expect(tableDialog.locator('[data-round="B1"]')).toBeVisible();
 
     // Yanlış seçeneği dene ("Good night!")
     const wrongOptB1 = tableDialog.getByRole('button', { name: /"Good night!" ifadesini seç/i });
@@ -161,19 +161,19 @@ test.describe('3. Sınıf Paylaş Masası — "Greetings (Birlikte Konuşalım)"
     await page.waitForTimeout(1600);
 
     // Tur 2 (Bahçede selamlaşma -> Hello!)
-    await expect(tableDialog.getByText(/Sen Başlat \(2\/4\)/i)).toBeVisible({ timeout: 5000 });
+    await expect(tableDialog.locator('[data-round="B2"]')).toBeVisible({ timeout: 5000 });
     const correctOptB2 = tableDialog.getByRole('button', { name: /"Hello!" ifadesini seç/i });
     await correctOptB2.click();
     await page.waitForTimeout(1600);
 
     // Tur 3 (Okul çıkışı veda -> Goodbye!)
-    await expect(tableDialog.getByText(/Sen Başlat \(3\/4\)/i)).toBeVisible({ timeout: 5000 });
+    await expect(tableDialog.locator('[data-round="B3"]')).toBeVisible({ timeout: 5000 });
     const correctOptB3 = tableDialog.getByRole('button', { name: /"Goodbye!" ifadesini seç/i });
     await correctOptB3.click();
     await page.waitForTimeout(1600);
 
     // Tur 4 (Gece uyku vakti -> Good night!)
-    await expect(tableDialog.getByText(/Sen Başlat \(4\/4\)/i)).toBeVisible({ timeout: 5000 });
+    await expect(tableDialog.locator('[data-round="B4"]')).toBeVisible({ timeout: 5000 });
     const correctOptB4 = tableDialog.getByRole('button', { name: /"Good night!" ifadesini seç/i });
     await correctOptB4.click();
     await page.waitForTimeout(1600);
@@ -183,7 +183,7 @@ test.describe('3. Sınıf Paylaş Masası — "Greetings (Birlikte Konuşalım)"
     // 11. TAMAMLAMA EKRANI & VERİ KONTROLÜ
     // ==========================================
     await expect(
-      tableDialog.getByText(/Harika! Dört öğrenme masasını da tamamladın\. Artık Büyük Görev'e hazırsın! 🏆/i),
+      tableDialog.getByText(/Dört öğrenme masasını da tamamladın\. Artık Büyük Görev'e hazırsın/i),
     ).toBeVisible({ timeout: 5000 });
 
     // Dört ifadenin özetinin göründüğü doğrulanır

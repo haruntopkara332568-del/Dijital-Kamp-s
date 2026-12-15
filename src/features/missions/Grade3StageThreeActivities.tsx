@@ -170,15 +170,10 @@ export function DiscoverStageThree({ completed, finish, listen, showText }: Acti
   const lesson = content.discover;
   const round = lesson.rounds.find(({ task }) => !completed[task]);
   if (round) {
-    const recognized = lesson.rounds.filter(({ task }) => completed[task]).length;
     return (
       <section key={round.task} className={panel}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Speaker speaker={lesson.narrator} />
-          <p role="status" className="flex items-center gap-2 font-semibold text-[var(--seljuk-teal)]">
-            {recognized > 0 && <Check className="h-5 w-5" aria-hidden="true" />}
-            {recognized} / {lesson.rounds.length}
-          </p>
         </div>
         <HearPrompt text={round.word} label={lesson.numberListen} listen={listen} showText={showText} />
         <ChoiceTask prompt={lesson.listenAndPick} options={ageChoices} stones

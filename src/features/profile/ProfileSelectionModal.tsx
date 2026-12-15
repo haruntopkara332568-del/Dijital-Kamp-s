@@ -33,7 +33,6 @@ export function ProfileSelectionModal({
     return profiles.length === 0 || initialMode === 'create' ? 'create' : 'select';
   });
   const [selectedAlias, setSelectedAlias] = useState<string>('Gezgin');
-  const [customAlias, setCustomAlias] = useState<string>('');
   const [selectedAvatarId, setSelectedAvatarId] = useState<string>('avatar_1');
   const [selectedGrade, setSelectedGrade] = useState<SupportedGrade>(3);
   const [profileToDelete, setProfileToDelete] = useState<StudentProfile | null>(null);
@@ -49,7 +48,6 @@ export function ProfileSelectionModal({
     setPrevOpen(open);
     setMode(profiles.length === 0 || initialMode === 'create' ? 'create' : 'select');
     setFormError(null);
-    setCustomAlias('');
     setSelectedAlias('Gezgin');
     setSelectedAvatarId('avatar_1');
     setSelectedGrade(3);
@@ -79,19 +77,9 @@ export function ProfileSelectionModal({
 
   const handleCreateSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const finalAlias = (customAlias.trim() || selectedAlias).trim();
-    if (!finalAlias) {
-      setFormError('Lütfen bir takma ad seç veya yaz.');
-      return;
-    }
-    if (finalAlias.length > 24) {
-      setFormError('Takma ad en fazla 24 karakter olabilir.');
-      return;
-    }
-
     try {
       createProfile(
-        finalAlias,
+        selectedAlias,
         selectedAvatarId,
         SINIF_SECIMI_ACIK ? selectedGrade : VARSAYILAN_SINIF_DUZEYI,
       );
@@ -289,20 +277,18 @@ export function ProfileSelectionModal({
               {/* 1. Takma Ad Seçimi */}
               <div className="space-y-2">
                 <label className="text-xs font-bold text-[var(--seljuk-navy)] block">
-                  1. Takma Adını Seç veya Kendin Yaz
+                  1. Takma Adını Seç
                 </label>
-                <div className="flex flex-wrap gap-1.5" role="group" aria-label="Önerilen takma adlar">
+                <div className="flex flex-wrap gap-1.5" role="group" aria-label="Takma adlar">
                   {STUDENT_ALIASES.map((alias) => {
-                    const isSelected = !customAlias && selectedAlias === alias;
+                    const isSelected = selectedAlias === alias;
                     return (
                       <button
                         key={alias}
                         type="button"
                         data-testid={`alias-chip-${alias}`}
-                        onClick={() => {
-                          setSelectedAlias(alias);
-                          setCustomAlias('');
-                        }}
+                        onClick={() => setSelectedAlias(alias)}
+                        aria-pressed={isSelected}
                         className={`min-h-[44px] px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                           isSelected
                             ? 'bg-[var(--seljuk-teal)] text-white shadow-xs'
@@ -315,18 +301,6 @@ export function ProfileSelectionModal({
                   })}
                 </div>
 
-                <div className="pt-1">
-                  <input
-                    type="text"
-                    value={customAlias}
-                    onChange={(e) => setCustomAlias(e.target.value)}
-                    placeholder="Veya istediğin başka bir takma ad yaz..."
-                    maxLength={24}
-                    aria-label="Özel takma ad"
-                    data-testid="custom-alias-input"
-                    className="w-full min-h-[44px] px-3 py-2 text-xs sm:text-sm rounded-lg border border-[var(--campus-border)] bg-white text-[var(--campus-ink)] focus:outline-2 focus:outline-[var(--seljuk-teal)]"
-                  />
-                </div>
               </div>
 
               {/* 2. Avatar Seçimi */}

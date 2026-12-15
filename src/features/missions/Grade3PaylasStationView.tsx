@@ -301,7 +301,7 @@ export function Grade3PaylasStationView({
       // Doğru Başlatma!
       setIsRoundLockedB(true);
       setFeedbackB({
-        text: `Tebrikler! "${option.text}" ile konuşmayı harika başlattın! 🌟`,
+        text: `"${option.text}" ile konuşmayı başlattın.`,
         isError: false,
       });
 
@@ -384,7 +384,7 @@ export function Grade3PaylasStationView({
 
   return (
     <div className="w-full h-full flex flex-col bg-linear-to-b from-[#fdf2f8] via-[#fce7f3] to-[#fbcfe8] p-3 sm:p-6 overflow-y-auto">
-      {/* 1. Üst Rozet ve İlerleme Göstergesi */}
+      {/* 1. Üst başlık */}
       <div className="max-w-4xl mx-auto w-full mb-4">
         <div className="flex flex-wrap items-center justify-between gap-3 bg-white/90 backdrop-blur-md rounded-2xl p-3.5 sm:p-4 border-2 border-rose-300 shadow-md">
           <div className="flex items-center gap-3">
@@ -404,23 +404,25 @@ export function Grade3PaylasStationView({
                 {activeStep === 'activityA' && 'Etkinlik A — Arkadaşım Ne Söylüyor?'}
                 {activeStep === 'transition' && 'Etkinlik A Tamamlandı!'}
                 {activeStep === 'activityB' && 'Etkinlik B — Şimdi Sen Konuş!'}
-                {activeStep === 'completed' && 'Harika! Dört Öğrenme Masasını Tamamladın!'}
+                {activeStep === 'completed' && 'Dört Öğrenme Masasını Tamamladın'}
               </h1>
             </div>
           </div>
 
-          {/* İlerleme Rozetleri */}
+          {/* Etkinlik adı */}
           <div className="flex items-center gap-2">
             <div
+              data-round={activeStep === 'activityA' ? `A${taskIndexA + 1}` : undefined}
               className={`px-3 py-1 rounded-full text-xs font-bold transition-all ${
                 activeStep === 'activityA'
                   ? 'bg-rose-600 text-white shadow-xs'
                   : 'bg-rose-100 text-rose-800 border border-rose-300'
               }`}
             >
-              {activeStep === 'activityA' ? `Karşılık Ver (${taskIndexA + 1}/4)` : '1. Etkinlik ✓'}
+              {activeStep === 'activityA' ? 'Karşılık Ver' : '1. Etkinlik ✓'}
             </div>
             <div
+              data-round={activeStep === 'activityB' ? `B${roundIndexB + 1}` : undefined}
               className={`px-3 py-1 rounded-full text-xs font-bold transition-all ${
                 activeStep === 'activityB'
                   ? 'bg-rose-600 text-white shadow-xs'
@@ -430,7 +432,7 @@ export function Grade3PaylasStationView({
               }`}
             >
               {activeStep === 'activityB'
-                ? `Sen Başlat (${roundIndexB + 1}/4)`
+                ? 'Sen Başlat'
                 : activeStep === 'completed'
                   ? '2. Etkinlik ✓'
                   : '2. Etkinlik'}
@@ -745,10 +747,10 @@ export function Grade3PaylasStationView({
             4. MASA VE TÜM İSTASYONLAR BAŞARIYLA TAMAMLANDI
           </span>
           <h2 className="text-xl sm:text-2xl font-black text-rose-950 mt-1 mb-2 font-serif">
-            Harika! Dört öğrenme masasını da tamamladın. Artık Büyük Görev'e hazırsın! 🏆
+            Dört öğrenme masasını da tamamladın. Artık Büyük Görev'e hazırsın.
           </h2>
           <p className="text-xs sm:text-sm text-rose-900 max-w-lg mb-6">
-            Dört selamlaşma ifadesini karşılıklı konuşmalarda kullandın ve konuşmaları başlattın. Tüm masalardaki başarıların kaydedildi!
+            Dört selamlaşma ifadesini karşılıklı konuşmalarda kullandın ve konuşmaları başlattın. Çalışmaların kaydedildi.
           </p>
 
           {/* Dört Temel İfade Özeti */}

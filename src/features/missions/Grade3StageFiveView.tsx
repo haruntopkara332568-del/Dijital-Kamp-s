@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Award, Hand, Heart, Sparkles, UserRound, Volume2 } from 'lucide-react';
+import { Check, Hand, Heart, Sparkles, UserRound, Volume2 } from 'lucide-react';
 import { useOptionalCampus } from '@/src/app/CampusProviders';
 import { getStudentCharacter, STUDENT_ATLAS_FRAME, type StudentCharacterId } from '@/src/data/studentCharacters';
 import type { StageThreeAge } from '@/src/data/grade3Stage3Content';
@@ -381,7 +381,7 @@ function ShareStation({ completed, finish, listen, profileAlias, characterId }: 
   if (STAGE_FIVE_REHEARSALS.every((rehearsal) => completed.includes(rehearsal))) {
     return (
       <div className={panel + ' flex flex-col items-center text-center'} role="status">
-        <Award aria-hidden="true" className="size-10 text-[var(--seljuk-teal)]" />
+        <Check aria-hidden="true" className="size-10 text-[var(--seljuk-teal)]" />
         <p className="font-bold">{lesson.titles.paylas}</p>
         <p className={muted}>İki provayı da tamamladın, {profileAlias}.</p>
       </div>

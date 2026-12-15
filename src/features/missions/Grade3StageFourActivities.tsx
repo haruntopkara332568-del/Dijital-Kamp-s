@@ -138,7 +138,6 @@ export function DiscoverStageFour({ listen, finish }: StageFourActivityProps) {
     <section className={stageFourPanel}>
       <h4 className={emphasis}>{finding ? lesson.discover.find : lesson.discover.inspect}</h4>
       <div className="flex flex-wrap items-center gap-2">
-        <span role="status">{finding ? index : seen.length} / {SULTANHANI_WORDS.length}</span>
         {(finding ? expected : active) && (
           <>
             <strong lang="en-US">{finding ? expected : active}</strong>

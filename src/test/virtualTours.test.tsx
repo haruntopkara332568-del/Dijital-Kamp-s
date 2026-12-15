@@ -84,15 +84,15 @@ describe('Gezi ilerlemesi', () => {
     const tour = TUZ_GOLU_TOUR;
     expect(loadTourProgress('p1', tour)).toBeNull();
     expect(hasResumableProgress(tour, emptyTourProgress(tour))).toBe(false);
-    saveTourProgress('p1', tour, { lastStopId: 'durak-3', visited: ['durak-1', 'durak-2', 'durak-3'], completed: ['durak-1'], badge: false });
+    saveTourProgress('p1', tour, { lastStopId: 'durak-3', visited: ['durak-1', 'durak-2', 'durak-3'], completed: ['durak-1'] });
     const loaded = loadTourProgress('p1', tour)!;
     expect(loaded.lastStopId).toBe('durak-3');
     expect(hasResumableProgress(tour, loaded)).toBe(true);
     expect(loadTourProgress('p2', tour)).toBeNull();
 
     localStorage.setItem(getVirtualTourProgressKey('p1', tour.id),
-      JSON.stringify({ lastStopId: 'yok', visited: ['durak-2', 7, 'durak-9'], completed: 'x', badge: 'evet' }));
-    expect(loadTourProgress('p1', tour)).toEqual({ lastStopId: 'durak-1', visited: ['durak-2', 'durak-1'], completed: [], badge: false });
+      JSON.stringify({ lastStopId: 'yok', visited: ['durak-2', 7, 'durak-9'], completed: 'x', badge: true }));
+    expect(loadTourProgress('p1', tour)).toEqual({ lastStopId: 'durak-1', visited: ['durak-2', 'durak-1'], completed: [] });
     localStorage.setItem(getVirtualTourProgressKey('p1', tour.id), '{bozuk');
     expect(loadTourProgress('p1', tour)).toBeNull();
 

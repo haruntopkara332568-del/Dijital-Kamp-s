@@ -2,7 +2,6 @@ import { BellRing, Delete, Phone, Volume2 } from 'lucide-react';
 import {
   FIREFIGHTER_DRILL,
   FIREFIGHTER_STATION,
-  FIREFIGHTER_TASK_STEPS,
 } from '@/src/data/firefighterStationContent';
 import type { useFirefighterVisit } from '../useFirefighterVisit';
 
@@ -15,7 +14,6 @@ export function FirefighterVisitOverlay({ visit }: { visit: ReturnType<typeof us
   if (!visit.bubbleVisible) return null;
   const { step, tone } = visit;
   const waiting = tone === 'success';
-  const taskIndex = FIREFIGHTER_TASK_STEPS.indexOf(step);
   const choices = step === 'report' || step === 'exit' ? FIREFIGHTER_DRILL[step].choices : null;
 
   return (
@@ -27,7 +25,6 @@ export function FirefighterVisitOverlay({ visit }: { visit: ReturnType<typeof us
       <p role="status" data-testid="firefighter-bubble" className="text-sm font-semibold sm:text-base">
         <span className="block text-xs font-bold text-red-700">
           {FIREFIGHTER_STATION.speakerName}
-          {taskIndex >= 0 && ` · Görev ${taskIndex + 1}/${FIREFIGHTER_TASK_STEPS.length}`}
           {step === 'done' && ' · Tatbikat tamamlandı'}
         </span>
         <span className={tone === 'success' ? 'text-emerald-800' : tone === 'retry' ? 'text-amber-800' : undefined}>

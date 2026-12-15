@@ -153,7 +153,7 @@ describe('ONARIM 03A — Cihaz Tabanlı Öğrenci Profil Altyapısı ve Doğrula
       expect(() => createStudentProfile('Hatalı 5', 'avatar_1', 5)).toThrow();
     });
 
-    it('Senaryo 5: Özel takma ad serbestçe yazılabilir', () => {
+    it('Senaryo 5: Önceden kaydedilmiş özel takma ad korunur', () => {
       const p = createStudentProfile('Yıldız Kâşif', 'avatar_4', 3);
       expect(p.alias).toBe('Yıldız Kâşif');
       const loaded = loadStudentProfiles();

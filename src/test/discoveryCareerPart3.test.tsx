@@ -371,7 +371,7 @@ describe('Hayalden Gerçeğe — VR Ay Yüzeyinde Yürüme ve Kaya Örneği Par�
       fireEvent.click(screen.getByRole('button', { name: /etkileşimi başlat/i }));
 
       // Kutlama Modalı açılmalı
-      expect(screen.getByText('Tebrikler! Ay Görevi Tamamlandı')).toBeInTheDocument();
+      expect(screen.getByText('Ay Görevi Tamamlandı')).toBeInTheDocument();
       expect(
         screen.getAllByText('Ay yüzeyinden bir kaya örneği alıp aracına getirdin.').length,
       ).toBeGreaterThanOrEqual(1);

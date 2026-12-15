@@ -60,5 +60,5 @@ export const PILOT_LANDING = {
   reasons: ['Ön camdaki orta çizgiyi ve yön göstergesini izler, küçük bir düzeltme yaparız.', 'Yönümüz değişse de aynı şekilde devam ederiz.'],
   approach: 'Pistle hizalan ve yavaşça alçal.',
   flare: 'Pistle hizalandık. Şimdi iniyoruz.',
-  complete: 'Tebrikler! İlk uçuşunu güvenli bir inişle tamamladın.',
+  complete: 'İlk uçuşunu güvenli bir inişle tamamladın.',
 };

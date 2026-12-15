@@ -52,8 +52,8 @@ export const EARTH_SUN_MOON_UI_COPY = {
   reinforcementTabLabel: 'Kısa Pekiştirme',
   reinforcementTitle: 'Kısa Pekiştirme: Hangisi Nedir?',
   reinforcementInstruction:
-    'Güneş, Dünya ve Ay görsellerini doğru tanımlarla eşleştir. Yanlış seçimde ipucuna bakıp tekrar deneyebilirsin.',
-  completedBannerTitle: "Tebrikler! Etkinliği Tamamladın",
+    'Güneş, Dünya ve Ay görsellerini doğru tanımlarla eşleştir. İstersen ipucuna bak, yeniden dene.',
+  completedBannerTitle: "Etkinliği Tamamladın",
   completedBannerText:
     "Güneş, Dünya ve Ay'ı inceledin ve üç gök cismini doğru özellikleriyle eşleştirdin. İlerleme yerel profiline kaydedildi.",
   inspectAllFirstNote:

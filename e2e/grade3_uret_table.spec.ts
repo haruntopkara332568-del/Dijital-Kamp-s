@@ -125,7 +125,7 @@ test.describe('3. Sınıf Üret Masası — "Greetings (Cümlemi Oluştur)" Cüm
     await morningBtn.click({ timeout: 200 }).catch(() => {});
 
     // Doğru kabul edildiğini ve öğrenci müdahalesi olmadan otomatik olarak 2. göreve geçildiğini doğrula
-    const task2Heading = tableDialog.getByText(/Cümlemi Oluştur \(2\/4\)/i);
+    const task2Heading = tableDialog.locator('[data-round="A2"]');
     await expect(task2Heading).toBeVisible({ timeout: 5000 });
 
     // --- Görev 2: Good night! (night, Good) ---
@@ -135,7 +135,7 @@ test.describe('3. Sınıf Üret Masası — "Greetings (Cümlemi Oluştur)" Cüm
     await nightBtn.click();
 
     // --- SENARYO C: Görev 3 Hello! (Goodbye!, Hello!) Tek Kelimelik Görevde Takılmama Testi ---
-    const task3Heading = tableDialog.getByText(/Cümlemi Oluştur \(3\/4\)/i);
+    const task3Heading = tableDialog.locator('[data-round="A3"]');
     await expect(task3Heading).toBeVisible({ timeout: 5000 });
 
     // Öğrenci yanlışlıkla "Goodbye!" seçer
@@ -150,7 +150,7 @@ test.describe('3. Sınıf Üret Masası — "Greetings (Cümlemi Oluştur)" Cüm
     await helloBtn.click();
 
     // --- Görev 4: Goodbye! (Hello!, Goodbye!) ---
-    const task4Heading = tableDialog.getByText(/Cümlemi Oluştur \(4\/4\)/i);
+    const task4Heading = tableDialog.locator('[data-round="A4"]');
     await expect(task4Heading).toBeVisible({ timeout: 5000 });
     const goodbyeBtn = tableDialog.getByRole('button', { name: /"Goodbye!" kelimesini seç/i });
     await goodbyeBtn.click();
@@ -196,7 +196,7 @@ test.describe('3. Sınıf Üret Masası — "Greetings (Cümlemi Oluştur)" Cüm
     // ==========================================
     // 11. TAMAMLANDI EKRANI VE TEKRAR OYNA DOĞRULAMASI
     // ==========================================
-    await expect(tableDialog.getByText(/Tebrikler! Üret Masası Görevini Tamamladın!/i)).toBeVisible({ timeout: 5000 });
+    await expect(tableDialog.getByText(/Üret Masasını Tamamladın/i)).toBeVisible({ timeout: 5000 });
 
     // Dört ifadenin özetinin göründüğü doğrulanır
     await expect(tableDialog.getByText('Hello!').first()).toBeVisible();
@@ -217,20 +217,20 @@ test.describe('3. Sınıf Üret Masası — "Greetings (Cümlemi Oluştur)" Cüm
     await restartBtn.click();
 
     // Tekrar 1. Göreve dönüldüğünü doğrula
-    await expect(tableDialog.getByText(/Cümlemi Oluştur \(1\/4\)/i)).toBeVisible({ timeout: 5000 });
+    await expect(tableDialog.locator('[data-round="A1"]')).toBeVisible({ timeout: 5000 });
 
     // Tekrar oynarken hızlıca çözerek tamamlamaya geri dön
     await tableDialog.getByRole('button', { name: /"Good" kelimesini seç/i }).click();
     await tableDialog.getByRole('button', { name: /"morning" kelimesini seç/i }).click();
 
-    await expect(tableDialog.getByText(/Cümlemi Oluştur \(2\/4\)/i)).toBeVisible({ timeout: 5000 });
+    await expect(tableDialog.locator('[data-round="A2"]')).toBeVisible({ timeout: 5000 });
     await tableDialog.getByRole('button', { name: /"Good" kelimesini seç/i }).click();
     await tableDialog.getByRole('button', { name: /"night" kelimesini seç/i }).click();
 
-    await expect(tableDialog.getByText(/Cümlemi Oluştur \(3\/4\)/i)).toBeVisible({ timeout: 5000 });
+    await expect(tableDialog.locator('[data-round="A3"]')).toBeVisible({ timeout: 5000 });
     await tableDialog.getByRole('button', { name: /"Hello!" kelimesini seç/i }).click();
 
-    await expect(tableDialog.getByText(/Cümlemi Oluştur \(4\/4\)/i)).toBeVisible({ timeout: 5000 });
+    await expect(tableDialog.locator('[data-round="A4"]')).toBeVisible({ timeout: 5000 });
     await tableDialog.getByRole('button', { name: /"Goodbye!" kelimesini seç/i }).click();
 
     const startB2 = tableDialog.getByRole('button', { name: /2\. Etkinliğe Başla/i });
@@ -246,7 +246,7 @@ test.describe('3. Sınıf Üret Masası — "Greetings (Cümlemi Oluştur)" Cüm
     await page.waitForTimeout(1400);
     await tableDialog.getByRole('button', { name: /"Good night!" ifadesini seç/i }).click();
 
-    await expect(tableDialog.getByText(/Tebrikler! Üret Masası Görevini Tamamladın!/i)).toBeVisible({ timeout: 5000 });
+    await expect(tableDialog.getByText(/Üret Masasını Tamamladın/i)).toBeVisible({ timeout: 5000 });
 
     // ==========================================
     // 12. MASADAN KALK VE SINIFTA KALMA DOĞRULAMASI

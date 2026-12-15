@@ -104,7 +104,7 @@ test.describe('3. Sınıf Keşfet Masası — "Greetings (Selamlaşma)" Görsel 
 
     // 12. TAMAMLAMA EKRANI VE ÖZET
     await expect(
-      page.getByRole('heading', { name: /Harika! 4 Selamlaşma İfadesini Başarıyla Eşleştirdin!/i }),
+      page.getByRole('heading', { name: /Dört Selamlaşma İfadesini Eşleştirdin/i }),
     ).toBeVisible({ timeout: 5000 });
     await expect(page.getByText(/Öğrendiğin Selamlaşma İfadeleri:/i)).toBeVisible();
 

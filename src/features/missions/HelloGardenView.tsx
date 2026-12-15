@@ -163,7 +163,7 @@ export function HelloGardenView({
       setSelectedVisualId(null);
       setSelectedPhraseId(null);
       setMatchFeedback({
-        text: `Tebrikler! "${item?.english}" = "${item?.turkish}" doğru eşleşti! 🎉`,
+        text: `"${item?.english}" = "${item?.turkish}" doğru eşleşti.`,
         isError: false,
       });
 
@@ -294,12 +294,12 @@ export function HelloGardenView({
                 ? 'Dört temel selamlaşma ifadesini dinle ve görsellerini incele.'
                 : activeSection === 'sectionB'
                   ? 'Görseller ile doğru İngilizce selamlaşma ifadelerini eşleştir.'
-                  : 'Tebrikler! Selamlaşma etkinliğini başarıyla tamamladın.'}
+                  : 'Selamlaşma etkinliğini tamamladın.'}
             </p>
           </div>
         </div>
 
-        {/* Adım Durumu Rozetleri */}
+        {/* Bölüm adları */}
         <div className="flex items-center gap-2">
           <span
             className={`px-3 py-1 rounded-lg text-xs font-bold transition-all shadow-xs ${
@@ -308,7 +308,7 @@ export function HelloGardenView({
                 : 'bg-emerald-100 text-emerald-800 border border-emerald-300'
             }`}
           >
-            A. Keşfet & Dinle {allExplored ? '✓' : `(${Object.values(exploredCards).filter(Boolean).length}/4)`}
+            A. Keşfet & Dinle {allExplored && '✓'}
           </span>
           <span
             className={`px-3 py-1 rounded-lg text-xs font-bold transition-all shadow-xs ${
@@ -319,7 +319,7 @@ export function HelloGardenView({
                   : 'bg-gray-100 text-gray-500 border border-gray-200'
             }`}
           >
-            B. Eşleştir {matchedIds.length === 4 ? '✓' : `(${matchedIds.length}/4)`}
+            B. Eşleştir {matchedIds.length === 4 && '✓'}
           </span>
         </div>
       </header>
@@ -429,7 +429,7 @@ export function HelloGardenView({
               <Sparkles className="w-5 h-5 text-amber-500 shrink-0" />
               <p className="text-xs sm:text-sm font-semibold text-gray-800">
                 {allExplored
-                  ? '🎉 Dört selamlaşma kartını da keşfettin! Şimdi eşleştirme bölümüne geçebilirsin.'
+                  ? 'Dört selamlaşma kartını da keşfettin. Şimdi eşleştirme bölümüne geçebilirsin.'
                   : 'Lütfen yukarıdaki 4 kartın tamamına dokunup İngilizce seslerini dinle.'}
               </p>
             </div>
@@ -614,7 +614,7 @@ export function HelloGardenView({
 
           <div className="space-y-1">
             <h2 className="text-xl sm:text-2xl font-bold text-emerald-900 font-serif">
-              🎉 Harika! 4 Selamlaşma İfadesini Başarıyla Eşleştirdin!
+              Dört Selamlaşma İfadesini Eşleştirdin
             </h2>
             <p className="text-xs sm:text-sm text-[var(--campus-ink-muted)]">
               "Greetings" konusunu tamamladın. Keşfet Masası görevi başarıyla kaydedildi.

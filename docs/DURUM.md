@@ -1,3 +1,13 @@
+# Proje Durum Raporu — 15 Aralık 2026 (Pedagoji uyumu: D-008, D-009, D-011, D-012, `fix/pedagoji-uyumu` dalı)
+
+- **Rozet (D-008)**: Tuz Gölü gezisinin sonundaki ve gezi kartındaki rozet kaldırıldı; "Öğrendiklerim" özeti kaldı. Eski kayıtlardaki `badge` alanı okunmadan geçilir.
+- **Sayaç ve ödül dili (D-009)**: İtfaiyeci ("Görev 1/5"), Mimar ("1/4") ve İngilizce masalarındaki "(n/4)" sayaçları, kupa ve kutlama simgeleri ile "Tebrikler!" kalıpları kaldırıldı. Yerini "Üret Masasını Tamamladın" gibi sade cümleler aldı. Tuz Gölü'ndeki "Durak 1/6" ve camideki durak numaraları yer bildirdiği için kaldı. Testler adımı `data-round` işaretinden izler.
+- **"Yanlış" dili (D-011)**: Dünya–Güneş–Ay pekiştirmesindeki cümle "İstersen ipucuna bak, yeniden dene." oldu.
+- **Yazı alanı (D-012)**: Yeni profilde serbest takma ad kutusu kaldırıldı; yalnız hazır adlar seçilir. Önceden yazılmış adlar korunur.
+- **Yapılmayanlar**: `public/gunes-sistemi` ("Yanlış yerdekileri…" ipucu, görev sayacı, bitiş kutlaması) ve `public/samanyolu` (isteğe bağlı cümle kutusu) paketlerine elle dokunulmadı. Öğretmen kılavuzu bu iki ayrıcalığı açıkça yazar.
+
+---
+
 # Proje Durum Raporu — 15 Aralık 2026 (Pirinç teleskop: Kutup Yıldızı görünümü, `feat/teleskop-kutup-yildizi` dalı)
 
 - Harun'un isteğiyle gözlemevindeki pirinç teleskoba yaklaşıp etkileşim başlatınca bilgi kartı yerine teleskoptan bakış açılır (`src/features/walkable/components/TelescopeView.tsx`).

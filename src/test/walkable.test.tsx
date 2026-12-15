@@ -1,6 +1,6 @@
 import { openAllGrades } from './allGrades';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { ACTIVATION_REACH, COURTYARD_DOORS, DOOR_ACTIVATION_SIDE, FEET_OFFSET, RING_SIZES, courtyardDoorZone } from '@/src/data/interactionPoints';
 import { CampusProviders } from '@/src/app/CampusProviders';
@@ -1802,7 +1802,7 @@ function createClassroomMockCtx(): CanvasRenderingContext2D {
 
       // 8. Etkinlik Başarıyla Tamamlanır
       const completedHeading = await screen.findByRole('heading', { level: 2 });
-      expect(completedHeading).toHaveTextContent(/Harika! 4 Selamlaşma İfadesini Başarıyla Eşleştirdin!/i);
+      expect(completedHeading).toHaveTextContent(/Dört Selamlaşma İfadesini Eşleştirdin/i);
       expect(screen.getByText(/Öğrendiğin Selamlaşma İfadeleri:/i)).toBeInTheDocument();
 
       // KESİN KURAL: "Öğren Masasına Git" butonu bulunmamalıdır!
@@ -1920,7 +1920,7 @@ function createClassroomMockCtx(): CanvasRenderingContext2D {
 
       // Doğru görseli seç
       fireEvent.click(helloVisualBtn);
-      expect(await screen.findByText(/Harika! "Hello!" görselini doğru buldun!/i)).toBeInTheDocument();
+      expect(await screen.findByText(/"Hello!" görselini doğru buldun/i)).toBeInTheDocument();
 
       // Sınıfa dönüş butonu her an tıklanabilir
       const exitBtn = screen.getByRole('button', { name: /Masadan kalk ve sınıfa dön/i });
@@ -1995,16 +1995,16 @@ function createClassroomMockCtx(): CanvasRenderingContext2D {
 
       // Görev 2: Good night! (night, Good)
       // Task 2'nin yüklenmesini bekle
-      await screen.findByText(/Cümlemi Oluştur \(2\/4\)/i, {}, { timeout: 3000 });
+      await waitFor(() => expect(document.querySelector('[data-round="A2"]')).not.toBeNull(), { timeout: 3000 });
       fireEvent.click(screen.getByRole('button', { name: /"Good" kelimesini seç/i }));
       fireEvent.click(screen.getByRole('button', { name: /"night" kelimesini seç/i }));
 
       // Görev 3: Hello! (Goodbye!, Hello!)
-      await screen.findByText(/Cümlemi Oluştur \(3\/4\)/i, {}, { timeout: 3000 });
+      await waitFor(() => expect(document.querySelector('[data-round="A3"]')).not.toBeNull(), { timeout: 3000 });
       fireEvent.click(screen.getByRole('button', { name: /"Hello!" kelimesini seç/i }));
 
       // Görev 4: Goodbye! (Hello!, Goodbye!)
-      await screen.findByText(/Cümlemi Oluştur \(4\/4\)/i, {}, { timeout: 3000 });
+      await waitFor(() => expect(document.querySelector('[data-round="A4"]')).not.toBeNull(), { timeout: 3000 });
       fireEvent.click(screen.getByRole('button', { name: /"Goodbye!" kelimesini seç/i }));
 
       // --- ARA GEÇİŞ EKRANI ---
@@ -2024,19 +2024,19 @@ function createClassroomMockCtx(): CanvasRenderingContext2D {
       fireEvent.click(correctOpt1);
 
       // Tur 2: Hello! vs Goodbye! (Arkadaşla Karşılaşma)
-      await screen.findByText(/Doğru Cümleyi Bul \(2\/4\)/i, {}, { timeout: 3000 });
+      await waitFor(() => expect(document.querySelector('[data-round="B2"]')).not.toBeNull(), { timeout: 3000 });
       fireEvent.click(screen.getByRole('button', { name: /"Hello!" ifadesini seç/i }));
 
       // Tur 3: Goodbye! vs Hello! (Okul Çıkışında Vedalaşma)
-      await screen.findByText(/Doğru Cümleyi Bul \(3\/4\)/i, {}, { timeout: 3000 });
+      await waitFor(() => expect(document.querySelector('[data-round="B3"]')).not.toBeNull(), { timeout: 3000 });
       fireEvent.click(screen.getByRole('button', { name: /"Goodbye!" ifadesini seç/i }));
 
       // Tur 4: Good night! vs Good morning! (Gece Yatmaya Hazırlanma)
-      await screen.findByText(/Doğru Cümleyi Bul \(4\/4\)/i, {}, { timeout: 3000 });
+      await waitFor(() => expect(document.querySelector('[data-round="B4"]')).not.toBeNull(), { timeout: 3000 });
       fireEvent.click(screen.getByRole('button', { name: /"Good night!" ifadesini seç/i }));
 
       // --- TAMAMLANDI EKRANI ---
-      expect(await screen.findByText(/Tebrikler! Üret Masası Görevini Tamamladın!/i, {}, { timeout: 3000 })).toBeInTheDocument();
+      expect(await screen.findByText(/Üret Masasını Tamamladın/i, {}, { timeout: 3000 })).toBeInTheDocument();
 
       // KESİN KURAL: "Paylaş Masasına Git" doğrudan ışınlanma butonu bulunmamalıdır!
       expect(screen.queryByRole('button', { name: /Paylaş Masasına Git/i })).not.toBeInTheDocument();
@@ -2114,15 +2114,15 @@ function createClassroomMockCtx(): CanvasRenderingContext2D {
       fireEvent.click(screen.getByRole('button', { name: /"Good morning!" ifadesini seç/i }));
 
       // Durum 2: Zeynep "Hello!" diyor. Seçenekler: Hello! vs Goodbye!
-      await screen.findByText(/Karşılık Ver \(2\/4\)/i, {}, { timeout: 3000 });
+      await waitFor(() => expect(document.querySelector('[data-round="A2"]')).not.toBeNull(), { timeout: 3000 });
       fireEvent.click(screen.getByRole('button', { name: /"Hello!" ifadesini seç/i }));
 
       // Durum 3: Emir "Goodbye!" diyor. Seçenekler: Goodbye! vs Hello!
-      await screen.findByText(/Karşılık Ver \(3\/4\)/i, {}, { timeout: 3000 });
+      await waitFor(() => expect(document.querySelector('[data-round="A3"]')).not.toBeNull(), { timeout: 3000 });
       fireEvent.click(screen.getByRole('button', { name: /"Goodbye!" ifadesini seç/i }));
 
       // Durum 4: Annesi "Good night!" diyor. Seçenekler: Good night! vs Good morning!
-      await screen.findByText(/Karşılık Ver \(4\/4\)/i, {}, { timeout: 3000 });
+      await waitFor(() => expect(document.querySelector('[data-round="A4"]')).not.toBeNull(), { timeout: 3000 });
       fireEvent.click(screen.getByRole('button', { name: /"Good night!" ifadesini seç/i }));
 
       // --- ARA GEÇİŞ EKRANI ---
@@ -2141,20 +2141,20 @@ function createClassroomMockCtx(): CanvasRenderingContext2D {
       fireEvent.click(screen.getByRole('button', { name: /"Good morning!" ifadesini seç/i }));
 
       // Tur 2: Bahçede arkadaşını selamla -> Hello!
-      await screen.findByText(/Sen Başlat \(2\/4\)/i, {}, { timeout: 3000 });
+      await waitFor(() => expect(document.querySelector('[data-round="B2"]')).not.toBeNull(), { timeout: 3000 });
       fireEvent.click(screen.getByRole('button', { name: /"Hello!" ifadesini seç/i }));
 
       // Tur 3: Ayrılırken veda et -> Goodbye!
-      await screen.findByText(/Sen Başlat \(3\/4\)/i, {}, { timeout: 3000 });
+      await waitFor(() => expect(document.querySelector('[data-round="B3"]')).not.toBeNull(), { timeout: 3000 });
       fireEvent.click(screen.getByRole('button', { name: /"Goodbye!" ifadesini seç/i }));
 
       // Tur 4: Gece iyi uykular dile -> Good night!
-      await screen.findByText(/Sen Başlat \(4\/4\)/i, {}, { timeout: 3000 });
+      await waitFor(() => expect(document.querySelector('[data-round="B4"]')).not.toBeNull(), { timeout: 3000 });
       fireEvent.click(screen.getByRole('button', { name: /"Good night!" ifadesini seç/i }));
 
       // --- TAMAMLANDI EKRANI ---
       expect(
-        await screen.findByText(/Harika! Dört öğrenme masasını da tamamladın\. Artık Büyük Görev'e hazırsın!/i, {}, { timeout: 3000 }),
+        await screen.findByText(/Dört öğrenme masasını da tamamladın\. Artık Büyük Görev'e hazırsın/i, {}, { timeout: 3000 }),
       ).toBeInTheDocument();
 
       // Dört aşamanın tamamı dek_campus_v1_state içinde tamamlanmış olarak kaydedilmiş olmalı
@@ -2214,14 +2214,14 @@ function createClassroomMockCtx(): CanvasRenderingContext2D {
       fireEvent.click(screen.getByRole('button', { name: /"morning" kelimesini seç/i }));
 
       // --- SENARYO A: Doğru sıralama sonrası otomatik 2. göreve geçiş ---
-      await screen.findByText(/Cümlemi Oluştur \(2\/4\)/i, {}, { timeout: 3000 });
+      await waitFor(() => expect(document.querySelector('[data-round="A2"]')).not.toBeNull(), { timeout: 3000 });
 
       // Görev 2: Good night! ('Good' -> 'night')
       fireEvent.click(screen.getByRole('button', { name: /"Good" kelimesini seç/i }));
       fireEvent.click(screen.getByRole('button', { name: /"night" kelimesini seç/i }));
 
       // --- SENARYO C: Görev 3'te Tek Kelimelik Seçimde Takılmama Testi ---
-      await screen.findByText(/Cümlemi Oluştur \(3\/4\)/i, {}, { timeout: 3000 });
+      await waitFor(() => expect(document.querySelector('[data-round="A3"]')).not.toBeNull(), { timeout: 3000 });
       // Öğrenci önce yanlışlıkla "Goodbye!" seçti
       fireEvent.click(screen.getByRole('button', { name: /"Goodbye!" kelimesini seç/i }));
       expect(
@@ -2232,7 +2232,7 @@ function createClassroomMockCtx(): CanvasRenderingContext2D {
       fireEvent.click(screen.getByRole('button', { name: /"Hello!" kelimesini seç/i }));
 
       // Görev 4'e başarıyla geçildiğini doğrula
-      await screen.findByText(/Cümlemi Oluştur \(4\/4\)/i, {}, { timeout: 3000 });
+      await waitFor(() => expect(document.querySelector('[data-round="A4"]')).not.toBeNull(), { timeout: 3000 });
 
       // Görev 4: Goodbye!
       fireEvent.click(screen.getByRole('button', { name: /"Goodbye!" kelimesini seç/i }));

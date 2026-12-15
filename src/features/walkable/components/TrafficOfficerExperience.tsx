@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowDown, ArrowRight, BadgeCheck, Check, DoorOpen, FastForward, Footprints, Hand, Shirt } from 'lucide-react';
+import { ArrowDown, ArrowRight, Check, DoorOpen, FastForward, Footprints, Hand, Shirt } from 'lucide-react';
 import { TRAFFIC_OFFICER as content } from '@/src/data/trafficOfficerContent';
 import { getStudentCharacter, STUDENT_CHARACTERS, type StudentCharacterId } from '@/src/data/studentCharacters';
 import { loadWalkableImage } from '../engine/assetLoader';
@@ -31,7 +31,7 @@ export function TrafficOfficerExperience({ characterId, speechEnabled, suspended
   const { state: { phase, round, stopRequested }, cue, waiting, canStop, canTryCross } = session;
   const trafficControls = round > 0 && ['approach', 'hold', 'brake', 'stopped', 'cross', 'depart'].includes(phase);
   const showStop = round > 0 && (stopRequested && phase === 'approach' || phase === 'brake' || phase === 'stopped' || phase === 'cross');
-  const showAward = phase === 'finish' || phase === 'done';
+  const showFinish = phase === 'finish' || phase === 'done';
 
   useEffect(() => {
     let current = true;
@@ -57,7 +57,7 @@ export function TrafficOfficerExperience({ characterId, speechEnabled, suspended
               </span>
             )}
             {showStop && <span className="traffic-world-mark traffic-stop-mark" aria-hidden="true"><Hand /></span>}
-            {showAward && <span className="traffic-badge" aria-hidden="true"><BadgeCheck /></span>}
+            {showFinish && <span className="traffic-badge" aria-hidden="true"><Check /></span>}
           </div>
 
           {session.canSkipDemo && (
@@ -103,7 +103,7 @@ export function TrafficOfficerExperience({ characterId, speechEnabled, suspended
             </div>
           )}
 
-          {showAward && (
+          {showFinish && (
             <div className="traffic-actions traffic-finish">
               <span className="traffic-summary" role="img" aria-label={content.stop + ', ' + content.cross}>
                 <Hand aria-hidden="true" /><ArrowRight aria-hidden="true" /><Footprints aria-hidden="true" />

@@ -128,7 +128,7 @@ test.describe('Tuz Gölü sanal gezisi', () => {
     }
 
     await expect(page.getByRole('heading', { name: 'Geziyi Tamamladın!' })).toBeVisible();
-    await expect(page.getByRole('img', { name: 'Rozet: Tuz Gölü Kâşifi' })).toBeVisible();
+    await expect(page.getByText(/rozet/i)).toHaveCount(0);
     for (const stop of TUZ_GOLU_TOUR.stops) await expect(page.getByText(stop.learned)).toBeVisible();
 
     // Geri ok: Baştan başlayıp ileri ve geri gidilir.
@@ -168,7 +168,7 @@ test.describe('Tuz Gölü sanal gezisi', () => {
     const lift = page.getByRole('group', { name: `${table.name}: asansörlü koltuk kontrolleri` });
     await lift.getByRole('button', { name: 'Yukarı', exact: true }).click();
     await lift.getByRole('button', { name: table.name, exact: true }).click();
-    await expect(page.getByText('Rozet: Tuz Gölü Kâşifi')).toBeVisible();
+    await expect(page.getByText(/rozet/i)).toHaveCount(0);
     await page.getByRole('button', { name: 'Tuz Gölü Sanal Gezisi: Başla' }).click();
     await page.getByRole('button', { name: 'Kaldığın yerden devam et' }).click();
     await expect(stopLine(page, 2)).toBeVisible();

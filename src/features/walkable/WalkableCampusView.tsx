@@ -4321,7 +4321,7 @@ function WalkableCampusScene({
               🌕
             </div>
             <h2 id="mission-complete-title" className="text-xl sm:text-2xl font-bold text-amber-200 mb-2">
-              Tebrikler! Ay Görevi Tamamlandı
+              Ay Görevi Tamamlandı
             </h2>
             <p className="text-sm text-stone-300 leading-relaxed mb-6">
               {DISCOVERY_VR_CONFIG.part3Mission.instructions.complete}
