@@ -10,17 +10,17 @@ ve görüntüleyici yalnız fotoğrafın içinde gezdirir (Pannellum kısmi gör
 
 | Dosya | Durak | Kaynak dosya | Boyut |
 |---|---|---|---|
-| `durak-1.jpg` | Mescid-i Haram'ın Haritası | kabe tanıtım (etiketli şema) | 4096 × 2656 |
-| `durak-2.jpg` | Mescid-i Haram'a Giriş | giriş | 3072 × 4096 |
-| `durak-3.jpg` | Avludan Kâbe | kabe avlu | 4096 × 2315 |
+| `durak-1.jpg` | Mescid-i Haram'ın Haritası | 3kapak (etiketli gerçek fotoğraf, 15 Aralık) | 4096 × 3072 |
+| `durak-2.jpg` | Mescid-i Haram'a Giriş | 1 kabe giriş (15 Aralık) | 4096 × 3072 |
+| `durak-3.jpg` | Avludan Kâbe | 2 kabe avlu (15 Aralık) | 4096 × 3072 |
 | `durak-4.jpg` | Hacerü'l-Esved Köşesi | hacerul esved | 4096 × 3073 |
 | `durak-5.jpg` | Kâbe'nin Kapısı | kabe kapısı | 3075 × 4096 |
-| `durak-6.jpg` | Makam-ı İbrahim | makamı ibrahim | 4096 × 3072 |
-| `durak-7.jpg` | Zemzem (müzedeki eski kuyu ağzı) | zemzem | 4096 × 3072 |
-| `durak-8.jpg` | Safa ile Merve | safa merve | 4096 × 2713 |
-| `kapak.jpg` | Kapak | kabe tepeden çekim (kırpıldı) | 800 × 400 |
+| `durak-6.jpg` | Makam-ı İbrahim | 4 makamı ibrahim (15 Aralık) | 4096 × 3072 |
+| `durak-7.jpg` | Zemzem (müzedeki eski kuyu ağzı) | 6 zemzem (15 Aralık) | 4096 × 3072 |
+| `durak-8.jpg` | Safa ile Merve | 5 safa ve merve (15 Aralık) | 4096 × 3072 |
+| `kapak.jpg` | Kapak | 3kapak (ortası kırpıldı) | 800 × 400 |
 
-- Kullanım hakkını öğretmen onayladı (14 Aralık 2026).
+- Kullanım hakkını öğretmen onayladı (14 Aralık 2026). 15 Aralık'ta öğretmen büyütülmüş (4×) yeni sürümlerini gönderdi; Hacerü'l-Esved ve kapı fotoğrafları aynı kaldı.
 - "kabe avlu" görseli gerçek bir fotoğraf olmayabilir (boş avlu, arkada yakın dağlar); değiştirmek için `durak-3.jpg` yerine yeni dosya koymak yeterli.
 - Ok ve bilgi noktaları fotoğraf üzerindeki oranlarla (`photoInfo`, `photoArrows`) yerleştirildi; ileri ok sağ altta, geri ok sol altta.
 
