@@ -7,7 +7,8 @@ Uygulama çalışma zamanında Google Fonts veya başka bir harici yazı tipi se
 
 ## 2. Görseller ve Çizimler
 - **Kampüs Giriş Kapısı, Avlu, Rehber Karakter, Örnek Görev Kapıları, Aksaray Durakları (`HeritageStopSvg.tsx`) ve Anadolu Motif Gösterimi (`AnatolianMotifSvg.tsx`)**: Tamamı bu proje kapsamında özgün SVG bileşenleri (`src/components/svg/`) olarak üretilmiştir. Tarihî yapılar birebir kopyalanmamış, geometrik esinlenmeyle sadeleştirilmiş özgün çizimler oluşturulmuştur.
-- Harici görsel CDN veya stok fotoğraf kullanılmamıştır.
+- Harici görsel CDN kullanılmamıştır. Aşağıda belirtilenler dışında stok fotoğraf yoktur.
+- Gökyüzünün Ressamı'ndaki üç gökyüzü fotoğrafı (`public/assets/walkable/gokyuzu/`) proje sahibince sağlanmıştır; herkese açık, indirilebilir ve izinli olduğunu proje sahibi beyan etmiştir (15 Aralık 2026). Kaynak adresi ve lisans adı henüz kayıtlı değildir. `gece-gokyuzu.webp` içindeki İngilizce yazılar silinmiştir.
 
 ## 3. Simge Seti ve Açık Kaynak Bağımlılıklar
 - **Lucide React (`lucide-react`)**: ISC Lisansı (yerel npm paketi olarak derlenir, çalışma zamanında harici istek yapmaz).

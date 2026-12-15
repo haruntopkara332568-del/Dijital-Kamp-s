@@ -1424,7 +1424,7 @@ Aşağıdaki modeller proje için kesinleşmiş pedagojik çerçevedir (Bu aşam
 - Eski derlenmiş paket (`public/gokyuzunun-ressami/`, iframe) kaldırıldı; etkinlik kampüsün kendi bileşenidir (`SkyPainterModal.tsx`, `skyCamera.ts`, `src/data/skyPainterContent.ts`). Eski `gokyuzu_ressami_` kayıtları "Verilerimi Sil" ile temizlenmeye devam eder; yeni etkinlik kayıt tutmaz.
 - Altı durak: Büyük Ayı, Küçük Ayı, Kutup Yıldızı, Kraliçe, Zürafa ve çocuğun dokunarak seçtiği serbest gökyüzü. Seçilen takımyıldızı altın çizgiyle çizilir.
 - Proje sahibinin isteğiyle bilgi yalnız sesle verilir (Web Speech, tr-TR). Ses kapalıysa ya da cihazda Türkçe ses yoksa tek satır yazı çıkar. Panel yoktur; kadraj her ekranda duraktaki bütün yıldızları gösterir.
-- Üç fotoğrafı proje sahibi verdi (`public/assets/walkable/gokyuzu/`); gece fotoğrafındaki İngilizce yazılar silindi. Fotoğrafların kaynağı ve kullanım izni proje sahibince doğrulanmalıdır.
+- Üç fotoğrafı proje sahibi verdi (`public/assets/walkable/gokyuzu/`); gece fotoğrafındaki İngilizce yazılar silindi. İzin beyanı `docs/LISANSLAR.md` bölüm 2'dedir.
 - Doğrulama: typecheck ve derleme geçti, lint 0 hata / 3 uyarı, birim 540/540, ilgili telefon E2E testi 2/2; 412×915, 844×390, 1366×768 ve 1920×1080 ekranlarda bütün duraklar görüntüyle denetlendi. E2E paketinin tamamı koşulmadı, gerçek sesle dinlenmedi.
 
 ## Dış Etkinlik Hata Ekranı — 15 Aralık 2026 (`fix/dis-etkinlik-hata-ekrani`)
