@@ -508,7 +508,7 @@ export function GobeklitepeExcavationModal({
                     onClick={onReturnCampus}
                     className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#0e768a] px-5 py-2 text-sm font-bold text-white shadow hover:bg-[#0b5f6f] focus-visible:outline-2 focus-visible:outline-[#0e768a]"
                   >
-                    <span>{GOBEKLI_UI_TEXT.returnCampusButton}</span>
+                    <span>{GOBEKLI_UI_TEXT.returnClassButton}</span>
                   </button>
                 </div>
               </div>

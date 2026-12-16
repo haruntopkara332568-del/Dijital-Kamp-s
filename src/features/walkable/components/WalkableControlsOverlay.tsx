@@ -194,7 +194,7 @@ export function WalkableControlsOverlay({
         ? 'Sınıfa Dön'
         : currentScene === 'classroom' || currentScene === 'discovery_classroom' || currentScene === 'observatory_classroom' || isProductionScene || inMosque
           ? returnLabel
-          : 'Gözlüğü Çıkar';
+          : 'Sınıfa Dön';
       items.push({ key: 'exit', label, icon: icon(DoorOpen), onSelect: onExitClassroom });
     }
     // Çıkış her zaman ilk satırdır; öğrenci seçimi ondan sonra gelir.
@@ -361,7 +361,7 @@ export function WalkableControlsOverlay({
             </div>
           )}
 
-          {/* Ay Görevi Sahnesindeyken Gözlüğü Çıkar Düğmesi */}
+          {/* Meslek sahnelerinde sınıfa dönüş düğmesi */}
           {(currentScene === 'discovery_moon' || currentScene === 'discovery_doctor' || currentScene === 'discovery_vet' || currentScene === 'discovery_pilot' || currentScene === 'discovery_firefighter' || currentScene === 'discovery_traffic_officer' || currentScene === 'discovery_archaeologist' || currentScene === 'discovery_software_engineer' || currentScene === 'discovery_scientist' || currentScene === 'discovery_agricultural' || currentScene === 'discovery_marine_biology') && onExitClassroom && (
             <button
               type="button"
@@ -370,7 +370,7 @@ export function WalkableControlsOverlay({
               aria-label="Gözlüğü çıkar ve sınıfa dön"
             >
               <DoorOpen className="w-4 h-4 text-stone-950" aria-hidden="true" />
-              <span>Gözlüğü Çıkar</span>
+              <span>Sınıfa Dön</span>
             </button>
           )}
 

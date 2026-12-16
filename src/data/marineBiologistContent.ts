@@ -42,8 +42,10 @@ export interface MarineCreatureDefinition {
   info: string;
   trait: string;
   spriteUrl: string;
+  /** Panoramadaki yeri: canlı, `info` metninin anlattığı zeminde durur; oran çizimin kendi oranıdır. */
   box: NormalizedBox;
-  kaynakDogrulandi: false;
+  /** `info` cümlesinin karşılaştırıldığı sayfalar (16 Aralık 2026). */
+  kaynaklar: readonly string[];
 }
 
 /**
@@ -138,8 +140,11 @@ export const MARINE_CREATURES: readonly MarineCreatureDefinition[] = [
     info: 'Denizyıldızının genellikle beş kolu vardır. Kayalara tutunarak yavaşça ilerler.',
     trait: 'Bu canlının kolları yıldız gibi.',
     spriteUrl: '/assets/walkable/deniz/canlilar/denizyildizi.webp',
-    box: { x: 0.14, y: 0.52, w: 0.1, h: 0.24 },
-    kaynakDogrulandi: false,
+    box: { x: 0.06, y: 0.46, w: 0.1, h: 0.24 },
+    kaynaklar: [
+      'https://www.nps.gov/glba/learn/nature/starfish-sea-urchin.htm',
+      'https://ocean.si.edu/ocean-life/invertebrates/echinoderms',
+    ],
   },
   {
     id: 'deniz-kestanesi',
@@ -149,8 +154,10 @@ export const MARINE_CREATURES: readonly MarineCreatureDefinition[] = [
     info: 'Deniz kestanesinin vücudu dikenlerle kaplıdır.',
     trait: 'Bu canlının üzeri diken diken.',
     spriteUrl: '/assets/walkable/deniz/canlilar/deniz-kestanesi.webp',
-    box: { x: 0.46, y: 0.56, w: 0.11, h: 0.22 },
-    kaynakDogrulandi: false,
+    box: { x: 0.43, y: 0.58, w: 0.11, h: 0.21 },
+    kaynaklar: [
+      'https://www.nhm.ac.uk/discover/sea-urchins-strange-and-spiny-wonders-of-the-ocean.html',
+    ],
   },
   {
     id: 'midye',
@@ -160,8 +167,10 @@ export const MARINE_CREATURES: readonly MarineCreatureDefinition[] = [
     info: 'Midye iki kabuğu olan bir canlıdır ve kayalara tutunur.',
     trait: 'Bu canlı iki kabuklu.',
     spriteUrl: '/assets/walkable/deniz/canlilar/midye.webp',
-    box: { x: 0.76, y: 0.58, w: 0.12, h: 0.21 },
-    kaynakDogrulandi: false,
+    box: { x: 0.25, y: 0.68, w: 0.12, h: 0.21 },
+    kaynaklar: [
+      'https://ucmp.berkeley.edu/taxa/inverts/mollusca/bivalvia.php',
+    ],
   },
 
   // KUMLUK ZEMİN
@@ -170,11 +179,13 @@ export const MARINE_CREATURES: readonly MarineCreatureDefinition[] = [
     areaId: 'kumluk',
     name: 'yengeç',
     displayName: 'Yengeç',
-    info: 'Yengeç kıskaçlarıyla ve bacaklarıyla yana doğru yürür.',
+    info: 'Yengecin iki kıskacı vardır. Çoğu yengeç, bacaklarıyla yan yan yürür.',
     trait: 'Bu canlının kıskaçları var.',
     spriteUrl: '/assets/walkable/deniz/canlilar/yengec.webp',
-    box: { x: 0.16, y: 0.62, w: 0.12, h: 0.19 },
-    kaynakDogrulandi: false,
+    box: { x: 0.2, y: 0.74, w: 0.12, h: 0.17 },
+    kaynaklar: [
+      'https://utmsi.utexas.edu/science-and-the-sea/print-article/why-crabs-scuttle-sideways/',
+    ],
   },
   {
     id: 'dil-baligi',
@@ -184,8 +195,10 @@ export const MARINE_CREATURES: readonly MarineCreatureDefinition[] = [
     info: 'Dil balığı yassı bir balıktır; kumun üstünde kuma karışarak durur.',
     trait: 'Bu canlı yassı ve kuma karışıyor.',
     spriteUrl: '/assets/walkable/deniz/canlilar/dil-baligi.webp',
-    box: { x: 0.47, y: 0.64, w: 0.13, h: 0.19 },
-    kaynakDogrulandi: false,
+    box: { x: 0.47, y: 0.7, w: 0.14, h: 0.13 },
+    kaynaklar: [
+      'https://www.aquariumbcn.com/en/especies/bony-fish/common-sole/',
+    ],
   },
   {
     id: 'deniz-salyangozu',
@@ -195,8 +208,10 @@ export const MARINE_CREATURES: readonly MarineCreatureDefinition[] = [
     info: 'Deniz salyangozu kabuğunu sırtında taşır ve yavaşça ilerler.',
     trait: 'Bu canlının sırtında kabuğu var.',
     spriteUrl: '/assets/walkable/deniz/canlilar/deniz-salyangozu.webp',
-    box: { x: 0.77, y: 0.62, w: 0.11, h: 0.18 },
-    kaynakDogrulandi: false,
+    box: { x: 0.67, y: 0.76, w: 0.11, h: 0.15 },
+    kaynaklar: [
+      'https://blogs.ifas.ufl.edu/escambiaco/2021/02/11/youth-science-lessons-invertebrates-lesson-2-mollusk/',
+    ],
   },
 
   // DENİZ ÇAYIRI
@@ -208,8 +223,11 @@ export const MARINE_CREATURES: readonly MarineCreatureDefinition[] = [
     info: 'İğne balığı uzun ve ince vücuduyla çayır yapraklarının arasında saklanır.',
     trait: 'Bu canlı uzun ve ince.',
     spriteUrl: '/assets/walkable/deniz/canlilar/igne-baligi.webp',
-    box: { x: 0.14, y: 0.48, w: 0.16, h: 0.12 },
-    kaynakDogrulandi: false,
+    box: { x: 0.04, y: 0.64, w: 0.18, h: 0.045 },
+    kaynaklar: [
+      'https://doi.org/10.12681/mms.22455',
+      'https://hal.sorbonne-universite.fr/hal-03198926/document',
+    ],
   },
   {
     id: 'denizati',
@@ -219,8 +237,11 @@ export const MARINE_CREATURES: readonly MarineCreatureDefinition[] = [
     info: 'Denizatı kuyruğuyla çayır yapraklarına tutunur.',
     trait: 'Bu canlının kıvrık bir kuyruğu var.',
     spriteUrl: '/assets/walkable/deniz/canlilar/denizati.webp',
-    box: { x: 0.49, y: 0.44, w: 0.08, h: 0.28 },
-    kaynakDogrulandi: false,
+    box: { x: 0.44, y: 0.46, w: 0.06, h: 0.29 },
+    kaynaklar: [
+      'https://www.ifaw.org/animals/seahorses',
+      'https://www.nationalgeographic.com/animals/fish/facts/seahorses',
+    ],
   },
   {
     id: 'yavru-balik',
@@ -230,8 +251,11 @@ export const MARINE_CREATURES: readonly MarineCreatureDefinition[] = [
     info: 'Deniz çayırı yavru balıklara saklanacak yer olur.',
     trait: 'Bunlar küçük balıklar, birlikte yüzüyorlar.',
     spriteUrl: '/assets/walkable/deniz/canlilar/yavru-balik.webp',
-    box: { x: 0.74, y: 0.42, w: 0.14, h: 0.2 },
-    kaynakDogrulandi: false,
+    box: { x: 0.22, y: 0.36, w: 0.15, h: 0.18 },
+    kaynaklar: [
+      'https://www.flmnh.ufl.edu/fish/SouthFlorida/seagrass/life.html',
+      'https://int-res.com/abstracts/meps/v738/p187-201',
+    ],
   },
 ] as const;
 
@@ -288,7 +312,7 @@ export const MARINE_BIOLOGIST_TEXT = {
     'Bugün kıyıdaki canlıları buldun, fotoğrafladın ve haritaya kaydettin. Deniz biyologları işte böyle gözlem yapar, belgeler ve yerini not eder.',
   myMapButton: 'Haritam',
   continueObservingButton: 'Gözleme devam et',
-  returnCampusButton: 'Kampüse dön',
+  returnClassButton: 'Sınıfa Dön',
   takePhotoButton: 'Fotoğraf çek',
   zoomInButton: 'Yakınlaş (2×)',
   zoomOutButton: 'Uzaklaş (1×)',

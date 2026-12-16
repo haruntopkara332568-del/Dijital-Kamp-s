@@ -377,7 +377,7 @@ export const GOBEKLI_UI_TEXT = {
   tableZoneButtonLabel: 'Kazıya başla [E]',
   takePhotoButton: 'Fotoğrafını çek',
   replayButton: 'Yeniden keşfet',
-  returnCampusButton: 'Kampüse dön',
+  returnClassButton: 'Sınıfa Dön',
   walkToFoxHint: 'Ahşap yoldan tilki kabartmalı dikilitaşa doğru yürü.',
   walkToTableHint: 'Şimdi çalışma masasına yürü.',
   brushHint: 'Çukurun içindeki toprağı fırçayla sürükleyerek temizle.',

@@ -227,7 +227,7 @@ describe('Hayalden Gerçeğe — VR Ay İnişi ve Merdiven Çıkışı Parça 2 
       expect(skipBtn).toHaveTextContent('Geç');
 
       // "Gözlüğü Çıkar" butonu bulunmalı (üst çubuk ve alt çubuk olmak üzere erişilebilir iki buton bulunur)
-      const removeGlassesBtns = screen.getAllByRole('button', { name: /Gözlüğü Çıkar/i });
+      const removeGlassesBtns = screen.getAllByRole('button', { name: /Sınıfa Dön/i });
       expect(removeGlassesBtns.length).toBeGreaterThanOrEqual(1);
 
       // "Geç" butonuna tıklandığında iniş tamamlanır ve Geç butonu gizlenir
@@ -257,7 +257,7 @@ describe('Hayalden Gerçeğe — VR Ay İnişi ve Merdiven Çıkışı Parça 2 
         </MemoryRouter>,
       );
 
-      const removeGlassesBtns = screen.getAllByRole('button', { name: /Gözlüğü Çıkar/i });
+      const removeGlassesBtns = screen.getAllByRole('button', { name: /Sınıfa Dön/i });
       await act(async () => {
         fireEvent.click(removeGlassesBtns[0]);
       });

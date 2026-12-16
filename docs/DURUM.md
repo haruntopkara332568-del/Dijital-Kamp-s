@@ -1,3 +1,15 @@
+# Proje Durum Raporu — 16 Aralık 2026 (İçerik doğrulama: D-024, D-026, D-028, `fix/icerik-dogrulama` dalı)
+
+- **Deniz canlıları (D-028)**: Dokuz canlının `info` cümlesi çevrimiçi kaynaklarla karşılaştırıldı; sayfalar `kaynaklar` alanındadır (eski `kaynakDogrulandi: false` kalktı). Bir hata bulundu: yengeç kıskaçlarıyla yürümez. Cümle "Yengecin iki kıskacı vardır. Çoğu yengeç, bacaklarıyla yan yan yürür." oldu. Anlatım cihazın Türkçe sesiyle okunduğu için ses de değişti. Alan uzmanı onayı alınmadı.
+- **Canlı çizimleri**: Dil balığı uzun ve yassı oldu; iğne balığının gerçekte olmayan karın yüzgeçleri silindi; deniz salyangozunun iki anteni var, gözleri antenlerin dibinde; balık sürüsündeki siyah lekeler gitti.
+- **Yerleşim**: Her canlı anlatılan zeminde durur (midye kayada, dil balığı, yengeç ve salyangoz kumda, iğne balığı, denizatı ve yavru balıklar çayırda). Çizimler kendi oranında görünür.
+- **Güneş Sistemi (D-028)**: Pakette "TODO: doğrula" notu olan cümleler NASA, TÜBİTAK ve gözlemevi sayfalarıyla karşılaştırıldı; yanlış bulunmadı, paket değişmedi. Notlar dosyanın içinde durur, ekranda görünmez.
+  - Güneş'e 1,3 milyon Dünya sığması: science.nasa.gov/sun/facts · Merkür: spaceplace.nasa.gov/all-about-mercury · Uranüs eğikliği ve metan: science.nasa.gov/uranus/facts · Neptün 165 yıl ve keşfi: science.nasa.gov/neptune/facts · Satürn yoğunluğu: jpl.nasa.gov/edu (ss_extreme_poster) · Su oranı, Olimpos Dağı, Ay'ın 27 günü: bilimteknik.tubitak.gov.tr (gunes_sistemi2.pdf) · Çoban Yıldızı: evrimagaci.org.
+- **Akıllı tahta (D-024)**: Kapalı ve açılıyor ekran resimlerindeki harfleri bozuk yazılar silindi; "AKILLI TAHTA BAŞLATILIYOR…" Türkçe harflerle yeniden yazıldı.
+- **Adlar (D-026)**: Bütün meslek sahnelerinde çıkış düğmesi "Sınıfa Dön". Öğretmen kılavuzunda proje adı "Dijital Öğrenme Kampüsü". Kapı yazısı "Keşif Merkezi’ne Gir".
+
+---
+
 # Proje Durum Raporu — 15 Aralık 2026 (Küçük ekran ve klavye ipuçları: D-022, D-023, `fix/kucuk-ekran-ipuclari` dalı)
 
 - **Veteriner (D-022)**: Bakım adımında yön oku (`SceneTargetArrow`) önce alınacak eşyayı, eşya eldeyken bırakılacak yeri gösterir. Ekran dışındaki hedefte ok kenarda durur.

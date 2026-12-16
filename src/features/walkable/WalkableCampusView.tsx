@@ -2296,7 +2296,7 @@ function WalkableCampusScene({
       if (scene === 'discovery_vet') {
         const interactiveZones: InteractiveZone[] = [
           {
-            id: 'vet-exit', name: 'Gözlüğü Çıkar', prompt: 'Sınıfa Dön',
+            id: 'vet-exit', name: 'Sınıfa Dön', prompt: 'Sınıfa Dön',
             ...ringZone(CLINIC_EXITS.vet),
             action: handleExitClinic,
           },
@@ -2326,7 +2326,7 @@ function WalkableCampusScene({
       if (scene === 'discovery_doctor') {
         const interactiveZones: InteractiveZone[] = [
           {
-            id: 'doctor-exit', name: 'Gözlüğü Çıkar', prompt: 'Sınıfa Dön',
+            id: 'doctor-exit', name: 'Sınıfa Dön', prompt: 'Sınıfa Dön',
             ...ringZone(CLINIC_EXITS.doctor),
             action: handleExitClinic,
           },
@@ -2797,10 +2797,10 @@ function WalkableCampusScene({
         {
           id: 'enter-library',
           name: PRODUCTION_CENTER_TITLE,
-          prompt: 'Keşif Merkezine Gir',
+          prompt: 'Keşif Merkezi’ne Gir',
           ...courtyardDoorZone(COURTYARD_DOORS.library),
           action: () => enterProductionCenterScene(
-            'production_center', PRODUCTION_HALL.spawn, 'up', 'Keşif Merkezine giriliyor…', true,
+            'production_center', PRODUCTION_HALL.spawn, 'up', 'Keşif Merkezi’ne giriliyor…', true,
           ),
         },
         // 4. Yerden Göklere gözlem evi (ön ahşap kapı ve merdiven önü)
@@ -4326,7 +4326,7 @@ function WalkableCampusScene({
               className="min-h-[48px] px-8 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-sm sm:text-base border-2 border-amber-300 shadow-xl inline-flex items-center gap-2 cursor-pointer transition-transform active:scale-95 focus:outline-none focus:ring-2 focus:ring-amber-300"
             >
               <DoorOpen className="w-5 h-5 text-stone-950" />
-              <span>Gözlüğü Çıkar</span>
+              <span>Sınıfa Dön</span>
               <kbd className="hidden sm:inline-block pointer-coarse:hidden! px-1.5 py-0.5 text-[length:calc(10px*var(--a11y-text-scale,1))] rounded bg-amber-600/30 border border-amber-700/50 text-stone-900 font-mono">
                 Esc
               </kbd>
@@ -4335,7 +4335,7 @@ function WalkableCampusScene({
         </div>
       )}
 
-      {/* Ay Sahnesinde Ekrandaki "Gözlüğü Çıkar" Düğmesi */}
+      {/* Ay Sahnesinde Ekrandaki "Sınıfa Dön" Düğmesi */}
       {currentScene === 'discovery_moon' && (
         <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-30 pointer-events-auto">
           <button
@@ -4344,7 +4344,7 @@ function WalkableCampusScene({
             className="min-h-[48px] px-6 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold border-2 border-amber-300 shadow-2xl text-sm flex items-center gap-2 cursor-pointer transition-all active:scale-95 focus:outline-none focus:ring-2 focus:ring-amber-300"
           >
             <DoorOpen className="w-5 h-5 text-stone-950" aria-hidden="true" />
-            <span>Gözlüğü Çıkar</span>
+            <span>Sınıfa Dön</span>
             <kbd className="hidden sm:inline-block pointer-coarse:hidden! px-1.5 py-0.5 text-[length:calc(10px*var(--a11y-text-scale,1))] rounded bg-amber-600/30 border border-amber-700/50 text-stone-900 font-mono">
               Esc
             </kbd>

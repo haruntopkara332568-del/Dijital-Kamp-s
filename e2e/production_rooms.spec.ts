@@ -8,8 +8,8 @@ async function enterRoom(page: Page, room: 'production_travel' | 'production_wor
   await page.goto('/');
   await finishWalkableEntry(page);
   await setWalkablePosition(page, COURTYARD_DOORS.library.approach);
-  await expect(await zonePrompt(page, 'Keşif Merkezine Gir', { exact: true })).toBeVisible();
-  await triggerZone(page, { prompt: 'Keşif Merkezine Gir' });
+  await expect(await zonePrompt(page, 'Keşif Merkezi’ne Gir', { exact: true })).toBeVisible();
+  await triggerZone(page, { prompt: 'Keşif Merkezi’ne Gir' });
   await expect(page.locator('[data-scene="production_center"]')).toBeVisible({ timeout: 12000 });
   await expectExit(page, 'Avluya dön');
   await setWalkablePosition(page, ringStandPoint(HALL_DOORS[room]));

@@ -217,7 +217,7 @@ describe("Göbeklitepe'de Bir Arkeologla Keşif Doğrulaması", () => {
     expect(screen.getByText('Buluntunun yeri kaydedildi.')).toBeInTheDocument();
     expect(screen.queryByTestId('deniz-working-pose')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Yeniden keşfet/i }));
-    fireEvent.click(screen.getByRole('button', { name: /Kampüse dön/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Sınıfa Dön/i }));
     expect(onReplay).toHaveBeenCalledTimes(1);
     expect(onReturnCampus).toHaveBeenCalledTimes(1);
   });

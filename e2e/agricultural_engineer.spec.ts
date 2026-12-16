@@ -150,15 +150,15 @@ async function playThrough(page: Page) {
   await expect(page.locator('.agri-jobs li')).toHaveCount(4);
   await expect(bubble).toContainText('Çiftçilere öneri verir.', { timeout: 30000 });
   await expectTouchable(button('Tekrar ölç'));
-  await expectTouchable(button('Kampüse dön'));
+  await expectTouchable(button('Sınıfa Dön'));
 }
 
 test.describe('Ziraat Mühendisi · Toprak Nemi ve Sulama Kararı', () => {
   test.setTimeout(150000);
 
-  test('klavyeyle yürüyüp baştan sona oynanır ve "Kampüse dön" ile çıkılır', async ({ page }) => {
+  test('klavyeyle yürüyüp baştan sona oynanır ve "Sınıfa Dön" ile çıkılır', async ({ page }) => {
     await playThrough(page);
-    await pressWithKeyboard(page, page.getByRole('button', { name: 'Kampüse dön', exact: true }));
+    await pressWithKeyboard(page, page.getByRole('button', { name: 'Sınıfa Dön', exact: true }));
     await expect(page.locator('[data-scene="discovery_classroom"]')).toBeVisible({ timeout: 12000 });
   });
 
@@ -167,7 +167,7 @@ test.describe('Ziraat Mühendisi · Toprak Nemi ve Sulama Kararı', () => {
     const next = page.getByRole('button', { name: 'Devam', exact: true });
     await next.click();
     await next.click();
-    for (const [ring, label] of [[parcels[2].measure, 'Ölç [E]'], [exit, 'Kampüse dön [E]']] as const) {
+    for (const [ring, label] of [[parcels[2].measure, 'Ölç [E]'], [exit, 'Sınıfa Dön [E]']] as const) {
       const point = await ringPoint(page, ring);
       await page.mouse.click(point.x, point.y);
       await page.getByRole('button', { name: label, exact: true }).click({ timeout: 20000 });

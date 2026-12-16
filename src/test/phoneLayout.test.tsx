@@ -135,7 +135,7 @@ describe('telefonda avlu arayüzü', () => {
   it('çıkış satırı menünün ilk satırıdır ve panel sahne katmanının dışındadır', () => {
     const { container } = renderOverlay({ currentScene: 'discovery_firefighter', onExitClassroom: () => {} });
     fireEvent.click(screen.getByRole('button', { name: PHONE_UI_TEXT.menu }));
-    expect(screen.getAllByTestId('phone-menu-item')[0]).toHaveAccessibleName('Gözlüğü Çıkar');
+    expect(screen.getAllByTestId('phone-menu-item')[0]).toHaveAccessibleName('Sınıfa Dön');
     expect(container).not.toContainElement(screen.getByTestId('phone-menu'));
   });
 

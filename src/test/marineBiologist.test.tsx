@@ -58,7 +58,7 @@ function installSpeechMock() {
 }
 
 describe('marineBiologist data & pure logic', () => {
-  it('wires Deniz Biyoloğu at CAREER_LIST index 11 and marks all 9 creatures unverified', () => {
+  it('wires Deniz Biyoloğu at CAREER_LIST index 11 and lists a source for all 9 creatures', () => {
     expect(CAREER_LIST[11]).toMatchObject({
       id: 'marine-biologist',
       title: 'Deniz Biyoloğu',
@@ -67,7 +67,7 @@ describe('marineBiologist data & pure logic', () => {
       buttonText: 'Araştırma Teknesine Geç',
     });
     expect(MARINE_CREATURES).toHaveLength(9);
-    expect(MARINE_CREATURES.every((c) => c.kaynakDogrulandi === false)).toBe(true);
+    expect(MARINE_CREATURES.every((c) => c.kaynaklar.length > 0 && c.kaynaklar.every((url) => url.startsWith('https://')))).toBe(true);
     expect(formatStudentMapTitle('Ece')).toBe("Ece'nin Kıyı Gözlem Haritası");
     expect(formatStudentMapTitle('Elif')).toBe("Elif'in Kıyı Gözlem Haritası");
   });
@@ -262,8 +262,8 @@ describe('MarineBiologistExperience component flow', () => {
       'Denizatı kuyruğuyla çayır yapraklarına tutunur.',
     );
 
-    // Kampüse dön düğmesi onExit çağırır
-    fireEvent.click(screen.getByRole('button', { name: 'Kampüse dön' }));
+    // Sınıfa Dön düğmesi onExit çağırır
+    fireEvent.click(screen.getByRole('button', { name: 'Sınıfa Dön' }));
     expect(onExit).toHaveBeenCalledTimes(1);
   });
 });

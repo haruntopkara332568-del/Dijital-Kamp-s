@@ -1180,7 +1180,7 @@ export function MarineBiologistExperience({
                       onClick={onExit}
                     >
                       <DoorOpen width={19} height={19} aria-hidden="true" />
-                      <span>{MARINE_BIOLOGIST_TEXT.returnCampusButton}</span>
+                      <span>{MARINE_BIOLOGIST_TEXT.returnClassButton}</span>
                     </button>
                   </div>
                 )}

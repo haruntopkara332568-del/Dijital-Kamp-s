@@ -81,7 +81,7 @@ export const AGRICULTURAL_ENGINEER = {
   answerLabel: 'Parsel seçenekleri',
   jobsTitle: 'Gerçek hayatta ziraat mühendisleri',
   retry: 'Tekrar ölç',
-  exit: 'Kampüse dön',
+  exit: 'Sınıfa Dön',
   moisture: 'nem yüzde',
   measureName: (parcel: ParcelId) => `Parsel ${parcel} ölçüm noktası`,
   valveName: (parcel: ParcelId) => `Parsel ${parcel} vanası`,
@@ -90,7 +90,7 @@ export const AGRICULTURAL_ENGINEER = {
   openValve: 'Vanayı aç [E]',
   closeValve: 'Vanayı kapat [E]',
   valveButton: 'Vanaya bak [E]',
-  exitButton: 'Kampüse dön [E]',
+  exitButton: 'Sınıfa Dön [E]',
   ringLabels: { measure: 'Ölç', valve: 'Vana', exit: 'Çıkış' },
   waterFlowing: 'Su akıyor',
 } as const;

@@ -81,7 +81,7 @@ async function leaveThroughMenu(page: Page, exitName: string | RegExp, from: str
 interface Stop { name: string; exit: string | RegExp; from: string; enter: (page: Page) => Promise<void> }
 
 const STOPS: Stop[] = [
-  ...CAREERS.map(([title, id]): Stop => ({ name: title, from: id, exit: 'Gözlüğü Çıkar', enter: (page) => enterCareer(page, title, id) })),
+  ...CAREERS.map(([title, id]): Stop => ({ name: title, from: id, exit: 'Sınıfa Dön', enter: (page) => enterCareer(page, title, id) })),
   { name: 'İngilizce sınıfı', from: 'classroom', exit: 'Avluya Dön', enter: (page) => enterFromCourtyard(page, 'english', 'classroom') },
   { name: 'VR sınıfı', from: 'discovery_classroom', exit: 'Avluya Dön', enter: (page) => enterFromCourtyard(page, 'discovery', 'discovery_classroom') },
   { name: 'Gözlemevi', from: 'observatory_classroom', exit: 'Avluya Dön', enter: (page) => enterFromCourtyard(page, 'observatory', 'observatory_classroom') },

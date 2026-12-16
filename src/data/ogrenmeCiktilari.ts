@@ -154,7 +154,7 @@ export function ogrenmeCiktilariBloklari(): GuideBlock[] {
   return [
     {
       type: 'paragraph',
-      text: 'Bu bölüm, Dijital Eğitim Kampüsü etkinliklerinin Türkiye Yüzyılı Maarif Modeli (TYMM) ilkokul öğretim programlarındaki öğrenme çıktılarıyla ilişkisini gösterir. Eşleştirme 2, 3 ve 4. sınıf programlarına dayanır. Programda doğrudan karşılığı bulunmayan etkinlikler, öğrencinin merakını ve ilgisini derinleştiren zenginleştirme etkinlikleri olarak sunulmuştur. Cami durakları ayrıca Erdem-Değer-Eylem Çerçevesi ile ilişkilendirilmiştir.',
+      text: 'Bu bölüm, Dijital Öğrenme Kampüsü etkinliklerinin Türkiye Yüzyılı Maarif Modeli (TYMM) ilkokul öğretim programlarındaki öğrenme çıktılarıyla ilişkisini gösterir. Eşleştirme 2, 3 ve 4. sınıf programlarına dayanır. Programda doğrudan karşılığı bulunmayan etkinlikler, öğrencinin merakını ve ilgisini derinleştiren zenginleştirme etkinlikleri olarak sunulmuştur. Cami durakları ayrıca Erdem-Değer-Eylem Çerçevesi ile ilişkilendirilmiştir.',
     },
     {
       type: 'paragraph',

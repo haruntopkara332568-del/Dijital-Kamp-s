@@ -219,7 +219,7 @@ describe('Hayalden Gerçeğe — VR Meslek Keşfi Parça 1 Doğrulaması', () =>
       expect(screen.getByText('Hayalden Gerçeğe — Ay Görevi')).toBeInTheDocument();
 
       // Ay sahnesindeki "Gözlüğü Çıkar" düğmesine tıkla
-      const removeButton = screen.getAllByText('Gözlüğü Çıkar')[0];
+      const removeButton = screen.getAllByText('Sınıfa Dön')[0];
       await act(async () => {
         removeButton.click();
       });
