@@ -7,7 +7,7 @@ import { act, renderHook } from '@testing-library/react';
 import { DOCTOR_FEEDBACK, DOCTOR_LISTEN_MS, DOCTOR_STETHOSCOPE } from '@/src/data/doctorVisitContent';
 import { VET_CLOSING, VET_DOG_REST_MS } from '@/src/data/veterinaryClinicContent';
 import {
-  DOOR_OPTIONS, ORNAMENT_OPTIONS, ROOF_OPTIONS, WINDOW_OPTIONS,
+  DOOR_OPTIONS, ROOF_OPTIONS, WINDOW_OPTIONS,
 } from '@/src/data/architectExperienceConfig';
 import { TRAFFIC_OFFICER } from '@/src/data/trafficOfficerContent';
 import { getPilotExperienceProgressKey, getVeterinaryClinicProgressKey } from '@/src/services/storage';
@@ -112,7 +112,7 @@ describe('Pilot', () => {
 });
 
 describe('Mimar', () => {
-  it('köşkü dört adımda tamamlar, içeri girer, kapanışla biter ve yeniden kurar', async () => {
+  it('köşkü üç adımda tamamlar; pencere deseni süslemeyi de getirir, içeri girer, kapanışla biter ve yeniden kurar', async () => {
     // Görünüm her girişte yeni kurulur; akış MIMAR_INTRO ile başlar.
     const { result, unmount } = renderHook(() => useArchitectExperience(true, false));
     expect(result.current.flowState).toBe('MIMAR_INTRO');
@@ -121,7 +121,7 @@ describe('Mimar', () => {
 
     for (const [step, options] of [
       ['STEP_DOOR', DOOR_OPTIONS], ['STEP_WINDOW', WINDOW_OPTIONS],
-      ['STEP_ROOF', ROOF_OPTIONS], ['STEP_ORNAMENT', ORNAMENT_OPTIONS],
+      ['STEP_ROOF', ROOF_OPTIONS],
     ] as const) {
       expect(result.current.flowState).toBe(step);
       act(() => result.current.selectPreviewOption(options[0].id));
@@ -129,7 +129,7 @@ describe('Mimar', () => {
       await wait(1500);
     }
     expect(result.current.selections).toEqual({
-      door: DOOR_OPTIONS[0].id, window: WINDOW_OPTIONS[0].id, roof: ROOF_OPTIONS[0].id, ornament: ORNAMENT_OPTIONS[0].id,
+      door: DOOR_OPTIONS[0].id, window: WINDOW_OPTIONS[0].id, roof: ROOF_OPTIONS[0].id, ornament: WINDOW_OPTIONS[0].ornament,
     });
 
     // Tamamlama ışığı ve kapıdan giriş bekçi süreleriyle de ilerler.

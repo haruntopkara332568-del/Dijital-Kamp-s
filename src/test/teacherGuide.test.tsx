@@ -126,6 +126,8 @@ describe('Öğretmen ve veliler kılavuzu', () => {
     ]) {
       expect(page).toContain(text);
     }
+    // Açılamayan görev ve okulda olmayan araç önerilmez (D-027).
+    expect(page).not.toMatch(/Kültürel Miras Rotası|tablette ikili/);
     expect(page).not.toMatch(/doğrulanacak|kontrol listesi|iç not|TODO|Yakında/i);
   });
 

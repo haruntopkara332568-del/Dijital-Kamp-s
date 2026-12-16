@@ -3,6 +3,7 @@ import {
   ARCHITECT_ASSETS,
   ARCHITECT_DIALOGUE,
   ARCHITECT_TIMINGS,
+  applyBuildOption,
   createEmptySelections,
   estimateSpeechDurationMs,
   getNextState,
@@ -10,13 +11,7 @@ import {
   type ArchitectBuildStep,
   type ArchitectFlowState,
   type ArchitectSelections,
-  type RoofOptionId,
 } from '@/src/data/architectExperienceConfig';
-import type {
-  DoorPatternId,
-  OrnamentPatternId,
-  WindowPatternId,
-} from '@/src/features/walkable/engine/seljukPatternGenerator';
 import { getSpeechVoices, speakSegments, stopSpeaking } from '@/src/services/speech';
 import { reducedMotionQuery } from '@/src/services/accessibilityRuntime';
 
@@ -473,12 +468,7 @@ export function useArchitectExperience(active: boolean, speechEnabled: boolean) 
     transitionLockRef.current = true;
     const token = sessionTokenRef.current;
 
-    const updated: ArchitectSelections = { ...selectionsRef.current };
-    if (current === 'STEP_DOOR') updated.door = chosen as DoorPatternId;
-    else if (current === 'STEP_WINDOW') updated.window = chosen as WindowPatternId;
-    else if (current === 'STEP_ROOF') updated.roof = chosen as RoofOptionId;
-    else if (current === 'STEP_ORNAMENT') updated.ornament = chosen as OrnamentPatternId;
-
+    const updated = applyBuildOption(selectionsRef.current, current, chosen);
     selectionsRef.current = updated;
     setSelections(updated);
     setIsSettling(true);

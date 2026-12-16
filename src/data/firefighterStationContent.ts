@@ -32,8 +32,18 @@ export type FirefighterStep = 'intro' | 'alarm' | 'call' | 'report' | 'exit' | '
 
 export const FIREFIGHTER_STEPS: readonly FirefighterStep[] = ['intro', 'alarm', 'call', 'report', 'exit', 'walk', 'done'];
 
-/** İlerleme göstergesinde sayılan iş adımları (tanışma ve bitiş hariç). */
-export const FIREFIGHTER_TASK_STEPS: readonly FirefighterStep[] = ['alarm', 'call', 'report', 'exit', 'walk'];
+/**
+ * Tatbikat üç ana adımdır; balonda konuşanın yanında adı yazar (sayaç yoktur).
+ * Görevliyle konuşma 112 aramasının, toplanma alanına yürüme güvenli çıkışın parçasıdır.
+ */
+export const FIREFIGHTER_STAGE_NAMES: Partial<Record<FirefighterStep, string>> = {
+  alarm: 'Alarm ver',
+  call: "112'yi ara",
+  report: "112'yi ara",
+  exit: 'Güvenle çık',
+  walk: 'Güvenle çık',
+  done: 'Tatbikat tamamlandı',
+};
 
 export type FirefighterChoice = { label: string; correct: boolean; feedback: string };
 

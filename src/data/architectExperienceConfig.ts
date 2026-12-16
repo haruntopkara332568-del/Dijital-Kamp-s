@@ -17,14 +17,13 @@ export type ArchitectFlowState =
   | 'STEP_DOOR'
   | 'STEP_WINDOW'
   | 'STEP_ROOF'
-  | 'STEP_ORNAMENT'
   | 'BUILD_DONE'
   | 'ENTER_WALK'
   | 'INTERIOR_WALK'
   | 'CLOSING'
   | 'DONE';
 
-export type ArchitectBuildStep = 'STEP_DOOR' | 'STEP_WINDOW' | 'STEP_ROOF' | 'STEP_ORNAMENT';
+export type ArchitectBuildStep = 'STEP_DOOR' | 'STEP_WINDOW' | 'STEP_ROOF';
 
 export type RoofOptionId = 'kubbe' | 'konik-kulah' | 'piramit-cati';
 
@@ -80,9 +79,8 @@ export const ARCHITECT_DIALOGUE = {
 
 export const ARCHITECT_STEP_INSTRUCTIONS: Record<ArchitectBuildStep, string> = {
   STEP_DOOR: 'Giriş kapısını seç.',
-  STEP_WINDOW: 'Pencere desenini seç.',
+  STEP_WINDOW: 'Pencere ve süsleme desenini seç.',
   STEP_ROOF: 'Çatıyı seç.',
-  STEP_ORNAMENT: 'Süsleme desenini seç.',
 } as const;
 
 export const ARCHITECT_UI_LABELS = {
@@ -336,21 +334,25 @@ export const DOOR_OPTIONS: readonly BuildOptionSpec<DoorPatternId>[] = [
   },
 ] as const;
 
-export const WINDOW_OPTIONS: readonly BuildOptionSpec<WindowPatternId>[] = [
+/** Pencere deseni, ona uyan korniş süslemesiyle birlikte seçilir (görev en fazla üç adımdır). */
+export const WINDOW_OPTIONS: readonly (BuildOptionSpec<WindowPatternId> & { ornament: OrnamentPatternId })[] = [
   {
     id: 'yildizli',
+    ornament: 'yildiz-dizisi',
     label: 'Yıldızlı',
-    crop: { x: 43, y: 44, w: 14, h: 15 }, // ELLE AYARLANACAK
+    crop: { x: 33, y: 45.5, w: 34, h: 18.3 }, // ELLE AYARLANACAK
   },
   {
     id: 'cicekli',
+    ornament: 'zikzak-serit',
     label: 'Çiçekli',
-    crop: { x: 43, y: 44, w: 14, h: 15 }, // ELLE AYARLANACAK
+    crop: { x: 33, y: 45.5, w: 34, h: 18.3 }, // ELLE AYARLANACAK
   },
   {
     id: 'gecmeli',
+    ornament: 'gecme-serit',
     label: 'Geçmeli',
-    crop: { x: 43, y: 44, w: 14, h: 15 }, // ELLE AYARLANACAK
+    crop: { x: 33, y: 45.5, w: 34, h: 18.3 }, // ELLE AYARLANACAK
   },
 ] as const;
 
@@ -372,24 +374,6 @@ export const ROOF_OPTIONS: readonly BuildOptionSpec<RoofOptionId>[] = [
   },
 ] as const;
 
-export const ORNAMENT_OPTIONS: readonly BuildOptionSpec<OrnamentPatternId>[] = [
-  {
-    id: 'yildiz-dizisi',
-    label: 'Yıldız dizisi',
-    crop: { x: 35, y: 56, w: 30, h: 11 }, // ELLE AYARLANACAK
-  },
-  {
-    id: 'gecme-serit',
-    label: 'Geçme şerit',
-    crop: { x: 35, y: 56, w: 30, h: 11 }, // ELLE AYARLANACAK
-  },
-  {
-    id: 'zikzak-serit',
-    label: 'Zikzak şerit',
-    crop: { x: 35, y: 56, w: 30, h: 11 }, // ELLE AYARLANACAK
-  },
-] as const;
-
 export function createEmptySelections(): ArchitectSelections {
   return {
     door: null,
@@ -399,12 +383,31 @@ export function createEmptySelections(): ArchitectSelections {
   };
 }
 
+/** Adımda seçilen parçayı seçimlere işler; pencere deseni süslemeyi de belirler. */
+export function applyBuildOption(
+  selections: ArchitectSelections,
+  step: ArchitectBuildStep,
+  optionId: string,
+): ArchitectSelections {
+  switch (step) {
+    case 'STEP_DOOR':
+      return { ...selections, door: optionId as DoorPatternId };
+    case 'STEP_WINDOW':
+      return {
+        ...selections,
+        window: optionId as WindowPatternId,
+        ornament: WINDOW_OPTIONS.find((option) => option.id === optionId)?.ornament ?? null,
+      };
+    case 'STEP_ROOF':
+      return { ...selections, roof: optionId as RoofOptionId };
+  }
+}
+
 export function isBuildStep(state: ArchitectFlowState): state is ArchitectBuildStep {
   return (
     state === 'STEP_DOOR' ||
     state === 'STEP_WINDOW' ||
-    state === 'STEP_ROOF' ||
-    state === 'STEP_ORNAMENT'
+    state === 'STEP_ROOF'
   );
 }
 
@@ -417,8 +420,6 @@ export function getNextState(state: ArchitectFlowState): ArchitectFlowState | nu
     case 'STEP_WINDOW':
       return 'STEP_ROOF';
     case 'STEP_ROOF':
-      return 'STEP_ORNAMENT';
-    case 'STEP_ORNAMENT':
       return 'BUILD_DONE';
     case 'BUILD_DONE':
       return 'ENTER_WALK';

@@ -50,7 +50,7 @@ for (const size of [{ width: 412, height: 915 }, { width: 360, height: 640 }, { 
       }
     });
 
-    test('mimar: parça paneli köşkü örtmez, dört parça seçilip köşke girilir', async ({ page }) => {
+    test('mimar: parça paneli köşkü örtmez, üç adım seçilip köşke girilir', async ({ page }) => {
       test.setTimeout(120000);
       await enter(page, 'discovery', 'discovery_classroom');
       await page.getByRole('button', { name: 'Mimar', exact: true }).first().dispatchEvent('click');
@@ -61,7 +61,7 @@ for (const size of [{ width: 412, height: 915 }, { width: 360, height: 640 }, { 
       await expect(view).toBeVisible({ timeout: 25000 });
       const controls = page.getByRole('region', { name: 'Köşk kontrolleri' });
       const place = page.getByTestId('architect-place-btn');
-      for (const step of ['STEP_DOOR', 'STEP_WINDOW', 'STEP_ROOF', 'STEP_ORNAMENT']) {
+      for (const step of ['STEP_DOOR', 'STEP_WINDOW', 'STEP_ROOF']) {
         await expect(view).toHaveAttribute('data-architect-state', step, { timeout: 20000 });
         await page.locator('[data-testid^="architect-option-"]').first().tap();
         await page.waitForTimeout(900);

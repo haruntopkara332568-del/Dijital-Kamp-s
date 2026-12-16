@@ -6,6 +6,7 @@ import {
   SKY_FIGURES, SKY_PHOTOS, SKY_STOPS,
   type SkyFigureId, type SkyPhoto, type SkyPhotoId, type SkyPoint,
 } from '@/src/data/skyPainterContent';
+import { useModalFocus } from '@/src/hooks/useModalFocus';
 import { useTourNarration } from '@/src/features/virtual-tours/useTourNarration';
 import { useCalmMode } from '@/src/services/accessibilityRuntime';
 import { skyCamera } from '../skyCamera';
@@ -55,6 +56,7 @@ function SkyDrawing({ photo, points, scale }: { photo: SkyPhoto; points: readonl
  */
 export function SkyPainterModal({ onClose }: SkyPainterModalProps) {
   const rootRef = useRef<HTMLDivElement>(null);
+  useModalFocus(rootRef);
   const [view, setView] = useState({ width: 1280, height: 720 });
   const [stopIndex, setStopIndex] = useState(0);
   const [drawing, setDrawing] = useState<{ figure: SkyFigureId | null; turn: number }>({ figure: SKY_STOPS[0].figure, turn: 0 });
@@ -99,7 +101,6 @@ export function SkyPainterModal({ onClose }: SkyPainterModalProps) {
       if (root.clientWidth && root.clientHeight) setView({ width: root.clientWidth, height: root.clientHeight });
     };
     measure();
-    root.focus();
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
   }, []);

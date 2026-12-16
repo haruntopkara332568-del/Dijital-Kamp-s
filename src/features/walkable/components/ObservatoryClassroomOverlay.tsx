@@ -6,6 +6,7 @@ import {
   type ObservatoryCloseUpCrop,
   type ObservatoryStationDefinition,
 } from '@/src/data/observatoryClassroomConfig';
+import { useModalFocus } from '@/src/hooks/useModalFocus';
 import { OBSERVATORY_CLASSROOM_BG_ASSET_URL } from '../engine/assetLoader';
 
 interface ObservatoryArchitecturalLabelsProps {
@@ -180,14 +181,13 @@ interface ObservatoryStationCardProps {
  * Henüz etkinliği olmayan panolarda yakın görsel ile yalnızca "Yakında" bilgisi gösterilir.
  */
 export function ObservatoryStationCard({ station, onClose }: ObservatoryStationCardProps) {
+  const cardRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
-  // Kart açılınca odak karta girer, kapanınca önceki yere döner.
+  // Odak kartın içinde kalır, kart kapanınca önceki yere döner; açılışta kapatma düğmesindedir.
+  useModalFocus(cardRef, station !== null);
   useEffect(() => {
-    if (!station) return;
-    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    closeButtonRef.current?.focus();
-    return () => previous?.focus?.();
+    if (station) closeButtonRef.current?.focus();
   }, [station]);
 
   useEffect(() => {
@@ -208,12 +208,14 @@ export function ObservatoryStationCard({ station, onClose }: ObservatoryStationC
 
   return (
     <div
+      ref={cardRef}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-labelledby="observatory-station-title"
       data-testid="observatory-station-card"
       data-station-id={station.id}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#09142c]/75 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center outline-none bg-[#09142c]/75 p-4 backdrop-blur-xs"
       onClick={onClose}
     >
       <div

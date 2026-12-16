@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { CampusProviders } from '@/src/app/CampusProviders';
-import { FIREFIGHTER_DRILL } from '@/src/data/firefighterStationContent';
+import { FIREFIGHTER_DRILL, FIREFIGHTER_STAGE_NAMES, FIREFIGHTER_STEPS } from '@/src/data/firefighterStationContent';
 import { FIREFIGHTER_ADVANCE_MS } from '@/src/features/walkable/useFirefighterVisit';
 import { WalkableCampusView } from '@/src/features/walkable/WalkableCampusView';
 import { CAREER_EXIT_TEXT } from '@/src/features/walkable/components/CareerExitConfirm';
@@ -85,6 +85,11 @@ describe('İtfaiyeci yangın tatbikatı: öğrenci dinlemek yerine iş yapar', {
     await act(async () => { fireEvent.click(button('Yeniden dinle')); });
     expect(spoken.at(-1)?.text).toBe(FIREFIGHTER_DRILL.intro.text);
     expect(spoken).toHaveLength(2);
+  });
+
+  it('tatbikat en fazla üç ana adımdır', () => {
+    const names = FIREFIGHTER_STEPS.filter((step) => step !== 'intro' && step !== 'done').map((step) => FIREFIGHTER_STAGE_NAMES[step]);
+    expect([...new Set(names)]).toEqual(['Alarm ver', "112'yi ara", 'Güvenle çık']);
   });
 
   it('alarm, 112, görevliye cevap, güvenli çıkış ve toplanma alanı adımları sırayla tamamlanır', async () => {

@@ -7,6 +7,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useOptionalCampus } from '@/src/app/CampusProviders';
+import { useModalFocus } from '@/src/hooks/useModalFocus';
 import { FullscreenButton } from '@/src/components/FullscreenButton';
 import {
   CELESTIAL_BODIES,
@@ -77,6 +78,8 @@ function EarthSunMoonModalInner({ onClose }: { onClose: () => void }) {
     Partial<Record<CelestialBodyId, string>>
   >({});
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useModalFocus(dialogRef);
   const experimentsTabRef = useRef<HTMLButtonElement>(null);
   const returningFromExperimentsRef = useRef(false);
   const initialMountSyncedRef = useRef(false);
@@ -152,7 +155,12 @@ function EarthSunMoonModalInner({ onClose }: { onClose: () => void }) {
 
   const showExperiments = workspaceTab === 'experiments';
   useEffect(() => {
-    if (showExperiments || !returningFromExperimentsRef.current) return;
+    // Bölüm değişince basılan düğme kaybolur; odak pencerede kalsın.
+    if (showExperiments) {
+      dialogRef.current?.focus({ preventScroll: true });
+      return;
+    }
+    if (!returningFromExperimentsRef.current) return;
     returningFromExperimentsRef.current = false;
     experimentsTabRef.current?.focus({ preventScroll: true });
   }, [showExperiments]);
@@ -220,11 +228,13 @@ function EarthSunMoonModalInner({ onClose }: { onClose: () => void }) {
   if (showExperiments) {
     return (
       <div
+        ref={dialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-labelledby="active-experiments-title"
         data-testid="earth-sun-moon-modal"
-        className="fixed inset-0 z-50 h-dvh overflow-hidden bg-[#0b1834] text-[#f8f1dd]"
+        className="fixed inset-0 z-50 h-dvh overflow-hidden outline-none bg-[#0b1834] text-[#f8f1dd]"
       >
         <EarthSunMoonExperimentsView
           key={(campus?.activeProfile?.id ?? 'visitor') + '-' + activeGrade}
@@ -240,11 +250,13 @@ function EarthSunMoonModalInner({ onClose }: { onClose: () => void }) {
 
   return (
     <div
+      ref={dialogRef}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-labelledby="earth-sun-moon-title"
       data-testid="earth-sun-moon-modal"
-      className={'fixed inset-0 z-50 flex items-center justify-center bg-[#060f24]/85 backdrop-blur-sm' + (showFullGlobe ? '' : ' p-2 sm:p-4')}
+      className={'fixed inset-0 z-50 flex items-center justify-center outline-none bg-[#060f24]/85 backdrop-blur-sm' + (showFullGlobe ? '' : ' p-2 sm:p-4')}
     >
       <div className={'relative flex w-full flex-col overflow-hidden bg-[#0c1b3a] text-[#f8f1dd] shadow-2xl' + (showFullGlobe
         ? ' h-dvh border-0'

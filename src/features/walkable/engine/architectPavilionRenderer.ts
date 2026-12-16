@@ -4,10 +4,12 @@ import {
   ARCHITECT_SCENE_LAYOUT,
   ARCHITECT_TIMINGS,
   DOOR_OPTIONS,
-  ORNAMENT_OPTIONS,
   PAVILION_SLOTS,
   ROOF_OPTIONS,
   WINDOW_OPTIONS,
+  applyBuildOption,
+  createEmptySelections,
+  isBuildStep,
   type ArchitectBuildStep,
   type ArchitectSelections,
   type CropRegionPercent,
@@ -25,11 +27,8 @@ import {
   drawDoorLatticeInPolygon,
   drawFriezeBandInQuad,
   drawWindowTraceryInPolygon,
-  type DoorPatternId,
-  type OrnamentPatternId,
   type PatternPoint,
   type PatternQuad,
-  type WindowPatternId,
 } from './seljukPatternGenerator';
 
 export function preloadArchitectAssets(): void {
@@ -351,7 +350,7 @@ export function drawPavilionComposite(
 
   // 5. KORNİŞ SÜSLEME FRİZLERİ
   if (effective.ornament) {
-    const frizAlpha = settlingStep === 'STEP_ORNAMENT' ? 0.45 + 0.55 * settleEase : 1;
+    const frizAlpha = settlingStep === 'STEP_WINDOW' ? 0.45 + 0.55 * settleEase : 1;
     for (const quadPct of PAVILION_SLOTS.friezeQuads) {
       const quad = mapPercentQuadRect(quadPct, boxX, boxY, boxSize, boxSize);
       drawFriezeBandInQuad(ctx, quad, effective.ornament, { alpha: frizAlpha });
@@ -541,17 +540,10 @@ export function renderArchitectExteriorScene(
   ctx.fill();
   ctx.restore();
 
-  const effective: ArchitectSelections = { ...snapshot.selections };
-  if (snapshot.previewValue) {
-    if (snapshot.flowState === 'STEP_DOOR') effective.door = snapshot.previewValue as DoorPatternId;
-    else if (snapshot.flowState === 'STEP_WINDOW') {
-      effective.window = snapshot.previewValue as WindowPatternId;
-    } else if (snapshot.flowState === 'STEP_ROOF') {
-      effective.roof = snapshot.previewValue as RoofOptionId;
-    } else if (snapshot.flowState === 'STEP_ORNAMENT') {
-      effective.ornament = snapshot.previewValue as OrnamentPatternId;
-    }
-  }
+  const effective =
+    snapshot.previewValue && isBuildStep(snapshot.flowState)
+      ? applyBuildOption(snapshot.selections, snapshot.flowState, snapshot.previewValue)
+      : snapshot.selections;
 
   drawPavilionComposite(ctx, pavX, pavY, pavSize, effective, {
     settlingStep: snapshot.anim.settlingStep,
@@ -925,9 +917,7 @@ export function renderOptionCardCrop(
       ? DOOR_OPTIONS
       : step === 'STEP_WINDOW'
         ? WINDOW_OPTIONS
-        : step === 'STEP_ROOF'
-          ? ROOF_OPTIONS
-          : ORNAMENT_OPTIONS;
+        : ROOF_OPTIONS;
   const spec = list.find((item) => item.id === optionId) ?? list[0];
   const crop: CropRegionPercent = spec.crop;
 
@@ -939,12 +929,7 @@ export function renderOptionCardCrop(
   const boxX = (w - cropPxW) * 0.5 - (crop.x / 100) * virtualSize;
   const boxY = (h - cropPxH) * 0.5 - (crop.y / 100) * virtualSize;
 
-  const previewSelections: ArchitectSelections = {
-    door: step === 'STEP_DOOR' ? (optionId as DoorPatternId) : null,
-    window: step === 'STEP_WINDOW' ? (optionId as WindowPatternId) : null,
-    roof: step === 'STEP_ROOF' ? (optionId as RoofOptionId) : null,
-    ornament: step === 'STEP_ORNAMENT' ? (optionId as OrnamentPatternId) : null,
-  };
+  const previewSelections = applyBuildOption(createEmptySelections(), step, optionId);
 
   drawPavilionComposite(ctx, boxX, boxY, virtualSize, previewSelections);
 }

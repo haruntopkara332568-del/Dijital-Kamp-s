@@ -1,6 +1,7 @@
 import { BellRing, Delete, Phone, Volume2 } from 'lucide-react';
 import {
   FIREFIGHTER_DRILL,
+  FIREFIGHTER_STAGE_NAMES,
   FIREFIGHTER_STATION,
 } from '@/src/data/firefighterStationContent';
 import type { useFirefighterVisit } from '../useFirefighterVisit';
@@ -25,7 +26,7 @@ export function FirefighterVisitOverlay({ visit }: { visit: ReturnType<typeof us
       <p role="status" data-testid="firefighter-bubble" className="text-sm font-semibold sm:text-base">
         <span className="block text-xs font-bold text-red-700">
           {FIREFIGHTER_STATION.speakerName}
-          {step === 'done' && ' · Tatbikat tamamlandı'}
+          {FIREFIGHTER_STAGE_NAMES[step] && ` · ${FIREFIGHTER_STAGE_NAMES[step]}`}
         </span>
         <span className={tone === 'success' ? 'text-emerald-800' : tone === 'retry' ? 'text-amber-800' : undefined}>
           {visit.text}

@@ -38,7 +38,7 @@ export const TEACHER_GUIDE = {
             'Anadolu motifli, öğrencinin kendi karakteriyle gezdiği 2D bir kampüs; her sahnede bir yer, meslek veya konu kısa görevlerle tanıtılır.',
             'Tarayıcıda açılır, kurulum ve hesap gerekmez.',
             '8 karakterden biri seçilir.',
-            'Her etkinlik en fazla 3 adımdır, kısa tutulmuştur.',
+            'Görevler en fazla 3 ana adımdır; bir adımda birkaç küçük iş olabilir. Geziler ve cami duraklara bölünmüştür, hepsini bir derste bitirmek gerekmez.',
             'Hedef kitle 2–4. sınıf.',
           ],
         },
@@ -82,8 +82,8 @@ export const TEACHER_GUIDE = {
           rows: [
             [
               'Gezi ve Keşif Kulübü, Geziyi Planla masası',
-              'Rota Aksaray: okul dışı öğrenme ortamları rotası. Sayfa uygulama içinde açılır, yeni sekmede de açılabilir. "Aksaray Kültürel Miras Rotası" görevinde öğrenci dört durağı malzeme ve biçim özelliklerine göre ayırt eder, "Arch" kelimesini "Kemer" ile eşleştirir ve seçtiği duraktan esinlenen özgün bir çalışma üretir (serbest çizim, hazır şekil ya da kısa yazı).',
-              'Sosyal Bilgiler: kültürel miras; İngilizce: sözcük eşleştirme; Görsel Sanatlar: üretim.',
+              'Rota Aksaray: okul dışı öğrenme ortamları rotası. Sayfa uygulama içinde açılır, yeni sekmede de açılabilir. Aksaray\'daki müze, tarihî yapı ve doğal alanlar haritada incelenir, gezi planı yapılır.',
+              'Hayat Bilgisi ve Sosyal Bilgiler: yakın çevre, kültürel miras.',
             ],
             [
               'Gezi ve Keşif Kulübü, Gezi Yap masası',
@@ -160,7 +160,7 @@ export const TEACHER_GUIDE = {
         },
         {
           type: 'paragraph',
-          text: 'Alternatifler: tablette ikili çalışma, bağlantıyı aileyle paylaşıp evde keşfetme.',
+          text: 'Alternatifler: sınıfı küçük gruplara ayırıp her adımda sırayla bir grubu tahtaya çağırma, bağlantıyı aileyle paylaşıp evde keşfetme.',
         },
         {
           type: 'paragraph',

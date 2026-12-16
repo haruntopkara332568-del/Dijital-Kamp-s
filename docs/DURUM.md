@@ -1,3 +1,12 @@
+# Proje Durum Raporu — 16 Aralık 2026 (Öğretmen sayfası, üç adım, odak: D-027, D-010, D-015, `fix/ogretmen-adim-odak` dalı)
+
+- **Öğretmen kılavuzu (D-027)**: Açılamayan "Aksaray Kültürel Miras Rotası" görevi ve "tablette ikili çalışma" önerisi kalktı. "3 adım" cümlesi gerçek duruma göre yazıldı.
+- **Mimar (D-010)**: Dört seçim üçe indi: kapı, pencere ve süsleme, çatı. Pencere deseni kendine uyan korniş süslemesini de getirir (`WINDOW_OPTIONS.ornament`).
+- **İtfaiyeci (D-010)**: Güvenlik bilgisi eksilmesin diye hiçbir iş çıkarılmadı; işler üç adıma toplandı: "Alarm ver", "112'yi ara" (görevliyle konuşma dahil), "Güvenle çık" (toplanma alanına yürüme dahil). Adımın adı balonda yazar, sayaç yoktur.
+- **Odak (D-015)**: Dünya–Güneş–Ay, Gökyüzünün Ressamı ve gözlemevi bilgi kartında Tab pencerenin içinde döner (`src/hooks/useModalFocus.ts`). Test: `e2e/gozlemevi_odak.spec.ts`.
+
+---
+
 # Proje Durum Raporu — 16 Aralık 2026 (İçerik doğrulama: D-024, D-026, D-028, `fix/icerik-dogrulama` dalı)
 
 - **Deniz canlıları (D-028)**: Dokuz canlının `info` cümlesi çevrimiçi kaynaklarla karşılaştırıldı; sayfalar `kaynaklar` alanındadır (eski `kaynakDogrulandi: false` kalktı). Bir hata bulundu: yengeç kıskaçlarıyla yürümez. Cümle "Yengecin iki kıskacı vardır. Çoğu yengeç, bacaklarıyla yan yan yürür." oldu. Alan uzmanı onayı alınmadı.

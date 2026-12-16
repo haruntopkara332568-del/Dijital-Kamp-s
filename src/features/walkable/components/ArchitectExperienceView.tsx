@@ -14,7 +14,6 @@ import {
   ARCHITECT_STEP_INSTRUCTIONS,
   ARCHITECT_UI_LABELS,
   DOOR_OPTIONS,
-  ORNAMENT_OPTIONS,
   ROOF_OPTIONS,
   WINDOW_OPTIONS,
   isBuildStep,
@@ -53,8 +52,6 @@ function getOptionsForStep(step: ArchitectBuildStep): readonly BuildOptionSpec[]
       return WINDOW_OPTIONS;
     case 'STEP_ROOF':
       return ROOF_OPTIONS;
-    case 'STEP_ORNAMENT':
-      return ORNAMENT_OPTIONS;
   }
 }
 
