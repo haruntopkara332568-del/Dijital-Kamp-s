@@ -3,6 +3,18 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "git": {
+    "deploymentEnabled": {
+      "fix/**": false,
+      "feat/**": false,
+      "feature/**": false,
+      "chore/**": false,
+      "denetim/**": false,
+      "docs/**": false,
+      "review/**": false,
+      "claude/**": false
+    }
+  },
   "rewrites": [
     {
       "source": "/(.*)",

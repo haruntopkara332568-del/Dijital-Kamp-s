@@ -38,7 +38,7 @@ Bu belge, projede çalışan tüm geliştiriciler ve yapay zekâ kodlama araçla
 6. **Erişilebilirlik**: Her etkinlik fareyle, dokunarak ve klavyeyle bitirilebilir. Seslendirme kapalıyken metinden devam edilebilir.
 
 ## 5. Değişiklik ve Yayın Akışı
-- Her değişiklik ayrı bir dalda yapılır. Vercel her dal için önizleme üretir.
+- Her değişiklik ayrı bir dalda yapılır. Vercel yalnız `main` dalını yayımlar; `fix/`, `feat/`, `feature/`, `chore/`, `denetim/`, `docs/`, `review/` ve `claude/` dalları yayın üretmez (`vercel.json` → `git.deploymentEnabled`; ücretsiz planın 10 GB yayın deposu dolmasın diye). Değişiklik proje sahibine ekran görüntüsüyle gösterilir. Önizleme bağlantısı gerçekten gerekirse dal adı `onizleme/` ile başlatılır.
 - `main` dalına birleştirme (canlı yayın) **yalnız proje sahibinin açık onayıyla** yapılır.
 - Birleştirme öncesi: `npm run typecheck`, `npm run lint`, `npm run test`, `npm run build`; gerektiğinde `npm run test:e2e`. Gerçek sonuçlar `docs/DURUM.md` ve `docs/TEST_RAPORU.md` dosyalarına yazılır.
 

@@ -1,3 +1,11 @@
+# Proje Durum Raporu — 16 Aralık 2026 (Vercel yayın deposu, `chore/vercel-yayin-azalt` dalı)
+
+- Vercel'in ücretsiz yayın deposu 9,1 / 10 GB oldu. Her yayın yaklaşık 32 MB; son 30 günde kampüs için en az 234 yayın yapılmış.
+- Çalışma dalları artık yayın üretmez (`vercel.json`). `main` yayını değişmedi. Önizleme bağlantısı gerekirse dal adı `onizleme/` ile başlar.
+- **Bekleyen**: Harun, Vercel'de saklama süresini kısaltacak (Settings → Build and Deployment → Deployment Retention Policy).
+
+---
+
 # Proje Durum Raporu — 16 Aralık 2026 (Dokunma, kontrast, ses düğmesi: D-017, D-018, D-019, D-012 tamamlama, `fix/dokunma-kontrast` dalı)
 
 - **Dokunma alanı (D-017)**: Düğmeler en az 48 px. 1280×720, 412×915 ve 844×390 boyutlarında yaklaşık 40 ekran ölçüldü. Tek istisna: yatay telefonda VR sınıfının duvarındaki portreler (43–46 × 84–98 px); resmin içindedir, sahneyle ölçeklenir. Güneş Sistemi ve Samanyolu paketleri kapsam dışı (D-016).
