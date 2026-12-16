@@ -666,7 +666,7 @@ export function ArchitectExperienceView({
         ref={controlsRef}
         data-building={Boolean(activeBuildStep)}
         aria-label="Köşk kontrolleri"
-        className={`pointer-events-auto absolute inset-x-2 bottom-2 z-30 mx-auto rounded-2xl border-2 border-[#c69c5b] bg-[#fffaf0]/96 p-2.5 text-[#332011] shadow-2xl backdrop-blur-xs sm:bottom-4 sm:p-3.5 ${
+        className={`pointer-events-auto absolute inset-x-2 bottom-2 z-30 mx-auto rounded-2xl border-2 border-[#c69c5b] bg-[#fffaf0]/96 p-2 text-[#332011] shadow-2xl backdrop-blur-xs sm:bottom-4 sm:p-3.5 ${
           activeBuildStep
             ? 'max-w-[640px] phone:landscape:left-auto phone:landscape:mx-0 phone:landscape:w-[19rem]'
             : 'w-max max-w-[calc(100%-16px)] phone:landscape:left-auto phone:landscape:mx-0'
@@ -711,7 +711,7 @@ export function ArchitectExperienceView({
 
         <div
           className={`flex flex-wrap items-center justify-between gap-2 ${
-            activeBuildStep ? 'mt-2.5' : ''
+            activeBuildStep ? 'mt-2 sm:mt-2.5' : ''
           }`}
         >
           <div className="flex items-center gap-2">
