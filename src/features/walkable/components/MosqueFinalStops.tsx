@@ -10,7 +10,7 @@ import { BirlikteTekrar, CevapKartlari } from './MosqueTeachingPanel';
 import { MOSQUE_TILE_PIECES, mosqueTileBoardImage, mosqueTilePieceImage, type MosqueTilePiece } from '../engine/mosqueTilePattern';
 import type { MosqueAudio } from '../useMosqueAudio';
 
-const buttonStyle = 'min-h-11 rounded-xl border border-[var(--campus-border)] bg-[var(--stone-cream)] px-3 py-2 text-sm font-semibold hover:bg-[var(--seljuk-teal-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--seljuk-teal)] aria-pressed:border-[var(--seljuk-teal)] aria-pressed:ring-2 aria-pressed:ring-[var(--seljuk-teal)] disabled:opacity-50';
+const buttonStyle = 'min-h-12 rounded-xl border border-[var(--campus-border)] bg-[var(--stone-cream)] px-3 py-2 text-sm font-semibold hover:bg-[var(--seljuk-teal-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--seljuk-teal)] aria-pressed:border-[var(--seljuk-teal)] aria-pressed:ring-2 aria-pressed:ring-[var(--seljuk-teal)] disabled:opacity-50';
 const tileChoices = MOSQUE_TILE_PIECES.map((piece) => ({ piece, image: mosqueTilePieceImage(piece) }));
 const listeningPoints = ['near', 'middle', 'far'] as const;
 const messageChoices = ['clear', 'winding'] as const;

@@ -617,8 +617,9 @@ export function MarineBiologistExperience({
             <button
               type="button"
               className="mb-icon-btn"
-              aria-pressed={ambientEnabled}
-              aria-label={MARINE_BIOLOGIST_TEXT.ambientToggleAria}
+              aria-label={`${ambientEnabled
+                ? MARINE_BIOLOGIST_TEXT.ambientOnLabel
+                : MARINE_BIOLOGIST_TEXT.ambientOffLabel}. ${MARINE_BIOLOGIST_TEXT.ambientToggleAria}`}
               onClick={toggleAmbient}
             >
               {ambientEnabled ? (

@@ -12,7 +12,7 @@ import {
 import { MoonLoadingIndicator } from './MoonLoadingIndicator';
 import { reducedMotionQuery } from '@/src/services/accessibilityRuntime';
 
-const CONTROL = 'inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-sky-200/30 bg-slate-950/90 px-3 text-sm font-bold text-sky-50 hover:border-sky-200/70 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-200 disabled:cursor-default disabled:opacity-40';
+const CONTROL = 'inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border border-sky-200/30 bg-slate-950/90 px-3 text-sm font-bold text-sky-50 hover:border-sky-200/70 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-200 disabled:cursor-default disabled:opacity-40';
 const SPACE = 'relative isolate overflow-hidden rounded-2xl border border-sky-200/15 bg-[radial-gradient(ellipse_at_center,_#172942_0%,_#091325_57%,_#050a15_100%)]';
 const DEFAULT_CAMERA = { yaw: -0.05, pitch: 0.04 };
 const MIN_ZOOM = 1;
@@ -253,7 +253,7 @@ function SurfaceView() {
                 type="button"
                 aria-pressed={open}
                 onClick={() => setSelectedPlace(open ? null : place.id)}
-                className="pointer-events-auto grid h-11 min-w-11 cursor-pointer place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-sky-200"
+                className="pointer-events-auto grid h-11 min-w-12 cursor-pointer place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-sky-200"
               >
                 <span className="rounded-full border border-sky-100/65 bg-slate-950/90 px-2.5 py-1 text-xs font-bold text-sky-50 shadow-md">
                   {place.name}

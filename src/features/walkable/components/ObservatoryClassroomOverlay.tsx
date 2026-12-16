@@ -249,7 +249,7 @@ export function ObservatoryStationCard({ station, onClose }: ObservatoryStationC
             type="button"
             onClick={onClose}
             aria-label="Panoyu kapat"
-            className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center rounded-xl border border-[#f6dc9b]/30 bg-[#182d59] text-[#f7e7ba] transition-colors hover:bg-[#223e77]"
+            className="inline-flex min-h-[48px] min-w-[48px] cursor-pointer items-center justify-center rounded-xl border border-[#f6dc9b]/30 bg-[#182d59] text-[#f7e7ba] transition-colors hover:bg-[#223e77]"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -293,7 +293,7 @@ export function ObservatoryStationCard({ station, onClose }: ObservatoryStationC
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[44px] cursor-pointer rounded-xl bg-[#d8a94c] px-5 py-2 text-sm font-bold text-[#102042] transition-colors hover:bg-[#e8be66]"
+            className="min-h-[48px] cursor-pointer rounded-xl bg-[#d8a94c] px-5 py-2 text-sm font-bold text-[#102042] transition-colors hover:bg-[#e8be66]"
           >
             Gözlemevine Dön
           </button>

@@ -27,7 +27,7 @@ export function FullscreenButton({
   const Icon = isFullscreen ? Minimize : Maximize;
 
   let baseStyles =
-    'min-h-[44px] min-w-[44px] shrink-0 inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer font-semibold select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--seljuk-teal)]';
+    'min-h-[48px] min-w-[48px] shrink-0 inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer font-semibold select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--seljuk-teal)]';
 
   if (variant === 'floating') {
     baseStyles +=

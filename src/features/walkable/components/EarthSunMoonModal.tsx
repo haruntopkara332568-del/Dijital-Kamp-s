@@ -303,7 +303,7 @@ function EarthSunMoonModalInner({ onClose }: { onClose: () => void }) {
             <button
               type="button"
               onClick={handleCloseModal}
-              className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-xl border border-[#f3cc7a]/45 bg-[#172e5c] px-4 py-2 text-xs font-bold text-[#fff5d6] transition-colors hover:bg-[#213f7a] sm:text-sm"
+              className="inline-flex min-h-[48px] cursor-pointer items-center gap-1.5 rounded-xl border border-[#f3cc7a]/45 bg-[#172e5c] px-4 py-2 text-xs font-bold text-[#fff5d6] transition-colors hover:bg-[#213f7a] sm:text-sm"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               <span>{EARTH_SUN_MOON_UI_COPY.backLabel}</span>
@@ -323,7 +323,7 @@ function EarthSunMoonModalInner({ onClose }: { onClose: () => void }) {
             aria-selected="true"
             data-testid="workspace-tab-learn"
             onClick={() => handleSwitchWorkspaceTab('learn')}
-            className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 py-2 text-xs font-extrabold transition-all sm:text-sm border-[#f6dc9b] bg-[#1a3469] text-[#fff8e6] shadow-md"
+            className="inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 py-2 text-xs font-extrabold transition-all sm:text-sm border-[#f6dc9b] bg-[#1a3469] text-[#fff8e6] shadow-md"
           >
             <Globe2 className="h-4 w-4 shrink-0 text-[#f6dc9b]" aria-hidden="true" />
             <span>{ACTIVE_DISCOVERY_UI_COPY.learnTabLabel}</span>
@@ -336,7 +336,7 @@ function EarthSunMoonModalInner({ onClose }: { onClose: () => void }) {
             ref={experimentsTabRef}
             data-testid="workspace-tab-experiments"
             onClick={() => handleSwitchWorkspaceTab('experiments')}
-            className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 py-2 text-xs font-extrabold transition-all sm:text-sm border-amber-400/45 bg-amber-500/10 text-[#ffe8ad] hover:border-amber-300 hover:bg-amber-500/20"
+            className="inline-flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 py-2 text-xs font-extrabold transition-all sm:text-sm border-amber-400/45 bg-amber-500/10 text-[#ffe8ad] hover:border-amber-300 hover:bg-amber-500/20"
           >
             <FlaskConical className="h-4 w-4 shrink-0 text-amber-300" aria-hidden="true" />
             <span>{ACTIVE_DISCOVERY_UI_COPY.sectionTabLabel} (3 Deney)</span>
@@ -361,7 +361,7 @@ function EarthSunMoonModalInner({ onClose }: { onClose: () => void }) {
                 data-testid={`celestial-tab-${body.id}`}
                 onClick={() => handleSelectBody(body.id)}
                 className={`flex cursor-pointer items-center rounded-2xl border py-1.5 transition-all ${showFullGlobe
-                  ? 'min-h-11 justify-center px-1.5 text-center'
+                  ? 'min-h-12 justify-center px-1.5 text-center'
                   : 'min-h-[56px] gap-2.5 px-3 text-left'} ${
                   isSelected
                     ? 'border-[#f6dc9b] bg-[#1a3469] shadow-lg ring-2 ring-[#f6dc9b]/35'
@@ -401,7 +401,7 @@ function EarthSunMoonModalInner({ onClose }: { onClose: () => void }) {
             data-testid="celestial-tab-reinforce"
             onClick={handleOpenReinforcement}
             className={`flex cursor-pointer items-center justify-center gap-2 rounded-2xl border py-1.5 text-center transition-all ${showFullGlobe
-              ? 'min-h-11 px-1'
+              ? 'min-h-12 px-1'
               : 'min-h-[56px] px-3'} ${
               mode === 'reinforce'
                 ? 'border-emerald-300 bg-emerald-900/70 text-emerald-100 shadow-lg ring-2 ring-emerald-400/35'
@@ -495,7 +495,7 @@ function EarthSunMoonModalInner({ onClose }: { onClose: () => void }) {
                               key={option.id}
                               type="button"
                               onClick={() => handleMatchChoice(body.id, option.id)}
-                              className="min-h-[44px] w-full cursor-pointer rounded-xl border border-[#d8a94c]/40 bg-[#162d5c] px-3 py-2 text-sm font-bold text-[#fff5d6] transition-colors hover:border-[#f6dc9b] hover:bg-[#204080]"
+                              className="min-h-[48px] w-full cursor-pointer rounded-xl border border-[#d8a94c]/40 bg-[#162d5c] px-3 py-2 text-sm font-bold text-[#fff5d6] transition-colors hover:border-[#f6dc9b] hover:bg-[#204080]"
                             >
                               {option.label}
                             </button>
@@ -534,7 +534,7 @@ function EarthSunMoonModalInner({ onClose }: { onClose: () => void }) {
                     <button
                       type="button"
                       onClick={() => handleSwitchWorkspaceTab('experiments')}
-                      className="inline-flex min-h-[46px] shrink-0 cursor-pointer items-center gap-2 rounded-xl bg-amber-400 px-5 py-2 text-sm font-extrabold text-[#0b1834] transition-colors hover:bg-amber-300"
+                      className="inline-flex min-h-[48px] shrink-0 cursor-pointer items-center gap-2 rounded-xl bg-amber-400 px-5 py-2 text-sm font-extrabold text-[#0b1834] transition-colors hover:bg-amber-300"
                     >
                       <FlaskConical className="h-4 w-4" aria-hidden="true" />
                       <span>Aktif Keşif Deneylerine Geç</span>
@@ -542,7 +542,7 @@ function EarthSunMoonModalInner({ onClose }: { onClose: () => void }) {
                     <button
                       type="button"
                       onClick={handleCloseModal}
-                      className="inline-flex min-h-[46px] shrink-0 cursor-pointer items-center gap-2 rounded-xl bg-emerald-500 px-5 py-2 text-sm font-extrabold text-[#061c14] transition-colors hover:bg-emerald-400"
+                      className="inline-flex min-h-[48px] shrink-0 cursor-pointer items-center gap-2 rounded-xl bg-emerald-500 px-5 py-2 text-sm font-extrabold text-[#061c14] transition-colors hover:bg-emerald-400"
                     >
                       <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                       <span>Gözlemevine Dön</span>

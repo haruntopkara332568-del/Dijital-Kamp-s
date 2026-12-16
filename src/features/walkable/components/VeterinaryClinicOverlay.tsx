@@ -54,7 +54,7 @@ export function VeterinaryClinicOverlay({ visit, bubbleRef, layerRef, reachItem,
       {phase === 'complete' && (
         <button
           type="button"
-          className="pointer-events-auto absolute bottom-[10.75rem] right-3 z-30 min-h-[44px] rounded-lg bg-teal-800 px-4 py-2 text-sm font-semibold text-white shadow-md hover:bg-teal-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800 sm:bottom-5 sm:right-5"
+          className="pointer-events-auto absolute bottom-[10.75rem] right-3 z-30 min-h-[48px] rounded-lg bg-teal-800 px-4 py-2 text-sm font-semibold text-white shadow-md hover:bg-teal-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800 sm:bottom-5 sm:right-5"
           onClick={onExit}
         >
           Sınıfa Dön

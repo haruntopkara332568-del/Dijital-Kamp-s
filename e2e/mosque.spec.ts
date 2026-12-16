@@ -284,23 +284,23 @@ test.describe('Kızıl Minareli Cami', () => {
 
   test('cami ses düğmesi avlu ve harimde aynı oturum tercihini kullanır', async ({ page, isMobile }) => {
     await enterMosque(page, isMobile);
-    const sound = page.getByRole('button', { name: MOSQUE_TEXT.soundControl, exact: true });
+    const sound = page.getByRole('button', { name: /^Ses: (Açık|Kapalı)\. / });
     const phone = await usesPhoneLayout(page);
     const expectSoundState = async (on: boolean) => {
       if (phone) await expect(sound.locator(on ? 'svg.lucide-volume2' : 'svg.lucide-volume-x')).toBeVisible();
       else await expect(sound).toHaveText(on ? MOSQUE_TEXT.soundOn : MOSQUE_TEXT.soundOff);
     };
     await expectSoundState(true);
-    await expect(sound).toHaveAttribute('aria-pressed', 'true');
+    await expect(sound).toHaveAccessibleName(`${MOSQUE_TEXT.soundOn}. ${MOSQUE_TEXT.soundMute}`);
     if (isMobile) await sound.tap();
     else await sound.press('Enter');
     await expectSoundState(false);
-    await expect(sound).toHaveAttribute('aria-pressed', 'false');
+    await expect(sound).toHaveAccessibleName(`${MOSQUE_TEXT.soundOff}. ${MOSQUE_TEXT.soundUnmute}`);
     await enterHall(page, isMobile);
     await expectSoundState(false);
     await sound.click();
     await expectSoundState(true);
-    await expect(sound).toHaveAttribute('aria-pressed', 'true');
+    await expect(sound).toHaveAccessibleName(`${MOSQUE_TEXT.soundOn}. ${MOSQUE_TEXT.soundMute}`);
   });
 
   test('on bir etkinliği açar ve her kapanışta öğrenciyi durakta bırakır', async ({ page, isMobile }) => {
@@ -346,7 +346,7 @@ test.describe('Kızıl Minareli Cami', () => {
     });
 
     await enterMosque(page, isMobile);
-    await expect(page.getByRole('button', { name: MOSQUE_TEXT.soundControl, exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.getByRole('button', { name: `${MOSQUE_TEXT.soundOn}. ${MOSQUE_TEXT.soundMute}`, exact: true })).toBeVisible();
     const progressBefore = await page.evaluate(() => Object.entries(localStorage).sort());
     const minaret = MOSQUE_STOPS.find(({ id }) => getMosquePanelActivity(id) === 'minaret')!;
     const { panel } = await openStop(page, minaret, isMobile);

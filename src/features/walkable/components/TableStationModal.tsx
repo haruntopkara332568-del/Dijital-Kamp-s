@@ -277,11 +277,11 @@ export function TableStationModal({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[44px] px-3.5 py-1.5 rounded-lg bg-[var(--stone-cream)] hover:bg-[var(--campus-surface-muted)] text-[var(--seljuk-navy)] font-semibold text-xs inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs active:scale-95"
+            className="min-h-[48px] px-3.5 py-1.5 rounded-lg bg-[var(--stone-cream)] hover:bg-[var(--campus-surface-muted)] text-[var(--seljuk-navy)] font-semibold text-xs inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs active:scale-95"
             aria-label="Masadan kalk ve sınıfa dön"
           >
             <ArrowLeft className="w-4 h-4 text-[var(--seljuk-teal)]" aria-hidden="true" />
-            <span className="phone:hidden">Masadan Kalk / Sınıfa Dön</span>
+            <span className="phone:hidden">Masadan Kalk ve Sınıfa Dön</span>
             <span className="hidden phone:inline" aria-hidden="true">Sınıfa Dön</span>
           </button>
         </div>
@@ -292,7 +292,7 @@ export function TableStationModal({
             <div role="group" aria-label="Etkinlik aşamaları" className="flex flex-wrap gap-2 border-b border-[var(--campus-border)] px-3 py-2 sm:px-5 phone:hidden">
               {stageChoices.filter(({ enabled }) => enabled).map(({ id, label }) => (
                 <button type="button" key={id} aria-pressed={id === (showGeneralMission ? 'mission' : showStageFive ? 5 : showStageFour ? 4 : showStageThree ? 3 : showStageTwo ? 2 : 1)}
-                  className="min-h-[44px] rounded-lg border border-[var(--campus-border)] bg-[var(--campus-surface)] px-3 py-2 text-sm font-semibold text-[var(--seljuk-navy)] aria-pressed:border-[var(--seljuk-teal)] aria-pressed:bg-[var(--seljuk-teal-soft)] focus-visible:outline-2 focus-visible:outline-[var(--seljuk-teal)]"
+                  className="min-h-[48px] rounded-lg border border-[var(--campus-border)] bg-[var(--campus-surface)] px-3 py-2 text-sm font-semibold text-[var(--seljuk-navy)] aria-pressed:border-[var(--seljuk-teal)] aria-pressed:bg-[var(--seljuk-teal-soft)] focus-visible:outline-2 focus-visible:outline-[var(--seljuk-teal)]"
                   onClick={() => setSelectedStage(id)}>
                   {label}
                 </button>
@@ -303,7 +303,7 @@ export function TableStationModal({
             // Telefonda aşama düğmeleri yer kaplamasın diye açılır listeye dönüşür.
             <label className="hidden items-center gap-2 border-b border-[var(--campus-border)] px-3 py-2 text-sm font-semibold text-[var(--seljuk-navy)] phone:flex">
               <span>Aşama</span>
-              <select className="min-h-11 flex-1 rounded-lg border border-[var(--campus-border)] bg-[var(--campus-surface)] px-2"
+              <select className="min-h-12 flex-1 rounded-lg border border-[var(--campus-border)] bg-[var(--campus-surface)] px-2"
                 value={String(showGeneralMission ? 'mission' : showStageFive ? 5 : showStageFour ? 4 : showStageThree ? 3 : showStageTwo ? 2 : 1)}
                 onChange={(event) => {
                   const chosen = stageChoices.find(({ id }) => String(id) === event.target.value);

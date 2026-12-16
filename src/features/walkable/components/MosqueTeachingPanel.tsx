@@ -3,7 +3,7 @@ import { MOSQUE_ACTIVITY_TEXT, MOSQUE_NARRATION_TEXT } from '@/src/data/mosque';
 import { MOSQUE_TEACHER, type MosqueQuestion, type MosqueStopLesson } from '@/src/data/mosqueContent';
 import type { MosqueNarration, MosqueNarrationOwner } from '../useMosqueNarration';
 
-export const mosquePanelButton = 'min-h-11 rounded-xl border border-[var(--campus-border)] bg-[var(--stone-cream)] px-3 py-2 text-sm font-semibold hover:bg-[var(--seljuk-teal-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--seljuk-teal)] disabled:opacity-50';
+export const mosquePanelButton = 'min-h-12 rounded-xl border border-[var(--campus-border)] bg-[var(--stone-cream)] px-3 py-2 text-sm font-semibold hover:bg-[var(--seljuk-teal-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--seljuk-teal)] disabled:opacity-50';
 
 export function MosqueDomeIcon({ className }: { className?: string }) {
   return (

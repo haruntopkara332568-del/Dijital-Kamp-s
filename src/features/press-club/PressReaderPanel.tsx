@@ -100,7 +100,7 @@ export function PressReaderPanel({ onClose }: PressReaderPanelProps) {
         <button
           type="button"
           onClick={close}
-          className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-lg bg-[var(--seljuk-teal)] px-4 py-2 font-semibold text-white hover:bg-[var(--seljuk-teal-hover)]"
+          className="inline-flex min-h-[48px] shrink-0 items-center gap-1.5 rounded-lg bg-[var(--seljuk-teal)] px-4 py-2 font-semibold text-white hover:bg-[var(--seljuk-teal-hover)]"
         >
           <X className="size-5" aria-hidden="true" />
           {T.close}
@@ -124,7 +124,7 @@ export function PressReaderPanel({ onClose }: PressReaderPanelProps) {
               onKeyDown={(event) => onTabKeyDown(event, index)}
               onClick={() => selectTab(id)}
               className={
-                'inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border-2 px-3 py-2 text-base font-bold sm:flex-none sm:px-5 ' +
+                'inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl border-2 px-3 py-2 text-base font-bold sm:flex-none sm:px-5 ' +
                 (selected
                   ? 'border-[var(--seljuk-navy)] bg-[var(--seljuk-navy)] text-white'
                   : 'border-[var(--campus-border)] bg-[var(--campus-surface)] text-[var(--seljuk-navy)] hover:bg-[var(--seljuk-teal-soft)]')
@@ -221,7 +221,7 @@ function ArticleView({
       <button
         type="button"
         onClick={onBack}
-        className="inline-flex min-h-[44px] items-center gap-2 rounded-lg px-1 font-bold text-[var(--seljuk-teal)] underline underline-offset-4 hover:text-[var(--seljuk-teal-hover)]"
+        className="inline-flex min-h-[48px] items-center gap-2 rounded-lg px-1 font-bold text-[var(--seljuk-teal)] underline underline-offset-4 hover:text-[var(--seljuk-teal-hover)]"
       >
         <ArrowLeft className="size-5" aria-hidden="true" />
         {T.back}

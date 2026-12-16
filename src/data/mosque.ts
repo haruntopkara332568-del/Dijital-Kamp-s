@@ -20,7 +20,8 @@ export const MOSQUE_TEXT = {
   representative: "Kızıl Minareli Cami'den esinlenen temsilî bir cami",
   soundOn: 'Ses: Açık',
   soundOff: 'Ses: Kapalı',
-  soundControl: 'Cami sesleri',
+  soundMute: 'Cami seslerini kapat',
+  soundUnmute: 'Cami seslerini aç',
 } as const;
 
 export type MosqueScene = 'cami_avlusu' | 'harim';

@@ -14,8 +14,8 @@ import { completeStageFiveTask, loadStageFiveProgress } from '@/src/services/gra
 import { getSpeechVoices, speakSegments, stopSpeaking } from '@/src/services/speech';
 import type { MissionStageId } from '@/src/types/campus';
 
-const button = 'min-h-[44px] rounded-lg border border-[var(--campus-border)] bg-[var(--campus-surface)] px-3 py-2 text-sm font-semibold text-[var(--seljuk-navy)] hover:border-[var(--seljuk-teal)] focus-visible:outline-2 focus-visible:outline-[var(--seljuk-teal)] disabled:opacity-50';
-const primary = 'min-h-[44px] rounded-lg bg-[var(--seljuk-teal)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--seljuk-teal-hover)] focus-visible:outline-2 focus-visible:outline-[var(--seljuk-navy)] disabled:opacity-50';
+const button = 'min-h-[48px] rounded-lg border border-[var(--campus-border)] bg-[var(--campus-surface)] px-3 py-2 text-sm font-semibold text-[var(--seljuk-navy)] hover:border-[var(--seljuk-teal)] focus-visible:outline-2 focus-visible:outline-[var(--seljuk-teal)] disabled:opacity-50';
+const primary = 'min-h-[48px] rounded-lg bg-[var(--seljuk-teal)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--seljuk-teal-hover)] focus-visible:outline-2 focus-visible:outline-[var(--seljuk-navy)] disabled:opacity-50';
 const panel = 'space-y-3 rounded-xl border border-[var(--campus-border)] bg-[var(--stone-cream)] p-3 sm:p-4';
 const bubble = 'rounded-xl border border-[var(--campus-border)] bg-[var(--campus-surface)] px-3 py-2 font-semibold text-[var(--seljuk-navy)]';
 const muted = 'text-sm text-[var(--campus-ink-muted)]';

@@ -68,7 +68,7 @@ export function CharacterSelectionView({ initialCharacterId, onConfirm }: {
             <button
               type="submit"
               disabled={!selectedId}
-              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg bg-[var(--seljuk-teal)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--seljuk-teal-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--seljuk-teal)] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+              className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-lg bg-[var(--seljuk-teal)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--seljuk-teal-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--seljuk-teal)] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
             >
               Bu karakterle devam et
               <ArrowRight aria-hidden="true" className="h-4 w-4" />

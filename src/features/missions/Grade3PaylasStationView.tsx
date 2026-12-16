@@ -483,7 +483,7 @@ export function Grade3PaylasStationView({
                   <button
                     type="button"
                     onClick={() => playSpeech(currentTaskA.partnerPrompt, 'normal')}
-                    className={`min-h-[40px] px-3.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer ${
+                    className={`min-h-[48px] px-3.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer ${
                       activeSpeed === 'normal' && isSpeaking
                         ? 'bg-rose-600 text-white ring-2 ring-rose-300 scale-105'
                         : 'bg-rose-100 hover:bg-rose-200 text-rose-900 active:scale-95'
@@ -496,7 +496,7 @@ export function Grade3PaylasStationView({
                   <button
                     type="button"
                     onClick={() => playSpeech(currentTaskA.partnerPrompt, 'slow')}
-                    className={`min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1 transition-all cursor-pointer ${
+                    className={`min-h-[48px] px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1 transition-all cursor-pointer ${
                       activeSpeed === 'slow' && isSpeaking
                         ? 'bg-rose-200 text-rose-950 ring-2 ring-rose-300 scale-105'
                         : 'bg-rose-50 hover:bg-rose-100 text-rose-800 active:scale-95'
@@ -650,7 +650,7 @@ export function Grade3PaylasStationView({
                   <button
                     type="button"
                     onClick={() => playSpeech(currentRoundB.targetPrompt, 'normal')}
-                    className={`min-h-[40px] px-3.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer ${
+                    className={`min-h-[48px] px-3.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer ${
                       activeSpeed === 'normal' && isSpeaking
                         ? 'bg-rose-600 text-white ring-2 ring-rose-300 scale-105'
                         : 'bg-rose-100 hover:bg-rose-200 text-rose-900 active:scale-95'
@@ -663,7 +663,7 @@ export function Grade3PaylasStationView({
                   <button
                     type="button"
                     onClick={() => playSpeech(currentRoundB.targetPrompt, 'slow')}
-                    className={`min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1 transition-all cursor-pointer ${
+                    className={`min-h-[48px] px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1 transition-all cursor-pointer ${
                       activeSpeed === 'slow' && isSpeaking
                         ? 'bg-rose-200 text-rose-950 ring-2 ring-rose-300 scale-105'
                         : 'bg-rose-50 hover:bg-rose-100 text-rose-800 active:scale-95'
@@ -778,7 +778,7 @@ export function Grade3PaylasStationView({
               aria-label="Masadan kalk ve sınıfa dön"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-              <span>Masadan Kalk / Sınıfa Dön</span>
+              <span>Masadan Kalk ve Sınıfa Dön</span>
             </button>
 
             <button

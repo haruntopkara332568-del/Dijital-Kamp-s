@@ -1,3 +1,12 @@
+# Proje Durum Raporu — 16 Aralık 2026 (Dokunma, kontrast, ses düğmesi: D-017, D-018, D-019, D-012 tamamlama, `fix/dokunma-kontrast` dalı)
+
+- **Dokunma alanı (D-017)**: Düğmeler en az 48 px. 1280×720, 412×915 ve 844×390 boyutlarında yaklaşık 40 ekran ölçüldü. Tek istisna: yatay telefonda VR sınıfının duvarındaki portreler (43–46 × 84–98 px); resmin içindedir, sahneyle ölçeklenir. Güneş Sistemi ve Samanyolu paketleri kapsam dışı (D-016).
+- **Ses düğmesi (D-018)**: Erişilebilir ad görünen yazıyla başlar: "Ses Açık. Sesli anlatımı kapat". Kampüs Rehberi, cami sesi, su sesi, "Geç" ve "Masadan Kalk ve Sınıfa Dön" düğmeleri de düzeltildi. Adı durumla değişen düğmelerde `aria-pressed` kullanılmaz.
+- **Kontrast (D-019)**: Gezi "Başla" düğmesi, Keşfet masası sekmeleri, sınıf panosu yazısı (10 → 12 px) ve İngilizce masalarındaki beyaz yazılı renkli düğmeler koyulaştırıldı.
+- **Yazı alanı (D-012, eksik kalmıştı)**: "Kapıların Anlattığı Hikâye" görevinde ad, anlatım ve not kutuları ilkokulda kaldırıldı. Çocuk çizer ya da şekil ekler, çalışmasını sesli anlatır. Eski kayıtlardaki yazılar silinmez.
+
+---
+
 # Proje Durum Raporu — 16 Aralık 2026 (Öğretmen sayfası, üç adım, odak: D-027, D-010, D-015, `fix/ogretmen-adim-odak` dalı)
 
 - **Öğretmen kılavuzu (D-027)**: Açılamayan "Aksaray Kültürel Miras Rotası" görevi ve "tablette ikili çalışma" önerisi kalktı. "3 adım" cümlesi gerçek duruma göre yazıldı.

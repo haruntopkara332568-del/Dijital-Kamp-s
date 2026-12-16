@@ -52,7 +52,7 @@ export function MosqueMap({ narration, onClose }: { narration: MosqueNarration; 
           <p>{text.opening}</p>
           <h3 className="font-semibold">{text.arrangement}</h3>
           <details className="rounded-xl border border-[var(--campus-border)] bg-[var(--stone-cream)]">
-            <summary className="min-h-11 cursor-pointer px-3 py-2 font-semibold">{text.reference}</summary>
+            <summary className="min-h-12 cursor-pointer px-3 py-2 font-semibold">{text.reference}</summary>
             <ol className="list-decimal space-y-1 py-2 pl-8 pr-3 sm:columns-2">
               {MOSQUE_STOPS.map((stop) => <li key={stop.id}>{stop.name}</li>)}
             </ol>

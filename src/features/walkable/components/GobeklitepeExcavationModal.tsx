@@ -435,7 +435,7 @@ export function GobeklitepeExcavationModal({
                   type="button"
                   disabled={demoRunning}
                   onClick={runSelinDemoStroke}
-                  className="min-h-[44px] shrink-0 rounded-xl bg-[#0e768a] px-5 py-2 text-sm font-bold text-white shadow hover:bg-[#0b5f6f] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-[#0e768a]"
+                  className="min-h-[48px] shrink-0 rounded-xl bg-[#0e768a] px-5 py-2 text-sm font-bold text-white shadow hover:bg-[#0b5f6f] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-[#0e768a]"
                 >
                   {GOBEKLI_UI_TEXT.continueButton}
                 </button>
@@ -461,7 +461,7 @@ export function GobeklitepeExcavationModal({
                 <button
                   type="button"
                   onClick={handlePhotoClick}
-                  className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl bg-[#b4651a] px-5 py-2 text-sm font-bold text-white shadow hover:bg-[#935012] focus-visible:outline-2 focus-visible:outline-[#0e768a]"
+                  className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-xl bg-[#b4651a] px-5 py-2 text-sm font-bold text-white shadow hover:bg-[#935012] focus-visible:outline-2 focus-visible:outline-[#0e768a]"
                 >
                   <Camera className="size-4" aria-hidden="true" />
                   <span>{GOBEKLI_UI_TEXT.takePhotoButton}</span>
@@ -482,7 +482,7 @@ export function GobeklitepeExcavationModal({
                 <button
                   type="button"
                   onClick={onAdvanceClosing}
-                  className="min-h-[44px] shrink-0 rounded-xl bg-[#0e768a] px-5 py-2 text-sm font-bold text-white shadow hover:bg-[#0b5f6f] focus-visible:outline-2 focus-visible:outline-[#0e768a]"
+                  className="min-h-[48px] shrink-0 rounded-xl bg-[#0e768a] px-5 py-2 text-sm font-bold text-white shadow hover:bg-[#0b5f6f] focus-visible:outline-2 focus-visible:outline-[#0e768a]"
                 >
                   {GOBEKLI_UI_TEXT.continueButton}
                 </button>
@@ -498,7 +498,7 @@ export function GobeklitepeExcavationModal({
                   <button
                     type="button"
                     onClick={onReplay}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border-2 border-[#b4651a] bg-[#fff7e6] px-4 py-2 text-sm font-bold text-[#6e3d0e] hover:bg-[#fde8c3] focus-visible:outline-2 focus-visible:outline-[#0e768a]"
+                    className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border-2 border-[#b4651a] bg-[#fff7e6] px-4 py-2 text-sm font-bold text-[#6e3d0e] hover:bg-[#fde8c3] focus-visible:outline-2 focus-visible:outline-[#0e768a]"
                   >
                     <RotateCcw className="size-4" aria-hidden="true" />
                     <span>{GOBEKLI_UI_TEXT.replayButton}</span>
@@ -506,7 +506,7 @@ export function GobeklitepeExcavationModal({
                   <button
                     type="button"
                     onClick={onReturnCampus}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#0e768a] px-5 py-2 text-sm font-bold text-white shadow hover:bg-[#0b5f6f] focus-visible:outline-2 focus-visible:outline-[#0e768a]"
+                    className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[#0e768a] px-5 py-2 text-sm font-bold text-white shadow hover:bg-[#0b5f6f] focus-visible:outline-2 focus-visible:outline-[#0e768a]"
                   >
                     <span>{GOBEKLI_UI_TEXT.returnClassButton}</span>
                   </button>

@@ -40,11 +40,11 @@ export function CareerExitConfirm({ onStay, onLeave }: { onStay: () => void; onL
         <p id="career-exit-question" className="text-base font-bold text-[var(--campus-ink,#1f2937)]">{CAREER_EXIT_TEXT.question}</p>
         <div className="flex flex-wrap justify-center gap-2">
           <button ref={stayButton} type="button" onClick={onStay}
-            className="min-h-11 rounded-xl border border-[var(--campus-border)] bg-white px-4 font-semibold">
+            className="min-h-12 rounded-xl border border-[var(--campus-border)] bg-white px-4 font-semibold">
             {CAREER_EXIT_TEXT.stay}
           </button>
           <button type="button" onClick={onLeave}
-            className="min-h-11 rounded-xl bg-[var(--seljuk-teal,#0f766e)] px-4 font-semibold text-white">
+            className="min-h-12 rounded-xl bg-[var(--seljuk-teal,#0f766e)] px-4 font-semibold text-white">
             {CAREER_EXIT_TEXT.leave}
           </button>
         </div>

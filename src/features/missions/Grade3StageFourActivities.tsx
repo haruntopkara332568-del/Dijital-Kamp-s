@@ -13,7 +13,7 @@ import {
 } from '@/src/data/sultanhaniStageFourAssets';
 import { isSultanhaniCard, type SultanhanıCard } from '@/src/services/grade3Stage4Progress';
 
-export const stageFourButton = 'inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded-lg border border-[var(--campus-border)] bg-[var(--campus-surface)] px-3 py-2 text-center font-semibold text-[var(--seljuk-navy)] hover:bg-[var(--stone-cream)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--seljuk-teal)] disabled:opacity-50';
+export const stageFourButton = 'inline-flex min-h-[48px] min-w-[48px] items-center justify-center gap-2 rounded-lg border border-[var(--campus-border)] bg-[var(--campus-surface)] px-3 py-2 text-center font-semibold text-[var(--seljuk-navy)] hover:bg-[var(--stone-cream)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--seljuk-teal)] disabled:opacity-50';
 export const stageFourPanel = 'space-y-3 rounded-xl border border-[var(--campus-border)] bg-[var(--stone-cream)]/65 p-3 sm:p-4';
 const emphasis = 'font-semibold text-[var(--seljuk-navy)]';
 const selectedStyle = ' ring-2 ring-[var(--seljuk-teal)] bg-[var(--seljuk-teal-soft)]';
@@ -90,7 +90,7 @@ function DiscoverMap({ image, targets, marked, debug, choose }: {
       <Photo image={image} caption={lesson.views[image]}>
         {hotspots.map(({ id, polygon }) => (
           <button key={id} type="button" aria-label={targetLabel(id)} tabIndex={-1}
-            className={'absolute inset-0 min-h-[44px] min-w-[44px] cursor-pointer hover:bg-teal-300/45 ' +
+            className={'absolute inset-0 min-h-[48px] min-w-[48px] cursor-pointer hover:bg-teal-300/45 ' +
               (debug ? 'bg-orange-400/60 ' : marked(id) ? 'bg-teal-300/35 ' : '')}
             style={{ clipPath: 'polygon(' + polygon.map(([x, y]) => x + '% ' + y + '%').join(', ') + ')' }}
             onClick={() => choose(id)} />

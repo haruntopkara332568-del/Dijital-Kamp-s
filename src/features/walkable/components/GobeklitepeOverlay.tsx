@@ -145,7 +145,7 @@ export function GobeklitepeOverlay({
             <button
               type="button"
               onClick={discovery.advanceIntro}
-              className="min-h-[44px] shrink-0 rounded-xl bg-[#0e768a] px-6 py-2.5 text-sm sm:text-base font-bold text-white shadow hover:bg-[#0b5f6f] focus-visible:outline-2 focus-visible:outline-[#0e768a]"
+              className="min-h-[48px] shrink-0 rounded-xl bg-[#0e768a] px-6 py-2.5 text-sm sm:text-base font-bold text-white shadow hover:bg-[#0b5f6f] focus-visible:outline-2 focus-visible:outline-[#0e768a]"
             >
               {GOBEKLI_UI_TEXT.continueButton}
             </button>
@@ -185,7 +185,7 @@ export function GobeklitepeOverlay({
                 type="button"
                 onClick={discovery.closeFoxCloseUp}
                 aria-label={GOBEKLI_UI_TEXT.closeButton}
-                className="flex size-11 items-center justify-center rounded-xl border border-[#b4844c] bg-[#fff8ea] text-[#3a2515] hover:bg-[#f2dfb9] focus-visible:outline-2 focus-visible:outline-[#0e768a]"
+                className="flex size-12 items-center justify-center rounded-xl border border-[#b4844c] bg-[#fff8ea] text-[#3a2515] hover:bg-[#f2dfb9] focus-visible:outline-2 focus-visible:outline-[#0e768a]"
               >
                 <X className="size-5" aria-hidden="true" />
               </button>
@@ -202,7 +202,7 @@ export function GobeklitepeOverlay({
                 <button
                   type="button"
                   onClick={discovery.closeFoxCloseUp}
-                  className="min-h-[44px] rounded-xl bg-[#0e768a] px-6 py-2 text-sm font-bold text-white shadow hover:bg-[#0b5f6f] focus-visible:outline-2 focus-visible:outline-[#0e768a]"
+                  className="min-h-[48px] rounded-xl bg-[#0e768a] px-6 py-2 text-sm font-bold text-white shadow hover:bg-[#0b5f6f] focus-visible:outline-2 focus-visible:outline-[#0e768a]"
                 >
                   {GOBEKLI_UI_TEXT.closeButton}
                 </button>
@@ -254,7 +254,7 @@ export function GobeklitepeOverlay({
               type="button"
               disabled={demoRunning}
               onClick={() => discovery.runSelinDemoStroke(getBrushRadiusWorld())}
-              className="min-h-[44px] shrink-0 rounded-xl bg-[#0e768a] px-6 py-2.5 text-sm sm:text-base font-bold text-white shadow hover:bg-[#0b5f6f] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-[#0e768a]"
+              className="min-h-[48px] shrink-0 rounded-xl bg-[#0e768a] px-6 py-2.5 text-sm sm:text-base font-bold text-white shadow hover:bg-[#0b5f6f] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-[#0e768a]"
             >
               {GOBEKLI_UI_TEXT.continueButton}
             </button>
@@ -270,7 +270,7 @@ export function GobeklitepeOverlay({
             <button
               type="button"
               onClick={() => discovery.triggerKeyboardQuickClean(getBrushRadiusWorld())}
-              className="min-h-[38px] rounded-lg border border-[#e3b97a] bg-[#8c5a24] px-3 py-1.5 text-xs font-bold text-[#fff8ea] hover:bg-[#a66c2d] focus-visible:outline-2 focus-visible:outline-[#ffe9a8]"
+              className="min-h-[48px] rounded-lg border border-[#e3b97a] bg-[#8c5a24] px-3 py-1.5 text-xs font-bold text-[#fff8ea] hover:bg-[#a66c2d] focus-visible:outline-2 focus-visible:outline-[#ffe9a8]"
             >
               {keyHintText(GOBEKLI_UI_TEXT.keyboardBrushFallback)}
             </button>
@@ -305,7 +305,7 @@ export function GobeklitepeOverlay({
             <button
               type="button"
               onClick={discovery.recordFindPhoto}
-              className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-xl bg-[#b4651a] px-5 py-2.5 text-sm sm:text-base font-bold text-white shadow hover:bg-[#935012] focus-visible:outline-2 focus-visible:outline-[#0e768a]"
+              className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-xl bg-[#b4651a] px-5 py-2.5 text-sm sm:text-base font-bold text-white shadow hover:bg-[#935012] focus-visible:outline-2 focus-visible:outline-[#0e768a]"
             >
               <Camera className="size-4" aria-hidden="true" />
               <span>{GOBEKLI_UI_TEXT.takePhotoButton}</span>
@@ -329,7 +329,7 @@ export function GobeklitepeOverlay({
             <button
               type="button"
               onClick={discovery.advanceClosing}
-              className="min-h-[44px] shrink-0 rounded-xl bg-[#0e768a] px-6 py-2.5 text-sm sm:text-base font-bold text-white shadow hover:bg-[#0b5f6f] focus-visible:outline-2 focus-visible:outline-[#0e768a]"
+              className="min-h-[48px] shrink-0 rounded-xl bg-[#0e768a] px-6 py-2.5 text-sm sm:text-base font-bold text-white shadow hover:bg-[#0b5f6f] focus-visible:outline-2 focus-visible:outline-[#0e768a]"
             >
               {GOBEKLI_UI_TEXT.continueButton}
             </button>
@@ -348,7 +348,7 @@ export function GobeklitepeOverlay({
               <button
                 type="button"
                 onClick={onReplay}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border-2 border-[#b4651a] bg-[#fff7e6] px-4 py-2 text-sm font-bold text-[#6e3d0e] hover:bg-[#fde8c3] focus-visible:outline-2 focus-visible:outline-[#0e768a]"
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border-2 border-[#b4651a] bg-[#fff7e6] px-4 py-2 text-sm font-bold text-[#6e3d0e] hover:bg-[#fde8c3] focus-visible:outline-2 focus-visible:outline-[#0e768a]"
               >
                 <RotateCcw className="size-4" aria-hidden="true" />
                 <span>{GOBEKLI_UI_TEXT.replayButton}</span>
@@ -356,7 +356,7 @@ export function GobeklitepeOverlay({
               <button
                 type="button"
                 onClick={onReturnCampus}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#0e768a] px-5 py-2 text-sm font-bold text-white shadow hover:bg-[#0b5f6f] focus-visible:outline-2 focus-visible:outline-[#0e768a]"
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[#0e768a] px-5 py-2 text-sm font-bold text-white shadow hover:bg-[#0b5f6f] focus-visible:outline-2 focus-visible:outline-[#0e768a]"
               >
                 <span>{GOBEKLI_UI_TEXT.returnClassButton}</span>
               </button>

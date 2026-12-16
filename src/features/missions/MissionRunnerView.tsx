@@ -312,8 +312,8 @@ function MissionRunnerInner({
     if (!hasValidProduction) {
       setStatusBanner({
         tone: 'warning',
-        message: isEarlyPrimary
-          ? 'Kaydetmeden önce bir çizim yap, hazır şekil ekle ya da kısa bir kelime yaz.'
+        message: isPrimary
+          ? 'Kaydetmeden önce bir çizim yap ya da hazır şekil ekle.'
           : 'Kaydetmeden önce serbest çizim yapabilir, hazır şekil ekleyebilir veya özgün anlatımını yazabilirsin.',
       });
       return { ok: false, persisted: false, pngDataUrl: null };
@@ -359,7 +359,7 @@ function MissionRunnerInner({
       setStatusBanner({
         tone: 'warning',
         message: isEarlyPrimary
-          ? 'Çizimin ve yazın bu cihaza kaydedilemedi, şu an geçici olarak tutuluyor. Sayfayı kapattığında çalışman kaybolabilir; saklamak için PNG indir.'
+          ? 'Çizimin bu cihaza kaydedilemedi, şu an geçici olarak tutuluyor. Sayfayı kapattığında çalışman kaybolabilir; saklamak için PNG indir.'
           : (status.warningMessage ??
             'Çalışman cihaz depolamasına kaydedilemedi; yalnızca bu oturumda geçici olarak tutuluyor. Sayfayı kapattığında kaybolabileceği için PNG olarak indirmeni öneririz.'),
       });
@@ -381,7 +381,7 @@ function MissionRunnerInner({
     if (!hasValidProduction) {
       setStatusBanner({
         tone: 'warning',
-        message: 'PNG indirmeden önce çizim, hazır şekil veya yazılı anlatım oluşturmalısın.',
+        message: 'PNG indirmeden önce çizim yapmalı ya da hazır şekil eklemelisin.',
       });
       return;
     }
@@ -455,7 +455,7 @@ function MissionRunnerInner({
       setStatusBanner({
         tone: 'warning',
         message: isEarlyPrimary
-          ? 'Görev adımlarını bitirdin ama çalışman cihaza kaydedilemedi. Sayfayı kapattığında çizimin ve yazın kaybolabilir; saklamak için PNG olarak indir.'
+          ? 'Görev adımlarını bitirdin ama çalışman cihaza kaydedilemedi. Sayfayı kapattığında çizimin kaybolabilir; saklamak için PNG olarak indir.'
           : 'Görev adımlarını tamamladın ancak çalışman kalıcı cihaz depolamasına kaydedilemedi. Sayfayı kapattığında çalışman kaybolabilir; eserini korumak için PNG olarak indirmeni öneririz.',
       });
     }
@@ -497,7 +497,7 @@ function MissionRunnerInner({
           <h1 className="text-2xl font-bold">Görev Bulunamadı</h1>
           <Link
             to="/"
-            className="min-h-[44px] px-5 py-2.5 rounded-lg bg-[var(--seljuk-teal)] text-white text-sm font-semibold inline-flex items-center gap-2"
+            className="min-h-[48px] px-5 py-2.5 rounded-lg bg-[var(--seljuk-teal)] text-white text-sm font-semibold inline-flex items-center gap-2"
           >
             Kampüs Avlusuna Dön
           </Link>
@@ -520,7 +520,7 @@ function MissionRunnerInner({
             </p>
             <Link
               to="/alan/gorev-panosu"
-              className="min-h-[44px] px-5 py-2.5 rounded-lg bg-[var(--seljuk-teal)] text-white text-sm font-semibold inline-flex items-center gap-2"
+              className="min-h-[48px] px-5 py-2.5 rounded-lg bg-[var(--seljuk-teal)] text-white text-sm font-semibold inline-flex items-center gap-2"
             >
               Görev Panosuna Dön
             </Link>
@@ -563,7 +563,7 @@ function MissionRunnerInner({
                 onClick={() => {
                   void saveArtifactToDevice();
                 }}
-                className="min-h-[44px] px-4 py-2 rounded-lg border border-[var(--campus-border)] bg-[var(--campus-canvas)] hover:bg-[var(--campus-surface-muted)] text-xs font-semibold text-[var(--campus-ink)] inline-flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[48px] px-4 py-2 rounded-lg border border-[var(--campus-border)] bg-[var(--campus-canvas)] hover:bg-[var(--campus-surface-muted)] text-xs font-semibold text-[var(--campus-ink)] inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Save className="w-4 h-4 text-[var(--seljuk-teal)]" aria-hidden="true" />
                 <span>Taslağı Kaydet</span>
@@ -581,7 +581,7 @@ function MissionRunnerInner({
                     navigate('/');
                   }
                 }}
-                className="min-h-[44px] px-4 py-2 rounded-lg border border-[var(--campus-border)] bg-[var(--campus-surface)] hover:bg-[var(--campus-surface-muted)] text-xs font-semibold text-[var(--campus-ink)] cursor-pointer"
+                className="min-h-[48px] px-4 py-2 rounded-lg border border-[var(--campus-border)] bg-[var(--campus-surface)] hover:bg-[var(--campus-surface-muted)] text-xs font-semibold text-[var(--campus-ink)] cursor-pointer"
               >
                 {onExitToClassroom ? 'Masadan Kalk / Sınıfa Dön' : 'Güvenle Kampüse Dön'}
               </button>
@@ -754,7 +754,7 @@ function MissionRunnerInner({
                           setInspectGateOpen((v) => !v);
                           setSelections((prev) => ({ ...prev, inspectedCampusGate: true }));
                         }}
-                        className="min-h-[44px] px-4 py-2 rounded-lg bg-[var(--campus-surface)] border border-[var(--campus-border)] hover:border-[var(--seljuk-teal)] text-xs font-semibold text-[var(--campus-ink)] inline-flex items-center gap-2 cursor-pointer"
+                        className="min-h-[48px] px-4 py-2 rounded-lg bg-[var(--campus-surface)] border border-[var(--campus-border)] hover:border-[var(--seljuk-teal)] text-xs font-semibold text-[var(--campus-ink)] inline-flex items-center gap-2 cursor-pointer"
                       >
                         <Eye className="w-4 h-4 text-[var(--seljuk-teal)]" aria-hidden="true" />
                         <span>{inspectGateOpen ? 'Kapıyı Kapat' : 'Kapıyı Açıp Bak'}</span>
@@ -831,7 +831,7 @@ function MissionRunnerInner({
                             setInspectGateOpen((v) => !v);
                             setSelections((prev) => ({ ...prev, inspectedCampusGate: true }));
                           }}
-                          className="min-h-[44px] px-3.5 py-1.5 rounded-lg border border-[var(--campus-border)] bg-white text-xs font-semibold shrink-0 cursor-pointer"
+                          className="min-h-[48px] px-3.5 py-1.5 rounded-lg border border-[var(--campus-border)] bg-white text-xs font-semibold shrink-0 cursor-pointer"
                         >
                           {inspectGateOpen ? 'Kapat' : 'Aralayıp Bak'}
                         </button>
@@ -904,7 +904,7 @@ function MissionRunnerInner({
                       goToStage('ogren', true);
                     }
                   }}
-                  className="min-h-[44px] px-6 py-2.5 rounded-lg bg-[var(--seljuk-teal)] hover:bg-[var(--seljuk-teal-hover)] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer shadow-sm"
+                  className="min-h-[48px] px-6 py-2.5 rounded-lg bg-[var(--seljuk-teal)] hover:bg-[var(--seljuk-teal-hover)] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer shadow-sm"
                 >
                   <span>Keşfet Adımını Tamamla (Öğren Masasına Git)</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -913,7 +913,7 @@ function MissionRunnerInner({
                 <button
                   type="button"
                   onClick={() => goToStage('ogren', true)}
-                  className="min-h-[44px] px-6 py-2.5 rounded-lg bg-[var(--seljuk-teal)] hover:bg-[var(--seljuk-teal-hover)] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
+                  className="min-h-[48px] px-6 py-2.5 rounded-lg bg-[var(--seljuk-teal)] hover:bg-[var(--seljuk-teal-hover)] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
                 >
                   <span>Öğren Aşamasına Geç (İngilizce Öğreniyorum)</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -984,7 +984,7 @@ function MissionRunnerInner({
                       <button
                         type="button"
                         onClick={() => void handleSpeakEnglish(primaryVocab?.word ?? 'Door')}
-                        className="min-h-[44px] px-4 py-2 rounded-lg bg-[var(--seljuk-teal)] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
+                        className="min-h-[48px] px-4 py-2 rounded-lg bg-[var(--seljuk-teal)] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
                       >
                         <Volume2 className="w-4 h-4" aria-hidden="true" />
                         <span>İngilizce Dinle ({primaryVocab?.word ?? 'Door'})</span>
@@ -1070,7 +1070,7 @@ function MissionRunnerInner({
                             type="button"
                             onClick={() => void handleSpeakEnglish(pair.word)}
                             aria-label={`${pair.word} kelimesini dinle`}
-                            className="min-h-[44px] min-w-[44px] rounded-lg border border-[var(--campus-border)] bg-white flex items-center justify-center cursor-pointer"
+                            className="min-h-[48px] min-w-[48px] rounded-lg border border-[var(--campus-border)] bg-white flex items-center justify-center cursor-pointer"
                           >
                             <Volume2 className="w-4 h-4 text-[var(--seljuk-teal)]" aria-hidden="true" />
                           </button>
@@ -1100,7 +1100,7 @@ function MissionRunnerInner({
                         <button
                           type="button"
                           onClick={() => void handleSpeakEnglish(item.word)}
-                          className="min-h-[44px] px-2.5 py-1.5 rounded-lg border border-[var(--campus-border)] bg-white hover:bg-[var(--campus-surface-muted)] text-xs font-semibold text-[var(--campus-ink)] inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                          className="min-h-[48px] px-2.5 py-1.5 rounded-lg border border-[var(--campus-border)] bg-white hover:bg-[var(--campus-surface-muted)] text-xs font-semibold text-[var(--campus-ink)] inline-flex items-center justify-center gap-1.5 cursor-pointer"
                         >
                           <Volume2 className="w-3.5 h-3.5 text-[var(--seljuk-teal)]" aria-hidden="true" />
                           <span>Dinle</span>
@@ -1125,7 +1125,7 @@ function MissionRunnerInner({
                       onClick={() =>
                         void handleSpeakEnglish(mission.contentRefs.ortaokulExampleSentence.english)
                       }
-                      className="min-h-[44px] px-4 py-2 rounded-lg bg-[var(--seljuk-teal)] text-white text-xs font-semibold inline-flex items-center gap-2 cursor-pointer"
+                      className="min-h-[48px] px-4 py-2 rounded-lg bg-[var(--seljuk-teal)] text-white text-xs font-semibold inline-flex items-center gap-2 cursor-pointer"
                     >
                       <Volume2 className="w-4 h-4" aria-hidden="true" />
                       <span>Cümleyi Dinle</span>
@@ -1157,7 +1157,7 @@ function MissionRunnerInner({
                                 setActiveMatchWordId(item.id);
                                 setVocabFeedback(null);
                               }}
-                              className={`w-full min-h-[44px] px-3.5 py-2 rounded-lg border text-left text-sm font-semibold flex items-center justify-between cursor-pointer ${
+                              className={`w-full min-h-[48px] px-3.5 py-2 rounded-lg border text-left text-sm font-semibold flex items-center justify-between cursor-pointer ${
                                 matched
                                   ? 'border-[var(--courtyard-sage)] bg-[var(--courtyard-sage-soft)] text-[var(--campus-ink)]'
                                   : selected
@@ -1215,7 +1215,7 @@ function MissionRunnerInner({
                                   });
                                 }
                               }}
-                              className={`w-full min-h-[44px] px-3.5 py-2 rounded-lg border text-left text-sm cursor-pointer ${
+                              className={`w-full min-h-[48px] px-3.5 py-2 rounded-lg border text-left text-sm cursor-pointer ${
                                 matched
                                   ? 'border-[var(--courtyard-sage)] bg-[var(--courtyard-sage-soft)] font-semibold'
                                   : 'border-[var(--campus-border)] bg-white hover:bg-[var(--campus-surface-muted)]'
@@ -1255,7 +1255,7 @@ function MissionRunnerInner({
                     goToStage('kesfet');
                   }
                 }}
-                className="min-h-[44px] px-4 py-2 rounded-lg border border-[var(--campus-border)] bg-[var(--campus-surface)] text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
+                className="min-h-[48px] px-4 py-2 rounded-lg border border-[var(--campus-border)] bg-[var(--campus-surface)] text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" aria-hidden="true" />
                 <span>{focusedStage ? 'Sınıfa Dön' : 'Önceki Adım (Keşfet)'}</span>
@@ -1279,7 +1279,7 @@ function MissionRunnerInner({
                       goToStage('uret', true);
                     }
                   }}
-                  className="min-h-[44px] px-6 py-2.5 rounded-lg bg-[var(--seljuk-teal)] hover:bg-[var(--seljuk-teal-hover)] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer shadow-sm"
+                  className="min-h-[48px] px-6 py-2.5 rounded-lg bg-[var(--seljuk-teal)] hover:bg-[var(--seljuk-teal-hover)] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer shadow-sm"
                 >
                   <span>Öğren Adımını Tamamla (Üret Masasına Git)</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -1288,7 +1288,7 @@ function MissionRunnerInner({
                 <button
                   type="button"
                   onClick={() => goToStage('uret', true)}
-                  className="min-h-[44px] px-6 py-2.5 rounded-lg bg-[var(--seljuk-teal)] hover:bg-[var(--seljuk-teal-hover)] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
+                  className="min-h-[48px] px-6 py-2.5 rounded-lg bg-[var(--seljuk-teal)] hover:bg-[var(--seljuk-teal-hover)] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
                 >
                   <span>Üret Aşamasına Geç ({CAMPUS_BUILDING_NAMES.library})</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -1319,11 +1319,9 @@ function MissionRunnerInner({
                         : uiCopy.uretHeadingMiddle}
                   </h2>
                   <p className="text-sm text-[var(--campus-ink-muted)]">
-                    {isEarlyPrimary
-                      ? 'Çizim yap, hazır şekil ekle ya da kısa bir kelime yaz. Bunlardan biri yeterlidir.'
-                      : isPrimary
-                        ? `Üretim seçeneklerin (${activeGradeProfile.label}): ${activeGradeProfile.productionOptions.join(', ')}. Bunlardan en az birini tamamlaman yeterlidir.`
-                        : `Yazma beklentisi (${activeGradeProfile.label}): ${activeGradeProfile.writingExpectation}. Görsel tasarım veya yazılı anlatımdan en az biriyle ürün oluşturabilirsin.`}
+                    {isPrimary
+                      ? 'Çizim yap ya da hazır şekil ekle. Biri yeterlidir.'
+                      : `Yazma beklentisi (${activeGradeProfile.label}): ${activeGradeProfile.writingExpectation}. Görsel tasarım veya yazılı anlatımdan en az biriyle ürün oluşturabilirsin.`}
                   </p>
                 </div>
 
@@ -1336,7 +1334,7 @@ function MissionRunnerInner({
                         prev < activeGradeProfile.maxHintTiers ? prev + 1 : 0,
                       )
                     }
-                    className="min-h-[44px] px-3.5 py-2 rounded-lg border border-[var(--campus-border)] bg-[var(--campus-canvas)] text-xs font-semibold text-[var(--campus-ink)] inline-flex items-center gap-1.5 cursor-pointer"
+                    className="min-h-[48px] px-3.5 py-2 rounded-lg border border-[var(--campus-border)] bg-[var(--campus-canvas)] text-xs font-semibold text-[var(--campus-ink)] inline-flex items-center gap-1.5 cursor-pointer"
                   >
                     <HelpCircle className="w-4 h-4 text-[var(--sandstone-gold)]" aria-hidden="true" />
                     <span>
@@ -1352,7 +1350,7 @@ function MissionRunnerInner({
                   <Lightbulb className="w-4 h-4 text-[var(--sandstone-gold)] shrink-0 mt-0.5" aria-hidden="true" />
                   <div className="space-y-1">
                     {isEarlyPrimary ? (
-                      <p>Önce bir şekil seç veya serbest çiz. İstersen altına kısa bir kelime yaz.</p>
+                      <p>Önce bir şekil seç veya serbest çiz.</p>
                     ) : isPrimary ? (
                       <p>{uiCopy.uretHintPrimary}</p>
                     ) : (
@@ -1413,7 +1411,7 @@ function MissionRunnerInner({
                               }));
                               setHasUnsavedWork(true);
                             }}
-                            className={`min-h-[44px] px-3.5 py-2 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
+                            className={`min-h-[48px] px-3.5 py-2 rounded-lg border text-xs font-semibold cursor-pointer transition-colors ${
                               selected
                                 ? 'border-[var(--seljuk-teal)] bg-[var(--seljuk-teal-soft)] text-[var(--campus-ink)]'
                                 : 'border-[var(--campus-border)] bg-[var(--campus-canvas)] text-[var(--campus-ink)] hover:bg-[var(--campus-surface-muted)]'
@@ -1427,27 +1425,35 @@ function MissionRunnerInner({
                   </div>
                 )}
 
-                <div className="space-y-1.5">
-                  <label htmlFor="door-name-input" className="block text-sm font-semibold text-[var(--campus-ink)]">
-                    {isPrimary ? uiCopy.uretNameLabelPrimary : uiCopy.uretNameLabelMiddle}
-                  </label>
-                  <input
-                    id="door-name-input"
-                    type="text"
-                    value={selections.doorName}
-                    onChange={(e) => {
-                      setSelections((prev) => ({ ...prev, doorName: e.target.value }));
-                      setHasUnsavedWork(true);
-                    }}
-                    placeholder={
-                      isPrimary ? uiCopy.uretNamePlaceholderPrimary : uiCopy.uretNamePlaceholderMiddle
-                    }
-                    className="w-full min-h-[44px] px-3.5 py-2 rounded-lg border border-[var(--campus-border)] bg-[var(--campus-canvas)] text-sm text-[var(--campus-ink)]"
-                  />
-                </div>
+                {/* İlkokulda çocuk yazı yazmaz: çalışmasını çizer, şekil ekler ve sesli anlatır. */}
+                {isPrimary && (
+                  <p className="text-sm font-semibold text-[var(--campus-ink)]">
+                    Çalışman hazır olunca onu arkadaşına ya da öğretmenine sesli anlat.
+                  </p>
+                )}
+                {!isPrimary && (
+                  <div className="space-y-1.5">
+                    <label htmlFor="door-name-input" className="block text-sm font-semibold text-[var(--campus-ink)]">
+                      {isPrimary ? uiCopy.uretNameLabelPrimary : uiCopy.uretNameLabelMiddle}
+                    </label>
+                    <input
+                      id="door-name-input"
+                      type="text"
+                      value={selections.doorName}
+                      onChange={(e) => {
+                        setSelections((prev) => ({ ...prev, doorName: e.target.value }));
+                        setHasUnsavedWork(true);
+                      }}
+                      placeholder={
+                        isPrimary ? uiCopy.uretNamePlaceholderPrimary : uiCopy.uretNamePlaceholderMiddle
+                      }
+                      className="w-full min-h-[48px] px-3.5 py-2 rounded-lg border border-[var(--campus-border)] bg-[var(--campus-canvas)] text-sm text-[var(--campus-ink)]"
+                    />
+                  </div>
+                )}
 
                 {/* Cümle Başlangıçları (Yalnızca gradeProfile izin veriyorsa) */}
-                {activeGradeProfile.allowsSentenceStarters &&
+                {!isPrimary && activeGradeProfile.allowsSentenceStarters &&
                   mission.contentRefs.sentenceStartersByGrade[effectiveGrade] && (
                     <div className="space-y-1.5">
                       <p className="text-xs font-semibold text-[var(--campus-ink-muted)]">
@@ -1468,7 +1474,7 @@ function MissionRunnerInner({
                               setHasUnsavedWork(true);
                               setProductionNotice(null);
                             }}
-                            className="min-h-[44px] px-3.5 py-2 rounded-lg border border-[var(--campus-border)] bg-[var(--campus-canvas)] hover:border-[var(--seljuk-teal)] text-xs text-[var(--campus-ink)] cursor-pointer"
+                            className="min-h-[48px] px-3.5 py-2 rounded-lg border border-[var(--campus-border)] bg-[var(--campus-canvas)] hover:border-[var(--seljuk-teal)] text-xs text-[var(--campus-ink)] cursor-pointer"
                           >
                             + {starter}
                           </button>
@@ -1503,7 +1509,7 @@ function MissionRunnerInner({
                               });
                               setHasUnsavedWork(true);
                             }}
-                            className={`min-h-[44px] px-3.5 py-2 rounded-lg border text-xs font-semibold cursor-pointer ${
+                            className={`min-h-[48px] px-3.5 py-2 rounded-lg border text-xs font-semibold cursor-pointer ${
                               used
                                 ? 'border-[var(--seljuk-teal)] bg-[var(--seljuk-teal-soft)] text-[var(--campus-ink)]'
                                 : 'border-[var(--campus-border)] bg-[var(--campus-canvas)] text-[var(--campus-ink)]'
@@ -1517,31 +1523,33 @@ function MissionRunnerInner({
                   </div>
                 )}
 
-                <div className="space-y-1.5">
-                  <label htmlFor="written-text-input" className="block text-sm font-semibold text-[var(--campus-ink)]">
-                    {isEarlyPrimary
-                      ? 'İstersen Kısaca Yaz (Çizim veya Şekil Yeterlidir)'
-                      : isPrimary
-                        ? uiCopy.uretTextLabelPrimary
-                        : uiCopy.uretTextLabelMiddle}
-                  </label>
-                  <textarea
-                    id="written-text-input"
-                    rows={isPrimary ? 3 : 5}
-                    value={selections.writtenText}
-                    onChange={(e) => {
-                      setSelections((prev) => ({ ...prev, writtenText: e.target.value }));
-                      setHasUnsavedWork(true);
-                      setProductionNotice(null);
-                    }}
-                    placeholder={
-                      isEarlyPrimary
-                        ? uiCopy.uretTextPlaceholderEarly
-                        : uiCopy.uretTextPlaceholderPrimary
-                    }
-                    className="w-full p-3.5 rounded-lg border border-[var(--campus-border)] bg-[var(--campus-canvas)] text-sm text-[var(--campus-ink)]"
-                  />
-                </div>
+                {!isPrimary && (
+                  <div className="space-y-1.5">
+                    <label htmlFor="written-text-input" className="block text-sm font-semibold text-[var(--campus-ink)]">
+                      {isEarlyPrimary
+                        ? 'İstersen Kısaca Yaz (Çizim veya Şekil Yeterlidir)'
+                        : isPrimary
+                          ? uiCopy.uretTextLabelPrimary
+                          : uiCopy.uretTextLabelMiddle}
+                    </label>
+                    <textarea
+                      id="written-text-input"
+                      rows={isPrimary ? 3 : 5}
+                      value={selections.writtenText}
+                      onChange={(e) => {
+                        setSelections((prev) => ({ ...prev, writtenText: e.target.value }));
+                        setHasUnsavedWork(true);
+                        setProductionNotice(null);
+                      }}
+                      placeholder={
+                        isEarlyPrimary
+                          ? uiCopy.uretTextPlaceholderEarly
+                          : uiCopy.uretTextPlaceholderPrimary
+                      }
+                      className="w-full p-3.5 rounded-lg border border-[var(--campus-border)] bg-[var(--campus-canvas)] text-sm text-[var(--campus-ink)]"
+                    />
+                  </div>
+                )}
               </div>
 
               {productionNotice && (
@@ -1558,7 +1566,7 @@ function MissionRunnerInner({
               <button
                 type="button"
                 onClick={() => goToStage('ogren')}
-                className="min-h-[44px] px-4 py-2 rounded-lg border border-[var(--campus-border)] bg-[var(--campus-surface)] text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
+                className="min-h-[48px] px-4 py-2 rounded-lg border border-[var(--campus-border)] bg-[var(--campus-surface)] text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" aria-hidden="true" />
                 <span>Önceki Adım (Öğren)</span>
@@ -1569,12 +1577,10 @@ function MissionRunnerInner({
                 onClick={async () => {
                   if (!hasValidProduction) {
                     const hasOnlySymbols = selections.writtenText.trim().length > 0;
-                    const msg = hasOnlySymbols
-                      ? isEarlyPrimary
-                        ? 'Yalnızca noktalama işareti yerine anlamlı bir kelime yazabilir, çizim yapabilir ya da şekil ekleyebilirsin.'
-                        : 'Yalnızca noktalama işaretleri yazılı anlatım sayılmaz; anlamlı en az bir kelime yazabilir, serbest çizim yapabilir veya şekil ekleyebilirsin.'
-                      : isEarlyPrimary
-                        ? 'Devam etmek için önce bir çizim yap, hazır şekil ekle ya da kısa bir kelime yaz.'
+                    const msg = isPrimary
+                      ? 'Devam etmek için önce bir çizim yap ya da hazır şekil ekle.'
+                      : hasOnlySymbols
+                        ? 'Yalnızca noktalama işaretleri yazılı anlatım sayılmaz; anlamlı en az bir kelime yazabilir, serbest çizim yapabilir veya şekil ekleyebilirsin.'
                         : 'Paylaş adımına geçmeden önce serbest çizim yapabilir, hazır şekil ekleyebilir ya da tasarımını yazıyla anlatabilirsin.';
                     setProductionNotice(msg);
                     setStatusBanner({ tone: 'warning', message: msg });
@@ -1597,7 +1603,7 @@ function MissionRunnerInner({
                     setStatusBanner({
                       tone: 'warning',
                       message: isEarlyPrimary
-                        ? 'Çizimin ve yazın cihaza kaydedilemedi, şu an geçici olarak tutuluyor. Sayfayı kapattığında çalışman kaybolabilir; aşağıdan PNG olarak indirebilirsin.'
+                        ? 'Çizimin cihaza kaydedilemedi, şu an geçici olarak tutuluyor. Sayfayı kapattığında çalışman kaybolabilir; aşağıdan PNG olarak indirebilirsin.'
                         : 'Çalışman cihaz depolamasına kaydedilemedi; yalnızca bu oturumda geçici olarak tutuluyor. Sayfayı kapattığında kaybolabileceği için PNG olarak indirmeni öneririz.',
                     });
                   }
@@ -1613,7 +1619,7 @@ function MissionRunnerInner({
                     goToStage('paylas', true);
                   }
                 }}
-                className="min-h-[44px] px-6 py-2.5 rounded-lg bg-[var(--seljuk-teal)] hover:bg-[var(--seljuk-teal-hover)] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer shadow-sm"
+                className="min-h-[48px] px-6 py-2.5 rounded-lg bg-[var(--seljuk-teal)] hover:bg-[var(--seljuk-teal-hover)] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer shadow-sm"
               >
                 <span>{focusedStage ? 'Üretimi Kaydet (Paylaş Masasına Git)' : 'Kaydet ve Paylaş Adımına Geç'}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -1636,15 +1642,14 @@ function MissionRunnerInner({
                       Henüz Özgün Bir Ürün Oluşturulmadı
                     </h2>
                     <p className="text-sm text-[var(--campus-ink-muted)]">
-                      Görevi tamamlayabilmen için serbest çizim, hazır şekil veya özgün yazılı
-                      anlatımdan en az birini oluşturmalısın.
+                      Görevi tamamlamak için önce bir çizim yap ya da hazır şekil ekle.
                     </p>
                   </div>
 
                   <button
                     type="button"
                     onClick={() => goToStage('uret')}
-                    className="min-h-[44px] px-5 py-2.5 rounded-lg bg-[var(--seljuk-teal)] hover:bg-[var(--seljuk-teal-hover)] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
+                    className="min-h-[48px] px-5 py-2.5 rounded-lg bg-[var(--seljuk-teal)] hover:bg-[var(--seljuk-teal-hover)] text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
                   >
                     <ArrowLeft className="w-4 h-4" aria-hidden="true" />
                     <span>Üret Adımına Dön ve Ürün Oluştur</span>
@@ -1676,7 +1681,7 @@ function MissionRunnerInner({
                       <button
                         type="button"
                         onClick={() => void saveArtifactToDevice()}
-                        className="min-h-[44px] px-4 py-2 rounded-lg border border-[var(--campus-border)] bg-[var(--campus-canvas)] hover:bg-[var(--campus-surface-muted)] text-sm font-semibold text-[var(--campus-ink)] inline-flex items-center gap-2 cursor-pointer"
+                        className="min-h-[48px] px-4 py-2 rounded-lg border border-[var(--campus-border)] bg-[var(--campus-canvas)] hover:bg-[var(--campus-surface-muted)] text-sm font-semibold text-[var(--campus-ink)] inline-flex items-center gap-2 cursor-pointer"
                       >
                         <Save className="w-4 h-4 text-[var(--seljuk-teal)]" aria-hidden="true" />
                         <span>Cihaza Kaydet</span>
@@ -1685,7 +1690,7 @@ function MissionRunnerInner({
                       <button
                         type="button"
                         onClick={handleDownloadPngOnly}
-                        className="min-h-[44px] px-4 py-2 rounded-lg border border-[var(--seljuk-teal)]/45 bg-[var(--campus-surface)] hover:bg-[var(--seljuk-teal-soft)] text-sm font-semibold text-[var(--seljuk-navy)] inline-flex items-center gap-2 cursor-pointer"
+                        className="min-h-[48px] px-4 py-2 rounded-lg border border-[var(--seljuk-teal)]/45 bg-[var(--campus-surface)] hover:bg-[var(--seljuk-teal-soft)] text-sm font-semibold text-[var(--seljuk-navy)] inline-flex items-center gap-2 cursor-pointer"
                       >
                         <Download className="w-4 h-4 text-[var(--seljuk-teal)]" aria-hidden="true" />
                         <span>Tek PNG Olarak İndir (İsteğe Bağlı)</span>
@@ -1694,7 +1699,7 @@ function MissionRunnerInner({
                       <button
                         type="button"
                         onClick={() => void handleCompleteMission()}
-                        className="min-h-[44px] px-5 py-2.5 rounded-lg bg-[var(--courtyard-sage)] hover:opacity-90 text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
+                        className="min-h-[48px] px-5 py-2.5 rounded-lg bg-[var(--courtyard-sage)] hover:opacity-90 text-white text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
                       >
                         <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
                         <span>{completed ? 'Görev Tamamlandı' : 'Görevi Tamamla'}</span>
@@ -1721,7 +1726,7 @@ function MissionRunnerInner({
                           </p>
                           <p className="text-[var(--campus-ink-muted)]">
                             {isEarlyPrimary
-                              ? 'Görev adımlarını tamamlamış olsan bile çizimin ve yazın geçici olarak tutuluyor. Sayfayı kapattığında çalışman kaybolabilir. Saklamak için aşağıdaki PNG düğmesine dokun.'
+                              ? 'Görev adımlarını tamamlamış olsan bile çizimin geçici olarak tutuluyor. Sayfayı kapattığında çalışman kaybolabilir. Saklamak için aşağıdaki PNG düğmesine dokun.'
                               : 'Görev adımlarını tamamlamış olsan bile ürünün yalnızca bu oturumda geçici olarak tutuluyor. Sayfayı veya tarayıcıyı kapattığında çalışman kaybolabilir; hemen PNG olarak indirmeni öneririz.'}
                           </p>
                         </div>
@@ -1729,7 +1734,7 @@ function MissionRunnerInner({
                       <button
                         type="button"
                         onClick={handleDownloadPngOnly}
-                        className="min-h-[44px] px-5 py-2.5 rounded-lg bg-[var(--seljuk-teal)] hover:bg-[var(--seljuk-teal-hover)] text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer"
+                        className="min-h-[48px] px-5 py-2.5 rounded-lg bg-[var(--seljuk-teal)] hover:bg-[var(--seljuk-teal-hover)] text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer"
                       >
                         <Download className="w-4 h-4" aria-hidden="true" />
                         <span>Çalışmamı Şimdi PNG Olarak İndir</span>
@@ -1836,7 +1841,7 @@ function MissionRunnerInner({
                       })}
                     </div>
 
-                    {(activeGradeProfile.selfEvaluationStyle === 'statements-with-note' ||
+                    {!isPrimary && (activeGradeProfile.selfEvaluationStyle === 'statements-with-note' ||
                       activeGradeProfile.selfEvaluationStyle === 'statements-with-justified-note') && (
                       <div className="space-y-1.5">
                         <label htmlFor="self-eval-note" className="block text-xs font-semibold text-[var(--campus-ink)]">
@@ -1867,7 +1872,7 @@ function MissionRunnerInner({
               <button
                 type="button"
                 onClick={() => goToStage('uret')}
-                className="min-h-[44px] px-4 py-2 rounded-lg border border-[var(--campus-border)] bg-[var(--campus-surface)] text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
+                className="min-h-[48px] px-4 py-2 rounded-lg border border-[var(--campus-border)] bg-[var(--campus-surface)] text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" aria-hidden="true" />
                 <span>Önceki Adım (Üret)</span>
@@ -1877,7 +1882,7 @@ function MissionRunnerInner({
                 <button
                   type="button"
                   onClick={onExitToClassroom}
-                  className="min-h-[44px] px-6 py-2.5 rounded-lg bg-[var(--seljuk-teal)] hover:bg-[var(--seljuk-teal-hover)] text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer shadow-sm"
+                  className="min-h-[48px] px-6 py-2.5 rounded-lg bg-[var(--seljuk-teal)] hover:bg-[var(--seljuk-teal-hover)] text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer shadow-sm"
                 >
                   <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
                   <span>Görevi Tamamla ve Sınıfa Dön</span>
@@ -1885,7 +1890,7 @@ function MissionRunnerInner({
               ) : (
                 <Link
                   to="/yolculugum"
-                  className="min-h-[44px] px-6 py-2.5 rounded-lg bg-[var(--seljuk-navy)] hover:bg-[var(--seljuk-navy-shade)] text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors"
+                  className="min-h-[48px] px-6 py-2.5 rounded-lg bg-[var(--seljuk-navy)] hover:bg-[var(--seljuk-navy-shade)] text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors"
                 >
                   <span>Kampüs Yolculuğumda Gör</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -1914,13 +1919,13 @@ function MissionRunnerInner({
               Kaydedilmemiş Çalışman Var
             </h2>
             <p className="text-sm text-[var(--campus-ink-muted)]">
-              Çıkmadan önce çizimini ve yazdıklarını cihazına kaydetmek ister misin?
+              Çıkmadan önce çalışmanı cihazına kaydetmek ister misin?
             </p>
             <div className="flex flex-wrap justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setExitPromptOpen(false)}
-                className="min-h-[44px] px-4 py-2 rounded-lg border border-[var(--campus-border)] text-sm font-semibold cursor-pointer"
+                className="min-h-[48px] px-4 py-2 rounded-lg border border-[var(--campus-border)] text-sm font-semibold cursor-pointer"
               >
                 Çalışmaya Dön
               </button>
@@ -1930,7 +1935,7 @@ function MissionRunnerInner({
                   setExitPromptOpen(false);
                   if (pendingExitUrl) navigate(pendingExitUrl);
                 }}
-                className="min-h-[44px] px-4 py-2 rounded-lg border border-[var(--campus-border)] bg-[var(--stone-cream)] text-sm font-semibold cursor-pointer"
+                className="min-h-[48px] px-4 py-2 rounded-lg border border-[var(--campus-border)] bg-[var(--stone-cream)] text-sm font-semibold cursor-pointer"
               >
                 Kaydetmeden Çık
               </button>
@@ -1941,7 +1946,7 @@ function MissionRunnerInner({
                   setExitPromptOpen(false);
                   if (pendingExitUrl) navigate(pendingExitUrl);
                 }}
-                className="min-h-[44px] px-4 py-2 rounded-lg bg-[var(--seljuk-teal)] text-white text-sm font-semibold cursor-pointer"
+                className="min-h-[48px] px-4 py-2 rounded-lg bg-[var(--seljuk-teal)] text-white text-sm font-semibold cursor-pointer"
               >
                 Kaydet ve Çık
               </button>

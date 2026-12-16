@@ -64,7 +64,7 @@ function TravelPlannerFrame() {
               <button
                 type="button"
                 onClick={retry}
-                className="inline-flex min-h-11 items-center rounded-lg bg-[var(--seljuk-teal)] px-4 text-sm font-semibold text-white"
+                className="inline-flex min-h-12 items-center rounded-lg bg-[var(--seljuk-teal)] px-4 text-sm font-semibold text-white"
               >
                 Tekrar dene
               </button>
@@ -72,7 +72,7 @@ function TravelPlannerFrame() {
                 href={ROTA_AKSARAY_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[var(--campus-border)] px-4 text-sm font-semibold text-[var(--seljuk-teal)]"
+                className="inline-flex min-h-12 items-center gap-2 rounded-lg border border-[var(--campus-border)] px-4 text-sm font-semibold text-[var(--seljuk-teal)]"
               >
                 Yeni sekmede aç
                 <ExternalLink className="h-4 w-4" aria-hidden="true" />
@@ -129,7 +129,7 @@ export function LearningAreaView({ areaId }: LearningAreaViewProps) {
           <h1 className="text-2xl font-bold text-[var(--seljuk-navy)]">Alan Bulunamadı</h1>
           <Link
             to="/"
-            className="min-h-[44px] px-5 py-2.5 rounded-lg bg-[var(--seljuk-teal)] text-white text-sm font-semibold inline-flex items-center gap-2"
+            className="min-h-[48px] px-5 py-2.5 rounded-lg bg-[var(--seljuk-teal)] text-white text-sm font-semibold inline-flex items-center gap-2"
           >
             Kampüs Avlusuna Dön
           </Link>
@@ -148,7 +148,7 @@ export function LearningAreaView({ areaId }: LearningAreaViewProps) {
         : undefined}
       ref={enteredFromProductionCenter ? clubReturnRef : undefined}
       aria-keyshortcuts={enteredFromProductionCenter ? 'E' : undefined}
-      className="min-h-[44px] px-3.5 py-2 rounded-lg border border-[var(--campus-border)] bg-[var(--campus-surface)] hover:bg-[var(--campus-surface-muted)] text-xs font-semibold text-[var(--seljuk-navy)] inline-flex items-center gap-2 transition-colors"
+      className="min-h-[48px] px-3.5 py-2 rounded-lg border border-[var(--campus-border)] bg-[var(--campus-surface)] hover:bg-[var(--campus-surface-muted)] text-xs font-semibold text-[var(--seljuk-navy)] inline-flex items-center gap-2 transition-colors"
     >
       <ArrowLeft className="w-4 h-4" aria-hidden="true" />
       <span>{isTravelPlanning ? 'Kulübe dön' : enteredFromProductionCenter ? 'Masadan Çık' : 'Kampüs Avlusuna Dön'}</span>
@@ -178,7 +178,7 @@ export function LearningAreaView({ areaId }: LearningAreaViewProps) {
               href={ROTA_AKSARAY_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center gap-2 px-2 text-xs font-semibold text-[var(--seljuk-teal)] underline"
+              className="inline-flex min-h-12 items-center gap-2 px-2 text-xs font-semibold text-[var(--seljuk-teal)] underline"
             >
               Rota Aksaray’ı yeni sekmede aç
               <ExternalLink className="h-4 w-4" aria-hidden="true" />
@@ -230,7 +230,7 @@ export function LearningAreaView({ areaId }: LearningAreaViewProps) {
                 {sampleMission && (
                   <Link
                     to={`/gorev/${sampleMission.id}`}
-                    className="min-h-[44px] px-5 py-2.5 rounded-lg bg-[var(--seljuk-teal)] hover:bg-[var(--seljuk-teal-hover)] text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors"
+                    className="min-h-[48px] px-5 py-2.5 rounded-lg bg-[var(--seljuk-teal)] hover:bg-[var(--seljuk-teal-hover)] text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors"
                   >
                     <Play className="w-4 h-4" aria-hidden="true" />
                     <span>
@@ -244,7 +244,7 @@ export function LearningAreaView({ areaId }: LearningAreaViewProps) {
                 {aksarayMission && (
                   <Link
                     to={`/gorev/${aksarayMission.id}`}
-                    className="min-h-[44px] px-5 py-2.5 rounded-lg border border-[var(--seljuk-teal)] bg-[var(--seljuk-teal-soft)] hover:bg-[var(--campus-surface-muted)] text-[var(--seljuk-navy)] text-sm font-semibold inline-flex items-center gap-2 transition-colors"
+                    className="min-h-[48px] px-5 py-2.5 rounded-lg border border-[var(--seljuk-teal)] bg-[var(--seljuk-teal-soft)] hover:bg-[var(--campus-surface-muted)] text-[var(--seljuk-navy)] text-sm font-semibold inline-flex items-center gap-2 transition-colors"
                   >
                     <Play className="w-4 h-4 text-[var(--seljuk-teal)]" aria-hidden="true" />
                     <span>
@@ -275,7 +275,7 @@ export function LearningAreaView({ areaId }: LearningAreaViewProps) {
                   </div>
                   <Link
                     to={`/gorev/${aksarayMission.id}`}
-                    className="min-h-[44px] px-4 py-2 rounded-lg bg-[var(--seljuk-teal)] hover:bg-[var(--seljuk-teal-hover)] text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-colors"
+                    className="min-h-[48px] px-4 py-2 rounded-lg bg-[var(--seljuk-teal)] hover:bg-[var(--seljuk-teal-hover)] text-white text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-colors"
                   >
                     <span>Aksaray Rotasını Başlat</span>
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -371,7 +371,7 @@ export function LearningAreaView({ areaId }: LearningAreaViewProps) {
                           type="button"
                           onClick={() => void handleSpeak(item.word)}
                           aria-label={`${item.word} kelimesini sesli dinle`}
-                          className="min-h-[44px] px-3 py-2 rounded-lg border border-[var(--campus-border)] bg-[var(--campus-surface)] hover:bg-[var(--campus-surface-muted)] text-xs font-semibold text-[var(--seljuk-navy)] inline-flex items-center gap-1.5 cursor-pointer"
+                          className="min-h-[48px] px-3 py-2 rounded-lg border border-[var(--campus-border)] bg-[var(--campus-surface)] hover:bg-[var(--campus-surface-muted)] text-xs font-semibold text-[var(--seljuk-navy)] inline-flex items-center gap-1.5 cursor-pointer"
                         >
                           <Volume2 className="w-4 h-4 text-[var(--seljuk-teal)]" aria-hidden="true" />
                           <span>Dinle</span>
@@ -398,7 +398,7 @@ export function LearningAreaView({ areaId }: LearningAreaViewProps) {
               {sampleMission && (
                 <Link
                   to={`/gorev/${sampleMission.id}`}
-                  className="min-h-[44px] px-4 py-2 rounded-lg bg-[var(--seljuk-teal)] hover:bg-[var(--seljuk-teal-hover)] text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors"
+                  className="min-h-[48px] px-4 py-2 rounded-lg bg-[var(--seljuk-teal)] hover:bg-[var(--seljuk-teal-hover)] text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors"
                 >
                   <span>{sampleMission.title}</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -407,7 +407,7 @@ export function LearningAreaView({ areaId }: LearningAreaViewProps) {
               {aksarayMission && (
                 <Link
                   to={`/gorev/${aksarayMission.id}`}
-                  className="min-h-[44px] px-4 py-2 rounded-lg border border-[var(--seljuk-teal)] bg-[var(--seljuk-teal-soft)] hover:bg-[var(--campus-surface-muted)] text-sm font-semibold text-[var(--seljuk-navy)] inline-flex items-center gap-2 transition-colors"
+                  className="min-h-[48px] px-4 py-2 rounded-lg border border-[var(--seljuk-teal)] bg-[var(--seljuk-teal-soft)] hover:bg-[var(--campus-surface-muted)] text-sm font-semibold text-[var(--seljuk-navy)] inline-flex items-center gap-2 transition-colors"
                 >
                   <span>{aksarayMission.title}</span>
                   <ArrowRight className="w-4 h-4 text-[var(--seljuk-teal)]" aria-hidden="true" />
@@ -415,7 +415,7 @@ export function LearningAreaView({ areaId }: LearningAreaViewProps) {
               )}
               <Link
                 to="/yolculugum"
-                className="min-h-[44px] px-4 py-2 rounded-lg border border-[var(--campus-border)] bg-[var(--stone-cream)] hover:bg-[var(--campus-surface-muted)] text-sm font-semibold text-[var(--seljuk-navy)] inline-flex items-center gap-2 transition-colors"
+                className="min-h-[48px] px-4 py-2 rounded-lg border border-[var(--campus-border)] bg-[var(--stone-cream)] hover:bg-[var(--campus-surface-muted)] text-sm font-semibold text-[var(--seljuk-navy)] inline-flex items-center gap-2 transition-colors"
               >
                 <span>Kayıtlı Çalışmalarımı Gör</span>
               </Link>
@@ -463,13 +463,13 @@ export function LearningAreaView({ areaId }: LearningAreaViewProps) {
                     {isReady ? (
                       <Link
                         to={`/gorev/${m.id}`}
-                        className="min-h-[44px] px-4 py-2 rounded-lg bg-[var(--seljuk-teal)] hover:bg-[var(--seljuk-teal-hover)] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+                        className="min-h-[48px] px-4 py-2 rounded-lg bg-[var(--seljuk-teal)] hover:bg-[var(--seljuk-teal-hover)] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors"
                       >
                         <Play className="w-4 h-4" aria-hidden="true" />
                         <span>Göreve Başla</span>
                       </Link>
                     ) : (
-                      <span className="min-h-[44px] px-4 py-2 rounded-lg border border-[var(--campus-border)] bg-[var(--stone-cream)] text-xs font-semibold text-[var(--campus-ink-muted)] inline-flex items-center justify-center">
+                      <span className="min-h-[48px] px-4 py-2 rounded-lg border border-[var(--campus-border)] bg-[var(--stone-cream)] text-xs font-semibold text-[var(--campus-ink-muted)] inline-flex items-center justify-center">
                         Yakında Açılacak
                       </span>
                     )}

@@ -201,7 +201,7 @@ export function NotFoundRoutePage() {
         </p>
         <Link
           to="/"
-          className="min-h-[44px] px-5 py-2.5 rounded-lg bg-[var(--seljuk-teal)] text-white text-sm font-semibold inline-flex items-center justify-center"
+          className="min-h-[48px] px-5 py-2.5 rounded-lg bg-[var(--seljuk-teal)] text-white text-sm font-semibold inline-flex items-center justify-center"
         >
           Kampüs Avlusuna Dön
         </Link>

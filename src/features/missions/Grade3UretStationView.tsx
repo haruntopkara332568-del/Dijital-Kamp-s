@@ -448,7 +448,7 @@ export function Grade3UretStationView({
       <div className="max-w-4xl mx-auto w-full mb-4">
         <div className="flex flex-wrap items-center justify-between gap-3 bg-white/90 backdrop-blur-md rounded-2xl p-3.5 sm:p-4 border-2 border-emerald-300 shadow-md">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-inner border border-emerald-400">
+            <div className="w-10 h-10 rounded-xl bg-emerald-700 text-white flex items-center justify-center shadow-inner border border-emerald-400">
               <PenTool className="w-5 h-5 text-white" aria-hidden="true" />
             </div>
             <div>
@@ -475,7 +475,7 @@ export function Grade3UretStationView({
               data-round={activeStep === 'activityA' ? `A${taskIndexA + 1}` : undefined}
               className={`px-3 py-1 rounded-full text-xs font-bold transition-all ${
                 activeStep === 'activityA'
-                  ? 'bg-emerald-600 text-white shadow-xs'
+                  ? 'bg-emerald-700 text-white shadow-xs'
                   : 'bg-emerald-100 text-emerald-800 border border-emerald-300'
               }`}
             >
@@ -485,7 +485,7 @@ export function Grade3UretStationView({
               data-round={activeStep === 'activityB' ? `B${roundIndexB + 1}` : undefined}
               className={`px-3 py-1 rounded-full text-xs font-bold transition-all ${
                 activeStep === 'activityB'
-                  ? 'bg-emerald-600 text-white shadow-xs'
+                  ? 'bg-emerald-700 text-white shadow-xs'
                   : activeStep === 'completed'
                     ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
                     : 'bg-emerald-100/60 text-emerald-700'
@@ -528,7 +528,7 @@ export function Grade3UretStationView({
                   selectedWordIndicesA.map((cardIndex) => (
                     <span
                       key={cardIndex}
-                      className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-sm shadow-xs animate-in zoom-in-95 duration-150"
+                      className="px-3 py-1.5 rounded-lg bg-emerald-700 text-white font-bold text-sm shadow-xs animate-in zoom-in-95 duration-150"
                     >
                       {currentTaskA.availableCards[cardIndex]}
                     </span>
@@ -545,9 +545,9 @@ export function Grade3UretStationView({
                 <button
                   type="button"
                   onClick={() => playSpeech(currentTaskA.finalSentence, 'normal')}
-                  className={`min-h-[40px] px-3.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer ${
+                  className={`min-h-[48px] px-3.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer ${
                     activeSpeed === 'normal' && isSpeaking
-                      ? 'bg-emerald-600 text-white ring-2 ring-emerald-300 scale-105'
+                      ? 'bg-emerald-700 text-white ring-2 ring-emerald-300 scale-105'
                       : 'bg-emerald-100 hover:bg-emerald-200 text-emerald-900 active:scale-95'
                   }`}
                   aria-label={`"${currentTaskA.finalSentence}" ifadesini dinle`}
@@ -558,7 +558,7 @@ export function Grade3UretStationView({
                 <button
                   type="button"
                   onClick={() => playSpeech(currentTaskA.finalSentence, 'slow')}
-                  className={`min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1 transition-all cursor-pointer ${
+                  className={`min-h-[48px] px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1 transition-all cursor-pointer ${
                     activeSpeed === 'slow' && isSpeaking
                       ? 'bg-emerald-200 text-emerald-950 ring-2 ring-emerald-300 scale-105'
                       : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 active:scale-95'
@@ -573,7 +573,7 @@ export function Grade3UretStationView({
                   <button
                     type="button"
                     onClick={handleClearSelectionA}
-                    className={`min-h-[40px] px-3.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ml-auto ${
+                    className={`min-h-[48px] px-3.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ml-auto ${
                       feedbackA?.isError
                         ? 'bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-bold shadow-xs'
                         : 'bg-rose-50 hover:bg-rose-100 text-rose-700'
@@ -620,7 +620,7 @@ export function Grade3UretStationView({
                   disabled={isTaskLockedA}
                   className={`min-h-[70px] sm:min-h-[85px] p-4 rounded-2xl border-3 font-serif font-black text-xl sm:text-2xl transition-all cursor-pointer shadow-md flex items-center justify-center gap-2 ${
                     isSelected
-                      ? 'border-emerald-600 bg-emerald-600 text-white ring-4 ring-emerald-200 scale-102'
+                      ? 'border-emerald-600 bg-emerald-700 text-white ring-4 ring-emerald-200 scale-102'
                       : 'border-emerald-300 bg-white text-emerald-950 hover:border-emerald-500 hover:bg-emerald-50/70 active:scale-98'
                   }`}
                   aria-label={`"${cardText}" kelimesini seç`}
@@ -637,7 +637,7 @@ export function Grade3UretStationView({
       {/* ARA GEÇİŞ EKRANI: Etkinlik A Tamamlandı -> Etkinlik B'ye Başla */}
       {activeStep === 'transition' && (
         <div className="max-w-md mx-auto w-full flex-1 flex flex-col items-center justify-center text-center p-6 bg-white/95 rounded-3xl border-3 border-emerald-400 shadow-xl animate-in zoom-in-95 duration-300">
-          <div className="w-16 h-16 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-lg border-2 border-emerald-300 mb-4 animate-bounce">
+          <div className="w-16 h-16 rounded-2xl bg-emerald-700 text-white flex items-center justify-center shadow-lg border-2 border-emerald-300 mb-4 animate-bounce">
             <CheckCircle2 className="w-9 h-9" aria-hidden="true" />
           </div>
           <span className="text-xs font-bold text-emerald-700 uppercase tracking-widest">
@@ -658,7 +658,7 @@ export function Grade3UretStationView({
               setSelectedOptionB(null);
               setFeedbackB(null);
             }}
-            className="w-full min-h-[48px] px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm inline-flex items-center justify-center gap-2 shadow-md transition-all active:scale-95 cursor-pointer"
+            className="w-full min-h-[48px] px-6 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm inline-flex items-center justify-center gap-2 shadow-md transition-all active:scale-95 cursor-pointer"
           >
             <span>2. Etkinliğe Başla (Doğru Cümleyi Bul)</span>
             <Play className="w-4 h-4 fill-white" aria-hidden="true" />
@@ -690,9 +690,9 @@ export function Grade3UretStationView({
               <button
                 type="button"
                 onClick={() => playSpeech(currentRoundB.targetExpression, 'normal')}
-                className={`min-h-[40px] px-3.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer ${
+                className={`min-h-[48px] px-3.5 py-1.5 rounded-lg text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer ${
                   activeSpeed === 'normal' && isSpeaking
-                    ? 'bg-emerald-600 text-white ring-2 ring-emerald-300 scale-105'
+                    ? 'bg-emerald-700 text-white ring-2 ring-emerald-300 scale-105'
                     : 'bg-emerald-100 hover:bg-emerald-200 text-emerald-900 active:scale-95'
                 }`}
                 aria-label={`"${currentRoundB.targetExpression}" ifadesini dinle`}
@@ -703,7 +703,7 @@ export function Grade3UretStationView({
               <button
                 type="button"
                 onClick={() => playSpeech(currentRoundB.targetExpression, 'slow')}
-                className={`min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1 transition-all cursor-pointer ${
+                className={`min-h-[48px] px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1 transition-all cursor-pointer ${
                   activeSpeed === 'slow' && isSpeaking
                     ? 'bg-emerald-200 text-emerald-950 ring-2 ring-emerald-300 scale-105'
                     : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 active:scale-95'
@@ -777,7 +777,7 @@ export function Grade3UretStationView({
       {/* 4. TAMAMLANDI EKRANI (Üret Masası Başarısı) */}
       {activeStep === 'completed' && (
         <div className="max-w-2xl mx-auto w-full flex-1 flex flex-col items-center justify-center text-center p-6 bg-white/95 rounded-3xl border-3 border-emerald-400 shadow-xl animate-in zoom-in-95 duration-300">
-          <div className="w-16 h-16 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-lg border-2 border-emerald-300 mb-3 animate-bounce">
+          <div className="w-16 h-16 rounded-2xl bg-emerald-700 text-white flex items-center justify-center shadow-lg border-2 border-emerald-300 mb-3 animate-bounce">
             <Sparkles className="w-9 h-9" aria-hidden="true" />
           </div>
 
@@ -812,11 +812,11 @@ export function Grade3UretStationView({
             <button
               type="button"
               onClick={onExitToClassroom}
-              className="w-full min-h-[48px] px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm inline-flex items-center justify-center gap-2 shadow-md transition-all active:scale-95 cursor-pointer"
+              className="w-full min-h-[48px] px-6 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm inline-flex items-center justify-center gap-2 shadow-md transition-all active:scale-95 cursor-pointer"
               aria-label="Masadan kalk ve sınıfa dön"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-              <span>Masadan Kalk / Sınıfa Dön</span>
+              <span>Masadan Kalk ve Sınıfa Dön</span>
             </button>
 
             <button

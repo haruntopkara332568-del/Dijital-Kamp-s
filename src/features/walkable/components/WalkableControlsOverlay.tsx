@@ -183,7 +183,13 @@ export function WalkableControlsOverlay({
                             : 'Aksaray Sultanhanı Kervansarayı — İç Avlu';
 
   const toggleSound = mosqueAudio?.toggle ?? (() => campus?.setSpeechEnabled(!speechEnabled));
-  const soundLabel = mosqueAudio ? MOSQUE_TEXT.soundControl : (speechEnabled ? 'Sesli anlatımı kapat' : 'Sesli anlatımı aç');
+  // Düğmede görünen yazı erişilebilir adın başındadır; durum adda söylendiği için aria-pressed kullanılmaz.
+  const soundText = mosqueAudio
+    ? (soundEnabled ? MOSQUE_TEXT.soundOn : MOSQUE_TEXT.soundOff)
+    : (soundEnabled ? 'Ses Açık' : 'Ses Kapalı');
+  const soundLabel = `${soundText}. ${mosqueAudio
+    ? (soundEnabled ? MOSQUE_TEXT.soundMute : MOSQUE_TEXT.soundUnmute)
+    : (soundEnabled ? 'Sesli anlatımı kapat' : 'Sesli anlatımı aç')}`;
 
   /** Telefon menüsü: masaüstü üst çubuğundaki eylemlerin tümü. */
   const phoneMenuItems = (): PhoneMenuItem[] => {
@@ -273,7 +279,6 @@ export function WalkableControlsOverlay({
           items={phoneMenuItems()}
           soundOn={soundEnabled}
           soundLabel={soundLabel}
-          soundPressed={mosqueAudio ? soundEnabled : undefined}
           onToggleSound={toggleSound}
         />
       ) : (
@@ -291,9 +296,7 @@ export function WalkableControlsOverlay({
           <button
             type="button"
             onClick={mosqueNarration.toggle}
-            aria-label={MOSQUE_NARRATION_TEXT.control}
-            aria-pressed={mosqueNarration.enabled}
-            className="pointer-events-auto ml-auto min-h-11 rounded-lg border border-[var(--campus-border)] bg-[var(--stone-cream)] px-2 py-1.5 text-xs font-semibold text-[var(--seljuk-navy)] shadow-xs hover:bg-[var(--campus-surface-muted)] md:mr-0"
+            className="pointer-events-auto ml-auto min-h-12 rounded-lg border border-[var(--campus-border)] bg-[var(--stone-cream)] px-2 py-1.5 text-xs font-semibold text-[var(--seljuk-navy)] shadow-xs hover:bg-[var(--campus-surface-muted)] md:mr-0"
           >
             {mosqueNarration.enabled ? MOSQUE_NARRATION_TEXT.on : MOSQUE_NARRATION_TEXT.off}
           </button>
@@ -310,7 +313,7 @@ export function WalkableControlsOverlay({
               onClick={() => campus?.openProfileModal()}
               aria-label={`Öğrenci Profili: ${activeProfile.alias}. Öğrenci değiştirmek için tıkla.`}
               title="Öğrenci Değiştir"
-              className="min-h-[44px] px-3 py-1.5 rounded-xl border border-[var(--campus-border)] bg-[var(--campus-surface)]/95 backdrop-blur-xs hover:bg-[var(--stone-cream)] text-xs font-bold text-[var(--seljuk-navy)] inline-flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
+              className="min-h-[48px] px-3 py-1.5 rounded-xl border border-[var(--campus-border)] bg-[var(--campus-surface)]/95 backdrop-blur-xs hover:bg-[var(--stone-cream)] text-xs font-bold text-[var(--seljuk-navy)] inline-flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
             >
               <span className="text-base" aria-hidden="true">{currentAvatar.emoji}</span>
               <span className="truncate max-w-[80px] sm:max-w-[120px]">{activeProfile.alias}</span>
@@ -324,7 +327,7 @@ export function WalkableControlsOverlay({
             <button
               type="button"
               onClick={() => campus?.openProfileModal()}
-              className="min-h-[44px] px-3 py-1.5 rounded-xl border border-[var(--seljuk-teal)]/50 bg-[var(--seljuk-teal)]/10 text-xs font-bold text-[var(--seljuk-teal)] inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
+              className="min-h-[48px] px-3 py-1.5 rounded-xl border border-[var(--seljuk-teal)]/50 bg-[var(--seljuk-teal)]/10 text-xs font-bold text-[var(--seljuk-teal)] inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
             >
               <span>Öğrenci Seç</span>
             </button>
@@ -336,7 +339,7 @@ export function WalkableControlsOverlay({
             <button
               type="button"
               onClick={onExitClassroom}
-              className="min-h-[44px] px-3.5 py-1.5 rounded-lg bg-[var(--stone-cream)] hover:bg-[var(--campus-surface-muted)] text-[var(--seljuk-navy)] border border-[var(--campus-border)] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
+              className="min-h-[48px] px-3.5 py-1.5 rounded-lg bg-[var(--stone-cream)] hover:bg-[var(--campus-surface-muted)] text-[var(--seljuk-navy)] border border-[var(--campus-border)] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
               aria-label="Sınıfa dön"
             >
               <DoorOpen className="w-4 h-4 text-[var(--seljuk-teal)]" aria-hidden="true" />
@@ -347,7 +350,7 @@ export function WalkableControlsOverlay({
           {/* Sınıf İçindeyken Aktif Düzey Göstergesi (Seçim tahta yanındaki fiziksel panodan yapılır) */}
           {SINIF_SECIMI_ACIK && currentScene === 'classroom' && (
             <div
-              className={`min-h-[44px] px-3 py-1.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 shadow-xs ${
+              className={`min-h-[48px] px-3 py-1.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 shadow-xs ${
                 selectedGrade
                   ? 'bg-[var(--stone-cream)] text-[var(--seljuk-navy)] border-[var(--campus-border)]'
                   : 'bg-amber-50 text-amber-900 border-amber-300'
@@ -366,7 +369,7 @@ export function WalkableControlsOverlay({
             <button
               type="button"
               onClick={onExitClassroom}
-              className={(currentScene === 'discovery_traffic_officer' || currentScene === 'discovery_scientist' || currentScene === 'discovery_agricultural' ? 'min-h-14 min-w-14' : currentScene === 'discovery_software_engineer' || currentScene === 'discovery_marine_biology' ? 'min-h-12 min-w-12' : 'min-h-[44px]') + ' px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-stone-950 border border-amber-300 text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-md'}
+              className={(currentScene === 'discovery_traffic_officer' || currentScene === 'discovery_scientist' || currentScene === 'discovery_agricultural' ? 'min-h-14 min-w-14' : currentScene === 'discovery_software_engineer' || currentScene === 'discovery_marine_biology' ? 'min-h-12 min-w-12' : 'min-h-[48px]') + ' px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-stone-950 border border-amber-300 text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-md'}
               aria-label="Gözlüğü çıkar ve sınıfa dön"
             >
               <DoorOpen className="w-4 h-4 text-stone-950" aria-hidden="true" />
@@ -381,7 +384,7 @@ export function WalkableControlsOverlay({
             <button
               type="button"
               onClick={onExitClassroom}
-              className={'min-h-[44px] px-3.5 py-1.5 rounded-lg bg-[var(--stone-cream)] hover:bg-[var(--campus-surface-muted)] text-[var(--seljuk-navy)] border border-[var(--campus-border)] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs' +
+              className={'min-h-[48px] px-3.5 py-1.5 rounded-lg bg-[var(--stone-cream)] hover:bg-[var(--campus-surface-muted)] text-[var(--seljuk-navy)] border border-[var(--campus-border)] text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs' +
                 (isProductionScene ? ' [@media(orientation:landscape)_and_(max-height:360px)]:fixed [@media(orientation:landscape)_and_(max-height:360px)]:right-3 [@media(orientation:landscape)_and_(max-height:360px)]:top-3' : '')}
               aria-label={inMosque ? returnLabel : isProductionScene && currentScene !== 'production_center' ? 'Salona dön' : 'Avluya dön'}
             >
@@ -397,12 +400,12 @@ export function WalkableControlsOverlay({
               onClick={() => {
                 setGuideMapOpen((prev) => !prev);
               }}
-              className={`min-h-[44px] px-3 py-1.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs ${
+              className={`min-h-[48px] px-3 py-1.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs ${
                 guideMapOpen
                   ? 'bg-[var(--seljuk-teal)] text-white border-[var(--seljuk-teal)]'
                   : 'bg-[var(--stone-cream)] hover:bg-[var(--campus-surface-muted)] text-[var(--seljuk-navy)] border-[var(--campus-border)]'
               }`}
-              aria-label="Kampüs binaları ve yön rehberi"
+              aria-label="Kampüs Rehberi"
               aria-expanded={guideMapOpen}
             >
               <Compass className="w-4 h-4 text-[var(--seljuk-teal)]" aria-hidden="true" />
@@ -433,20 +436,19 @@ export function WalkableControlsOverlay({
           {/* Sesli Anlatım Açma / Kapatma */}
           <button
             type="button"
-            onClick={mosqueAudio?.toggle ?? (() => campus?.setSpeechEnabled(!speechEnabled))}
-            className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--campus-border)] bg-[var(--stone-cream)] hover:bg-[var(--campus-surface-muted)] text-xs font-semibold text-[var(--seljuk-navy)] inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
-            aria-label={mosqueAudio ? MOSQUE_TEXT.soundControl : (speechEnabled ? 'Sesli anlatımı kapat' : 'Sesli anlatımı aç')}
-            aria-pressed={mosqueAudio ? soundEnabled : undefined}
+            onClick={toggleSound}
+            className="min-h-[48px] px-3 py-1.5 rounded-lg border border-[var(--campus-border)] bg-[var(--stone-cream)] hover:bg-[var(--campus-surface-muted)] text-xs font-semibold text-[var(--seljuk-navy)] inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
+            aria-label={soundLabel}
           >
             {soundEnabled ? (
               <>
                 <Volume2 className="w-4 h-4 text-[var(--seljuk-teal)]" aria-hidden="true" />
-                <span className={mosqueAudio ? undefined : 'hidden md:inline'}>{mosqueAudio ? MOSQUE_TEXT.soundOn : 'Ses Açık'}</span>
+                <span className={mosqueAudio ? undefined : 'hidden md:inline'}>{soundText}</span>
               </>
             ) : (
               <>
                 <VolumeX className="w-4 h-4 text-[var(--alert-rose)]" aria-hidden="true" />
-                <span className={mosqueAudio ? undefined : 'hidden md:inline'}>{mosqueAudio ? MOSQUE_TEXT.soundOff : 'Ses Kapalı'}</span>
+                <span className={mosqueAudio ? undefined : 'hidden md:inline'}>{soundText}</span>
               </>
             )}
           </button>
@@ -465,7 +467,7 @@ export function WalkableControlsOverlay({
             <button
               type="button"
               onClick={() => setGuideMapOpen(false)}
-              className="grid h-11 w-11 place-items-center rounded-lg hover:bg-[var(--campus-surface-muted)] text-[var(--campus-ink-muted)] cursor-pointer"
+              className="grid h-12 w-12 place-items-center rounded-lg hover:bg-[var(--campus-surface-muted)] text-[var(--campus-ink-muted)] cursor-pointer"
               aria-label="Rehberi kapat"
             >
               <X className="w-5 h-5" />
@@ -645,7 +647,7 @@ export function WalkableControlsOverlay({
                 disabled={!enabled}
                 aria-keyshortcuts={action === 'interact' && enabled ? 'E' : undefined}
                 onClick={() => roomLift.operate(action)}
-                className="min-h-[44px] min-w-[44px] rounded-lg border border-[var(--campus-border)] bg-[var(--seljuk-teal)] px-2 py-1 text-xs font-bold text-white enabled:cursor-pointer enabled:hover:bg-[var(--seljuk-teal-hover)] disabled:bg-[var(--stone-cream)] disabled:text-[var(--campus-ink-muted)]"
+                className="min-h-[48px] min-w-[48px] rounded-lg border border-[var(--campus-border)] bg-[var(--seljuk-teal)] px-2 py-1 text-xs font-bold text-white enabled:cursor-pointer enabled:hover:bg-[var(--seljuk-teal-hover)] disabled:bg-[var(--stone-cream)] disabled:text-[var(--campus-ink-muted)]"
               >
                 {phone ? stripKeyHint(label) : keyHintText(label, coarse)}
               </button>

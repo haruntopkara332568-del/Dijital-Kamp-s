@@ -34,7 +34,7 @@ function openGuide() {
       </CampusProviders>
     </MemoryRouter>,
   );
-  fireEvent.click(screen.getByRole('button', { name: 'Kampüs binaları ve yön rehberi' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Kampüs Rehberi' }));
   return screen.getByRole('heading', { name: 'Kampüs Yön Rehberi' }).closest('div[class*="border-2"]') as HTMLElement;
 }
 

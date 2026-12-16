@@ -57,7 +57,7 @@ export function DeleteDataModal({ open, onClose }: DeleteDataModalProps) {
             type="button"
             onClick={handleClose}
             aria-label="Kapat"
-            className="min-h-[44px] min-w-[44px] rounded-lg flex items-center justify-center text-[var(--campus-ink-muted)] hover:bg-[var(--campus-surface-muted)] cursor-pointer"
+            className="min-h-[48px] min-w-[48px] rounded-lg flex items-center justify-center text-[var(--campus-ink-muted)] hover:bg-[var(--campus-surface-muted)] cursor-pointer"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
@@ -95,7 +95,7 @@ export function DeleteDataModal({ open, onClose }: DeleteDataModalProps) {
           <button
             type="button"
             onClick={handleClose}
-            className="min-h-[44px] px-5 py-2.5 rounded-lg border border-[var(--campus-border)] bg-[var(--campus-surface)] hover:bg-[var(--campus-surface-muted)] text-sm font-semibold text-[var(--campus-ink)] cursor-pointer"
+            className="min-h-[48px] px-5 py-2.5 rounded-lg border border-[var(--campus-border)] bg-[var(--campus-surface)] hover:bg-[var(--campus-surface-muted)] text-sm font-semibold text-[var(--campus-ink)] cursor-pointer"
           >
             Vazgeç
           </button>
@@ -104,7 +104,7 @@ export function DeleteDataModal({ open, onClose }: DeleteDataModalProps) {
             <button
               type="button"
               onClick={() => setStep(2)}
-              className="min-h-[44px] px-5 py-2.5 rounded-lg bg-[var(--alert-rose)] hover:opacity-90 text-sm font-semibold text-white cursor-pointer"
+              className="min-h-[48px] px-5 py-2.5 rounded-lg bg-[var(--alert-rose)] hover:opacity-90 text-sm font-semibold text-white cursor-pointer"
             >
               Devam Et
             </button>
@@ -113,7 +113,7 @@ export function DeleteDataModal({ open, onClose }: DeleteDataModalProps) {
               type="button"
               disabled={isDeleting}
               onClick={handleConfirmDelete}
-              className="min-h-[44px] px-5 py-2.5 rounded-lg bg-[var(--alert-rose)] hover:opacity-90 disabled:opacity-60 text-sm font-semibold text-white cursor-pointer"
+              className="min-h-[48px] px-5 py-2.5 rounded-lg bg-[var(--alert-rose)] hover:opacity-90 disabled:opacity-60 text-sm font-semibold text-white cursor-pointer"
             >
               {isDeleting ? 'Siliniyor...' : 'Evet, hepsini sil'}
             </button>

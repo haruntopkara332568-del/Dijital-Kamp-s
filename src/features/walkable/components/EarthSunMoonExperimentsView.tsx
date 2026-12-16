@@ -288,7 +288,7 @@ function MoonOrbitCanvas({ phaseAngleDeg, onChangeAngle }: MoonOrbitCanvasProps)
   );
 }
 
-const BUTTON_LAYOUT = 'inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-2.5 py-1 text-center text-xs font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 disabled:cursor-default disabled:opacity-50 sm:px-3 sm:text-sm';
+const BUTTON_LAYOUT = 'inline-flex min-h-12 min-w-12 cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-2.5 py-1 text-center text-xs font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 disabled:cursor-default disabled:opacity-50 sm:px-3 sm:text-sm';
 const BUTTON = BUTTON_LAYOUT + ' border-amber-100/25 bg-[#12264f] text-[#fff6df] hover:bg-[#1b366d]';
 const PRIMARY_BUTTON = BUTTON_LAYOUT + ' border-amber-300 bg-amber-300 text-[#09152e] hover:bg-amber-200';
 const MODEL_PANEL = 'min-h-0 overflow-hidden rounded-2xl border border-sky-200/15 bg-[#060e21]';

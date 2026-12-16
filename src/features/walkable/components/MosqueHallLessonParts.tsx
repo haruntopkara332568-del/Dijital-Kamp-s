@@ -4,7 +4,7 @@ import { MOSQUE_COURTYARD_TEXT, MOSQUE_HALL_LEARNING as hallCopy, type MosqueSto
 import type { MosqueNarration, MosqueNarrationOwner } from '../useMosqueNarration';
 import { KisaSoru } from './MosqueTeachingPanel';
 
-export const buttonClass = 'min-h-11 rounded-xl border border-[var(--campus-border)] bg-[var(--stone-cream)] px-3 py-2 text-sm font-semibold hover:bg-[var(--seljuk-teal-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--seljuk-teal)] aria-pressed:border-[var(--seljuk-teal)] aria-pressed:bg-[var(--seljuk-teal-soft)]';
+export const buttonClass = 'min-h-12 rounded-xl border border-[var(--campus-border)] bg-[var(--stone-cream)] px-3 py-2 text-sm font-semibold hover:bg-[var(--seljuk-teal-soft)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--seljuk-teal)] aria-pressed:border-[var(--seljuk-teal)] aria-pressed:bg-[var(--seljuk-teal-soft)]';
 export const nextLabel = MOSQUE_COURTYARD_TEXT.next;
 
 export type CompletionProps = { onComplete: () => void };

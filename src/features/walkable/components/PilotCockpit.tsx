@@ -27,8 +27,8 @@ const directionButtons = [
   { id: 'down', label: 'Alçal', icon: ArrowDown, placement: 'col-start-2 row-start-2' },
   { id: 'right', label: 'Sağa yönel', icon: ArrowRight, placement: 'col-start-3 row-start-2' },
 ] as const;
-const primary = 'min-h-[44px] rounded-lg bg-sky-800 px-3 py-2 text-sm font-bold text-white hover:bg-sky-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-900 disabled:opacity-55';
-const option = 'min-h-[44px] rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-left text-sm font-semibold hover:bg-sky-100 focus-visible:outline-2 focus-visible:outline-sky-900 disabled:opacity-55';
+const primary = 'min-h-[48px] rounded-lg bg-sky-800 px-3 py-2 text-sm font-bold text-white hover:bg-sky-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-900 disabled:opacity-55';
+const option = 'min-h-[48px] rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-left text-sm font-semibold hover:bg-sky-100 focus-visible:outline-2 focus-visible:outline-sky-900 disabled:opacity-55';
 const panel = 'pointer-events-auto absolute inset-x-3 bottom-3 z-30 mx-auto max-h-[43dvh] max-w-[525px] space-y-2 overflow-auto overscroll-contain rounded-2xl border border-sky-200 bg-white p-3 text-sky-950 shadow-2xl sm:bottom-5 sm:p-4';
 
 function getInitialStage(mark: PilotMilestone): Stage {
@@ -65,7 +65,7 @@ function FlightControls({ onPress, onRelease, onActivate }: {
           type="button"
           title={label}
           aria-label={label}
-          className={placement + ' grid min-h-[46px] place-items-center rounded-lg bg-sky-800 hover:bg-sky-700 active:bg-sky-500 focus-visible:outline-2 focus-visible:outline-white'}
+          className={placement + ' grid min-h-[48px] place-items-center rounded-lg bg-sky-800 hover:bg-sky-700 active:bg-sky-500 focus-visible:outline-2 focus-visible:outline-white'}
           onPointerDown={(event) => grab(event, id)}
           onPointerUp={onRelease}
           onPointerCancel={onRelease}

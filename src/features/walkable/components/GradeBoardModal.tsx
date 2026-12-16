@@ -96,7 +96,7 @@ function GradeBoardDialog({
             type="button"
             ref={closeButtonRef}
             onClick={onClose}
-            className="absolute top-3 right-3 grid h-11 w-11 place-items-center rounded-lg text-[#bca888] hover:text-white hover:bg-[#3d2b1d] transition-colors cursor-pointer"
+            className="absolute top-3 right-3 grid h-12 w-12 place-items-center rounded-lg text-[#bca888] hover:text-white hover:bg-[#3d2b1d] transition-colors cursor-pointer"
             aria-label="Panoyu Kapat"
           >
             <X className="w-5 h-5" />
@@ -172,7 +172,7 @@ function GradeBoardDialog({
                     <span className="text-base sm:text-lg font-black tracking-tight font-serif">
                       {profile.grade}. Sınıf
                     </span>
-                    <span className="text-[length:calc(10px*var(--a11y-text-scale,1))] text-[#e2d5c0]/80">
+                    <span className="text-[length:calc(12px*var(--a11y-text-scale,1))]">
                       {profile.grade === 2 ? 'Temel Seviye' : profile.grade === 3 ? 'Gelişim' : 'Mezuniyet'}
                     </span>
                     {!isOpenGrade && (
@@ -201,7 +201,7 @@ function GradeBoardDialog({
             <button
               type="button"
               onClick={onClose}
-              className="min-h-11 px-5 rounded-xl text-sm font-semibold bg-[#2f2014] hover:bg-[#3d2b1d] text-[#e2d5c0] border border-[#5c4532] transition-colors cursor-pointer"
+              className="min-h-12 px-5 rounded-xl text-sm font-semibold bg-[#2f2014] hover:bg-[#3d2b1d] text-[#e2d5c0] border border-[#5c4532] transition-colors cursor-pointer"
             >
               Kapat
             </button>

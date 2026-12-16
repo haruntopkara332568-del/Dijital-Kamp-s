@@ -72,7 +72,7 @@ export function MosqueCourtyardInformation({ ref, narration, setInputLocked }: {
       {!phone && (
         <>
           <details className="rounded-xl border border-[var(--campus-border)] bg-[var(--campus-surface)] shadow-sm">
-            <summary className="min-h-11 cursor-pointer rounded-xl px-3 py-3 font-semibold focus-visible:outline-2 focus-visible:outline-[var(--seljuk-teal)]">
+            <summary className="min-h-12 cursor-pointer rounded-xl px-3 py-3 font-semibold focus-visible:outline-2 focus-visible:outline-[var(--seljuk-teal)]">
               {text.valueAreas}
             </summary>
             <ValueAreaList className="px-3 pb-3" />

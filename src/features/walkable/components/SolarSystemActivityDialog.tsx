@@ -113,7 +113,7 @@ export default function SolarSystemActivityDialog({ onClose }: { onClose: () => 
               <button
                 type="button"
                 onClick={() => setStatus('loading')}
-                className="min-h-11 rounded-lg bg-slate-100 px-4 text-sm font-bold text-slate-950 hover:bg-white"
+                className="min-h-12 rounded-lg bg-slate-100 px-4 text-sm font-bold text-slate-950 hover:bg-white"
               >
                 Yeniden dene
               </button>

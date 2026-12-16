@@ -295,7 +295,7 @@ export function Grade3OgrenStationView({
       <div className="max-w-4xl mx-auto w-full mb-4">
         <div className="flex flex-wrap items-center justify-between gap-3 bg-white/90 backdrop-blur-md rounded-2xl p-3.5 sm:p-4 border-2 border-amber-300 shadow-md">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-inner border border-amber-400">
+            <div className="w-10 h-10 rounded-xl bg-amber-700 text-white flex items-center justify-center shadow-inner border border-amber-400">
               <Headphones className="w-5 h-5 text-white" aria-hidden="true" />
             </div>
             <div>
@@ -322,7 +322,7 @@ export function Grade3OgrenStationView({
               data-round={activeStep === 'activityA' ? `A${roundA + 1}` : undefined}
               className={`px-3 py-1 rounded-full text-xs font-bold transition-all ${
                 activeStep === 'activityA'
-                  ? 'bg-amber-500 text-white shadow-xs'
+                  ? 'bg-amber-700 text-white shadow-xs'
                   : 'bg-emerald-100 text-emerald-800 border border-emerald-300'
               }`}
             >
@@ -332,7 +332,7 @@ export function Grade3OgrenStationView({
               data-round={activeStep === 'activityB' ? `B${roundB + 1}` : undefined}
               className={`px-3 py-1 rounded-full text-xs font-bold transition-all ${
                 activeStep === 'activityB'
-                  ? 'bg-amber-500 text-white shadow-xs'
+                  ? 'bg-amber-700 text-white shadow-xs'
                   : activeStep === 'completed'
                     ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
                     : 'bg-amber-100 text-amber-700'
@@ -365,8 +365,8 @@ export function Grade3OgrenStationView({
                 onClick={() => playSpeech(currentTargetA.english, 'normal')}
                 className={`min-h-[48px] px-5 py-2.5 rounded-xl font-bold text-sm inline-flex items-center gap-2 shadow-sm transition-all cursor-pointer ${
                   activeSpeed === 'normal' && isSpeaking
-                    ? 'bg-amber-600 text-white ring-4 ring-amber-300 scale-105'
-                    : 'bg-amber-500 hover:bg-amber-600 text-white active:scale-95'
+                    ? 'bg-amber-700 text-white ring-4 ring-amber-300 scale-105'
+                    : 'bg-amber-700 hover:bg-amber-800 text-white active:scale-95'
                 }`}
                 aria-label={`"${currentTargetA.english}" ifadesini normal hızda dinle`}
               >
@@ -434,7 +434,7 @@ export function Grade3OgrenStationView({
                 >
                   {/* Başarı Onay İkonu */}
                   {isCorrectTarget && (
-                    <div className="absolute top-2 right-2 w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-md animate-bounce">
+                    <div className="absolute top-2 right-2 w-7 h-7 rounded-full bg-emerald-700 text-white flex items-center justify-center shadow-md animate-bounce">
                       <Check className="w-4 h-4" aria-hidden="true" />
                     </div>
                   )}
@@ -463,7 +463,7 @@ export function Grade3OgrenStationView({
       {/* ARA GEÇİŞ EKRANI: Etkinlik A Tamamlandı -> Etkinlik B'ye Başla */}
       {activeStep === 'transition' && (
         <div className="max-w-md mx-auto w-full flex-1 flex flex-col items-center justify-center text-center p-6 bg-white/95 rounded-3xl border-3 border-amber-400 shadow-xl animate-in zoom-in-95 duration-300">
-          <div className="w-16 h-16 rounded-2xl bg-amber-500 text-white flex items-center justify-center shadow-lg border-2 border-amber-300 mb-4 animate-bounce">
+          <div className="w-16 h-16 rounded-2xl bg-amber-700 text-white flex items-center justify-center shadow-lg border-2 border-amber-300 mb-4 animate-bounce">
             <CheckCircle2 className="w-9 h-9" aria-hidden="true" />
           </div>
           <span className="text-xs font-bold text-amber-700 uppercase tracking-widest">
@@ -484,7 +484,7 @@ export function Grade3OgrenStationView({
               setSelectedOptionB(null);
               setFeedbackB(null);
             }}
-            className="w-full min-h-[48px] px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm inline-flex items-center justify-center gap-2 shadow-md transition-all active:scale-95 cursor-pointer"
+            className="w-full min-h-[48px] px-6 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm inline-flex items-center justify-center gap-2 shadow-md transition-all active:scale-95 cursor-pointer"
           >
             <span>2. Etkinliğe Başla (Sesleri Ayırt Et)</span>
             <Play className="w-4 h-4 fill-white" aria-hidden="true" />
@@ -509,8 +509,8 @@ export function Grade3OgrenStationView({
                 onClick={() => playSpeech(currentTargetB.english, 'normal')}
                 className={`min-h-[48px] px-5 py-2.5 rounded-xl font-bold text-sm inline-flex items-center gap-2 shadow-sm transition-all cursor-pointer ${
                   activeSpeed === 'normal' && isSpeaking
-                    ? 'bg-amber-600 text-white ring-4 ring-amber-300 scale-105'
-                    : 'bg-amber-500 hover:bg-amber-600 text-white active:scale-95'
+                    ? 'bg-amber-700 text-white ring-4 ring-amber-300 scale-105'
+                    : 'bg-amber-700 hover:bg-amber-800 text-white active:scale-95'
                 }`}
                 aria-label={`"${currentTargetB.english}" ifadesini normal hızda dinle`}
               >
@@ -601,7 +601,7 @@ export function Grade3OgrenStationView({
       {/* 4. TAMAMLANDI EKRANI (Öğren Masası Başarısı) */}
       {activeStep === 'completed' && (
         <div className="max-w-2xl mx-auto w-full flex-1 flex flex-col items-center justify-center text-center p-6 bg-white/95 rounded-3xl border-3 border-amber-400 shadow-xl animate-in zoom-in-95 duration-300">
-          <div className="w-16 h-16 rounded-2xl bg-amber-500 text-white flex items-center justify-center shadow-lg border-2 border-amber-300 mb-3 animate-bounce">
+          <div className="w-16 h-16 rounded-2xl bg-amber-700 text-white flex items-center justify-center shadow-lg border-2 border-amber-300 mb-3 animate-bounce">
             <Sparkles className="w-9 h-9" aria-hidden="true" />
           </div>
 
@@ -636,11 +636,11 @@ export function Grade3OgrenStationView({
             <button
               type="button"
               onClick={onExitToClassroom}
-              className="w-full min-h-[48px] px-6 py-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm inline-flex items-center justify-center gap-2 shadow-md transition-all active:scale-95 cursor-pointer"
+              className="w-full min-h-[48px] px-6 py-3 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-bold text-sm inline-flex items-center justify-center gap-2 shadow-md transition-all active:scale-95 cursor-pointer"
               aria-label="Masadan kalk ve sınıfa dön"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-              <span>Masadan Kalk / Sınıfa Dön</span>
+              <span>Masadan Kalk ve Sınıfa Dön</span>
             </button>
 
             <button

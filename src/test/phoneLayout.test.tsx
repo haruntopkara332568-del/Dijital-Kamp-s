@@ -81,7 +81,7 @@ describe('etkileşim düğmesi etiketi', () => {
 describe('telefonda avlu arayüzü', () => {
   it('üstte yalnız Menü ve Ses vardır; sahne rozeti, tam ekran ve alt ipucu yoktur', () => {
     renderOverlay();
-    expect(buttonNames()).toEqual([PHONE_UI_TEXT.menu, 'Sesli anlatımı kapat']);
+    expect(buttonNames()).toEqual([PHONE_UI_TEXT.menu, 'Ses Açık. Sesli anlatımı kapat']);
     expect(screen.queryByText('Yürünebilir Kampüs Avlusu')).not.toBeInTheDocument();
     expect(screen.queryByText(/W-A-S-D/)).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Tam ekran/ })).not.toBeInTheDocument();

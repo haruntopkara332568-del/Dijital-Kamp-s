@@ -398,7 +398,7 @@ describe('Sultanhanı Dış Meydan Etkileşimli Konuşma ve Geçiş Doğrulamas�
     engine.destroy();
   });
 
-  it('4. Seçenek paneli (>=44px, Dinle önizleme, 1. yanlış ipucu, 2. yanlış vurgulama) doğru çalışır', () => {
+  it('4. Seçenek paneli (>=48px, Dinle önizleme, 1. yanlış ipucu, 2. yanlış vurgulama) doğru çalışır', () => {
     const onSelectOption = vi.fn();
     const onPreviewOption = vi.fn();
     const steps = buildSultanhaniDialogueSteps('Ece', 0);
@@ -420,8 +420,8 @@ describe('Sultanhanı Dış Meydan Etkileşimli Konuşma ve Geçiş Doğrulamas�
     );
 
     const previewButtons = screen.getAllByRole('button', { name: /^Seçeneği dinle:/ });
-    expect(previewButtons[0].className).toContain('min-h-[44px]');
-    expect(previewButtons[0].className).toContain('min-w-[44px]');
+    expect(previewButtons[0].className).toContain('min-h-[48px]');
+    expect(previewButtons[0].className).toContain('min-w-[48px]');
     fireEvent.click(previewButtons[0]);
     expect(onPreviewOption).toHaveBeenCalledTimes(1);
     expect(onSelectOption).not.toHaveBeenCalled();

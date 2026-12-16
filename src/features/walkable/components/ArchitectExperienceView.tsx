@@ -617,7 +617,7 @@ export function ArchitectExperienceView({
             onPointerUp={handleDpadUp}
             onPointerCancel={handleDpadUp}
             onLostPointerCapture={handleDpadUp}
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-[#c9b086] bg-white text-[#332011] active:bg-[#0f766e] active:text-white touch-none"
+            className="flex min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-[#c9b086] bg-white text-[#332011] active:bg-[#0f766e] active:text-white touch-none"
           >
             <ArrowUp className="h-5 w-5" />
           </button>
@@ -629,7 +629,7 @@ export function ArchitectExperienceView({
             onPointerUp={handleDpadUp}
             onPointerCancel={handleDpadUp}
             onLostPointerCapture={handleDpadUp}
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-[#c9b086] bg-white text-[#332011] active:bg-[#0f766e] active:text-white touch-none"
+            className="flex min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-[#c9b086] bg-white text-[#332011] active:bg-[#0f766e] active:text-white touch-none"
           >
             <ArrowLeft className="h-5 w-5" />
           </button>
@@ -641,7 +641,7 @@ export function ArchitectExperienceView({
             onPointerUp={handleDpadUp}
             onPointerCancel={handleDpadUp}
             onLostPointerCapture={handleDpadUp}
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-[#c9b086] bg-white text-[#332011] active:bg-[#0f766e] active:text-white touch-none"
+            className="flex min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-[#c9b086] bg-white text-[#332011] active:bg-[#0f766e] active:text-white touch-none"
           >
             <ArrowRight className="h-5 w-5" />
           </button>
@@ -653,7 +653,7 @@ export function ArchitectExperienceView({
             onPointerUp={handleDpadUp}
             onPointerCancel={handleDpadUp}
             onLostPointerCapture={handleDpadUp}
-            className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-[#c9b086] bg-white text-[#332011] active:bg-[#0f766e] active:text-white touch-none"
+            className="flex min-h-[48px] min-w-[48px] items-center justify-center rounded-xl border border-[#c9b086] bg-white text-[#332011] active:bg-[#0f766e] active:text-white touch-none"
           >
             <ArrowDown className="h-5 w-5" />
           </button>
@@ -689,7 +689,7 @@ export function ArchitectExperienceView({
                   disabled={isControlsLocked}
                   data-testid={`architect-option-${option.id}`}
                   onClick={() => selectPreviewOption(option.id)}
-                  className={`flex min-h-[44px] cursor-pointer flex-col items-center gap-1.5 rounded-xl border-2 p-1.5 text-center transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f766e] disabled:cursor-not-allowed disabled:opacity-60 sm:p-2 ${
+                  className={`flex min-h-[48px] cursor-pointer flex-col items-center gap-1.5 rounded-xl border-2 p-1.5 text-center transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f766e] disabled:cursor-not-allowed disabled:opacity-60 sm:p-2 ${
                     isSelected
                       ? 'border-[#0f766e] bg-[#e6f7f5] shadow-md ring-2 ring-[#0f766e]/25'
                       : 'border-[#d6bd92] bg-white hover:border-[#b98d4b] hover:bg-[#fdf3df]'
@@ -721,7 +721,7 @@ export function ArchitectExperienceView({
                 data-testid="architect-restart-btn"
                 disabled={isControlsLocked}
                 onClick={restartBuild}
-                className={`inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f766e] disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm ${
+                className={`inline-flex min-h-[48px] min-w-[48px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f766e] disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm ${
                   flowState === 'DONE'
                     ? 'border-[#0f766e] bg-white text-[#0f766e] hover:bg-[#e6f7f5]'
                     : 'border-[#b89259] bg-white text-[#3f2816] hover:bg-[#f7e9cc]'
@@ -736,7 +736,7 @@ export function ArchitectExperienceView({
               type="button"
               data-testid="architect-return-btn"
               onClick={handleReturnToClass}
-              className={`inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f766e] sm:text-sm ${
+              className={`inline-flex min-h-[48px] min-w-[48px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f766e] sm:text-sm ${
                 flowState === 'DONE'
                   ? 'border-[#0b5c56] bg-[#0f766e] text-white shadow-md hover:bg-[#0b5c56]'
                   : 'border-[#966a3d] bg-[#f4e4c5] text-[#362213] hover:bg-[#ebd3a6]'
@@ -753,7 +753,7 @@ export function ArchitectExperienceView({
               data-testid="architect-place-btn"
               disabled={!previewValue || isControlsLocked}
               onClick={confirmPlacement}
-              className="inline-flex min-h-[44px] min-w-[116px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#0f766e] px-4 py-2 text-sm font-extrabold text-white shadow-md transition-colors hover:bg-[#0b5c56] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f766e] disabled:cursor-not-allowed disabled:bg-[#9fb5b2] disabled:shadow-none sm:flex-none sm:px-6 phone:flex-1"
+              className="inline-flex min-h-[48px] min-w-[116px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#0f766e] px-4 py-2 text-sm font-extrabold text-white shadow-md transition-colors hover:bg-[#0b5c56] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0f766e] disabled:cursor-not-allowed disabled:bg-[#9fb5b2] disabled:shadow-none sm:flex-none sm:px-6 phone:flex-1"
             >
               <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{ARCHITECT_UI_LABELS.place}</span>

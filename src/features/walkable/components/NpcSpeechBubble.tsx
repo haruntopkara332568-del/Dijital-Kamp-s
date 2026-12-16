@@ -133,7 +133,7 @@ export function NpcSpeechBubble({
                 aria-label={`${SULTANHANI_FEEDBACK_COPY.listenExampleAriaPrefix}: ${choicePrompt.learningNote.exampleEn}`}
                 title="Örneği dinle"
                 onClick={() => onPreviewOption(choicePrompt.learningNote!.exampleEn)}
-                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[var(--seljuk-teal)]/40 bg-white/95 text-[var(--seljuk-teal)] transition-colors hover:bg-[var(--seljuk-teal)] hover:text-white active:scale-95"
+                className="inline-flex min-h-[48px] min-w-[48px] shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[var(--seljuk-teal)]/40 bg-white/95 text-[var(--seljuk-teal)] transition-colors hover:bg-[var(--seljuk-teal)] hover:text-white active:scale-95"
               >
                 <Volume2 className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -178,7 +178,7 @@ export function NpcSpeechBubble({
                     data-highlighted={isHighlighted ? 'true' : 'false'}
                     data-option-text={option.text}
                     onClick={() => onSelectOption(option)}
-                    className="min-h-[44px] flex-1 cursor-pointer rounded-lg px-3 py-2 text-left text-sm font-bold text-[var(--seljuk-navy)] transition-colors hover:bg-white/80 active:scale-[0.99]"
+                    className="min-h-[48px] flex-1 cursor-pointer rounded-lg px-3 py-2 text-left text-sm font-bold text-[var(--seljuk-navy)] transition-colors hover:bg-white/80 active:scale-[0.99]"
                   >
                     {option.text}
                   </button>
@@ -187,7 +187,7 @@ export function NpcSpeechBubble({
                     aria-label={`${SULTANHANI_FEEDBACK_COPY.listenOptionAriaPrefix}: ${option.text}`}
                     title="Dinle"
                     onClick={() => onPreviewOption(option.text)}
-                    className="inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[var(--campus-border)] bg-white/90 text-[var(--seljuk-teal)] transition-colors hover:bg-[var(--seljuk-teal)] hover:text-white active:scale-95"
+                    className="inline-flex min-h-[48px] min-w-[48px] shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[var(--campus-border)] bg-white/90 text-[var(--seljuk-teal)] transition-colors hover:bg-[var(--seljuk-teal)] hover:text-white active:scale-95"
                   >
                     <Volume2 className="h-4 w-4" aria-hidden="true" />
                   </button>

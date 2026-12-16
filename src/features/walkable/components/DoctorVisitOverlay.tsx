@@ -101,7 +101,7 @@ function StethoscopeControl({ layerRef, canReach, prepareAudio, moveTip }: {
   const pointerHandlers = {
     onPointerMove: move, onPointerUp: releasePointer, onPointerCancel: releasePointer, onLostPointerCapture: releasePointer,
   };
-  const hitArea = 'pointer-events-auto absolute size-11 -translate-x-1/2 -translate-y-1/2 touch-none rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-800';
+  const hitArea = 'pointer-events-auto absolute size-12 -translate-x-1/2 -translate-y-1/2 touch-none rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-800';
 
   return (
     <div
@@ -193,7 +193,7 @@ export function DoctorVisitOverlay({ visit, bubbleRef, layerRef, canReach, onPic
               type="button"
               aria-label="Doktoru dinle"
               onClick={visit.retrySpeech}
-              className="pointer-events-auto mt-1 inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-sky-800 hover:bg-sky-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
+              className="pointer-events-auto mt-1 inline-flex min-h-12 min-w-12 items-center justify-center rounded-lg text-sky-800 hover:bg-sky-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
             >
               <Volume2 size={20} aria-hidden="true" />
             </button>
@@ -226,7 +226,7 @@ export function DoctorVisitOverlay({ visit, bubbleRef, layerRef, canReach, onPic
       {visit.heard && !visit.contact && (
         <button
           type="button"
-          className="pointer-events-auto absolute bottom-[10.75rem] right-3 z-30 min-h-[44px] rounded-lg bg-sky-800 px-4 py-2 text-sm font-semibold text-white shadow-md hover:bg-sky-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 sm:bottom-5 sm:right-5"
+          className="pointer-events-auto absolute bottom-[10.75rem] right-3 z-30 min-h-[48px] rounded-lg bg-sky-800 px-4 py-2 text-sm font-semibold text-white shadow-md hover:bg-sky-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 sm:bottom-5 sm:right-5"
           onClick={onExit}
         >
           Sınıfa Dön

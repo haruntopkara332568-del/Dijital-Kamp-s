@@ -568,7 +568,7 @@ export function MosqueStopActivities({ activity, onLeave, onVisual, tileComplete
     >
       {!centered && !observing && (
         <button type="button" aria-expanded={!collapsed} onClick={() => setCollapsed((value) => !value)}
-          className="mb-2 hidden min-h-11 w-full items-center justify-center gap-1 rounded-xl bg-[var(--stone-cream)] text-xs font-semibold phone:flex">
+          className="mb-2 hidden min-h-12 w-full items-center justify-center gap-1 rounded-xl bg-[var(--stone-cream)] text-xs font-semibold phone:flex">
           {collapsed ? <ChevronUp aria-hidden="true" className="h-4 w-4" /> : <ChevronDown aria-hidden="true" className="h-4 w-4" />}
           {collapsed ? MOSQUE_TEXT.expandPanel : MOSQUE_TEXT.collapsePanel}
         </button>

@@ -184,12 +184,12 @@ export function DiscoveryCareerModal({ isOpen, career, onStartCareer, onClose }:
       <div ref={dialogRef} className="w-full max-w-xs space-y-4 rounded-2xl border-2 border-[#bc8d56] bg-[#f5d7ac] p-4 text-[#43281c] shadow-2xl">
         <header className="flex items-center justify-between">
           <h2 id="career-modal-title" className="font-serif text-xl font-bold">{career.title}</h2>
-          <button type="button" onClick={onClose} aria-label="Kapat" className="flex size-11 items-center justify-center rounded-lg border border-[#ad764a] bg-[#fff2d8] focus-visible:outline-2 focus-visible:outline-[var(--seljuk-teal)]">
+          <button type="button" onClick={onClose} aria-label="Kapat" className="flex size-12 items-center justify-center rounded-lg border border-[#ad764a] bg-[#fff2d8] focus-visible:outline-2 focus-visible:outline-[var(--seljuk-teal)]">
             <X aria-hidden="true" className="size-5" />
           </button>
         </header>
         <CareerPortrait career={career} className="mx-auto w-[min(100%,11rem)] rounded-lg ring-1 ring-[#ad764a]" />
-        <button ref={startRef} type="button" onClick={() => onStartCareer(career)} className="min-h-[44px] w-full rounded-lg bg-[#70492e] px-3 py-2 font-semibold text-[#fff2d8] hover:bg-[#533722] focus-visible:outline-2 focus-visible:outline-[var(--seljuk-teal)]">
+        <button ref={startRef} type="button" onClick={() => onStartCareer(career)} className="min-h-[48px] w-full rounded-lg bg-[#70492e] px-3 py-2 font-semibold text-[#fff2d8] hover:bg-[#533722] focus-visible:outline-2 focus-visible:outline-[var(--seljuk-teal)]">
           {career.buttonText}
         </button>
       </div>

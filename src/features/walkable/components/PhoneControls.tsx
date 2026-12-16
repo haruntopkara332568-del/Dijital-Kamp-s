@@ -26,12 +26,11 @@ interface PhoneTopBarProps {
   items: PhoneMenuItem[];
   soundOn: boolean;
   soundLabel: string;
-  soundPressed?: boolean;
   onToggleSound: () => void;
 }
 
 /** Telefonda üst çubuk: yalnızca "Menü" ve "Ses" ikon düğmeleri. */
-export function PhoneTopBar({ title, items, soundOn, soundLabel, soundPressed, onToggleSound }: PhoneTopBarProps) {
+export function PhoneTopBar({ title, items, soundOn, soundLabel, onToggleSound }: PhoneTopBarProps) {
   const [open, setOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -102,7 +101,7 @@ export function PhoneTopBar({ title, items, soundOn, soundLabel, soundPressed, o
         <Menu className="size-6" aria-hidden="true" />
       </button>
 
-      <button type="button" onClick={onToggleSound} aria-label={soundLabel} aria-pressed={soundPressed} className={ICON_BUTTON}>
+      <button type="button" onClick={onToggleSound} aria-label={soundLabel} className={ICON_BUTTON}>
         {soundOn ? (
           <Volume2 className="size-6 text-[var(--seljuk-teal)]" aria-hidden="true" />
         ) : (

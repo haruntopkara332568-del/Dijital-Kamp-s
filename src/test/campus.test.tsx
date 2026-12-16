@@ -408,7 +408,7 @@ describe('Görev Akışı, Sınıf Düzeyi Farkları ve Kampüs Yolculuğum', ()
     await clearAllCampusData();
   });
 
-  it('Üret adımında boş bırakılan veya yalnızca isim girilen çalışmayla Paylaş adımına geçilmez', () => {
+  it('Üret adımında boş bırakılan çalışmayla Paylaş adımına geçilmez', () => {
     const st = createInitialStudentState();
     st.selectedGrade = 4;
     st.hasSeenGate = true;
@@ -424,19 +424,15 @@ describe('Görev Akışı, Sınıf Düzeyi Farkları ve Kampüs Yolculuğum', ()
     );
 
     fireEvent.click(screen.getByRole('button', { name: /3\. Üret/i }));
-    fireEvent.change(screen.getByLabelText(/Kapına Kısa Bir Ad Ver/i), {
-      target: { value: 'Yalnızca İsim' },
-    });
-    fireEvent.change(screen.getByLabelText(/Kapıdan geçince ne gördüğünü kısaca yaz/i), {
-      target: { value: '   ' },
-    });
+    // İlkokulda yazı alanı yoktur (D-012); çizim ya da şekil istenir.
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /Kaydet ve Paylaş Adımına Geç/i }));
 
-    expect(screen.getAllByText(/Paylaş adımına geçmeden önce/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/önce bir çizim yap ya da hazır şekil ekle/i).length).toBeGreaterThan(0);
     expect(screen.queryByText(/Çalışman Hazır!/i)).not.toBeInTheDocument();
   });
 
-  it('2. sınıf ile 4. sınıf arasında araçlar, cümle başlangıçları ve öz değerlendirme farklılaşır', () => {
+  it('2. sınıf ile 4. sınıf arasında araçlar farklılaşır; ikisinde de yazı alanı yoktur', () => {
     const st2 = createInitialStudentState();
     st2.selectedGrade = 2;
     st2.hasSeenGate = true;
@@ -453,8 +449,8 @@ describe('Görev Akışı, Sınıf Düzeyi Farkları ve Kampüs Yolculuğum', ()
 
     fireEvent.click(screen.getByRole('button', { name: /3\. Üret/i }));
     expect(screen.getByRole('button', { name: /Daha Fazla Araç ve Şekil/i })).toBeInTheDocument();
-    expect(screen.getByText(/Çizim veya Şekil Yeterlidir/i)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /\+ Kapıdan geçince \.\.\. gördüm\./i })).toBeInTheDocument();
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(screen.getByText(/öğretmenine sesli anlat/i)).toBeInTheDocument();
     unmount();
 
     const st4 = createInitialStudentState();
@@ -473,10 +469,10 @@ describe('Görev Akışı, Sınıf Düzeyi Farkları ve Kampüs Yolculuğum', ()
 
     fireEvent.click(screen.getByRole('button', { name: /3\. Üret/i }));
     expect(screen.queryByRole('button', { name: /Daha Fazla Araç ve Şekil/i })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /\+ Seçtiğim kapının arkasında \.\.\. var\./i })).toBeInTheDocument();
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
   });
 
-  it('Yalnızca yazılı anlatım ile Paylaş adımına geçilebilir ve Görevi Tamamla olmadan tamamlandı sayılmaz', async () => {
+  it('Yalnızca hazır şekil ile Paylaş adımına geçilebilir ve Görevi Tamamla olmadan tamamlandı sayılmaz', async () => {
     const st = createInitialStudentState();
     st.selectedGrade = 4;
     st.hasSeenGate = true;
@@ -492,9 +488,7 @@ describe('Görev Akışı, Sınıf Düzeyi Farkları ve Kampüs Yolculuğum', ()
     );
 
     fireEvent.click(screen.getByRole('button', { name: /3\. Üret/i }));
-    fireEvent.change(screen.getByLabelText(/Kapıdan geçince ne gördüğünü kısaca yaz/i), {
-      target: { value: 'Taş malzeme kullandım çünkü uzun yıllar dayanır ve avluyu korur.' },
-    });
+    fireEvent.click(screen.getByRole('button', { name: /\+ Kemer/i }));
 
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: /Kaydet ve Paylaş Adımına Geç/i }));
@@ -581,7 +575,7 @@ describe('Görev Akışı, Sınıf Düzeyi Farkları ve Kampüs Yolculuğum', ()
     expect(await screen.findByText(/Henüz kaydedilmiş bir çizim/i)).toBeInTheDocument();
   });
 
-  it('2. sınıfta yalnızca noktalama işareti engellenir ve IndexedDB başarısızlığında kaybolma uyarısı + belirgin PNG düğmesi gösterilir', async () => {
+  it('2. sınıfta boş çalışma engellenir ve IndexedDB başarısızlığında kaybolma uyarısı + belirgin PNG düğmesi gösterilir', async () => {
     const originalIdb = window.indexedDB;
     Object.defineProperty(window, 'indexedDB', {
       configurable: true,
@@ -604,11 +598,8 @@ describe('Görev Akışı, Sınıf Düzeyi Farkları ve Kampüs Yolculuğum', ()
       );
 
       fireEvent.click(screen.getByRole('button', { name: /3\. Üret/i }));
-      fireEvent.change(screen.getByLabelText(/İstersen Kısaca Yaz/i), {
-        target: { value: '!!!' },
-      });
       fireEvent.click(screen.getByRole('button', { name: /Kaydet ve Paylaş Adımına Geç/i }));
-      expect(screen.getAllByText(/Yalnızca noktalama işareti yerine/i).length).toBeGreaterThan(0);
+      expect(screen.getAllByText(/önce bir çizim yap ya da hazır şekil ekle/i).length).toBeGreaterThan(0);
 
       fireEvent.click(screen.getByRole('button', { name: /\+ Kemer/i }));
       await act(async () => {
@@ -711,7 +702,7 @@ describe('Aşama 2 — Aksaray Kültürel Miras Rotası Veri ve Akış Doğrulam
     ).toBe(true);
   });
 
-  it('4. sınıfta Aksaray rotasını kemer eşleştirmesi ve yazılı anlatımla tamamlar', async () => {
+  it('4. sınıfta Aksaray rotasını kemer eşleştirmesi ve hazır şekille tamamlar', async () => {
     const st = createInitialStudentState();
     st.selectedGrade = 4;
     st.hasSeenGate = true;
@@ -735,15 +726,7 @@ describe('Aşama 2 — Aksaray Kültürel Miras Rotası Veri ve Akış Doğrulam
     ).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /3\. Üret/i }));
-    fireEvent.change(
-      screen.getByLabelText(/Seçtiğin durak hakkında gördüklerini kısaca yaz/i),
-      {
-        target: {
-          value:
-            'Sultanhanı Kervansarayı taş taç kapısıyla, Eğri Minare kırmızı tuğla gövdesiyle öne çıkar.',
-        },
-      },
-    );
+    fireEvent.click(screen.getByRole('button', { name: /\+ Kemer/i }));
 
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: /Kaydet ve Paylaş Adımına Geç/i }));

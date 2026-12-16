@@ -7,7 +7,7 @@ test.describe('Kampüs Yön Rehberi', () => {
   test('Keşif Merkezi ile Kızıl Minareli Cami AÇIK olarak listelenir, "Yakında" kalmaz', async ({ page }) => {
     await page.goto('/');
     await finishWalkableEntry(page);
-    await page.getByRole('button', { name: 'Kampüs binaları ve yön rehberi' }).click();
+    await page.getByRole('button', { name: 'Kampüs Rehberi' }).click();
     const guide = page.getByRole('heading', { name: 'Kampüs Yön Rehberi' }).locator('xpath=ancestor::div[contains(@class,"border-2")][1]');
     await expect(guide).toContainText('Keşif Merkezi (Kuzey — AÇIK):');
     await expect(guide).toContainText('Kızıl Minareli Cami (Doğu — AÇIK):');

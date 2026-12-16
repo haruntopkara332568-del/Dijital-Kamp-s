@@ -9,7 +9,7 @@ import type { useFirefighterVisit } from '../useFirefighterVisit';
 const DIGITS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'] as const;
 
 const actionButton =
-  'min-h-[44px] cursor-pointer rounded-xl px-4 py-2 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50';
+  'min-h-[48px] cursor-pointer rounded-xl px-4 py-2 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50';
 
 export function FirefighterVisitOverlay({ visit }: { visit: ReturnType<typeof useFirefighterVisit> }) {
   if (!visit.bubbleVisible) return null;
@@ -76,7 +76,7 @@ export function FirefighterVisitOverlay({ visit }: { visit: ReturnType<typeof us
                 type="button"
                 onClick={() => visit.pressDigit(digit)}
                 disabled={waiting}
-                className={`min-h-[44px] cursor-pointer rounded-lg border border-slate-300 bg-white text-lg font-bold text-slate-900 hover:bg-slate-100 disabled:opacity-50 ${digit === '0' ? 'col-start-2' : ''}`}
+                className={`min-h-[48px] cursor-pointer rounded-lg border border-slate-300 bg-white text-lg font-bold text-slate-900 hover:bg-slate-100 disabled:opacity-50 ${digit === '0' ? 'col-start-2' : ''}`}
               >
                 {digit}
               </button>
@@ -114,7 +114,7 @@ export function FirefighterVisitOverlay({ visit }: { visit: ReturnType<typeof us
               type="button"
               onClick={() => visit.choose(choice)}
               disabled={waiting || visit.wrongChoices.includes(choice.label)}
-              className="min-h-[44px] cursor-pointer rounded-xl border border-sky-300 bg-sky-50 px-3 py-2 text-sm font-semibold text-sky-950 hover:bg-sky-100 disabled:cursor-not-allowed disabled:opacity-50"
+              className="min-h-[48px] cursor-pointer rounded-xl border border-sky-300 bg-sky-50 px-3 py-2 text-sm font-semibold text-sky-950 hover:bg-sky-100 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {choice.label}
             </button>
@@ -132,7 +132,7 @@ export function FirefighterVisitOverlay({ visit }: { visit: ReturnType<typeof us
         <button
           type="button"
           onClick={visit.listen}
-          className="flex min-h-[36px] cursor-pointer items-center gap-1 rounded-lg px-3 py-1 text-xs font-bold text-[var(--seljuk-teal)] underline-offset-2 hover:underline"
+          className="flex min-h-[48px] cursor-pointer items-center gap-1 rounded-lg px-3 py-1 text-xs font-bold text-[var(--seljuk-teal)] underline-offset-2 hover:underline"
         >
           <Volume2 aria-hidden className="h-4 w-4" />
           {FIREFIGHTER_STATION.listenButtonLabel}

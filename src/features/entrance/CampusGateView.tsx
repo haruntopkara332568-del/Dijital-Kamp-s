@@ -142,7 +142,7 @@ export function CampusGateView({ onEnterCourtyard, characterId, canSkipCinematic
                 type="button"
                 onClick={handleOpenGate}
                 disabled={isEntering}
-                aria-label="Kampüs kapısını aç ve içeri gir"
+                aria-label="Kampüs kapısını aç ve içeri gir. Kapıya dokun veya aşağıdaki düğmeyi kullan"
                 className="group relative w-full block cursor-pointer focus-visible:outline-3 focus-visible:outline-[var(--seljuk-teal)]"
               >
                 <span className={`relative block motion-safe:transition-transform duration-700 ease-out ${
@@ -195,7 +195,7 @@ export function CampusGateView({ onEnterCourtyard, characterId, canSkipCinematic
                 type="button"
                 onClick={handleOpenGate}
                 disabled={isEntering}
-                className="sm:flex-1 min-h-[46px] px-6 py-2.5 rounded-lg bg-[var(--seljuk-teal)] hover:bg-[var(--seljuk-teal-hover)] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer disabled:opacity-70 whitespace-nowrap shadow-sm"
+                className="sm:flex-1 min-h-[48px] px-6 py-2.5 rounded-lg bg-[var(--seljuk-teal)] hover:bg-[var(--seljuk-teal-hover)] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer disabled:opacity-70 whitespace-nowrap shadow-sm"
               >
                 <span>{isOpening ? 'Kapı Açılıyor...' : isEntering ? 'Kapıya Yürüyor...' : 'Kapıyı Aç ve İçeri Gir'}</span>
                 <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -205,7 +205,7 @@ export function CampusGateView({ onEnterCourtyard, characterId, canSkipCinematic
                 <button
                   type="button"
                   onClick={() => finishCinematic(false)}
-                  className="min-h-[46px] px-5 py-2.5 rounded-lg border border-[var(--campus-border)] bg-[var(--stone-cream)] hover:bg-[var(--campus-surface-muted)] text-sm font-semibold text-[var(--seljuk-navy)] inline-flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
+                  className="min-h-[48px] px-5 py-2.5 rounded-lg border border-[var(--campus-border)] bg-[var(--stone-cream)] hover:bg-[var(--campus-surface-muted)] text-sm font-semibold text-[var(--seljuk-navy)] inline-flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap"
                 >
                   <SkipForward className="w-4 h-4 text-[var(--campus-ink-muted)] shrink-0" aria-hidden="true" />
                   <span>Girişi atla</span>

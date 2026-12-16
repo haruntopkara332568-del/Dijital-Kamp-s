@@ -20,7 +20,7 @@ interface ActivityProps {
   listen: StageTwoListen;
 }
 
-export const stageTwoButton = 'min-h-[44px] min-w-[44px] rounded-lg border border-[var(--campus-border)] bg-[var(--campus-surface)] px-3 py-2 text-sm font-semibold text-[var(--seljuk-navy)] hover:bg-[var(--stone-cream)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--seljuk-teal)] disabled:opacity-55';
+export const stageTwoButton = 'min-h-[48px] min-w-[48px] rounded-lg border border-[var(--campus-border)] bg-[var(--campus-surface)] px-3 py-2 text-sm font-semibold text-[var(--seljuk-navy)] hover:bg-[var(--stone-cream)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--seljuk-teal)] disabled:opacity-55';
 const panel = 'space-y-3 rounded-xl border border-[var(--campus-border)] bg-[var(--stone-cream)]/65 p-3 sm:p-4';
 const term = 'font-semibold leading-snug text-[var(--seljuk-navy)]';
 

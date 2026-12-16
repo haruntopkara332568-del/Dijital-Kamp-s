@@ -19,7 +19,7 @@ type Screen =
 
 const BUTTON = 'inline-flex min-h-14 min-w-14 items-center justify-center gap-2 rounded-xl px-4 text-lg font-bold ' +
   'focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-yellow-400 cursor-pointer';
-const PRIMARY = BUTTON + ' bg-teal-600 text-white hover:bg-teal-500';
+const PRIMARY = BUTTON + ' bg-teal-700 text-white hover:bg-teal-800';
 const SECONDARY = BUTTON + ' border-2 border-white/70 bg-black/40 text-white hover:bg-white/15';
 
 /** Telefonda üst çubuk tek satırdır; düğmeler yalnız ikondur. */
@@ -300,7 +300,7 @@ function TourScreen({ tour, progress, onProgress, onFinish, onExit }: TourScreen
           </div>
           <div className="pointer-events-auto flex shrink-0 gap-2">
             {motionCapable && !unavailable && (
-              <button type="button" className={PHONE_ICON_BUTTON + ' aria-pressed:bg-teal-600'} aria-pressed={orientation}
+              <button type="button" className={PHONE_ICON_BUTTON + ' aria-pressed:bg-teal-700'} aria-pressed={orientation}
                 aria-label="Cihazı hareket ettirerek bak" onClick={toggleOrientation}>
                 <Smartphone className="size-6" aria-hidden="true" />
               </button>

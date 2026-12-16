@@ -305,7 +305,7 @@ export function DrawingCanvasStudio({
             <button
               type="button"
               onClick={() => setToolMode('draw')}
-              className={`min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors ${
+              className={`min-h-[48px] px-3.5 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors ${
                 toolMode === 'draw'
                   ? 'bg-[var(--seljuk-teal)] text-white'
                   : 'bg-[var(--campus-surface)] border border-[var(--campus-border)] text-[var(--campus-ink)]'
@@ -319,7 +319,7 @@ export function DrawingCanvasStudio({
               <button
                 type="button"
                 onClick={() => setToolMode('move')}
-                className={`min-h-[44px] px-3.5 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors ${
+                className={`min-h-[48px] px-3.5 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors ${
                   toolMode === 'move'
                     ? 'bg-[var(--seljuk-teal)] text-white'
                     : 'bg-[var(--campus-surface)] border border-[var(--campus-border)] text-[var(--campus-ink)]'
@@ -335,7 +335,7 @@ export function DrawingCanvasStudio({
                 type="button"
                 aria-expanded={showAdvancedTools}
                 onClick={() => setShowAdvancedTools((prev) => !prev)}
-                className="min-h-[44px] px-3.5 py-2 rounded-lg border border-[var(--campus-border)] bg-[var(--campus-surface)] hover:bg-[var(--campus-surface-muted)] text-xs font-semibold text-[var(--seljuk-navy)] cursor-pointer transition-colors"
+                className="min-h-[48px] px-3.5 py-2 rounded-lg border border-[var(--campus-border)] bg-[var(--campus-surface)] hover:bg-[var(--campus-surface-muted)] text-xs font-semibold text-[var(--seljuk-navy)] cursor-pointer transition-colors"
               >
                 {showAdvancedTools ? 'Temel Araçlara Dön' : 'Daha Fazla Araç ve Şekil'}
               </button>
@@ -348,7 +348,7 @@ export function DrawingCanvasStudio({
               type="button"
               onClick={handleUndoStroke}
               disabled={value.strokes.length === 0 && value.shapes.length === 0}
-              className="min-h-[44px] px-3.5 py-2 rounded-lg border border-[var(--campus-border)] bg-[var(--campus-surface)] hover:bg-[var(--campus-surface-muted)] disabled:opacity-45 text-xs font-semibold text-[var(--campus-ink)] inline-flex items-center gap-1.5 cursor-pointer"
+              className="min-h-[48px] px-3.5 py-2 rounded-lg border border-[var(--campus-border)] bg-[var(--campus-surface)] hover:bg-[var(--campus-surface-muted)] disabled:opacity-45 text-xs font-semibold text-[var(--campus-ink)] inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Undo2 className="w-4 h-4" aria-hidden="true" />
               <span>Geri Al</span>
@@ -359,7 +359,7 @@ export function DrawingCanvasStudio({
                 type="button"
                 onClick={() => setConfirmClearOpen(true)}
                 disabled={value.strokes.length === 0 && value.shapes.length === 0}
-                className="min-h-[44px] px-3.5 py-2 rounded-lg border border-[var(--alert-rose)]/40 bg-[var(--campus-surface)] hover:bg-[var(--alert-rose-soft)] disabled:opacity-45 text-xs font-semibold text-[var(--alert-rose)] inline-flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[48px] px-3.5 py-2 rounded-lg border border-[var(--alert-rose)]/40 bg-[var(--campus-surface)] hover:bg-[var(--alert-rose-soft)] disabled:opacity-45 text-xs font-semibold text-[var(--alert-rose)] inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Eraser className="w-4 h-4" aria-hidden="true" />
                 <span>Temizle</span>
@@ -370,14 +370,14 @@ export function DrawingCanvasStudio({
                 <button
                   type="button"
                   onClick={handleClearCanvas}
-                  className="min-h-[44px] px-3 py-1 rounded bg-[var(--alert-rose)] text-white text-xs font-semibold cursor-pointer"
+                  className="min-h-[48px] px-3 py-1 rounded bg-[var(--alert-rose)] text-white text-xs font-semibold cursor-pointer"
                 >
                   Evet, temizle
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmClearOpen(false)}
-                  className="min-h-[44px] px-3 py-1 rounded bg-[var(--campus-surface)] text-[var(--campus-ink)] text-xs font-semibold cursor-pointer"
+                  className="min-h-[48px] px-3 py-1 rounded bg-[var(--campus-surface)] text-[var(--campus-ink)] text-xs font-semibold cursor-pointer"
                 >
                   Vazgeç
                 </button>
@@ -401,7 +401,7 @@ export function DrawingCanvasStudio({
                   aria-pressed={active}
                   title={color.name}
                   style={{ backgroundColor: color.hex }}
-                  className={`w-11 h-11 rounded-lg border-2 cursor-pointer transition-transform ${
+                  className={`w-12 h-12 rounded-lg border-2 cursor-pointer transition-transform ${
                     active ? 'border-[var(--campus-ink)] scale-105 ring-2 ring-[var(--seljuk-teal)]' : 'border-white'
                   }`}
                 />
@@ -418,7 +418,7 @@ export function DrawingCanvasStudio({
                   type="button"
                   onClick={() => setBrushSize(b.size)}
                   aria-pressed={brushSize === b.size}
-                  className={`min-h-[44px] px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
+                  className={`min-h-[48px] px-3.5 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
                     brushSize === b.size
                       ? 'bg-[var(--campus-ink)] text-white'
                       : 'bg-[var(--campus-surface)] border border-[var(--campus-border)] text-[var(--campus-ink)]'
@@ -447,7 +447,7 @@ export function DrawingCanvasStudio({
                 key={preset.type}
                 type="button"
                 onClick={() => handleAddShape(preset)}
-                className="min-h-[44px] px-3.5 py-2 rounded-lg border border-[var(--campus-border)] bg-[var(--campus-surface)] hover:border-[var(--seljuk-teal)] hover:bg-[var(--seljuk-teal-soft)] text-xs font-semibold text-[var(--campus-ink)] cursor-pointer transition-colors"
+                className="min-h-[48px] px-3.5 py-2 rounded-lg border border-[var(--campus-border)] bg-[var(--campus-surface)] hover:border-[var(--seljuk-teal)] hover:bg-[var(--seljuk-teal-soft)] text-xs font-semibold text-[var(--campus-ink)] cursor-pointer transition-colors"
               >
                 + {preset.label}
               </button>
@@ -486,7 +486,7 @@ export function DrawingCanvasStudio({
               type="button"
               onClick={() => nudgeSelectedShape(-12, 0)}
               aria-label="Seçili şekli sola taşı"
-              className="min-h-[44px] min-w-[44px] rounded-lg bg-white border border-[var(--campus-border)] flex items-center justify-center cursor-pointer"
+              className="min-h-[48px] min-w-[48px] rounded-lg bg-white border border-[var(--campus-border)] flex items-center justify-center cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -494,7 +494,7 @@ export function DrawingCanvasStudio({
               type="button"
               onClick={() => nudgeSelectedShape(0, -12)}
               aria-label="Seçili şekli yukarı taşı"
-              className="min-h-[44px] min-w-[44px] rounded-lg bg-white border border-[var(--campus-border)] flex items-center justify-center cursor-pointer"
+              className="min-h-[48px] min-w-[48px] rounded-lg bg-white border border-[var(--campus-border)] flex items-center justify-center cursor-pointer"
             >
               <ArrowUp className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -502,7 +502,7 @@ export function DrawingCanvasStudio({
               type="button"
               onClick={() => nudgeSelectedShape(0, 12)}
               aria-label="Seçili şekli aşağı taşı"
-              className="min-h-[44px] min-w-[44px] rounded-lg bg-white border border-[var(--campus-border)] flex items-center justify-center cursor-pointer"
+              className="min-h-[48px] min-w-[48px] rounded-lg bg-white border border-[var(--campus-border)] flex items-center justify-center cursor-pointer"
             >
               <ArrowDown className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -510,14 +510,14 @@ export function DrawingCanvasStudio({
               type="button"
               onClick={() => nudgeSelectedShape(12, 0)}
               aria-label="Seçili şekli sağa taşı"
-              className="min-h-[44px] min-w-[44px] rounded-lg bg-white border border-[var(--campus-border)] flex items-center justify-center cursor-pointer"
+              className="min-h-[48px] min-w-[48px] rounded-lg bg-white border border-[var(--campus-border)] flex items-center justify-center cursor-pointer"
             >
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </button>
             <button
               type="button"
               onClick={handleDeleteSelectedShape}
-              className="min-h-[44px] px-3 rounded-lg bg-[var(--alert-rose)] text-white text-xs font-semibold inline-flex items-center gap-1 cursor-pointer ml-1"
+              className="min-h-[48px] px-3 rounded-lg bg-[var(--alert-rose)] text-white text-xs font-semibold inline-flex items-center gap-1 cursor-pointer ml-1"
             >
               <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Şekli Sil</span>
@@ -525,7 +525,7 @@ export function DrawingCanvasStudio({
             <button
               type="button"
               onClick={() => setSelectedShapeId(null)}
-              className="min-h-[44px] px-3 rounded-lg bg-white border border-[var(--campus-border)] text-xs font-semibold cursor-pointer"
+              className="min-h-[48px] px-3 rounded-lg bg-white border border-[var(--campus-border)] text-xs font-semibold cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5 inline mr-1" aria-hidden="true" />
               Seçimi Bırak

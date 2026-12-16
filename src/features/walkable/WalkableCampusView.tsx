@@ -3993,7 +3993,7 @@ function WalkableCampusScene({
           aria-keyshortcuts="E"
           aria-label={liftActionLabel}
           onClick={() => operateRoomLift('interact')}
-          className="absolute top-0 left-0 z-20 flex min-h-[44px] -translate-x-1/2 -translate-y-1/2 items-center gap-2 whitespace-nowrap rounded-xl border-2 border-[var(--seljuk-teal)] bg-[var(--campus-surface)] px-3 py-2 text-sm font-bold text-[var(--seljuk-navy)] shadow-lg hover:bg-[var(--seljuk-teal-soft)]"
+          className="absolute top-0 left-0 z-20 flex min-h-[48px] -translate-x-1/2 -translate-y-1/2 items-center gap-2 whitespace-nowrap rounded-xl border-2 border-[var(--seljuk-teal)] bg-[var(--campus-surface)] px-3 py-2 text-sm font-bold text-[var(--seljuk-navy)] shadow-lg hover:bg-[var(--seljuk-teal-soft)]"
         >
           <kbd className="rounded bg-[var(--seljuk-teal)] px-1.5 py-0.5 text-white phone:hidden">E</kbd>
           {liftActionLabel}
@@ -4240,8 +4240,8 @@ function WalkableCampusScene({
           <button
             type="button"
             onClick={handleSkipLandingAnimation}
-            className="min-h-[44px] min-w-[44px] px-4 py-2 rounded-xl bg-stone-900/90 hover:bg-stone-800 text-amber-200 hover:text-amber-100 border-2 border-amber-500/50 hover:border-amber-400 shadow-xl text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer backdrop-blur-xs focus:outline-none focus:ring-2 focus:ring-amber-400"
-            aria-label="İniş animasyonunu atla"
+            className="min-h-[48px] min-w-[48px] px-4 py-2 rounded-xl bg-stone-900/90 hover:bg-stone-800 text-amber-200 hover:text-amber-100 border-2 border-amber-500/50 hover:border-amber-400 shadow-xl text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer backdrop-blur-xs focus:outline-none focus:ring-2 focus:ring-amber-400"
+            aria-label="Geç. İniş animasyonunu atla"
           >
             <span>Geç</span>
             <span aria-hidden="true">⏭</span>
