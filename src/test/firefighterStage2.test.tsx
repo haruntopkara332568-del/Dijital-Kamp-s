@@ -10,12 +10,14 @@ import { createInitialStudentState, saveStudentState } from '@/src/services/stor
 import { prepareCourtyardInterior } from '@/src/features/walkable/engine/courtyardInteriorLoader';
 import { withReadyWalkableImages } from './walkableFixtures';
 
-type Spoken = { text: string; lang: string; onend: (() => void) | null };
+type Spoken = { text: string; lang: string; voice?: { name: string }; onend: (() => void) | null };
 
-function mockSpeech() {
+function mockSpeech(voices: { lang: string; name: string; voiceURI: string; localService: boolean }[] = [
+  { lang: 'tr-TR', name: 'Türkçe', voiceURI: 'tr', localService: true },
+]) {
   const spoken: Spoken[] = [];
   const synth = {
-    getVoices: () => [{ lang: 'tr-TR', name: 'Türkçe', voiceURI: 'tr', localService: true }],
+    getVoices: () => voices,
     speak: vi.fn((utterance: Spoken) => spoken.push(utterance)),
     cancel: vi.fn(),
     addEventListener: vi.fn(),
@@ -85,6 +87,21 @@ describe('İtfaiyeci yangın tatbikatı: öğrenci dinlemek yerine iş yapar', {
     await act(async () => { fireEvent.click(button('Yeniden dinle')); });
     expect(spoken.at(-1)?.text).toBe(FIREFIGHTER_DRILL.intro.text);
     expect(spoken).toHaveLength(2);
+  });
+
+  it('ekip lideri kadın sesiyle konuşur; erkek ses öne çıksa da seçilmez', async () => {
+    const tr = (name: string) => ({ lang: 'tr-TR', name, voiceURI: name, localService: true });
+    const { spoken } = mockSpeech([tr('Microsoft Tolga'), tr('Microsoft Emel Online (Natural)')]);
+    await enterStation();
+    expect(spoken.map((utterance) => utterance.text)).toEqual([FIREFIGHTER_DRILL.intro.text]);
+    expect(spoken[0].voice?.name).toBe('Microsoft Emel Online (Natural)');
+  });
+
+  it('yalnız erkek Türkçe ses varsa ekip lideri konuşmaz, balon yazıyla devam eder', async () => {
+    const { spoken } = mockSpeech([{ lang: 'tr-TR', name: 'Microsoft Tolga', voiceURI: 'tolga', localService: true }]);
+    await enterStation();
+    expect(spoken).toHaveLength(0);
+    expect(bubble()).toHaveTextContent(FIREFIGHTER_DRILL.intro.text);
   });
 
   it('tatbikat en fazla üç ana adımdır', () => {

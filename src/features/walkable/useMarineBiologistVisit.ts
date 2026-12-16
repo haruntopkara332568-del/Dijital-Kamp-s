@@ -131,7 +131,7 @@ export function useMarineBiologistVisit({
 
   const speakLines = useCallback((lines: readonly string[]) => {
     if (!speechEnabledRef.current || suspendedRef.current || lines.length === 0) return;
-    void speakSegments(lines.map(marineSpeechSegment));
+    void speakSegments(lines.map(marineSpeechSegment), { maleTurkishOnly: true });
   }, []);
 
   const sayLine = useCallback(
@@ -170,6 +170,8 @@ export function useMarineBiologistVisit({
       void speakSegments(
         cabinIntroLines.map(marineSpeechSegment),
         {
+          // Kayıt çalmazsa tarayıcı sesine düşülür; deniz biyoloğu erkektir, erkek ses yoksa yazıyla devam edilir.
+          maleTurkishOnly: true,
           onSegmentStart: (index) => {
             const line = cabinIntroLines[index];
             if (line) {

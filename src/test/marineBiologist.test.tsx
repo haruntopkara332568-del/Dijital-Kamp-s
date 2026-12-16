@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { CAREER_LIST } from '@/src/data/discoveryCareerConfig';
 import {
   formatStudentMapTitle,
@@ -19,12 +19,12 @@ import {
 } from '@/src/features/walkable/engine/marineBiologistLogic';
 import { MarineBiologistExperience } from '@/src/features/walkable/components/MarineBiologistExperience';
 
-function installSpeechMock() {
+function installSpeechMock(voices: { lang: string; name: string }[] = [{ lang: 'tr-TR', name: 'Mock Turkish Male' }]) {
   const speak = vi.fn((utterance: { onend?: (() => void) | null }) => {
     utterance.onend?.();
   });
   const cancel = vi.fn();
-  const getVoices = vi.fn(() => [{ lang: 'tr-TR', name: 'Mock Turkish' }]);
+  const getVoices = vi.fn(() => voices);
 
   class MockUtterance {
     text: string;
@@ -175,13 +175,25 @@ describe('MarineBiologistExperience component flow', () => {
     const { unmount } = render(
       <MarineBiologistExperience characterId="ece" speechEnabled onExit={vi.fn()} />,
     );
-    // Kayıt jsdom'da çalınamaz; cihazın sesine dönmesi beklenir.
+    // Kayıt jsdom'da çalınamaz; cihazın erkek sesine dönmesi beklenir.
     await waitFor(() => expect(speak).toHaveBeenCalled());
+    expect(speak.mock.calls[0][0]).toMatchObject({ voice: { name: 'Mock Turkish Male' } });
     unmount();
 
     speak.mockClear();
     render(<MarineBiologistExperience characterId="ece" speechEnabled={false} onExit={vi.fn()} />);
     expect(speak).not.toHaveBeenCalled();
+  });
+
+  it('kayıt çalmazsa ve erkek Türkçe ses yoksa kadın sesine düşmez; balon yazıyla devam eder', async () => {
+    const { speak } = installSpeechMock([
+      { lang: 'tr-TR', name: 'Microsoft Emel Online (Natural)' },
+      { lang: 'tr-TR', name: 'Google Türkçe' },
+    ]);
+    render(<MarineBiologistExperience characterId="ece" speechEnabled onExit={vi.fn()} />);
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 50)); });
+    expect(speak).not.toHaveBeenCalled();
+    expect(screen.getByTestId('marine-cabin-stage')).toBeTruthy();
   });
 
   it('completes all 3 areas (capture, identify with gentle retry, map placement, duplicate check) and opens coastal map', () => {

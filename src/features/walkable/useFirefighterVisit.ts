@@ -6,7 +6,7 @@ import {
   type FirefighterStep,
 } from '@/src/data/firefighterStationContent';
 import { keyHintText } from './touchPadVisibility';
-import { getSpeechVoices, speakSegments, stopSpeaking } from '@/src/services/speech';
+import { getSpeechVoices, isKnownMaleTurkishVoice, pickTurkishFemaleVoice, speakSegments, stopSpeaking } from '@/src/services/speech';
 
 /** take: her yeni söz için artar; ekranda ve seste aynı metin kullanılır. */
 type Say = { step: FirefighterStep; text: string; take: number; tone: 'prompt' | 'success' | 'retry' };
@@ -151,10 +151,13 @@ export function useFirefighterVisit(active: boolean, speechEnabled: boolean) {
       try {
         const voices = await getSpeechVoices(signal);
         if (signal.aborted || !voices?.['tr-TR']) return;
+        // Ekip lideri bir kadın; kadın Türkçe ses yoksa başka sese geçilmez, balon yazıyla devam eder.
+        const female = pickTurkishFemaleVoice(window.speechSynthesis.getVoices());
+        if (!female || isKnownMaleTurkishVoice(female)) return;
         speaking.current = true;
         await speakSegments([{ lang: 'tr-TR', text }], {
           queued: {
-            voices,
+            voices: { ...voices, 'tr-TR': female },
             signal,
             rates: { 'tr-TR': 0.93, 'en-US': 0.92 },
             onTimeoutFallback: () => stopSpeaking(),

@@ -53,6 +53,23 @@ export function pickTurkishFemaleVoice(voices: SpeechSynthesisVoice[]): SpeechSy
     .sort((a, b) => score(b) - score(a))[0] ?? null;
 }
 
+/**
+ * Adından erkek olduğu bilinen Türkçe sesler (Pilot kaptanıyla aynı ad tabanlı yaklaşım).
+ * Ad bilinmiyorsa ses erkek sayılmaz; kadın adı taşıyan ses hiçbir zaman seçilmez.
+ */
+const MALE_TURKISH_VOICE_NAME =
+  /\b(tolga|ahmet(?:neural)?|aydın|aydin|cem|mehmet|murat|kemal|tr-tr-(?:standard|wavenet)-[be]|chirp3-hd-achird|male|erkek)\b/i;
+
+/** Türkçe sesler arasında adı erkek olarak bilinen sesi seçer; yoksa null (çağıran susar, yazıyla devam eder). */
+export function pickTurkishMaleVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | null {
+  const score = ({ name, localService }: SpeechSynthesisVoice) =>
+    (/google/i.test(name) ? 30 : 0) + (NATURAL_VOICE_NAME.test(name) ? 10 : 0) + (localService ? 1 : 0);
+  return voices
+    .filter(({ lang, name }) =>
+      lang.toLowerCase().startsWith('tr') && MALE_TURKISH_VOICE_NAME.test(name) && !FEMALE_TURKISH_NAME.test(name))
+    .sort((a, b) => score(b) - score(a))[0] ?? null;
+}
+
 type SpeechVoices = Record<SpeechLang, SpeechSynthesisVoice | null>;
 const cachedVoices = new WeakMap<SpeechSynthesis, SpeechVoices>();
 
@@ -180,7 +197,7 @@ export interface QueuedSpeech {
   onTimeoutFallback?: (text: string) => void;
 }
 
-function speakUtterance(segment: DialogueSegment, queued?: QueuedSpeech): Promise<boolean> {
+function speakUtterance(segment: DialogueSegment, queued?: QueuedSpeech, maleTurkishOnly = false): Promise<boolean> {
   return new Promise((resolve) => {
     const synth = getSynthesis();
     if (!synth || typeof SpeechSynthesisUtterance === 'undefined' || queued?.signal.aborted) {
@@ -189,8 +206,12 @@ function speakUtterance(segment: DialogueSegment, queued?: QueuedSpeech): Promis
     }
 
     const voices = queued ? [] : synth.getVoices();
-    const matchedVoice = queued ? queued.voices[segment.lang] : findBestVoice(voices, segment.lang);
-    if (!matchedVoice && (queued || voices.length > 0)) {
+    const maleOnly = maleTurkishOnly && !queued && segment.lang === 'tr-TR';
+    const matchedVoice = queued
+      ? queued.voices[segment.lang]
+      : maleOnly ? pickTurkishMaleVoice(voices) : findBestVoice(voices, segment.lang);
+    // Erkek sesi aranıyorsa ses listesi boşken bile varsayılan (kadın olabilen) sese düşülmez.
+    if (!matchedVoice && (queued || maleOnly || voices.length > 0)) {
       resolve(false);
       return;
     }
@@ -202,7 +223,7 @@ function speakUtterance(segment: DialogueSegment, queued?: QueuedSpeech): Promis
       utterance.lang = queued ? segment.lang : matchedVoice?.lang ?? segment.lang;
       if (matchedVoice) utterance.voice = matchedVoice;
       utterance.rate = scaleSpeechRate(queued?.rates[segment.lang] ?? (segment.lang === 'en-US' ? 0.92 : 0.98));
-      utterance.pitch = queued?.pitch ?? 1.02;
+      utterance.pitch = queued?.pitch ?? (maleOnly ? 0.94 : 1.02);
 
       let settled = false;
       const abort = () => finish(false);
@@ -252,6 +273,8 @@ export async function speakSegments(
     onEnd?: () => void;
     onSegmentStart?: (index: number) => void;
     queued?: QueuedSpeech;
+    /** Türkçe cümleleri yalnız erkek sesle okur; erkek ses yoksa konuşmaz (kayıtlı sesten düşen anlatıcı için). */
+    maleTurkishOnly?: boolean;
   },
 ): Promise<SpeechResult> {
   const queued = options?.queued;
@@ -288,7 +311,7 @@ export async function speakSegments(
       }
     }
 
-    const spoken = await speakUtterance(segment, queued);
+    const spoken = await speakUtterance(segment, queued, options?.maleTurkishOnly);
     if (spoken) {
       spokeAtLeastOne = true;
     }
