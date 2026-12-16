@@ -1,3 +1,4 @@
+import { MARINE_VOICE_CREDIT } from '@/src/data/marineBiologistVoice';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import {
   ArrowDown,
@@ -1199,6 +1200,7 @@ export function MarineBiologistExperience({
           reducedMotion={reducedMotion}
         />
       )}
+      <p className="mb-voice-credit">{MARINE_VOICE_CREDIT}</p>
     </section>
   );
 }

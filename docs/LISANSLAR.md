@@ -22,6 +22,7 @@ Uygulama çalışma zamanında Google Fonts veya başka bir harici yazı tipi se
 
 - Trafik polisinin üç repliği, veterinerle aynı [Seslen TTS Selin sesiyle](https://huggingface.co/seslen-tr/seslen-tts/tree/1fcd8654817378f99ebcb79ca79e6187ea06404f) üretilmiş ve hafifçe filtrelenmiş 24 kHz mono WAV kayıtlarıdır. Dosyalar [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) ile sunulur.
 - Ziraat mühendisinin 22 repliği, [Seslen TTS](https://huggingface.co/seslen-tr/seslen-tts/tree/1fcd8654817378f99ebcb79ca79e6187ea06404f) 0.3.16 modelinin Ayşe kadın sesiyle üretilmiş sentetik (yapay zekâ) kayıtlardır. Sessizlik kırpma ve seviye eşitleme uygulanmış 24 kHz mono MP3 dosyaları [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) ile sunulur ve uygulamanın kendi alan adından yüklenir. Üretim: `scripts/generate_ziraat_voice.py`.
+- Deniz biyoloğunun 54 cümlesi (`public/assets/walkable/deniz/ses/`), 16 Aralık 2026'da [ElevenLabs](https://elevenlabs.io) Multilingual v2 modelinin Aras sesiyle, Harun Topkara'nın **ücretsiz plan** hesabında üretilmiş sentetik kayıtlardır. Ücretsiz planın sesleri ticari amaçla kullanılamaz ve kaynak gösterilir; bu yüzden sahnede "Ses: elevenlabs.io" yazar. Kayıtlar cümlelere bölünüp seviyeleri eşitlendi.
 
 ## 5. Dünya Keşfi
 

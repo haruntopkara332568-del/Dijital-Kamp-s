@@ -8,6 +8,7 @@ import {
   type MarineAreaId,
   type MarineCreatureId,
 } from '@/src/data/marineBiologistContent';
+import { marineSpeechSegment } from '@/src/data/marineBiologistVoice';
 import { speakSegments, stopSpeaking } from '@/src/services/speech';
 import { createMarineAudioController, type MarineAudioController } from './engine/marineAudio';
 import {
@@ -130,7 +131,7 @@ export function useMarineBiologistVisit({
 
   const speakLines = useCallback((lines: readonly string[]) => {
     if (!speechEnabledRef.current || suspendedRef.current || lines.length === 0) return;
-    void speakSegments(lines.map((text) => ({ lang: 'tr-TR' as const, text })));
+    void speakSegments(lines.map(marineSpeechSegment));
   }, []);
 
   const sayLine = useCallback(
@@ -167,7 +168,7 @@ export function useMarineBiologistVisit({
       openingSpokenRef.current = true;
       const cabinIntroLines = MARINE_BIOLOGIST_TEXT.openingLines.slice(0, 2);
       void speakSegments(
-        cabinIntroLines.map((text) => ({ lang: 'tr-TR' as const, text })),
+        cabinIntroLines.map(marineSpeechSegment),
         {
           onSegmentStart: (index) => {
             const line = cabinIntroLines[index];
@@ -184,6 +185,8 @@ export function useMarineBiologistVisit({
   // Çıkışta tüm sesleri ve zamanlayıcıları durdur
   useEffect(() => {
     return () => {
+      // Sahne yeniden kurulursa susturulan açılış cümleleri baştan okunur.
+      openingSpokenRef.current = false;
       clearIdleTimer();
       clearFlashTimer();
       if (walkTimerRef.current !== null) {

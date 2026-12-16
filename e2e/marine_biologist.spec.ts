@@ -94,4 +94,33 @@ test.describe('Deniz Biyoloğu — Kayalık Kıyının Canlı Haritası', () => 
     expect((cameraRect?.x ?? 0) + (cameraRect?.width ?? 0)).toBeLessThanOrEqual(391);
     expect((captureRect?.y ?? 0) + (captureRect?.height ?? 0)).toBeLessThanOrEqual(845);
   });
+
+  test('kayıtlı ses dosyaları çalar, cihazın sesine gerek kalmaz; kaynak yazısı görünür', async ({ page }) => {
+    await page.addInitScript(() => {
+      const log: string[] = [];
+      (window as unknown as { __voice: string[] }).__voice = log;
+      const play = HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) {
+        this.addEventListener('ended', () => log.push(this.src.split('/').pop() ?? ''));
+        return play.call(this);
+      };
+    });
+    const voices: Record<string, number> = {};
+    page.on('response', (res) => {
+      if (res.url().includes('/deniz/ses/')) voices[res.url().split('/').pop()!] = res.status();
+    });
+    await enterMarineBiologist(page);
+    await expect(page.getByText('Ses: elevenlabs.io')).toBeVisible();
+    await expect.poll(() => Object.keys(voices), { timeout: 10000 }).toContain('acilis-1.mp3');
+    // Kayıt sonuna kadar çalar ve ardından ikinci cümle gelir
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { __voice: string[] }).__voice), { timeout: 15000 })
+      .toContain('acilis-2.mp3');
+    await page.screenshot({ path: test.info().outputPath('kabin.png') });
+    await page.getByTestId('marine-open-screen-btn').click();
+    await page.getByRole('button', { name: 'Kumluk zemin' }).click();
+    await expect.poll(() => voices['alan-kumluk.mp3'], { timeout: 10000 }).toBeTruthy();
+    for (const status of Object.values(voices)) expect([200, 206, 304]).toContain(status);
+    await page.screenshot({ path: test.info().outputPath('kumluk.png') });
+  });
 });

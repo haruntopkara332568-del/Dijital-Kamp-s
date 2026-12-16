@@ -1,6 +1,7 @@
 # Proje Durum Raporu — 16 Aralık 2026 (İçerik doğrulama: D-024, D-026, D-028, `fix/icerik-dogrulama` dalı)
 
-- **Deniz canlıları (D-028)**: Dokuz canlının `info` cümlesi çevrimiçi kaynaklarla karşılaştırıldı; sayfalar `kaynaklar` alanındadır (eski `kaynakDogrulandi: false` kalktı). Bir hata bulundu: yengeç kıskaçlarıyla yürümez. Cümle "Yengecin iki kıskacı vardır. Çoğu yengeç, bacaklarıyla yan yan yürür." oldu. Anlatım cihazın Türkçe sesiyle okunduğu için ses de değişti. Alan uzmanı onayı alınmadı.
+- **Deniz canlıları (D-028)**: Dokuz canlının `info` cümlesi çevrimiçi kaynaklarla karşılaştırıldı; sayfalar `kaynaklar` alanındadır (eski `kaynakDogrulandi: false` kalktı). Bir hata bulundu: yengeç kıskaçlarıyla yürümez. Cümle "Yengecin iki kıskacı vardır. Çoğu yengeç, bacaklarıyla yan yan yürür." oldu. Alan uzmanı onayı alınmadı.
+- **Kayıtlı ses**: Deniz biyoloğunun 54 cümlesi kayıttan çalar (`marineBiologistVoice.ts`); dosya açılamazsa cihazın Türkçe sesi okur. Metin değişirse kayıt da yenilenmelidir. Sahnede "Ses: elevenlabs.io" yazar (`LISANSLAR.md`).
 - **Canlı çizimleri**: Dil balığı uzun ve yassı oldu; iğne balığının gerçekte olmayan karın yüzgeçleri silindi; deniz salyangozunun iki anteni var, gözleri antenlerin dibinde; balık sürüsündeki siyah lekeler gitti.
 - **Yerleşim**: Her canlı anlatılan zeminde durur (midye kayada, dil balığı, yengeç ve salyangoz kumda, iğne balığı, denizatı ve yavru balıklar çayırda). Çizimler kendi oranında görünür.
 - **Güneş Sistemi (D-028)**: Pakette "TODO: doğrula" notu olan cümleler NASA, TÜBİTAK ve gözlemevi sayfalarıyla karşılaştırıldı; yanlış bulunmadı, paket değişmedi. Notlar dosyanın içinde durur, ekranda görünmez.

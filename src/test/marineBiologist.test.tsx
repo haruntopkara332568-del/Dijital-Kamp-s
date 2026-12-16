@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { CAREER_LIST } from '@/src/data/discoveryCareerConfig';
 import {
   formatStudentMapTitle,
@@ -169,13 +169,14 @@ describe('MarineBiologistExperience component flow', () => {
     vi.restoreAllMocks();
   });
 
-  it('speaks opening lines sequentially when speech is enabled and stays silent when disabled', () => {
+  it('speaks opening lines sequentially when speech is enabled and stays silent when disabled', async () => {
     const { speak } = installSpeechMock();
 
     const { unmount } = render(
       <MarineBiologistExperience characterId="ece" speechEnabled onExit={vi.fn()} />,
     );
-    expect(speak).toHaveBeenCalled();
+    // Kayıt jsdom'da çalınamaz; cihazın sesine dönmesi beklenir.
+    await waitFor(() => expect(speak).toHaveBeenCalled());
     unmount();
 
     speak.mockClear();
