@@ -1,3 +1,15 @@
+# Proje Durum Raporu — 17 Aralık 2026 (Meslek kapakları ve sesler, `fix/meslek-kapaklari` dalı)
+
+- **Kapaklar**: Hayalden Gerçeğe salonundaki 12 meslek kapağı tek atlastadır (`public/assets/walkable/career-portraits.webp`, 1448×1086, 4×3, hücre 362×362). Denetimin bulduğu 4 uyuşmazlık için 5 hücre yenilendi: Mimar (4), Trafik Polisi (6), Ziraat Mühendisi (10) kadın; Deniz Biyoloğu (11) ve Bilim İnsanı (9) erkek. Sonuç: 7 kadın, 5 erkek. Hücre eşlemesi (`CAREER_LIST.portrait`) ve sahne kodu değişmedi.
+- **Yeniden üretim**: `python scripts/kapak-atlasi.py`. Kaynaklar `asset-sources/kapaklar/` içindedir (5 yeni PNG ve değişmeyen hücrelerin kaynağı `atlas-onceki.webp`). Betik her seferinde `atlas-onceki.webp`'den başladığı için tekrar çalıştırmak kalite kaybı biriktirmez.
+- **Atlas boyutu**: 270 772 → 289 282 bayt (WebP, kalite 82, yöntem 6).
+- **Değişmeyen 7 hücre (0, 1, 2, 3, 5, 7, 8)**: Piksel farkı 0 **değildir**. WebP kayıplıdır; atlasın yeniden kodlanması bu hücreleri de hafifçe oynatır (kaliteyi 100'e çıkarmak bile bunu sıfırlamadı). Ölçüm: ortalama kanal farkı 1,65/255, en büyük fark 62 (keskin kenarlarda), PSNR 40,1 dB; 917 308 pikselin 799 130'u en az 1 düzey, 25 879'u (%2,8) 8 düzeyden fazla farklı. Gözle ayırt edilmez. Tam 0 fark yalnız kayıpsız atlasla olur (2,05 MB; karar bekliyor).
+- **Ses**: `pickTurkishMaleVoice` (`src/services/speech.ts`, ad tabanlı, Pilot kaptanıyla aynı yaklaşım). Deniz biyoloğu kayıttan tarayıcı sesine düşerse yalnız erkek sesle okur (`speakSegments(..., { maleTurkishOnly: true })`); erkek ses yoksa ya da liste boşsa konuşmaz, balon yazıyla sürer; kadın sesine düşmez. İtfaiyeci ekip lideri `pickTurkishFemaleVoice` ile kadın sesi seçer; yalnız erkek ses varsa konuşmaz (ziraat mühendisiyle aynı kural). Kayıtlı sesler değişmedi.
+- **Ekran görüntüleri** (depoya eklenmedi): `ekran-goruntuleri/meslek-kapaklari/` — salon 1366×768, 412×915, 844×390 önce/sonra ve 12 kapağın önce/sonra sayfası. Masaüstünde 12 kapak birden görünür. Telefonda salon kamerası öğrenciyi izlediği için kapakların yalnız bir kısmı görünür (412×915'te ~2, 844×390'da ~10); düzen değiştirilmedi. 844×390'da Menü ve Ses düğmeleri iki kapağın üstüne biner (mevcut durum, yalnız not).
+- **Bilinen, bu işten bağımsız**: `kucuk_ekran_ipuclari` (Veteriner, İtfaiyeci küçük ekranlar) ve `akis_sorunlari` (Trafik Polisi 844×390) testleri temiz `origin/main`'de de düşüyor.
+
+---
+
 # Proje Durum Raporu — 16 Aralık 2026 (Vercel yayın deposu, `chore/vercel-yayin-azalt` dalı)
 
 - Vercel'in ücretsiz yayın deposu 9,1 / 10 GB oldu. Her yayın yaklaşık 32 MB; son 30 günde kampüs için en az 234 yayın yapılmış.

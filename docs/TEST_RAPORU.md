@@ -1,3 +1,15 @@
+# Test ve Kalite Güvence Raporu — 17 Aralık 2026 (Meslek kapakları ve sesler)
+
+- `tsc --noEmit` temiz; `npm run build` geçti; `npm run lint` 0 hata, 3 uyarı (main ile aynı); `vitest run` 62 dosya, 566/566 (PowerShell).
+- Yeni birim testleri: `src/test/speechVoices.test.ts` (8 test: erkek ses seçimi, kadın adlı ya da Türkçe olmayan sesin seçilmemesi, kayıt açılamayınca erkek sesle okuma, yalnız kadın ses ya da boş liste varsa konuşmama, seçenek yokken eski davranış). `marineBiologist.test.tsx` (erkek sesle okuma; yalnız kadın ses varsa susma) ve `firefighterStage2.test.tsx` (kadın sesi seçimi; yalnız erkek ses varsa susma) genişletildi.
+- Chromium e2e tamamı: 104 geçti, 20 düştü (yük altında, `--workers` varsayılan). Düşen dosyalar tek başına 2 kez koşuldu (`--workers=2`): 14 test iki koşuda da geçti (kararsız, yük); `kucuk_ekran_ipuclari` Veteriner 740×360 ve 844×390 ile İtfaiyeci 740×360 ve 844×390 iki koşuda da düştü; 360×640 ve `akis_sorunlari` 844×390 koşular arasında değişti.
+- Mobile Chrome e2e tamamı: 116 geçti, 7 düştü (`akis_sorunlari` 844×390, `gozlemevi_odak`, `kucuk_ekran_ipuclari` 5 senaryo). Aynı dosyalar tek başına 2 kez: 6 ve 8 düşme; ikisinde de düşen: `kucuk_ekran_ipuclari` Veteriner 844×390, İtfaiyeci 740×360 ve 844×390. "Alex ile tanışır" ikinci koşuda düştü (eskiden de düşen bilinen test).
+- **Temiz `origin/main` (42ade9d) karşılaştırması**: `kucuk_ekran_ipuclari` ve `akis_sorunlari` Chromium'da 8, Mobile Chrome'da 5 düşme verdi; yani bu düşmeler bu değişiklikten gelmiyor. `gozlemevi_odak` Mobile Chrome'da main'de 4/4 geçti, bu dalda tek başına koşularda 3/5 geçti (temiz kopyada 3/4); test sabit 700 ms bekleyip E'ye bastığı için zamanlamaya duyarlıdır, kapak ve ses değişiklikleriyle ilgisi bulunmadı. Kesin neden araştırılmadı.
+- Önceki raporun 5 "[E] ipucu" düşmesi (`audit_stage48` C, `erisilebilirlik_paneli`, `marine_biologist`, `mola_onerisi`, `tuz_golu_gezisi`) bu koşuda geçti; main'e gelen `INTERACT_BUTTON` düzeltmesiyle giderilmiş.
+- Atlas: 270 772 → 289 282 bayt; değişmeyen hücrelerde WebP yeniden kodlama farkı ölçüldü (ortalama 1,65, en çok 62, PSNR 40,1 dB), 0 değil. Ayrıntı `docs/DURUM.md`.
+
+---
+
 # Test ve Kalite Güvence Raporu — 15 Aralık 2026 (Pirinç teleskop: Kutup Yıldızı görünümü)
 
 - `npm run typecheck` geçti; `npm run lint` 0 hata, 3 uyarı (main ile aynı); `npm run test` 542/542 (57 dosya); `npm run build` geçti.
