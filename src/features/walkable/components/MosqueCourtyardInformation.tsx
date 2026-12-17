@@ -1,5 +1,6 @@
 import { useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from 'react';
 import { Leaf, UserRound, UsersRound } from 'lucide-react';
+import { MOSQUE_TEXT } from '@/src/data/mosque';
 import { MOSQUE_MAP_CONTENT, MOSQUE_TEACHER as text, MOSQUE_VALUE_AREAS } from '@/src/data/mosqueContent';
 import { useIsPhoneLayout } from '../phoneLayout';
 import type { MosqueNarration } from '../useMosqueNarration';
@@ -68,7 +69,14 @@ export function MosqueCourtyardInformation({ ref, narration, setInputLocked }: {
 
   const closePanel = () => setPanel(null);
   return (
-    <aside className="absolute left-3 top-[8.5rem] z-20 flex max-w-[calc(100%-1.5rem)] flex-col items-start gap-2 text-sm text-[var(--seljuk-navy)] sm:left-5 md:top-20">
+    <aside className={'absolute z-20 flex max-w-[calc(100%-1.5rem)] flex-col items-start gap-2 text-sm text-[var(--seljuk-navy)] ' +
+      // Telefonda yalnız not görünür; üstteki karşılama balonuyla çakışmasın diye sol altta, ses kaynağı yazısının üstünde durur.
+      (phone ? 'bottom-[max(1.75rem,calc(env(safe-area-inset-bottom)+1.5rem))] left-3' : 'left-3 top-[8.5rem] sm:left-5 md:top-20')}>
+      {/* Cami gerçek yapının birebir kopyası değildir (D-038): not, düğmelerin üstünde kendi satırında durur,
+          hiçbir düğmenin altında kalmaz; dar tutulur ki ortadaki karşılama balonuna da değmesin. */}
+      <p className="pointer-events-none m-0 max-w-[17rem] rounded-lg bg-[var(--campus-surface)]/90 px-2.5 py-1 text-xs font-semibold leading-snug text-[var(--seljuk-navy)] shadow-xs">
+        {MOSQUE_TEXT.representative}
+      </p>
       {!phone && (
         <>
           <details className="rounded-xl border border-[var(--campus-border)] bg-[var(--campus-surface)] shadow-sm">

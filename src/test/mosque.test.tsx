@@ -7,10 +7,10 @@ import {
   MOSQUE_ROOMS, MOSQUE_STOPS, MOSQUE_STOP_POINTS, MOSQUE_TAPS, getMosqueActivity, getMosquePanelActivity, type MosqueScene,
 } from '../data/mosque';
 import {
-  MOSQUE_COURTYARD_LESSONS, MOSQUE_COURTYARD_TEXT, MOSQUE_TEACHER, MOSQUE_VALUE_AREAS, MOSQUE_VALUE_AREA_BY_STOP,
+  MOSQUE_COURTYARD_LESSONS, MOSQUE_COURTYARD_TEXT, MOSQUE_TEACHER, MOSQUE_VALUE_AREAS,
 } from '../data/mosqueContent';
 import { MosqueCourtyardActivities } from '../features/walkable/components/MosqueCourtyardActivities';
-import { renderMosqueStops } from '../features/walkable/engine/mosqueSceneRenderer';
+import { mosqueFloorLabel, renderMosqueStops } from '../features/walkable/engine/mosqueSceneRenderer';
 import { DEFAULT_HITBOX, isPositionBlocked } from '../features/walkable/engine/pathfinding';
 import type { Position } from '../features/walkable/types';
 import { useMosqueCourtyardActivities } from '../features/walkable/useMosqueCourtyardActivities';
@@ -113,7 +113,7 @@ describe('Kızıl Minareli Cami durak verisi', () => {
     expect(result.current.session).toBeNull();
   });
 
-  it.each(['cami_avlusu', 'harim'] as const)('%s duraklarında yalnız değer alanı yazısını çizer', (scene) => {
+  it.each(['cami_avlusu', 'harim'] as const)('%s duraklarında zemine soyut değer alanı değil durak adı yazar (D-037)', (scene) => {
     const ctx = {
       save: vi.fn(), restore: vi.fn(), translate: vi.fn(), beginPath: vi.fn(), fill: vi.fn(), roundRect: vi.fn(),
       fillText: vi.fn<(label: string, x: number, y: number) => void>(),
@@ -122,8 +122,10 @@ describe('Kızıl Minareli Cami durak verisi', () => {
     renderMosqueStops(ctx as unknown as CanvasRenderingContext2D, scene);
     expect(ctx.fillText.mock.calls.map(([label]) => label)).toEqual(
       MOSQUE_STOP_POINTS.filter((point) => point.scene === scene)
-        .map(({ number }) => MOSQUE_VALUE_AREAS[MOSQUE_VALUE_AREA_BY_STOP[number]].label),
+        .map(mosqueFloorLabel),
     );
+    const areaLabels: string[] = Object.values(MOSQUE_VALUE_AREAS).map(({ label }) => label);
+    expect(ctx.fillText.mock.calls.some(([label]) => areaLabels.includes(label))).toBe(false);
   });
 });
 

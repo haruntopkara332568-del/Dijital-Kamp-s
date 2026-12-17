@@ -266,12 +266,6 @@ export function WalkableControlsOverlay({
 
   return (
     <div className="absolute inset-0 pointer-events-none flex flex-col justify-between p-3 sm:p-5 select-none z-20">
-      {/* Cami gerçek yapının birebir kopyası değildir; avlu girişinde kısa bir not gösterilir. */}
-      {currentScene === 'cami_avlusu' && (
-        <p className="pointer-events-none absolute left-3 top-[4.25rem] max-w-[calc(100%-1.5rem)] rounded-lg bg-[var(--campus-surface)]/90 px-2.5 py-1 text-xs font-semibold text-[var(--seljuk-navy)] shadow-xs sm:left-5 sm:top-20">
-          {MOSQUE_TEXT.representative}
-        </p>
-      )}
       {/* Üst Çubuk: Konum Rozeti, Ses Ayarı ve Rehber Harita (Sınıf seçimi avluda yer almaz) */}
       {phone ? (
         <PhoneTopBar
@@ -718,8 +712,9 @@ export function WalkableControlsOverlay({
         </div>
         )}
 
-        {/* Sağ Alt / Masaüstü Yardımcı İpucu (telefonda Yardım panelinde anlatılır) */}
-        {!phone && (
+        {/* Sağ Alt / Masaüstü Yardımcı İpucu (telefonda Yardım panelinde anlatılır). Keşif Merkezi salonunda
+            gösterilmez: zemindeki "Gezi ve Keşif Kulübü" yazısını örtüyordu (D-038); yürüme avluda öğrenilmiştir. */}
+        {!phone && currentScene !== 'production_center' && (
         <div className={'hidden sm:flex pointer-events-auto items-center gap-2 bg-[var(--campus-surface)]/90 backdrop-blur-xs px-4 py-2 rounded-xl border border-[var(--campus-border)] text-xs text-[var(--campus-ink-muted)]' + (hasLiftRoom ? ' ml-auto' : '')}>
           <HelpCircle className="w-4 h-4 text-[var(--seljuk-teal)]" />
           {coarse ? (

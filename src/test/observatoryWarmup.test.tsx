@@ -49,9 +49,11 @@ describe('Gözlemevi önceden ısıtma', () => {
 
   it('Güneş Sistemi sayfasındaki karma adlı JS ve CSS dosyalarını bulur', () => {
     const urls = extractActivityAssetUrls(SOLAR_HTML, 'http://localhost/gunes-sistemi/index.html');
-    expect(urls).toHaveLength(2);
+    // Paketin JS ve CSS'i ile kampüsün erişilebilirlik eki (D-016).
+    expect(urls).toHaveLength(3);
     expect(urls.some((url) => /^\/gunes-sistemi\/assets\/index-.+\.js$/.test(url))).toBe(true);
     expect(urls.some((url) => /^\/gunes-sistemi\/assets\/index-.+\.css$/.test(url))).toBe(true);
+    expect(urls).toContain('/gunes-sistemi/assets/erisilebilirlik-v1.css');
     // favicon ve başka kökenden adresler alınmaz.
     expect(extractActivityAssetUrls('<link rel="icon" href="./favicon.svg"><script src="https://cdn.example/x.js"></script>',
       'http://localhost/gunes-sistemi/index.html')).toEqual([]);
@@ -79,8 +81,8 @@ describe('Gözlemevi önceden ısıtma', () => {
     startObservatoryWarmup(first.deps);
     await vi.waitFor(() => expect(first.startMoonTextures).toHaveBeenCalledTimes(1));
     expect(first.fetched[0]).toBe('/gunes-sistemi/index.html');
-    expect(first.fetched.slice(1, 3).every((url) => url.startsWith('/gunes-sistemi/assets/'))).toBe(true);
-    expect(first.fetched.slice(3)).toEqual([
+    expect(first.fetched.slice(1, 4).every((url) => url.startsWith('/gunes-sistemi/assets/'))).toBe(true);
+    expect(first.fetched.slice(4)).toEqual([
       '/assets/walkable/moon/surface.webp',
       '/assets/walkable/moon/elevation.webp',
       '/assets/walkable/earth/surface.webp',
