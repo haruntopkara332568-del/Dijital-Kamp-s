@@ -22,7 +22,7 @@ Bu belge, projede çalışan tüm geliştiriciler ve yapay zekâ kodlama araçla
 - `index.html`, `src/main.tsx`: Vite SPA girişi.
 - `src/app/`: Sağlayıcılar (`CampusProviders.tsx`) ve yönlendirme (`router.tsx`). Sayfalar: `/`, `/harita`, `/yuruyus`, `/alan/:id`, `/gorev/:id`, `/yolculugum`, `/ogretmen` (öğretmen kılavuzu), `/tasarim-sistemi`.
 - `src/data/`: Tüm içerik, metin, koordinat ve ayarlar. İçerik bileşen içine gömülmez.
-- `src/features/`: Özellik modülleri (`walkable`, `missions`, `press-club`, `virtual-tours`, `teacher-guide`, `journey`, `profile` vb.).
+- `src/features/`: Özellik modülleri (`walkable`, `missions`, `press-club`, `virtual-tours`, `teacher-guide`, `profile` vb.). Eski harita, karşılama ve yolculuk görünümleri 17 Aralık 2026'da silindi (D-033); `/harita` ve `/yolculugum` kampüse yönlendirir.
 - `src/components/`: Ortak arayüz bileşenleri ve özgün SVG'ler.
 - `src/services/`: Seslendirme (`speech.ts`), cihaz içi depolama (`storage.ts`) ve ilerleme kayıtları.
 - `src/test/`: Vitest birim testleri. `e2e/`: Playwright testleri (masaüstü ve Mobile Chrome).
