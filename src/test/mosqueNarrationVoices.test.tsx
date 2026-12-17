@@ -2,6 +2,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render } from '@testing-library/react';
 import { mosqueSpeechPlan, useMosqueNarration, type MosqueNarration } from '@/src/features/walkable/useMosqueNarration';
 
+// Bu dosya cihazın konuşma motoru yolunu sınar; kayıtlı sesler ayrı testte (recordedVoices.test.tsx).
+vi.mock('@/src/data/recordedVoices', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/src/data/recordedVoices')>()),
+  recordedVoiceSrc: () => undefined,
+  hasRecordedVoices: () => false,
+}));
+
 type Spoken = { text: string; lang: string; voice?: unknown; onend: (() => void) | null };
 
 function mockSpeech(voices: { lang: string; name: string; localService?: boolean }[]) {

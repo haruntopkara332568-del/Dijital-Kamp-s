@@ -2,7 +2,9 @@ import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { prepareTurkishForSpeech } from '@/src/services/turkishSpeechText';
 import type { MosqueScene } from '@/src/data/mosque';
 import { MOSQUE_TEACHER } from '@/src/data/mosqueContent';
-import { scaleSpeechRate } from '@/src/services/accessibilityRuntime';
+import { applySpeechPlaybackRate, scaleSpeechRate } from '@/src/services/accessibilityRuntime';
+import { hasRecordedVoices, recordedVoiceSrc } from '@/src/data/recordedVoices';
+import { splitNarrationSentences } from '@/src/data/recordedVoiceCatalog';
 
 export type MosqueNarrationOwner = 'welcome' | 'courtyard' | 'panel' | 'minbar' | 'story' | 'listening' | 'teacher-notes' | 'courtyard-map' | 'answer';
 type NarrationOptions = {
@@ -16,15 +18,32 @@ type NarrationOptions = {
 };
 type Reading = {
   owner: MosqueNarrationOwner;
-  synth: SpeechSynthesis;
+  synth: SpeechSynthesis | null;
   timer?: number;
   utterance?: SpeechSynthesisUtterance;
+  /** Kayıtlı cümle çalıyorsa ses dosyası (akıllı tahtada konuşma motoru olmasa da çalar). */
+  audio?: HTMLAudioElement;
+  /** Her cümlede artar; geç gelen bitiş olayları bir sonraki cümleyi atlatmasın. */
+  step: number;
   continueLine: () => void;
   append: (lines: { text: string; index: number }[]) => void;
   paused: boolean;
 };
 
 let narrationEnabled = true;
+
+function stopAudio(current: Reading) {
+  const audio = current.audio;
+  if (!audio) return;
+  current.audio = undefined;
+  audio.onended = null;
+  audio.onerror = null;
+  try {
+    audio.pause();
+  } catch {
+    // Bazı tarayıcılar yüklenmemiş sesi durdururken hata verir.
+  }
+}
 
 function turkishVoices(synth: SpeechSynthesis) {
   return synth.getVoices().filter((voice) => /^tr(?:[-_]|$)/i.test(voice.lang))
@@ -47,7 +66,9 @@ export function mosqueSpeechPlan(synth: SpeechSynthesis | undefined | null): { c
 
 export function useMosqueNarration(scene: MosqueScene | null, blockEffects: (blocked: boolean) => void) {
   const [enabled, setEnabled] = useState(() => narrationEnabled);
-  const [hasVoice, setHasVoice] = useState(false);
+  const [engineVoice, setEngineVoice] = useState(false);
+  // Kayıtlı sesler motor olmadan da çalar; düğme ve karşılama bunlarla da açılır.
+  const hasVoice = engineVoice || hasRecordedVoices();
   const [status, setStatus] = useState<{ owner: MosqueNarrationOwner; paused: boolean; sentence: string } | null>(null);
   const activated = useRef(false);
   const voices = useRef<SpeechSynthesisVoice[]>([]);
@@ -60,7 +81,9 @@ export function useMosqueNarration(scene: MosqueScene | null, blockEffects: (blo
     if (!current) return;
     reading.current = null;
     window.clearTimeout(current.timer);
-    if (current.utterance) current.synth.cancel();
+    current.step++;
+    stopAudio(current);
+    if (current.utterance) current.synth?.cancel();
     setStatus(null);
   }, []);
 
@@ -77,18 +100,19 @@ export function useMosqueNarration(scene: MosqueScene | null, blockEffects: (blo
   }, [blockEffects, cancelReading]);
 
   const play = useCallback((lines: readonly string[], options: NarrationOptions) => {
-    const synth = window.speechSynthesis;
-    if (!narrationEnabled || quiet.current || !synth || !activated.current) return false;
+    const synth = window.speechSynthesis ?? null;
+    if (!narrationEnabled || quiet.current || !activated.current) return false;
     // Sesler sayfa açıldıktan çok sonra yüklenebilir; her okumada listeyi yeniden sor.
     const plan = mosqueSpeechPlan(synth);
-    if (!plan.canSpeak) return false;
     voices.current = plan.voices;
     const voice: SpeechSynthesisVoice | undefined = plan.voices.length
       ? plan.voices[(options.voiceIndex ?? 0) % plan.voices.length]
       : undefined;
     const sentences = lines.flatMap((line, index) =>
-      line.trim().split(/(?<=[.!?…])\s+/u).filter(Boolean).map((text) => ({ text, index })));
+      splitNarrationSentences(line).map((text) => ({ text, index })));
     if (!sentences.length) return false;
+    // Konuşma motoru yoksa yalnız kayıtlı cümleler çalar (akıllı tahta).
+    if (!plan.canSpeak && !sentences.some((sentence) => recordedVoiceSrc(sentence.text))) return false;
     if (options.append && reading.current?.owner === options.owner) {
       reading.current.append(sentences);
       return true;
@@ -96,8 +120,9 @@ export function useMosqueNarration(scene: MosqueScene | null, blockEffects: (blo
     blockEffects(true);
     cancelReading();
     let nextSentence = 0;
+    const rateNow = () => scaleSpeechRate(typeof options.rate === 'function' ? options.rate() : options.rate ?? 0.92);
     const current: Reading = {
-      owner: options.owner, synth, paused: false,
+      owner: options.owner, synth, paused: false, step: 0,
       append: (additional) => { sentences.push(...additional); },
       continueLine: () => {
         if (reading.current !== current || current.paused) return;
@@ -109,36 +134,84 @@ export function useMosqueNarration(scene: MosqueScene | null, blockEffects: (blo
           blockEffects(quiet.current || reading.current !== null);
           return;
         }
-        const utterance = new SpeechSynthesisUtterance(prepareTurkishForSpeech(sentence.text));
-        utterance.lang = 'tr-TR';
-        if (voice) utterance.voice = voice;
-        utterance.pitch = options.pitch ?? 1;
-        utterance.rate = scaleSpeechRate(typeof options.rate === 'function' ? options.rate() : options.rate ?? 0.92);
-        current.utterance = utterance;
-        setStatus({ owner: options.owner, paused: false, sentence: sentence.text });
-        options.onLine?.(sentence.index);
+        const step = ++current.step;
+        const live = () => reading.current === current && current.step === step;
         const advance = () => {
-          if (reading.current !== current || current.utterance !== utterance) return;
+          if (!live()) return;
           window.clearTimeout(current.timer);
           current.utterance = undefined;
+          stopAudio(current);
           nextSentence++;
           current.continueLine();
         };
-        utterance.onend = advance;
-        utterance.onerror = advance;
-        current.timer = window.setTimeout(() => {
-          if (reading.current !== current || current.utterance !== utterance) return;
-          utterance.onend = null;
-          utterance.onerror = null;
-          synth.cancel();
-          advance();
-        }, Math.max(5000, sentence.text.length * 180));
+        setStatus({ owner: options.owner, paused: false, sentence: sentence.text });
+        options.onLine?.(sentence.index);
+
+        const speakWithEngine = () => {
+          if (!live()) return;
+          if (!synth || !plan.canSpeak) {
+            advance();
+            return;
+          }
+          const utterance = new SpeechSynthesisUtterance(prepareTurkishForSpeech(sentence.text));
+          utterance.lang = 'tr-TR';
+          if (voice) utterance.voice = voice;
+          utterance.pitch = options.pitch ?? 1;
+          utterance.rate = rateNow();
+          current.utterance = utterance;
+          utterance.onend = advance;
+          utterance.onerror = advance;
+          window.clearTimeout(current.timer);
+          current.timer = window.setTimeout(() => {
+            if (!live() || current.utterance !== utterance) return;
+            utterance.onend = null;
+            utterance.onerror = null;
+            synth.cancel();
+            advance();
+          }, Math.max(5000, sentence.text.length * 180));
+          try {
+            // Bazı Chromium sürümleri motoru duraklatılmış bırakır; konuşmadan önce uyandır.
+            if (synth.paused) synth.resume();
+            synth.speak(utterance);
+          } catch {
+            advance();
+          }
+        };
+
+        const src = recordedVoiceSrc(sentence.text);
+        if (!src || typeof Audio === 'undefined') {
+          speakWithEngine();
+          return;
+        }
+        // Kayıtlı ses: musluk ve minare sesleri gibi doğrudan çalar; dosya açılmazsa motor denenir.
+        let audio: HTMLAudioElement;
         try {
-          // Bazı Chromium sürümleri motoru duraklatılmış bırakır; konuşmadan önce uyandır.
-          if (synth.paused) synth.resume();
-          synth.speak(utterance);
+          audio = new Audio(src);
         } catch {
-          advance();
+          speakWithEngine();
+          return;
+        }
+        applySpeechPlaybackRate(audio);
+        audio.playbackRate = Math.min(2, Math.max(0.5, audio.playbackRate * (rateNow() / scaleSpeechRate(0.92))));
+        current.audio = audio;
+        let fellBack = false;
+        const fallBack = () => {
+          if (fellBack || !live() || current.audio !== audio) return;
+          fellBack = true;
+          stopAudio(current);
+          speakWithEngine();
+        };
+        audio.onended = advance;
+        audio.onerror = fallBack;
+        current.timer = window.setTimeout(() => {
+          // Ses takılırsa anlatım durmasın.
+          if (live() && current.audio === audio) advance();
+        }, Math.max(8000, sentence.text.length * 200) / Math.max(0.5, audio.playbackRate));
+        try {
+          const started = audio.play();
+          if (started && typeof started.catch === 'function') started.catch(fallBack);
+        } catch {
+          fallBack();
         }
       },
     };
@@ -154,8 +227,10 @@ export function useMosqueNarration(scene: MosqueScene | null, blockEffects: (blo
     current.paused = !current.paused;
     if (current.paused) {
       window.clearTimeout(current.timer);
+      current.step++;
+      stopAudio(current);
+      if (current.utterance) current.synth?.cancel();
       current.utterance = undefined;
-      current.synth.cancel();
       setStatus((previous) => previous ? { ...previous, paused: true } : previous);
     } else {
       current.continueLine();
@@ -188,12 +263,18 @@ export function useMosqueNarration(scene: MosqueScene | null, blockEffects: (blo
   }, []);
 
   useLayoutEffect(() => {
-    if (!scene || !window.speechSynthesis) return;
+    if (!scene) return;
     const synth = window.speechSynthesis;
+    if (!synth) {
+      return () => {
+        quiet.current = false;
+        stop();
+      };
+    }
     const refresh = () => {
       const plan = mosqueSpeechPlan(synth);
       voices.current = plan.voices;
-      setHasVoice(plan.canSpeak);
+      setEngineVoice(plan.canSpeak);
     };
     refresh();
     const retries = [1000, 3000].map((delay) => window.setTimeout(refresh, delay));
