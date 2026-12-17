@@ -5,7 +5,7 @@
  * `durak-1.jpg … durak-N.jpg` görselleri eklemek yeterlidir.
  *
  * Açı kuralı (görsel üzerinde): yatay merkez 0°, sağ 90°, arka 180°, sol 270°.
- * pitch: ufuk 0°, aşağı eksi. Konumlar `?gezi-ayar=1` ayar moduyla düzeltilir.
+ * pitch: ufuk 0°, aşağı eksi. Konumlar `?gezi-ayar=1` ayar moduyla düzeltilir (yalnız `npm run dev`).
  */
 
 export interface TourArrow {

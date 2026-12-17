@@ -17,8 +17,9 @@ const FACING: Record<RingFacing, readonly [number, number]> = {
 let seenSearch = '';
 let debugView = false;
 
-/** Geliştirici işaretleri yalnız adres sonuna ?debug=1 eklenince görünür. */
+/** Geliştirici işaretleri yalnız geliştirme ortamında, adres sonuna ?debug=1 eklenince görünür (D-035). */
 export function isDebugView(): boolean {
+  if (!import.meta.env.DEV) return false;
   // Her karede çağrılır; adres yalnız değiştiğinde yeniden okunur.
   if (!debugView && typeof window !== 'undefined' && window.location.search !== seenSearch) {
     seenSearch = window.location.search;
