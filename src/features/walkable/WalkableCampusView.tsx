@@ -1,4 +1,4 @@
-import { lazy, Suspense, use, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, use, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import SamanyoluActivityDialog from './components/SamanyoluActivityDialog';
 import SolarSystemActivityDialog from './components/SolarSystemActivityDialog';
@@ -31,7 +31,7 @@ import { renderPressClubBackground, renderPressClubStudent } from './engine/pres
 import { WORKSHOP_TITLE } from '@/src/data/workshop';
 import { createCourtyardLavenderLayer } from './engine/courtyardLavender';
 import {
-  CLASSROOM_POINTS, CLINIC_EXITS, COURTYARD_DOORS,
+  CLASSROOM_OBSTACLES, CLASSROOM_POINTS, CLINIC_EXITS, COURTYARD_DOORS,
   COURTYARD_GATE_ARRIVAL, COURTYARD_POINTS, courtyardDoorZone, DISCOVERY_CLASSROOM_EXIT, doorZone,
   FIREFIGHTER_POINTS, GOBEKLI_POINTS, HALL_DOORS, liftRoomExitRing, MOON_POINTS, OBSERVATORY_POINTS, PRESS_EXIT,
   ringActivates, ringZone, standRing, SULTANHANI_POINTS,
@@ -146,7 +146,7 @@ import {
   SULTANHANI_SQUARE,
 } from './engine/sultanhaniSceneRenderer';
 import {
-  getSultanhaniTouristAtlas, isCourtyardAssetsReady, preloadCourtyardAssets, preloadMarineBiologistAssets, preloadMoonAssets, preloadScienceAssets, preloadSoftwareEngineerAssets,
+  getSultanhaniTouristAtlas, isCourtyardAssetsReady, preloadCourtyardAssets, preloadMarineBiologistAssets, preloadMoonAssets, preloadSoftwareEngineerAssets,
   preloadAgriculturalAssets,
 } from './engine/assetLoader';
 import { WalkableControlsOverlay } from './components/WalkableControlsOverlay';
@@ -190,80 +190,45 @@ import type { MissionStageId } from '@/src/types/campus';
 import { reducedMotionQuery } from '@/src/services/accessibilityRuntime';
 import { placeCourtyardDoorHint, studentWorldBox } from './courtyardDoorHintPlacement';
 
-const ObservatoryArchitecturalLabels = lazy(() => import('./components/ObservatoryClassroomOverlay').then((module) => ({ default: module.ObservatoryArchitecturalLabels })));
-const ObservatoryStationCard = lazy(() => import('./components/ObservatoryClassroomOverlay').then((module) => ({ default: module.ObservatoryStationCard })));
-const TelescopeView = lazy(() => import('./components/TelescopeView'));
-const SAMANYOLU_STATION_ID = 'observatory-area-galaxies-space';
-const SKY_PAINTER_STATION_ID = 'observatory-area-stars-constellations';
-const SOLAR_SYSTEM_STATION_ID = 'observatory-area-solar-system';
-const TELESCOPE_STATION_ID = 'observatory-telescope';
-const EarthSunMoonModal = lazy(() => import('./components/EarthSunMoonModal').then((module) => ({ default: module.EarthSunMoonModal })));
-const PressReaderPanel = lazy(() => import('@/src/features/press-club/PressReaderPanel'));
-// Harimdeki durak panelleri yalnız bir durak açılınca indirilir (G13: ilk yükü küçültür).
-const loadMosqueHallActivities = () => import('./components/MosqueHallActivities');
-const MosqueStopActivities = lazy(() => loadMosqueHallActivities().then((module) => ({ default: module.MosqueStopActivities })));
-const SkyPainterModal = lazy(() => import('./components/SkyPainterModal').then((module) => ({ default: module.SkyPainterModal })));
-const DiscoveryCareerLayer = lazy(() => import('./components/DiscoveryCareerModal').then((module) => ({ default: module.DiscoveryCareerLayer })));
-const DiscoveryCareerModal = lazy(() => import('./components/DiscoveryCareerModal').then((module) => ({ default: module.DiscoveryCareerModal })));
-const PilotApronOverlay = lazy(() => import('./components/PilotApronOverlay').then((module) => ({ default: module.PilotApronOverlay })));
-const PilotCockpit = lazy(() => import('./components/PilotCockpit').then((module) => ({ default: module.PilotCockpit })));
-const loadTrafficOfficer = () => import('./components/TrafficOfficerExperience');
-const TrafficOfficerExperience = lazy(() => loadTrafficOfficer().then((module) => ({ default: module.TrafficOfficerExperience })));
-
-const loadScienceExperiment = () => import('./components/ScienceExperimentView');
-const ScienceExperimentView = lazy(() => loadScienceExperiment().then((module) => ({ default: module.ScienceExperimentView })));
-function preloadScienceExperiment() {
-  void loadScienceExperiment().catch(() => {});
-  void preloadScienceAssets();
-}
-
-function preloadTrafficOfficer() {
-  void loadTrafficOfficer().then((module) => module.preloadTrafficOfficer()).catch(() => {});
-}
-const loadSoftwareEngineer = () => import('./components/SoftwareEngineerExperience');
-const SoftwareEngineerExperience = lazy(() => loadSoftwareEngineer().then((module) => ({ default: module.SoftwareEngineerExperience })));
-const loadMarineBiologist = () => import('./components/MarineBiologistExperience');
-const MarineBiologistExperience = lazy(() => loadMarineBiologist().then((module) => ({ default: module.MarineBiologistExperience })));
-const ArchitectExperienceView = lazy(() => import('./components/ArchitectExperienceView').then((module) => ({ default: module.ArchitectExperienceView })));
-const GobeklitepeOverlay = lazy(() => import('./components/GobeklitepeOverlay').then((module) => ({ default: module.GobeklitepeOverlay })));
-const VeterinaryClinicOverlay = lazy(() => import('./components/VeterinaryClinicOverlay').then((module) => ({ default: module.VeterinaryClinicOverlay })));
-const loadDoctorVisitOverlay = () => import('./components/DoctorVisitOverlay');
-const DoctorVisitOverlay = lazy(() => loadDoctorVisitOverlay().then((module) => ({ default: module.DoctorVisitOverlay })));
-const GradeBoardModal = lazy(() => import('./components/GradeBoardModal').then((module) => ({ default: module.GradeBoardModal })));
-const TableStationModal = lazy(() => import('./components/TableStationModal').then((module) => ({ default: module.TableStationModal })));
-const loadWorkshopTablePanel = () => import('./components/WorkshopTablePanel');
-const WorkshopTablePanel = lazy(() => loadWorkshopTablePanel().then((module) => ({ default: module.WorkshopTablePanel })));
+import {
+  ObservatoryArchitecturalLabels,
+  ObservatoryStationCard,
+  TelescopeView,
+  SAMANYOLU_STATION_ID,
+  SKY_PAINTER_STATION_ID,
+  SOLAR_SYSTEM_STATION_ID,
+  TELESCOPE_STATION_ID,
+  EarthSunMoonModal,
+  PressReaderPanel,
+  loadMosqueHallActivities,
+  MosqueStopActivities,
+  SkyPainterModal,
+  DiscoveryCareerLayer,
+  DiscoveryCareerModal,
+  PilotApronOverlay,
+  PilotCockpit,
+  TrafficOfficerExperience,
+  ScienceExperimentView,
+  preloadScienceExperiment,
+  preloadTrafficOfficer,
+  loadSoftwareEngineer,
+  SoftwareEngineerExperience,
+  loadMarineBiologist,
+  MarineBiologistExperience,
+  ArchitectExperienceView,
+  GobeklitepeOverlay,
+  VeterinaryClinicOverlay,
+  loadDoctorVisitOverlay,
+  DoctorVisitOverlay,
+  GradeBoardModal,
+  TableStationModal,
+  loadWorkshopTablePanel,
+  WorkshopTablePanel,
+} from './walkableLazyViews';
+import { deferLoadingIndicator } from './loadingIndicator';
 
 const ROOM_LIFT_DISMOUNT_LOCK_MS = 400;
 const COURTYARD_START_TIMEOUT_MS = 3000;
-const LOADING_INDICATOR_DELAY_MS = 350;
-const LOADING_INDICATOR_MIN_MS = 400;
-
-function deferLoadingIndicator(show: () => void, timeoutMs: number) {
-  const deadline = performance.now() + timeoutMs;
-  let visibleUntil = 0;
-  let finishTimer: ReturnType<typeof setTimeout> | undefined;
-  const showTimer = setTimeout(() => {
-    const minimumEnd = performance.now() + LOADING_INDICATOR_MIN_MS;
-    if (minimumEnd > deadline) return;
-    visibleUntil = minimumEnd;
-    show();
-  }, LOADING_INDICATOR_DELAY_MS);
-
-  return {
-    finish(complete: () => void) {
-      clearTimeout(showTimer);
-      const remaining = visibleUntil - performance.now();
-      if (remaining > 0) finishTimer = setTimeout(complete, remaining);
-      else complete();
-    },
-    cancel() {
-      clearTimeout(showTimer);
-      clearTimeout(finishTimer);
-    },
-  };
-}
-
 export interface WalkableCampusViewProps {
   characterId?: StudentCharacterId;
   arrivedThroughGate?: boolean;
@@ -2542,19 +2507,7 @@ function WalkableCampusScene({
         const isDeskOpenAfter = (previous: string) =>
           completedStagesRef.current.includes(previous) || laterStageStartedRef.current;
 
-        const obstacles: SceneObstacle[] = [
-          // Kuzey ön duvar ve akıllı tahta altı
-          { id: 'north-wall', name: 'Ön Duvar', x: 0, y: 0, width: 960, height: 130 },
-          // Öğretmen kürsüsü
-          { id: 'podium', name: 'Öğretmen Kürsüsü', x: 670, y: 160, width: 100, height: 50 },
-          // Kitaplık
-          { id: 'bookshelf', name: 'Kitaplık', x: 40, y: 150, width: 60, height: 85 },
-          // Öğrenci sıraları (Dört Öğrenme Masası)
-          { id: 'desk-1', name: 'Keşfet Masası', x: 190, y: 260, width: 150, height: 55 },
-          { id: 'desk-2', name: 'Öğren Masası', x: 590, y: 260, width: 150, height: 55 },
-          { id: 'desk-3', name: 'Üret Masası', x: 190, y: 390, width: 150, height: 55 },
-          { id: 'desk-4', name: 'Paylaş Masası', x: 590, y: 390, width: 150, height: 55 },
-        ];
+        const obstacles = [...CLASSROOM_OBSTACLES];
 
         const interactiveZones: InteractiveZone[] = [
           {
