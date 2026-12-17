@@ -1,3 +1,4 @@
+import { RECORDED_VOICE_CREDIT } from '@/src/data/recordedVoices';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowUp,
@@ -355,6 +356,7 @@ export function SoftwareEngineerExperience({
       </div>
 
       {/* Alt Panel: Konuşma kartı + oyma ahşap kontrol masası (16:9 tahta ve 390 px telefonda TAMAMEN görünür) */}
+      <p className="se-voice-credit">{RECORDED_VOICE_CREDIT}</p>
       <div className="se-console-dock">
         <div className="se-status-wrap">
           <div className="se-status-card" data-phase={phase} role="status">

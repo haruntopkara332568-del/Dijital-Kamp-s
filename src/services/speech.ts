@@ -1,6 +1,7 @@
 import type { DialogueSegment, SpeechLang } from '@/src/types/campus';
 import { prepareTurkishForSpeech } from './turkishSpeechText';
 import { applySpeechPlaybackRate, scaleSpeechRate } from '@/src/services/accessibilityRuntime';
+import { recordedVoiceSrc } from '@/src/data/recordedVoices';
 
 /** Aynı dildeki sesler arasında daha doğal okuyanların adlarında geçen ifadeler. */
 const NATURAL_VOICE_NAME = /natural|neural|online|google|enhanced|premium/i;
@@ -286,7 +287,10 @@ export async function speakSegments(
   const isCanceled = () => queued ? queued.signal.aborted : activeCancelFlag;
 
   const synth = getSynthesis();
-  const hasAnyAudioSrc = segments.some((s) => Boolean(s.audioSrc));
+  // Türkçe cümlenin kayıtlı dosyası varsa önce o çalar (akıllı tahtada konuşma motoru olmayabilir).
+  const audioSrcOf = (segment: DialogueSegment) =>
+    segment.audioSrc ?? (segment.lang === 'tr-TR' ? recordedVoiceSrc(segment.text) : undefined);
+  const hasAnyAudioSrc = segments.some((s) => Boolean(audioSrcOf(s)));
 
   if (!synth && !hasAnyAudioSrc) {
     options?.onEnd?.();
@@ -303,8 +307,9 @@ export async function speakSegments(
     if (isCanceled()) break;
     options?.onSegmentStart?.(index);
 
-    if (segment.audioSrc) {
-      const played = await playAudioFile(segment.audioSrc);
+    const audioSrc = audioSrcOf(segment);
+    if (audioSrc) {
+      const played = await playAudioFile(audioSrc);
       if (played) {
         spokeAtLeastOne = true;
         continue;

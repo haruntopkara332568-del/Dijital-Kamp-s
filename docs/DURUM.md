@@ -1,3 +1,14 @@
+# Proje Durum Raporu — 17 Aralık 2026 (Akıllı tahtada konuşma sesi, `onizleme/kayitli-konusma-sesi` dalı)
+
+- **Sorun**: Okulun akıllı tahtasında cami ve yazılım mühendisi konuşmaları sessizdi; musluk ve minare sesleri çalıyordu. Neden: tahtanın tarayıcısında Türkçe konuşma motoru (Web Speech API) çalışmıyor; hazır ses dosyaları ise doğrudan çalıyor.
+- **Çözüm**: Caminin okunan 415 cümlesi ve yazılım mühendisinin 6 cümlesi ses dosyası olarak kaydedildi (ElevenLabs ücretsiz plan, Aras sesi; `docs/LISANSLAR.md` §4). Metinler değişmedi.
+- **Çalma sırası**: Kayıtlı dosya önce çalar; dosya açılmazsa cihazın Türkçe sesi denenir (`src/services/speech.ts`, `src/features/walkable/useMosqueNarration.ts`). Eşleme metinden yapılır (`src/data/recordedVoices.ts`); metin değişirse o cümle kayıtsız kalır ve cihaz sesine düşer. Okunan cümle listesi: `src/data/recordedVoiceCatalog.ts`.
+- **Ekranda**: Yazılım mühendisinin karşılama cümlesi okunurken konuşma kartında yazı olarak görünür. Cami karşılaması başka yerde yazılı değilse okunurken altyazı çıkar. Kayıt çalarken sol altta "Ses: elevenlabs.io" yazar.
+- **Boyut**: 421 MP3, yaklaşık 7,2 MB. Her yayına eklenir (Vercel yayın deposu notu, 16 Aralık).
+- **Bekleyen**: Harun'un akıllı tahtada önizlemeyi denemesi; `main`'e birleştirme yalnız onun açık onayıyla.
+
+---
+
 # Proje Durum Raporu — 17 Aralık 2026 (Meslek kapakları ve sesler, `fix/meslek-kapaklari` dalı)
 
 - **Kapaklar**: Hayalden Gerçeğe salonundaki 12 meslek kapağı tek atlastadır (`public/assets/walkable/career-portraits.webp`, 1448×1086, 4×3, hücre 362×362). Denetimin bulduğu 4 uyuşmazlık için 5 hücre yenilendi: Mimar (4), Trafik Polisi (6), Ziraat Mühendisi (10) kadın; Deniz Biyoloğu (11) ve Bilim İnsanı (9) erkek. Sonuç: 7 kadın, 5 erkek. Hücre eşlemesi (`CAREER_LIST.portrait`) ve sahne kodu değişmedi.

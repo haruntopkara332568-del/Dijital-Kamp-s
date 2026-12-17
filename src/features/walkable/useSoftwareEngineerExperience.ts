@@ -48,6 +48,8 @@ export function useSoftwareEngineerExperience({
   const [stoppedCommandIndex, setStoppedCommandIndex] = useState<number | null>(null);
   const [editingSlotIndex, setEditingSlotIndex] = useState<number | null>(null);
   const [liveAnnouncement, setLiveAnnouncement] = useState<string>('');
+  /** Konuşma sürerken okunan cümle konuşma kartında yazı olarak da görünür (altyazı). */
+  const [spokenLine, setSpokenLine] = useState<string | null>(null);
   const [reducedMotion, setReducedMotion] = useState<boolean>(readReducedMotion);
 
   const stepTimerRef = useRef<number | null>(null);
@@ -90,8 +92,8 @@ export function useSoftwareEngineerExperience({
   }, []);
 
   // Önce mühendis kendini tanıtır, sonra görevi söyler. Ses açıksa bir kez okunur;
-  // ses kapatılırsa veya sahne askıya alınırsa susturulur. Kayıtlı ses dosyası yok,
-  // diğer meslekler gibi cihazın Türkçe sesi kullanılır.
+  // ses kapatılırsa veya sahne askıya alınırsa susturulur. Cümleler kayıtlı ses dosyasından
+  // çalar (akıllı tahtada konuşma motoru olmasa da); dosya açılmazsa cihazın Türkçe sesi denenir.
   useEffect(() => {
     if (suspended || !speechEnabled) {
       stopSpeaking();
@@ -99,10 +101,14 @@ export function useSoftwareEngineerExperience({
     }
     if (!openingSpokenRef.current) {
       openingSpokenRef.current = true;
-      void speakSegments([
-        { lang: 'tr-TR', text: SOFTWARE_ENGINEER_TEXT.welcomeLine },
-        { lang: 'tr-TR', text: SOFTWARE_ENGINEER_TEXT.openingLine },
-      ]);
+      const opening = [
+        { lang: 'tr-TR' as const, text: SOFTWARE_ENGINEER_TEXT.welcomeLine },
+        { lang: 'tr-TR' as const, text: SOFTWARE_ENGINEER_TEXT.openingLine },
+      ];
+      void speakSegments(opening, {
+        onSegmentStart: (index) => setSpokenLine(opening[index]?.text ?? null),
+        onEnd: () => setSpokenLine(null),
+      });
     }
   }, [speechEnabled, suspended]);
 
@@ -259,7 +265,7 @@ export function useSoftwareEngineerExperience({
           ? SOFTWARE_ENGINEER_TEXT.outcomes.end
           : phase === 'goal'
             ? SOFTWARE_ENGINEER_TEXT.outcomes.goal
-            : SOFTWARE_ENGINEER_TEXT.openingLine;
+            : spokenLine ?? SOFTWARE_ENGINEER_TEXT.openingLine;
 
   const isRunning = phase === 'running';
   const isCompleted = phase === 'goal';

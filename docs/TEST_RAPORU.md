@@ -1,3 +1,12 @@
+# Test ve Kalite Güvence Raporu — 17 Aralık 2026 (Akıllı tahtada konuşma sesi)
+
+- `npm run typecheck` geçti; `npm run lint` 0 hata, 3 uyarı (main ile aynı); `npm run test` 63 dosya, 574/574; `npm run build` geçti.
+- Yeni `src/test/recordedVoices.test.tsx` 5/5: her kayıt dosyasının `public` içinde bulunması ve adının metinden üretilmesi; caminin ve yazılım mühendisinin okunan tüm cümlelerinin kayıtlı olması; konuşma motoru olmayan cihazda Türkçe cümlenin kayıttan çalması; yazılım mühendisi karşılamasının kayıttan çalıp ekranda yazı olarak görünmesi; cami anlatımının motor olmadan ilk dokunuşla kayıttan başlaması.
+- `mosqueNarrationVoices.test.tsx` artık kayıtları kapatıp cihaz sesi yolunu sınar; `softwareEngineer.test.tsx` kayıt açılamayınca cihaz sesine düşmeyi sınar.
+- Akıllı tahtada deneme bekliyor (Harun). Tarayıcı (e2e) testleri bu ortamda çalıştırılamadı.
+
+---
+
 # Test ve Kalite Güvence Raporu — 17 Aralık 2026 (Meslek kapakları ve sesler)
 
 - `tsc --noEmit` temiz; `npm run build` geçti; `npm run lint` 0 hata, 3 uyarı (main ile aynı); `vitest run` 62 dosya, 566/566 (PowerShell).

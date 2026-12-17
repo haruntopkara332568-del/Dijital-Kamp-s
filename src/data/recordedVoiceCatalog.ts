@@ -1,0 +1,63 @@
+import * as MOSQUE from './mosque';
+import * as MOSQUE_CONTENT from './mosqueContent';
+import { MOSQUE_MAP_CONTENT } from './mosqueContent';
+import { SOFTWARE_ENGINEER_TEXT } from './softwareEngineerContent';
+import { voiceKey } from './recordedVoices';
+
+/** Cami anlatımı satırları cümle cümle okur; kayıtlar da aynı bölmeyle eşleşir. */
+export function splitNarrationSentences(line: string): string[] {
+  return line.trim().split(/(?<=[.!?…])\s+/u).filter(Boolean);
+}
+
+/** Yalnız ekranda görünen (okunmayan) dışa aktarımlar ve alanlar. */
+const MOSQUE_SKIPPED_EXPORTS = new Set([
+  'MOSQUE_ROOMS', 'MOSQUE_STOPS', 'MOSQUE_STOP_POINTS', 'MOSQUE_NARRATION_TEXT', 'MOSQUE_TEXT', 'MOSQUE_TILE_PHOTO',
+]);
+const MOSQUE_SKIPPED_KEYS = new Set(['id', 'buttonLabel', 'viewBox', 'photo', 'src', 'alt', 'image', 'icon', 'symbol']);
+/** Kod içinde tür adı olarak kullanılan İngilizce kelimeler; ekranda görünmez, okunmaz. */
+const MOSQUE_CODE_WORDS = new Set([
+  'large', 'down', 'up', 'star', 'reflection', 'story', 'answer', 'social', 'environment', 'person',
+]);
+
+function collectStrings(value: unknown, out: string[]): void {
+  if (typeof value === 'string') {
+    // Tek harf, sayı ve dosya yolu okunmaz.
+    if (/\p{L}{2}/u.test(value) && !/^[/#]/.test(value) && !MOSQUE_CODE_WORDS.has(value)) out.push(value);
+    return;
+  }
+  if (Array.isArray(value)) {
+    for (const item of value) collectStrings(item, out);
+    return;
+  }
+  if (value && typeof value === 'object') {
+    for (const [key, item] of Object.entries(value)) {
+      if (!MOSQUE_SKIPPED_KEYS.has(key) && !/^aria/i.test(key)) collectStrings(item, out);
+    }
+  }
+}
+
+function unique(texts: readonly string[]): string[] {
+  const seen = new Set<string>();
+  return texts.map(voiceKey).filter((text) => text && !seen.has(text) && seen.add(text));
+}
+
+/** Cami anlatıcısının okuyabileceği bütün cümleler (harita cümleleri, öğrencinin seçtiği bitişlerle birlikte). */
+export function mosqueVoiceLines(): string[] {
+  const lines: string[] = [];
+  for (const [name, value] of Object.entries({ ...MOSQUE, ...MOSQUE_CONTENT })) {
+    if (!MOSQUE_SKIPPED_EXPORTS.has(name)) collectStrings(value, lines);
+  }
+  for (const option of MOSQUE_MAP_CONTENT.sentences) {
+    for (const ending of option.endings) lines.push(`${option.start} ${ending}.`);
+  }
+  return unique(lines.flatMap(splitNarrationSentences));
+}
+
+/** Yazılım mühendisinin söylediği satırlar (her biri tek parça okunur). */
+export function softwareEngineerVoiceLines(): string[] {
+  return unique([
+    SOFTWARE_ENGINEER_TEXT.welcomeLine,
+    SOFTWARE_ENGINEER_TEXT.openingLine,
+    ...Object.values(SOFTWARE_ENGINEER_TEXT.outcomes),
+  ]);
+}

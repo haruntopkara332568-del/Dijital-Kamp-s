@@ -172,11 +172,20 @@ describe('SoftwareEngineerExperience component', () => {
 
   it('speaks the opening line when speech is enabled and stays silent when disabled', async () => {
     const { speak } = installSpeechMock();
+    // Kayıtlı ses dosyası açılamazsa cihazın Türkçe sesi denenir.
+    vi.stubGlobal('Audio', class {
+      playbackRate = 1;
+      preservesPitch = true;
+      onended: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      play() { return Promise.reject(new Error('yok')); }
+      pause() {}
+    });
 
     const { unmount } = render(<SoftwareEngineerExperience speechEnabled />);
-    expect(screen.getByText(SOFTWARE_ENGINEER_TEXT.openingLine)).toBeTruthy();
     // Mühendis önce kendini tanıtır, sonra görevi söyler.
     await act(async () => { await vi.advanceTimersByTimeAsync(2000); });
+    expect(screen.getByText(SOFTWARE_ENGINEER_TEXT.openingLine)).toBeTruthy();
     const spokenTexts = speak.mock.calls.map(([utterance]) => (utterance as unknown as { text: string }).text);
     expect(spokenTexts[0]).toContain('ben yazılım mühendisiyim');
     expect(spokenTexts).toEqual([
@@ -184,7 +193,7 @@ describe('SoftwareEngineerExperience component', () => {
       expect.stringContaining('Kitap kolisini'),
     ]);
     unmount();
-
+    vi.unstubAllGlobals();
     speak.mockClear();
     render(<SoftwareEngineerExperience speechEnabled={false} />);
     expect(screen.getByText(SOFTWARE_ENGINEER_TEXT.openingLine)).toBeTruthy();
