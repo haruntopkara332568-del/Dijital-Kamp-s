@@ -6,7 +6,8 @@ doygunluklu pikselleri bulur, yerine yumuşak koyu bir gölge koyar. Masa bacakl
 daha açık beyaz) korunur.
 
 Kullanım (özgün görsel git geçmişindedir, ör. `git show 3063547:public/assets/walkable/classroom_desk.webp > desk.webp`):
-    python scripts/sinif-gorsel-zemin-temizle.py girdi.webp cikti.webp
+    python scripts/sinif-gorsel-zemin-temizle.py girdi.webp cikti.webp          (masa, kürsü)
+    python scripts/sinif-gorsel-zemin-temizle.py girdi.webp cikti.webp --gri    (kitaplık)
 """
 import sys
 
@@ -15,7 +16,7 @@ from PIL import Image
 from scipy import ndimage
 
 
-def temizle(src: str, dst: str, shadow_alpha: float = 70) -> int:
+def temizle(src: str, dst: str, shadow_alpha: float = 70, neutral_grey: bool = False) -> int:
     a = np.array(Image.open(src).convert('RGBA')).astype(np.float32)
     rgb, al = a[..., :3], a[..., 3]
     mx, mn = rgb.max(-1), rgb.min(-1)
@@ -24,10 +25,14 @@ def temizle(src: str, dst: str, shadow_alpha: float = 70) -> int:
     lowband = np.zeros_like(al, bool)
     lowband[int(h * 0.35):, :] = True
 
-    # Zemin rengi: alt bölümdeki opak, doygunluğu düşük açık piksellerin ortancası.
-    floor = np.median(rgb[(al > 250) & (sat < 20) & (mx > 200) & lowband], axis=0)
+    # Zemin rengi: alt bölümde saydam alana komşu, opak, doygunluğu düşük açık piksellerin ortancası.
+    near_trans = ndimage.binary_dilation(al < 8, iterations=6)
+    floor = np.median(rgb[(al > 250) & (sat < 20) & (mx > 180) & lowband & near_trans], axis=0)
     dist = np.sqrt(((rgb - floor) ** 2).sum(-1))
     cand = ((al > 0) & (dist < 30) & (sat < 22)) | ((al > 0) & (al < 250) & (mx > 140) & (sat < 45))
+    if neutral_grey:
+        # Beyaz bacağı olmayan eşyalarda (kitaplık) gri-beyaz zemin lekesinin tamamı da alınır.
+        cand |= (al > 0) & (sat < 14) & (mx > 185)
 
     # Saydamlığa bağlı zemin parçaları…
     trans = al < 8
@@ -48,4 +53,4 @@ def temizle(src: str, dst: str, shadow_alpha: float = 70) -> int:
 
 
 if __name__ == '__main__':
-    print(temizle(sys.argv[1], sys.argv[2]), 'piksel temizlendi')
+    print(temizle(sys.argv[1], sys.argv[2], neutral_grey='--gri' in sys.argv[3:]), 'piksel temizlendi')
