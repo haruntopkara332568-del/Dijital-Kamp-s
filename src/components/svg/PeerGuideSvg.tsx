@@ -6,7 +6,7 @@ interface PeerGuideGraphicProps {
 
 /**
  * 2,5B izometrik kampüs sahnesi içi tam figür akran rehber grafiği (viewBox 90x124 koordinatında).
- * CourtyardSceneSvg ve CampusMapView içinde doğrudan <g> olarak kullanılabilir.
+ * Başka SVG sahnelerinin içinde doğrudan <g> olarak kullanılabilir.
  */
 export function PeerGuideInSceneGraphic({ mood = 'welcoming' }: PeerGuideGraphicProps) {
   return (

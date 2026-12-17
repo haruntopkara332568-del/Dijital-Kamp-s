@@ -8,7 +8,7 @@
 import { PRESS_CLUB } from '@/src/data/pressClub';
 import { PRODUCTION_HALL, PRODUCTION_ROOMS } from '@/src/data/productionCenter';
 import { WORKSHOP_TITLE } from '@/src/data/workshop';
-import type { InteractionRing, InteractiveZone, Position, RingFacing } from '@/src/features/walkable/types';
+import type { InteractionRing, InteractiveZone, Position, RingFacing, SceneObstacle } from '@/src/features/walkable/types';
 
 // The bottom of the foot collision box is also the sprite's ground contact.
 export const FEET_OFFSET = 18;
@@ -227,6 +227,17 @@ export const COURTYARD_GATE_ARRIVAL: Position = { x: 700, y: 730 };
 // ---------------------------------------------------------------------------
 
 export const CLASSROOM_EXIT_FRAME = { width: 98, height: 35 } as const;
+
+/** İngilizce sınıfının engelleri: ön duvar, kürsü, kitaplık ve dört öğrenme masası (D-032: WalkableCampusView.tsx'ten taşındı). */
+export const CLASSROOM_OBSTACLES: SceneObstacle[] = [
+  { id: 'north-wall', name: 'Ön Duvar', x: 0, y: 0, width: 960, height: 130 },
+  { id: 'podium', name: 'Öğretmen Kürsüsü', x: 670, y: 160, width: 100, height: 50 },
+  { id: 'bookshelf', name: 'Kitaplık', x: 40, y: 150, width: 60, height: 85 },
+  { id: 'desk-1', name: 'Keşfet Masası', x: 190, y: 260, width: 150, height: 55 },
+  { id: 'desk-2', name: 'Öğren Masası', x: 590, y: 260, width: 150, height: 55 },
+  { id: 'desk-3', name: 'Üret Masası', x: 190, y: 390, width: 150, height: 55 },
+  { id: 'desk-4', name: 'Paylaş Masası', x: 590, y: 390, width: 150, height: 55 },
+];
 
 export const CLASSROOM_POINTS = {
   gradeBoard: spot(270, 160),

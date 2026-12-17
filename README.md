@@ -52,7 +52,7 @@ npm run test:e2e
   - **Güvenlik Başlıkları (`headers`)**: `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` ve `Permissions-Policy: camera=(), microphone=(), geolocation=()` başlıkları `vercel.json` içinde yapılandırılmıştır.
 - **Yayımlama Adımları**:
   1. GitHub deposu Vercel projesine bağlanır ve kök dizin proje kökü olarak bırakılır.
-  2. İlk sürüm tamamen istemci tarafında çalıştığı için zorunlu bir sunucu ortam değişkeni veya API anahtarı bulunmaz (referans şablon: `.env.example`).
+  2. İlk sürüm tamamen istemci tarafında çalıştığı için zorunlu bir sunucu ortam değişkeni veya API anahtarı bulunmaz (`.env.example` yalnız bunu not eder).
   3. Özellik dallarına açılan her Pull Request için Vercel otomatik önizleme yayımı (*Preview Deployment*) üretir; görsel ve rota kontrolleri bu önizleme üzerinden doğrulanır.
   4. `main` dalına yapılan birleştirmeler üretim ortamına (*Production Deployment*) aktarılır. Yayım sonrası giriş ekranı, doğrudan rota erişimleri ve PNG dışa aktarma akışı kontrol edilir.
 

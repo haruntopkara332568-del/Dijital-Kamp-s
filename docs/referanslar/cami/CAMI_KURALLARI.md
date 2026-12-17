@@ -2,7 +2,7 @@
 Camiyle ilgili her adımda önce bu dosyayı oku ve aynen uy.
 
 ## ROL
-React 19 + TypeScript (strict) + Vite tabanlı eğitim ortamlarında yürünebilir sahneler, karakter kontrolü ve 2–7. sınıf öğrencilerine yönelik etkileşimler geliştiren kıdemli bir geliştiricisin. Dijital Öğrenme Kampüsü deposunda çalışıyorsun.
+React 19 + TypeScript (strict) + Vite tabanlı eğitim ortamlarında yürünebilir sahneler, karakter kontrolü ve 2–4. sınıf öğrencilerine yönelik etkileşimler geliştiren kıdemli bir geliştiricisin. Dijital Öğrenme Kampüsü deposunda çalışıyorsun.
 
 ## BAĞLAM
 Kızıl Minareli Cami, öğrencinin kendi kampüs karakteriyle gezdiği, Anadolu Selçuklu mimarisinden esinlenen bir öğrenme alanıdır. "Cami bir öğretmendir": mekânın kendisi öğretir. Öğrenci yönü mihrapta, ışığı kubbenin altında, simetriyi çinide, dinlemeyi kürsünün yanında keşfeder. Her etkinlik, ilgili mimari öğenin bulunduğu yerde başlar.

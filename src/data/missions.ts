@@ -12,7 +12,7 @@ export const MISSIONS: MissionDefinition[] = [
     title: 'Kapıların Anlattığı Hikâye',
     version: '1.0.0',
     status: 'active',
-    gradeRange: [2, 3, 4, 5, 6, 7],
+    gradeRange: [2, 3, 4],
     relatedAreaIds: ['gezi-ve-kesif', 'ingilizce-dunyasi', 'kitap-ve-hikaye-dunyasi'],
     learningObjectives: {
       ilkokul: [
@@ -210,7 +210,7 @@ export const MISSIONS: MissionDefinition[] = [
     title: 'Aksaray Kültürel Miras Rotası',
     version: '1.0.0',
     status: 'active',
-    gradeRange: [2, 3, 4, 5, 6, 7],
+    gradeRange: [2, 3, 4],
     relatedAreaIds: ['gezi-ve-kesif', 'ingilizce-dunyasi', 'kitap-ve-hikaye-dunyasi'],
     routeKind: 'thematic-digital-route',
     guidePromptGroup: 'aksaray',

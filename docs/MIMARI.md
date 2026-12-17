@@ -22,7 +22,7 @@ Tüm uygulama sayfaları React Router (`src/app/router.tsx`) üzerinden tek bir 
 - `/yolculugum` — Öğrencinin cihazındaki görev durumu ve kayıtlı eserleri.
 
 ## 3. Genişletilebilir Veri Mimarisi
-- **Sınıf Profilleri (`src/data/gradeProfiles.ts`)**: 2–7. sınıflar için yönerge uzunluğu, kelime sayısı, destek düzeyi, ipucu kademesi, yazma beklentisi ve öz değerlendirme biçimini tek kaynakta tanımlar.
+- **Sınıf Profilleri (`src/data/gradeProfiles.ts`)**: 2–7. sınıflar için (bugün hedef 2–4. sınıf; 5–7 eski yapıdan kalan, açılmayan profiller) yönerge uzunluğu, kelime sayısı, destek düzeyi, ipucu kademesi, yazma beklentisi ve öz değerlendirme biçimini tek kaynakta tanımlar.
 - **Kampüs Alanları (`src/data/campusAreas.ts`)**: `learning-area` ve `utility` ayrımıyla harita koordinatları ve bağlantıları veri olarak tutulur.
 - **Görev Motoru (`src/data/missions.ts`, `src/features/missions/MissionRunnerView.tsx`)**: Görev üst verisi, hedefler, aşamalar, içerik referansları ve doğrulama durumu ayrı tutulur.
 
@@ -35,7 +35,7 @@ Tüm uygulama sayfaları React Router (`src/app/router.tsx`) üzerinden tek bir 
 ## 5. Hukuki Değerlendirme Başlıkları (6698 Sayılı KVKK ve Mevzuat)
 Teknik önlemler hukuki uygunluğu tek başına otomatik olarak sağlamaz; yayın öncesinde aşağıdaki başlıklar hukuk/KVKK danışmanlığı ile ayrıca değerlendirilmelidir:
 1. **Barındırma Sunucu Kayıtları vs. Uygulama Verisi**: Uygulama kodunun kendisi öğrenci verisi toplamaz ve sunucuya göndermez; ancak Vercel gibi barındırma sağlayıcılarının HTTP erişim/IP günlükleri (teknik sunucu kayıtları) ayrı bir veri işleme faaliyeti olarak değerlendirilmelidir.
-2. **Çocuklara Yönelik Aydınlatma Metni**: 2–7. sınıf öğrencileri ve velileri için sade, yaşa uygun bilgilendirme ve veli rızası gereksinimlerinin hukuken gözden geçirilmesi.
+2. **Çocuklara Yönelik Aydınlatma Metni**: 2–4. sınıf öğrencileri ve velileri için sade, yaşa uygun bilgilendirme ve veli rızası gereksinimlerinin hukuken gözden geçirilmesi.
 3. **Gelecek Sürümlerde İçerik Yönetim Sistemi**: Yalnızca yetkili proje yöneticisinin erişebileceği yönetim altyapısı eklendiğinde kimlik doğrulama ve yetkilendirme güvenliğinin ayrıca tasarlanması.
 
 ## 6. Aşama 3 — Yürünebilir Kampüs ve Etkileşimli Sınıf Mimarisi

@@ -22,7 +22,7 @@ Bu belge, projede çalışan tüm geliştiriciler ve yapay zekâ kodlama araçla
 - `index.html`, `src/main.tsx`: Vite SPA girişi.
 - `src/app/`: Sağlayıcılar (`CampusProviders.tsx`) ve yönlendirme (`router.tsx`). Sayfalar: `/`, `/harita`, `/yuruyus`, `/alan/:id`, `/gorev/:id`, `/yolculugum`, `/ogretmen` (öğretmen kılavuzu), `/tasarim-sistemi`.
 - `src/data/`: Tüm içerik, metin, koordinat ve ayarlar. İçerik bileşen içine gömülmez.
-- `src/features/`: Özellik modülleri (`walkable`, `missions`, `press-club`, `virtual-tours`, `teacher-guide`, `journey`, `profile` vb.).
+- `src/features/`: Özellik modülleri (`walkable`, `missions`, `press-club`, `virtual-tours`, `teacher-guide`, `profile` vb.). Eski harita, karşılama ve yolculuk görünümleri 17 Aralık 2026'da silindi (D-033); `/harita` ve `/yolculugum` kampüse yönlendirir.
 - `src/components/`: Ortak arayüz bileşenleri ve özgün SVG'ler.
 - `src/services/`: Seslendirme (`speech.ts`), cihaz içi depolama (`storage.ts`) ve ilerleme kayıtları.
 - `src/test/`: Vitest birim testleri. `e2e/`: Playwright testleri (masaüstü ve Mobile Chrome).
@@ -48,5 +48,5 @@ Bu belge, projede çalışan tüm geliştiriciler ve yapay zekâ kodlama araçla
 - `public/gunes-sistemi/` ve `public/samanyolu/` içindeki derlenmiş dosyaları elle düzenlemek.
 - Öğretmen paneli, üyelik/hesap sistemi, herkese açık galeri, sıralama tablosu, mesajlaşma, reklam veya takip eklemek (onaylı ziyaret sayacı için bkz. §4.1).
 - Yapay zekâ API'si (`@google/genai` vb.) ya da sunucu veritabanı bağlamak.
-- İşlevsiz düğme veya "Yakında" yazan sahte etkileşim eklemek.
+- İşlevsiz düğme veya "Yakında" yazan sahte etkileşim eklemek. İki bilinçli istisna vardır; bunlar tıklanamaz (pasif) durum etiketidir, sahte etkileşim değildir: sınıf panosunda henüz açılmayan sınıflar (`GradeBoardModal`) ve mihraptaki pasif "Kâbe'ye git" düğmesi (`MOSQUE_*`, `comingSoon`). Yenisi eklenmez.
 - Çalıştırılmamış testi geçmiş gibi raporlamak.

@@ -1,3 +1,11 @@
+# Test ve Kalite Güvence Raporu — 17 Aralık 2026 (D-029, D-032, D-033, D-034, D-036, D-046)
+
+- `tsc --noEmit` temiz; `eslint .` 0 hata, 3 uyarı (main ile aynı); `vitest run` 64 dosya, 573/573 (silinen 4 test eski görünümlerindi); `npm run build` geçti.
+- Playwright (sistem Chrome, masaüstü + Mobile Chrome): `grade3_ogren_table`, `grade3_uret_table`, `grade3_paylas_table`, `grade3_smartboard_adventure`, `telefon_cikis`, `production_rooms`, `campus`, `primary_school_scope_maintenance` → 44/44 geçti.
+- İngilizce sınıfı 1920×1080'de ekran görüntüsüyle kontrol edildi.
+
+---
+
 # Test ve Kalite Güvence Raporu — 17 Aralık 2026 (Akıllı tahtada konuşma sesi)
 
 - `npm run typecheck` geçti; `npm run lint` 0 hata, 3 uyarı (main ile aynı); `npm run test` 63 dosya, 574/574; `npm run build` geçti.

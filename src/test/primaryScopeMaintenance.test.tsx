@@ -19,7 +19,6 @@ import {
 import { CampusProviders } from '@/src/app/CampusProviders';
 import { GradeBoardModal } from '@/src/features/walkable/components/GradeBoardModal';
 import { CampusTopBar } from '@/src/components/CampusTopBar';
-import { JourneyView } from '@/src/features/journey/JourneyView';
 import { MissionRoutePage, LearningAreaRoutePage } from '@/src/app/CampusPages';
 
 openAllGrades();
@@ -237,43 +236,4 @@ describe('ONARIM 01 — İlkokul Kapsamı (2, 3, 4. Sınıflar) Doğrulaması', 
     expect(screen.getByTestId('courtyard-home')).toBeInTheDocument();
   });
 
-  it('9. Yolculuğum Sayfası: Eski ortaokul kayıtlarını Arşiv Kaydı olarak gösterir ve ortaokul görevini başlatmaz', () => {
-    const st = createInitialStudentState();
-    st.selectedGrade = 3;
-    st.missionProgressByKey['kapilarin-anlattigi-hikaye::grade-5'] = {
-      missionId: 'kapilarin-anlattigi-hikaye',
-      missionVersion: '1.0.0',
-      grade: 5,
-      currentStage: 'paylas',
-      completedStages: ['kesfet', 'ogren'],
-      selections: {
-        selectedDoorIds: [],
-        inspectedCampusGate: true,
-        observationNotes: {},
-        matchedVocabularyIds: [],
-        matchedExampleSentence: false,
-        doorName: 'Selçuklu Kapısı',
-        writtenText: 'Eski kayıt',
-        materialChoice: 'Taş',
-        usedEnglishWords: [],
-      },
-      completed: false,
-      draftArtifactId: null,
-      savedArtifactId: null,
-      selfEvaluation: null,
-      updatedAt: new Date().toISOString(),
-    };
-    saveStudentState(st);
-
-    render(
-      <MemoryRouter initialEntries={['/yolculugum']}>
-        <CampusProviders>
-          <JourneyView />
-        </CampusProviders>
-      </MemoryRouter>,
-    );
-
-    expect(screen.getByText(/Arşiv Kaydı \(5\. Sınıf\)/i)).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: /Kaldığım Yerden Devam Et/i })).not.toBeInTheDocument();
-  });
 });

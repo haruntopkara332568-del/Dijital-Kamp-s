@@ -1,6 +1,6 @@
 # Tasarım Sistemi — Anadolu–Selçuklu Esintili Ortak Görsel Dil
 
-Bu belge, **Dijital Eğitim Kampüsü** arayüzündeki ortak tasarım belirteçlerini, Türkçe yerel yazı tipi yapısını, temel arayüz bileşenlerini, yeniden kullanılabilir Anadolu motifli SVG gösterimini ve 2–7. sınıflar için yaşa uyarlanabilir görsel kuralları tanımlar.
+Bu belge, **Dijital Eğitim Kampüsü** arayüzündeki ortak tasarım belirteçlerini, Türkçe yerel yazı tipi yapısını, temel arayüz bileşenlerini, yeniden kullanılabilir Anadolu motifli SVG gösterimini ve yaşa uyarlanabilir görsel kuralları (bugünkü hedef: 2–4. sınıf; 5–7 eski yapıdan kalan, kullanılmayan ayarlardır) tanımlar.
 
 ## 1. Ortak Renk Belirteçleri (`src/styles/globals.css`)
 - **Taş-Krem Yüzeyler**: `--campus-canvas` (`#f6f1e6`), `--campus-surface` (`#fffdf8`), `--campus-surface-muted` (`#eee6d5`), `--campus-border` (`#d7cab2`).

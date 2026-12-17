@@ -1,3 +1,15 @@
+# Proje Durum Raporu — 17 Aralık 2026 (Denetim bulguları D-029, D-032, D-033, D-034, D-036, D-046)
+
+- **D-036**: "Kapıların Anlattığı Hikâye" ve "Aksaray Kültürel Miras Rotası" görevlerinin sınıf aralığı 2–4. Cami kuralları, mimari ve tasarım sistemi belgeleri 2–4'e çekildi. AGENTS.md'ye iki bilinçli "Yakında" istisnası yazıldı (sınıf panosundaki kapalı sınıflar, mihraptaki pasif "Kâbe'ye git"); ikisi de tıklanamaz durum etiketidir.
+- **D-029 Önbellek** (`vercel.json`): Karma adlı `/assets/*.js` ve `*.css` bir yıl `immutable`. `/assets/walkable`, `/assets/entrance`, `/gezi`, `/fonts` ve Samanyolu görseli 1 gün + 7 gün `stale-while-revalidate` (adı değişmeden güncellenen görseller en geç ertesi gün yenilenir). Ay ve Dünya dokularının 7 günlük kuralı korunur. Kurallar `@vercel/routing-utils` ile denendi.
+- **D-033 Ölü kod**: İçe aktarılmayan 9 dosya (eski harita, karşılama, yolculuk, Göbeklitepe kazı penceresi, 4 SVG bileşeni, `use-mobile`; ~2.300 satır) ve yalnız bunları sınayan 4 birim testi silindi. Hep kapalı akıllı tahta kilidi kaldırıldı (davranış aynı). WebP karşılığı kullanılan 9 eski PNG/JPG ve 7 SVG (2,3 MB) silindi. `.env.example` artık anahtar istemiyor.
+- **D-034**: Öğren, Üret ve Paylaş masalarının kopya telaffuz kodu `useEnglishStationSpeech` kancasına taşındı. Paylaş masası artık diğerleri gibi düğmeye basılınca "konuşuyor" durumuna geçer. Deniz Biyoloğu ve Yazılım Mühendisi'ndeki kopyalar daha önce kalkmıştı.
+- **D-046**: İngilizce sınıfında masa (iki yön), kürsü ve kitaplık görsellerinin altındaki saydam yapılmamış stüdyo zemini temizlendi, yerine yumuşak koyu gölge kondu (`scripts/sinif-gorsel-zemin-temizle.py`, özgün görseller git geçmişinde). Kitaplık ve kürsü temiz; masaların bacakları arasında açık gri izler kısmen kaldı.
+- **D-032 (ilk adım)**: Ana sahne dosyasından bağımsız parçalar ayrıldı: tembel yüklenen katmanlar (`walkableLazyViews.ts`), yükleme göstergesi (`loadingIndicator.ts`), sınıf engelleri (`CLASSROOM_OBSTACLES`). 4.360 → 4.313 satır. Asıl bölme (sahne kayıt defteri, geçiş kancası; denetim bölüm 7) büyük bir iştir; cami e2e testleri düzelmeden yapılmamalı.
+- **Önceki işe not**: D-041 için `public/gunes-sistemi/assets/` içindeki derlenmiş JS'teki yardım cümlesi elle değiştirildi; bu AGENTS.md §6'daki "derlenmiş dosyalar elle düzenlenmez" kuralına aykırıdır. Kaynak proje yeniden derlendiğinde cümle orada düzeltilmeli; erişilebilirlik eki ayrı CSS dosyasıdır.
+
+---
+
 # Proje Durum Raporu — 17 Aralık 2026 (Denetim bulguları D-037, D-038, D-039, D-041, D-016)
 
 - **D-037 Cami zemini**: Halkaların altında soyut değer alanı ("Fiziksel çevre") yerine durak adı yazar (Şadırvan, Revak, Minare…). Eşik halkası açık kapı kanatlarının arasına sığmadığı için kısa ad "Eşik" kullanır (`mosqueFloorLabel`). Değer alanı yazının renginde ve "Değer alanları" panelinde kalır. Okunan cümleler ve etkileşim ipuçları değişmedi; kayıtlı ses eşlemesi etkilenmez.
