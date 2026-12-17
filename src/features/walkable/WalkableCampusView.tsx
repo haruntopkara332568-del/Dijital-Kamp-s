@@ -234,7 +234,6 @@ const TableStationModal = lazy(() => import('./components/TableStationModal').th
 const loadWorkshopTablePanel = () => import('./components/WorkshopTablePanel');
 const WorkshopTablePanel = lazy(() => loadWorkshopTablePanel().then((module) => ({ default: module.WorkshopTablePanel })));
 
-const REQUIRE_TABLE_COMPLETION_FOR_SMARTBOARD = false;
 const ROOM_LIFT_DISMOUNT_LOCK_MS = 400;
 const COURTYARD_START_TIMEOUT_MS = 3000;
 const LOADING_INDICATOR_DELAY_MS = 350;
@@ -2542,9 +2541,6 @@ function WalkableCampusScene({
       if (scene === 'classroom') {
         const isDeskOpenAfter = (previous: string) =>
           completedStagesRef.current.includes(previous) || laterStageStartedRef.current;
-        const canStartSmartBoardAdventure = () =>
-          !REQUIRE_TABLE_COMPLETION_FOR_SMARTBOARD ||
-          ['kesfet', 'ogren', 'uret', 'paylas'].every((stage) => completedStagesRef.current.includes(stage));
 
         const obstacles: SceneObstacle[] = [
           // Kuzey ön duvar ve akıllı tahta altı
@@ -2576,15 +2572,13 @@ function WalkableCampusScene({
             prompt: !selectedGradeRef.current
               ? 'Önce Sınıfını Seç'
               : !SINIF_SECIMI_ACIK || selectedGradeRef.current === 3
-                ? (canStartSmartBoardAdventure()
-                    ? 'Büyük Görev: Kervansaray Macerası [E]'
-                    : 'Büyük Görev (Önce 4 Masayı Bitir)')
+                ? 'Büyük Görev: Kervansaray Macerası [E]'
                 : 'Akıllı Tahta (Yakında)',
             x: 480,
             y: 160,
             radius: 80,
-            ...(selectedGradeRef.current && (!SINIF_SECIMI_ACIK || selectedGradeRef.current === 3) &&
-              canStartSmartBoardAdventure() ? ringZone(CLASSROOM_POINTS.smartBoard) : {}),
+            ...(selectedGradeRef.current && (!SINIF_SECIMI_ACIK || selectedGradeRef.current === 3)
+              ? ringZone(CLASSROOM_POINTS.smartBoard) : {}),
             action: () => {
               if (!selectedGradeRef.current) {
                 setUnreachableMessage(
@@ -2595,14 +2589,6 @@ function WalkableCampusScene({
               }
 
               if (!SINIF_SECIMI_ACIK || selectedGradeRef.current === 3) {
-                if (!canStartSmartBoardAdventure()) {
-                  setUnreachableMessage(
-                    'Büyük Görev için önce sınıftaki dört masadaki (Keşfet, Öğren, Üret, Paylaş) görevleri tamamlamalısın.',
-                  );
-                  setTimeout(() => setUnreachableMessage(null), 4000);
-                  return;
-                }
-
                 // Açılış animasyonu ve ardından Sultanhanı Kervansarayı Meydanı'na ışınlanma
                 if (sceneTransitionTimer.current !== null) return;
                 engineRef.current?.setInputDisabled(true);

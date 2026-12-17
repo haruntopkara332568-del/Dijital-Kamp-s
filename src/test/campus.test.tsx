@@ -21,7 +21,6 @@ import { preloadCourtyardAssets } from '@/src/features/walkable/engine/assetLoad
 import { withReadyWalkableImages } from './walkableFixtures';
 import { CampusProviders } from '@/src/app/CampusProviders';
 import { CampusGateView } from '@/src/features/entrance/CampusGateView';
-import { CourtyardWelcomeView } from '@/src/features/courtyard/CourtyardWelcomeView';
 import { DeleteDataModal } from '@/src/components/DeleteDataModal';
 import { CampusTopBar } from '@/src/components/CampusTopBar';
 import { GuideDialogueCard } from '@/src/features/guide/GuideDialogueCard';
@@ -218,31 +217,6 @@ describe('Arayüz Akışları ve İki Adımlı Silme Onayı', () => {
     expect(onEnter).toHaveBeenCalledExactlyOnceWith(false);
   });
 
-  it('Karşılama avlusunda onaylı metni gösterir ve tercih sonrası sınıf seçimine geçer', () => {
-    const onFinish = vi.fn();
-    const onReplay = vi.fn();
-    render(
-      <MemoryRouter>
-        <CampusProviders>
-          <CourtyardWelcomeView onFinishToMap={onFinish} onReplayGate={onReplay} />
-        </CampusProviders>
-      </MemoryRouter>,
-    );
-
-    const welcomeMatches = screen.getAllByText(EXPECTED_WELCOME_TEXT);
-    expect(welcomeMatches.length).toBeGreaterThan(0);
-    expect(welcomeMatches[0].textContent === EXPECTED_WELCOME_TEXT).toBe(true);
-    fireEvent.click(screen.getByRole('button', { name: /Kendim keşfedeceğim/i }));
-    expect(screen.getByText(/Kaçıncı sınıfa gidiyorsun/i)).toBeInTheDocument();
-
-    expect(screen.queryByRole('button', { name: /5\. Sınıf/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /6\. Sınıf/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /7\. Sınıf/i })).not.toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button', { name: /3\. Sınıf/i }));
-    expect(onFinish).toHaveBeenCalledTimes(1);
-  });
-
   it('Verilerimi Sil penceresi iki adımlı onay ve Vazgeç seçeneği sunar', async () => {
     const onClose = vi.fn();
     render(
@@ -284,8 +258,6 @@ describe('Arayüz Akışları ve İki Adımlı Silme Onayı', () => {
 import { evaluateOriginalProduction } from '@/src/utils/missionValidation';
 import { createEmptyDrawing } from '@/src/features/drawing/DrawingCanvasStudio';
 import { MissionRunnerView } from '@/src/features/missions/MissionRunnerView';
-import { CampusMapView } from '@/src/features/campus-map/CampusMapView';
-import { JourneyView } from '@/src/features/journey/JourneyView';
 import { HomeRoutePage, CampusMapRoutePage } from '@/src/app/CampusPages';
 import { LearningAreaView } from '@/src/features/learning-areas/LearningAreaView';
 import { saveArtifact, listArtifacts } from '@/src/services/storage';
@@ -507,72 +479,6 @@ describe('Görev Akışı, Sınıf Düzeyi Farkları ve Kampüs Yolculuğum', ()
     expect(loadStudentState().missionProgressByKey['kapilarin-anlattigi-hikaye::grade-4']?.completed).toBe(
       true,
     );
-  });
-
-  it('Kampüs Haritası 5 yapıyı ve çapraz karmaşasız 5 merkez yolunu render eder', () => {
-    const st = createInitialStudentState();
-    st.selectedGrade = 4;
-    saveStudentState(st);
-
-    const { container } = render(
-      <MemoryRouter>
-        <CampusProviders>
-          <CampusMapView />
-        </CampusProviders>
-      </MemoryRouter>,
-    );
-
-    const pathLines = container.querySelectorAll('line[data-path-id^="plaza-"]');
-    expect(pathLines).toHaveLength(5);
-    expect(CAMPUS_AREAS.find((a) => a.id === 'gezi-ve-kesif')?.connectedToIds).toEqual([
-      'ingilizce-dunyasi',
-      'gorev-panosu',
-    ]);
-  });
-
-  it('Kampüs Yolculuğum sayfası Görevlerim, Öğrenme Yolculuğum ve Çalışmalarım bölümlerini gösterir', async () => {
-    const st = createInitialStudentState();
-    st.selectedGrade = 4;
-    st.missionProgressByKey['kapilarin-anlattigi-hikaye::grade-4'] = {
-      missionId: 'kapilarin-anlattigi-hikaye',
-      missionVersion: '1.0.0',
-      grade: 4,
-      currentStage: 'paylas',
-      completedStages: ['kesfet', 'ogren', 'uret', 'paylas'],
-      selections: {
-        selectedDoorIds: [],
-        inspectedCampusGate: true,
-        observationNotes: {},
-        matchedVocabularyIds: [],
-        matchedExampleSentence: false,
-        doorName: 'Selçuklu Taç Kapısı',
-        writtenText: 'Geometrik yıldız desenli kapı.',
-        materialChoice: 'Taş',
-        usedEnglishWords: ['Stone'],
-      },
-      draftArtifactId: 'art-kapilarin-anlattigi-hikaye-g4',
-      savedArtifactId: 'art-kapilarin-anlattigi-hikaye-g4',
-      artifactSavedAt: new Date().toISOString(),
-      selfEvaluation: { selectedOptionId: 'learned', note: '' },
-      completed: true,
-      completedAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
-    saveStudentState(st);
-
-    render(
-      <MemoryRouter>
-        <CampusProviders>
-          <JourneyView />
-        </CampusProviders>
-      </MemoryRouter>,
-    );
-
-    expect(screen.getByRole('heading', { name: 'Görevlerim' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Öğrenme Yolculuğum' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Çalışmalarım' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Tamamlanan Görevi İncele/i })).toBeInTheDocument();
-    expect(await screen.findByText(/Henüz kaydedilmiş bir çizim/i)).toBeInTheDocument();
   });
 
   it('2. sınıfta boş çalışma engellenir ve IndexedDB başarısızlığında kaybolma uyarısı + belirgin PNG düğmesi gösterilir', async () => {

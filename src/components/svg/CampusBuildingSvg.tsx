@@ -13,7 +13,7 @@ interface CampusBuildingGraphicProps {
 
 /**
  * 2,5B izometrik açıya sahip, sol-üst aydınlatmalı ve sağ-alt gölgeli öğrenme binası grafiği.
- * Hem bağımsız CampusBuildingSvg hem de CourtyardSceneSvg içinde doğrudan <g> olarak kullanılır.
+ * Bağımsız CampusBuildingSvg içinde ya da başka bir SVG sahnesinde doğrudan <g> olarak kullanılır.
  * Yalnızca src/styles/globals.css renk belirteçlerini kullanır.
  */
 export function CampusBuildingGraphic({ buildingId }: CampusBuildingGraphicProps) {

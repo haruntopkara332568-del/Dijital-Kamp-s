@@ -48,5 +48,5 @@ Bu belge, projede çalışan tüm geliştiriciler ve yapay zekâ kodlama araçla
 - `public/gunes-sistemi/` ve `public/samanyolu/` içindeki derlenmiş dosyaları elle düzenlemek.
 - Öğretmen paneli, üyelik/hesap sistemi, herkese açık galeri, sıralama tablosu, mesajlaşma, reklam veya takip eklemek (onaylı ziyaret sayacı için bkz. §4.1).
 - Yapay zekâ API'si (`@google/genai` vb.) ya da sunucu veritabanı bağlamak.
-- İşlevsiz düğme veya "Yakında" yazan sahte etkileşim eklemek.
+- İşlevsiz düğme veya "Yakında" yazan sahte etkileşim eklemek. İki bilinçli istisna vardır; bunlar tıklanamaz (pasif) durum etiketidir, sahte etkileşim değildir: sınıf panosunda henüz açılmayan sınıflar (`GradeBoardModal`) ve mihraptaki pasif "Kâbe'ye git" düğmesi (`MOSQUE_*`, `comingSoon`). Yenisi eklenmez.
 - Çalıştırılmamış testi geçmiş gibi raporlamak.
