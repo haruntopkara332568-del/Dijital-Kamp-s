@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef, useId } from 'react';
-import { pickEnglishFemaleVoice } from '@/src/features/walkable/engine/sultanhaniSpeechRunner';
+import { useEnglishStationSpeech } from './useEnglishStationSpeech';
 import {
   Volume2,
   Sparkles,
@@ -19,7 +19,6 @@ import {
   type GreetingId,
 } from './greetingsData';
 import { GreetingIllustration } from './GreetingIllustration';
-import { scaleSpeechRate } from '@/src/services/accessibilityRuntime';
 
 export interface Grade3UretStationViewProps {
   missionId?: string;
@@ -156,8 +155,7 @@ export function Grade3UretStationView({
   const [isRoundLockedB, setIsRoundLockedB] = useState(false);
 
   // Seslendirme durumu
-  const [isSpeaking, setIsSpeaking] = useState(false);
-  const [activeSpeed, setActiveSpeed] = useState<'normal' | 'slow' | null>(null);
+  const { isSpeaking, activeSpeed, playSpeech } = useEnglishStationSpeech();
 
   // Zamanlayıcı ve kilit referansları (çift tıklama ve güvenli temizleme için)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -175,49 +173,9 @@ export function Grade3UretStationView({
   useEffect(() => {
     return () => {
       clearPendingTimer();
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
     };
   }, [clearPendingTimer]);
 
-  /**
-   * Web Speech API ile doğal İngilizce telaffuz
-   */
-  const playSpeech = useCallback((text: string, speed: 'normal' | 'slow' = 'normal') => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-
-    window.speechSynthesis.cancel();
-    setActiveSpeed(speed);
-    setIsSpeaking(true);
-
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'en-US';
-    utterance.rate = scaleSpeechRate(speed === 'slow' ? 0.65 : 0.85);
-    utterance.pitch = 1.05;
-
-    const englishVoice = pickEnglishFemaleVoice(window.speechSynthesis.getVoices());
-
-    if (englishVoice) {
-      utterance.voice = englishVoice;
-    }
-
-    utterance.onend = () => {
-      setIsSpeaking(false);
-      setActiveSpeed(null);
-    };
-
-    utterance.onerror = () => {
-      setIsSpeaking(false);
-      setActiveSpeed(null);
-    };
-
-    try {
-      window.speechSynthesis.speak(utterance);
-    } catch {
-      setIsSpeaking(false);
-    }
-  }, []);
 
   // Aktif Görev (Etkinlik A)
   const currentTaskA = BUILD_TASKS[taskIndexA] ?? BUILD_TASKS[0];

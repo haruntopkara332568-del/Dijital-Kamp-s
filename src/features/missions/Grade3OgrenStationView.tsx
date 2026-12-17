@@ -1,5 +1,5 @@
-import { useState, useEffect, useCallback, useId } from 'react';
-import { pickEnglishFemaleVoice } from '@/src/features/walkable/engine/sultanhaniSpeechRunner';
+import { useState, useEffect, useId } from 'react';
+import { useEnglishStationSpeech } from './useEnglishStationSpeech';
 import {
   Volume2,
   Sparkles,
@@ -19,7 +19,6 @@ import {
   type GreetingItem,
 } from './greetingsData';
 import { GreetingIllustration } from './GreetingIllustration';
-import { scaleSpeechRate } from '@/src/services/accessibilityRuntime';
 
 export interface Grade3OgrenStationViewProps {
   missionId?: string;
@@ -80,55 +79,8 @@ export function Grade3OgrenStationView({
   const [isAnswerLockedB, setIsAnswerLockedB] = useState(false);
 
   // Seslendirme durumu
-  const [isSpeaking, setIsSpeaking] = useState(false);
-  const [activeSpeed, setActiveSpeed] = useState<'normal' | 'slow' | null>(null);
+  const { isSpeaking, activeSpeed, playSpeech } = useEnglishStationSpeech();
 
-  // Sayfa kapandığında sesi durdur
-  useEffect(() => {
-    return () => {
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
-    };
-  }, []);
-
-  /**
-   * Web Speech API ile doğal İngilizce telaffuz
-   */
-  const playSpeech = useCallback((text: string, speed: 'normal' | 'slow' = 'normal') => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-
-    window.speechSynthesis.cancel();
-    setActiveSpeed(speed);
-    setIsSpeaking(true);
-
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'en-US';
-    utterance.rate = scaleSpeechRate(speed === 'slow' ? 0.65 : 0.85);
-    utterance.pitch = 1.05;
-
-    const englishVoice = pickEnglishFemaleVoice(window.speechSynthesis.getVoices());
-
-    if (englishVoice) {
-      utterance.voice = englishVoice;
-    }
-
-    utterance.onend = () => {
-      setIsSpeaking(false);
-      setActiveSpeed(null);
-    };
-
-    utterance.onerror = () => {
-      setIsSpeaking(false);
-      setActiveSpeed(null);
-    };
-
-    try {
-      window.speechSynthesis.speak(utterance);
-    } catch {
-      setIsSpeaking(false);
-    }
-  }, []);
 
   // Hedef öğe (Etkinlik A)
   const currentTargetA: GreetingItem = GREETINGS_DATA[roundA] ?? GREETINGS_DATA[0];

@@ -1,5 +1,5 @@
-import { useState, useEffect, useCallback, useId } from 'react';
-import { pickEnglishFemaleVoice } from '@/src/features/walkable/engine/sultanhaniSpeechRunner';
+import { useState, useId } from 'react';
+import { useEnglishStationSpeech } from './useEnglishStationSpeech';
 import {
   Volume2,
   Sparkles,
@@ -20,7 +20,6 @@ import {
   type GreetingId,
 } from './greetingsData';
 import { GreetingIllustration } from './GreetingIllustration';
-import { scaleSpeechRate } from '@/src/services/accessibilityRuntime';
 
 export interface Grade3PaylasStationViewProps {
   missionId?: string;
@@ -203,52 +202,11 @@ export function Grade3PaylasStationView({
   const [isRoundLockedB, setIsRoundLockedB] = useState(false);
 
   // Ses Durumu
-  const [isSpeaking, setIsSpeaking] = useState(false);
-  const [activeSpeed, setActiveSpeed] = useState<'normal' | 'slow' | null>(null);
+  const { isSpeaking, activeSpeed, playSpeech } = useEnglishStationSpeech();
 
   const currentTaskA = CONVERSATION_REPLY_TASKS[taskIndexA];
   const currentRoundB = INITIATE_CONVERSATION_TASKS[roundIndexB];
 
-  /**
-   * Web Speech API Telaffuz Desteği
-   */
-  const playSpeech = useCallback((text: string, speed: 'normal' | 'slow' = 'normal') => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-
-    window.speechSynthesis.cancel();
-
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'en-US';
-    utterance.rate = scaleSpeechRate(speed === 'slow' ? 0.65 : 0.85);
-    const englishVoice = pickEnglishFemaleVoice(window.speechSynthesis.getVoices());
-    if (englishVoice) utterance.voice = englishVoice;
-
-    utterance.onstart = () => {
-      setIsSpeaking(true);
-      setActiveSpeed(speed);
-    };
-
-    utterance.onend = () => {
-      setIsSpeaking(false);
-      setActiveSpeed(null);
-    };
-
-    utterance.onerror = () => {
-      setIsSpeaking(false);
-      setActiveSpeed(null);
-    };
-
-    window.speechSynthesis.speak(utterance);
-  }, []);
-
-  // Masadan çıkıldığında veya bileşen kapandığında tüm sesleri iptal et
-  useEffect(() => {
-    return () => {
-      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
-    };
-  }, []);
 
   /**
    * ETKİNLİK A: Öğrenci Seçeneğe Bastığında
