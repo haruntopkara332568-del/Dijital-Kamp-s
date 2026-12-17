@@ -1,3 +1,13 @@
+# Proje Durum Raporu — 17 Aralık 2026 (Güvenlik: D-031, D-035, D-044, D-045)
+
+- **D-031 İçerik güvenlik politikası** (`vercel.json`, tüm sayfalar): Betik yalnız kendi alan adından; çerçeve olarak yalnız kendi sayfalarımız, Kesirleri Kodluyorum ve Rota Aksaray; Rota Aksaray görselleri ve iki dış sitenin erişim denetimi (`useExternalFrame`) izinli; `frame-ancestors 'self'` ve `X-Frame-Options: SAMEORIGIN` ile site başka bir sayfaya gömülemez; `object-src 'none'`, `base-uri` ve `form-action` kendi alanımız. Satır içi stiller (React) için `style-src 'unsafe-inline'` gerekir. Politika, üretim derlemesi bu başlıklarla yerelde sunularak denendi: ilk denemede 3 gerçek engel çıktı (dış sitelerin erişim denetimi, Rota Aksaray görselleri, panoramanın `data:` isteği) ve izinlere eklendi; son denemede ihlal 0.
+- Kendi paketlerimizin (Güneş Sistemi, Samanyolu) çerçevesinde `allow-scripts allow-same-origin` birlikte durmaya devam ediyor: paketler ayarlarını tarayıcıda sakladığı için `allow-same-origin` gerekir. Bu dosyalar kendi alan adımızdan gelir ve artık içerik güvenlik politikası altındadır.
+- **D-035 Gizli kipler**: `window.__WALKABLE_ENGINE__`, `?gezi-ayar=1` ve `?debug=1` yalnız `npm run dev` (geliştirme ve testler) ortamında açılır; yayında kapalı. Gökyüzünün Ressamı artık paket olmadığı için `?ogretmen=1` ve "Sınıf Yarışması" kalmamıştı.
+- **D-044 Eksik dosyalar**: Tek sayfa yönlendirmesi artık uzantılı yolları (`.png`, `.mp3`, `.js`…) kapsamaz; olmayan bir dosya 200 ve ana sayfa yerine 404 döner. Sayfa adresleri (`/yuruyus`, `/ogretmen`, `/alan/...`) eskisi gibi çalışır.
+- **D-045 npm audit**: `npm audit fix` ile 8 uyarı (1 kritik, 7 orta; hepsi geliştirme araçlarında) → 0. Yalnız `package-lock.json` değişti.
+
+---
+
 # Proje Durum Raporu — 17 Aralık 2026 (Denetim bulguları D-029, D-032, D-033, D-034, D-036, D-046)
 
 - **D-036**: "Kapıların Anlattığı Hikâye" ve "Aksaray Kültürel Miras Rotası" görevlerinin sınıf aralığı 2–4. Cami kuralları, mimari ve tasarım sistemi belgeleri 2–4'e çekildi. AGENTS.md'ye iki bilinçli "Yakında" istisnası yazıldı (sınıf panosundaki kapalı sınıflar, mihraptaki pasif "Kâbe'ye git"); ikisi de tıklanamaz durum etiketidir.

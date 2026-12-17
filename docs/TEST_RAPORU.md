@@ -1,3 +1,12 @@
+# Test ve Kalite Güvence Raporu — 17 Aralık 2026 (Güvenlik: D-031, D-035, D-044, D-045)
+
+- `tsc --noEmit` temiz; `eslint .` 0 hata, 3 uyarı; `vitest run` 64 dosya, 573/573; `npm run build` geçti; `npm audit` 0 uyarı.
+- İçerik güvenlik politikası: üretim derlemesi `vercel.json` başlıklarıyla yerel sunucuda sunuldu (Chrome). `production_rooms`, `tuz_golu_gezisi`, `gozlemevi_odak`, `grade3_ogren_table`, `telefon_cikis`, `erisilebilirlik_paneli` ve Güneş Sistemi/Samanyolu sayfaları gezildi; son koşuda politika ihlali 0. (Deniz Biyoloğu testi yerel sunucuda yalnız Vercel sayacı dosyası olmadığı için düştü; Vercel'de bu dosya vardır.)
+- Geliştirme sunucusunda (masaüstü + Mobile Chrome): `telefon_cikis`, `production_rooms`, `tuz_golu_gezisi`, `grade3_ogren_table`, `kampus_rehberi`, `campus` → 23 geçti, 0 düştü.
+- Yönlendirme kuralları `@vercel/routing-utils` ile denendi: `/olmayan-dosya.png` → 404; `/yuruyus`, `/ogretmen`, `/alan/...` → uygulama.
+
+---
+
 # Test ve Kalite Güvence Raporu — 17 Aralık 2026 (D-029, D-032, D-033, D-034, D-036, D-046)
 
 - `tsc --noEmit` temiz; `eslint .` 0 hata, 3 uyarı (main ile aynı); `vitest run` 64 dosya, 573/573 (silinen 4 test eski görünümlerindi); `npm run build` geçti.

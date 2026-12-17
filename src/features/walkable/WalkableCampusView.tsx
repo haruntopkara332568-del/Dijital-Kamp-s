@@ -3459,7 +3459,8 @@ function WalkableCampusScene({
       engine.player.direction = 'up';
     }
     engineRef.current = engine;
-    if (typeof window !== 'undefined') {
+    // Testlerin kullandığı motor kancası yalnız geliştirme ve test ortamında açılır (D-035).
+    if (import.meta.env.DEV && typeof window !== 'undefined') {
       (window as unknown as { __WALKABLE_ENGINE__?: WalkableCanvasEngine }).__WALKABLE_ENGINE__ = engine;
     }
 

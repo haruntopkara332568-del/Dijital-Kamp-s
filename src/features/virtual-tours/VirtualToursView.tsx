@@ -29,7 +29,9 @@ const PHONE_ICON_BUTTON = 'inline-flex size-12 shrink-0 items-center justify-cen
 /** Alçak (telefon yatay) ya da dar (telefon dikey) ekranda görev kartı küçük başlar; panoramayı örtmez. */
 const isShortScreen = () => window.matchMedia?.('(max-height: 500px), (max-width: 640px)').matches ?? false;
 
+/** Konum ayar kipi yalnız geliştirme ortamında açılır (D-035). */
 function isSettingsMode(): boolean {
+  if (!import.meta.env.DEV) return false;
   return new URLSearchParams(window.location.search).get('gezi-ayar') === '1';
 }
 
