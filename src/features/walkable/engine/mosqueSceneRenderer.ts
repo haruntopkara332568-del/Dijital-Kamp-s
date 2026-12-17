@@ -24,17 +24,26 @@ export function renderMosqueBackground(ctx: CanvasRenderingContext2D, scene: Mos
   if (image) ctx.drawImage(image, 0, 0, room.width, room.height);
 }
 
+/** Zemin yazısı durak adıdır; açık kapı kanatlarının arasına sığmayan eşik için kısa ad kullanılır. */
+const SHORT_FLOOR_LABELS: Readonly<Record<string, string>> = { 'cami-durak-1': 'Eşik' };
+export function mosqueFloorLabel({ stopId, name }: { stopId: string; name: string }): string {
+  return SHORT_FLOOR_LABELS[stopId] ?? name;
+}
+
 const stopsByScene = {
   cami_avlusu: MOSQUE_STOP_POINTS.filter(({ scene }) => scene === 'cami_avlusu'),
   harim: MOSQUE_STOP_POINTS.filter(({ scene }) => scene === 'harim'),
 };
 
-// Duraktaki değer alanı yazısı; zemin halkası ortak bileşenle çizilir.
-// Ziyaret edilen durakta halkanın üstünde küçük bir onay işareti çizilir.
+// Duraktaki ad yazısı (D-037): çocuk halkada ne olduğunu adından anlar. Değer alanı
+// yalnız yazının rengiyle taşınır; adı öğretmen kılavuzunda ve "Değer alanları" panelinde kalır.
+// Zemin halkası ortak bileşenle çizilir. Ziyaret edilen durakta halkanın üstünde küçük bir onay işareti çizilir.
 export function renderMosqueStops(ctx: CanvasRenderingContext2D, scene: MosqueScene, visited: ReadonlySet<string> = new Set()) {
   const { feetOffset, height } = MOSQUE_ROOMS[scene];
-  for (const { approach: { x, y, radius }, valueArea, stopId } of stopsByScene[scene]) {
-    const { label, color } = MOSQUE_VALUE_AREAS[valueArea];
+  for (const stop of stopsByScene[scene]) {
+    const { approach: { x, y, radius }, valueArea, stopId } = stop;
+    const label = mosqueFloorLabel(stop);
+    const { color } = MOSQUE_VALUE_AREAS[valueArea];
     ctx.save();
     ctx.translate(x, y + feetOffset);
     if (visited.has(stopId)) drawVisitedMark(ctx, radius, color);

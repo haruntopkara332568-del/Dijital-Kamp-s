@@ -1,0 +1,30 @@
+/*
+ * Dijital Öğrenme Kampüsü eki (D-016). Derlenmiş paketin kendi CSS'i dar/kısa ekranda düğme
+ * yazılarını display:none ile gizliyor; o zaman yalnız simge kalıyor ve ekran okuyucu düğmenin
+ * adını bulamıyor. Yazılar burada görünmez kalır ama erişilebilir ad olarak okunur.
+ * Paket yeniden derlenirse bu dosya ve index.html'deki <link> satırı korunmalıdır.
+ */
+@media (height<=560px){
+  .tool-label,.body-name{
+    display:inline!important;position:absolute!important;width:1px!important;height:1px!important;
+    margin:-1px!important;padding:0!important;border:0!important;overflow:hidden!important;
+    clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;
+  }
+}
+@media (width<=1100px){
+  .free span:not(.icon){
+    display:inline!important;position:absolute!important;width:1px!important;height:1px!important;
+    margin:-1px!important;padding:0!important;border:0!important;overflow:hidden!important;
+    clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;
+  }
+}
+@media (width<=1280px){
+  .picker-stepper .picker-name{
+    display:inline!important;position:absolute!important;width:1px!important;height:1px!important;
+    margin:-1px!important;padding:0!important;border:0!important;overflow:hidden!important;
+    clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;
+  }
+}
+
+/* Gezegen etiketleri araç çubuğunun ve gök cismi seçicisinin üstüne binip düğmeleri örtüyordu (D-016). */
+.toolbar,.picker{z-index:2}

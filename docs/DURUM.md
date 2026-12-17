@@ -1,3 +1,15 @@
+# Proje Durum Raporu — 17 Aralık 2026 (Denetim bulguları D-037, D-038, D-039, D-041, D-016)
+
+- **D-037 Cami zemini**: Halkaların altında soyut değer alanı ("Fiziksel çevre") yerine durak adı yazar (Şadırvan, Revak, Minare…). Eşik halkası açık kapı kanatlarının arasına sığmadığı için kısa ad "Eşik" kullanır (`mosqueFloorLabel`). Değer alanı yazının renginde ve "Değer alanları" panelinde kalır. Okunan cümleler ve etkileşim ipuçları değişmedi; kayıtlı ses eşlemesi etkilenmez.
+- **D-038 Örtülen yazılar**: "Kızıl Minareli Cami'den esinlenen temsilî bir cami" notu artık düğmelerin üstünde kendi satırındadır; telefonda karşılama balonuyla çakışmasın diye sol altta durur (`MosqueCourtyardInformation.tsx`). Keşif Merkezi salonunda alt ipucu çubuğu gösterilmez; zemindeki "Gezi ve Keşif Kulübü" yazısını örtüyordu. Yürüme ipucu avluda ve Yardım panelinde durur.
+- **D-039 Çok büyük yazı**: Bir durak paneli açılınca caminin karşılama altyazısı kapanır; yatay telefonda panelin altında kalıyordu.
+- **D-041 ve D-016 Güneş Sistemi** (derlenmiş paket, kaynak proje bu depoda değil): Yardım metni "sen" diliyle yazıldı ("Modeli döndürmek için sürükle…"). Paket bir yıl önbellekte tutulduğu için adı `index-DKYM9qrH-v3.js` oldu. Yeni ek `public/gunes-sistemi/assets/erisilebilirlik-v1.css`: kısa/dar ekranda gizlenen düğme yazıları görünmez kalır ama ekran okuyucu düğmenin adını okur (yatay telefonda adsız 16 düğme → 0); araç çubuğu ve seçici gezegen etiketlerinin üstünde durur. **Dikkat**: paket kaynak projeden yeniden derlenirse yardım metni orada da düzeltilmeli ve `index.html`'deki ek `<link>` satırı korunmalıdır.
+- **Dokunulmayan**: D-014 (cami sesi) Harun'un onayını bekliyor; onaysız değiştirilmez.
+- **Denetim**: Ekran görüntüleriyle 1366×768, 1920×1080, 844×390 ("Çok büyük" yazı) ve 412×915'te bakıldı (depoya eklenmedi).
+- **Testler**: vitest 577/577, typecheck ve build temiz, lint 0 hata / 3 uyarı (değişmedi). Tarayıcı testleri (masaüstü + telefon): `production_rooms`, `telefon_cikis`, `gozlemevi_odak`, `erisilebilirlik_paneli`, `mobil_sade_arayuz`, `kampus_rehberi` geçti. `mosque.spec.ts`'te 6 test (mihrap, ödül/mikrofon, sırayla okuma, harimde bir dakika, değer alanı/harita, kitabe) bu değişiklikten **önceki** `main`'de de aynı şekilde düşüyor; büyük olasılıkla kayıtlı ses değişikliğinden (421eb46) sonra testlerin konuşma taklidi güncel değil. Ayrıca bakılmalı.
+
+---
+
 # Proje Durum Raporu — 17 Aralık 2026 (Akıllı tahtada konuşma sesi, `onizleme/kayitli-konusma-sesi` dalı)
 
 - **Sorun**: Okulun akıllı tahtasında cami ve yazılım mühendisi konuşmaları sessizdi; musluk ve minare sesleri çalıyordu. Neden: tahtanın tarayıcısında Türkçe konuşma motoru (Web Speech API) çalışmıyor; hazır ses dosyaları ise doğrudan çalıyor.
