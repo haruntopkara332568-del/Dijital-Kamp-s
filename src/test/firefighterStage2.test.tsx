@@ -3,12 +3,13 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { CampusProviders } from '@/src/app/CampusProviders';
 import { FIREFIGHTER_DRILL, FIREFIGHTER_STAGE_NAMES, FIREFIGHTER_STEPS } from '@/src/data/firefighterStationContent';
-import { FIREFIGHTER_ADVANCE_MS } from '@/src/features/walkable/useFirefighterVisit';
+import { FIREFIGHTER_ADVANCE_MS, FIREFIGHTER_AFTER_SPEECH_MS, firefighterSpeechTimeoutMs } from '@/src/features/walkable/useFirefighterVisit';
 import { WalkableCampusView } from '@/src/features/walkable/WalkableCampusView';
 import { CAREER_EXIT_TEXT } from '@/src/features/walkable/components/CareerExitConfirm';
 import { createInitialStudentState, saveStudentState } from '@/src/services/storage';
 import { prepareCourtyardInterior } from '@/src/features/walkable/engine/courtyardInteriorLoader';
 import { withReadyWalkableImages } from './walkableFixtures';
+import { prepareTurkishForSpeech } from '@/src/services/turkishSpeechText';
 
 type Spoken = { text: string; lang: string; voice?: { name: string }; onend: (() => void) | null };
 
@@ -177,6 +178,53 @@ describe('İtfaiyeci yangın tatbikatı: öğrenci dinlemek yerine iş yapar', {
     await act(async () => { await vi.advanceTimersByTimeAsync(30000); });
     expect(spoken).toHaveLength(1);
     expect(screen.queryByTestId('firefighter-bubble')).not.toBeInTheDocument();
+  });
+
+  it('başarı sözü sonuna kadar okunur; sıradaki adım söz bitmeden gelmez', async () => {
+    const { synth, spoken } = mockSpeech();
+    await enterStation();
+    vi.useFakeTimers();
+
+    await act(async () => { fireEvent.click(button(FIREFIGHTER_DRILL.intro.action)); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(50); });
+    await act(async () => { fireEvent.click(screen.getByTestId('firefighter-alarm-button')); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(50); });
+    const success = spoken.at(-1)!;
+    expect(success.text).toBe(prepareTurkishForSpeech(FIREFIGHTER_DRILL.alarm.success));
+    synth.cancel.mockClear();
+
+    // Söz uzun sürse de (ör. 5 sn) kesilmez ve adım değişmez.
+    await act(async () => { await vi.advanceTimersByTimeAsync(5000); });
+    expect(drillStep()).toBe('alarm');
+    expect(synth.cancel).not.toHaveBeenCalled();
+
+    // Söz bitince kısa bir aradan sonra sıradaki adım gelir.
+    await act(async () => { success.onend?.(); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(FIREFIGHTER_AFTER_SPEECH_MS + 10); });
+    expect(drillStep()).toBe('call');
+    expect(spoken.at(-1)?.text).toBe(prepareTurkishForSpeech(FIREFIGHTER_DRILL.call.text));
+  });
+
+  it('okuma süresi sınırı uzun ve sayılı sözlere yetecek kadar geniştir', () => {
+    // "112" okunuşta "yüz on iki" olur; yavaş konuşmada (0,8) da kesilmemeli.
+    for (const text of [FIREFIGHTER_DRILL.call.hint, FIREFIGHTER_DRILL.call.success, FIREFIGHTER_DRILL.done.text]) {
+      expect(firefighterSpeechTimeoutMs(text)).toBeGreaterThanOrEqual(6000);
+      expect(firefighterSpeechTimeoutMs(text)).toBeGreaterThan(text.length * 150);
+    }
+  });
+
+  it('ses başarı sözü okunurken kapatılırsa tatbikat yine de ilerler', async () => {
+    const { spoken } = mockSpeech();
+    await enterStation();
+    vi.useFakeTimers();
+    await act(async () => { fireEvent.click(button(FIREFIGHTER_DRILL.intro.action)); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(50); });
+    await act(async () => { fireEvent.click(screen.getByTestId('firefighter-alarm-button')); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(50); });
+    expect(spoken.at(-1)?.text).toBe(prepareTurkishForSpeech(FIREFIGHTER_DRILL.alarm.success));
+    await act(async () => { fireEvent.click(screen.getAllByRole('button', { name: /sesli anlatımı kapat/i })[0]); });
+    await advance();
+    expect(drillStep()).toBe('call');
   });
 
   it('ses kapalıyken balon görünür, konuşma başlamaz ve adımlar düğmeyle ilerler', async () => {

@@ -7,13 +7,24 @@ import {
 } from '@/src/data/firefighterStationContent';
 import { keyHintText } from './touchPadVisibility';
 import { getSpeechVoices, isKnownMaleTurkishVoice, pickTurkishFemaleVoice, speakSegments, stopSpeaking } from '@/src/services/speech';
+import { prepareTurkishForSpeech } from '@/src/services/turkishSpeechText';
 
 /** take: her yeni söz için artar; ekranda ve seste aynı metin kullanılır. */
 type Say = { step: FirefighterStep; text: string; take: number; tone: 'prompt' | 'success' | 'retry' };
 
 const DIAL_LENGTH = EMERGENCY_NUMBER.length;
-/** Başarı sözünden sonra sıradaki adıma geçmeden önce beklenen süre. */
+/** Başarı sözünden sonra sıradaki adıma geçmeden önce beklenen en kısa süre. */
 export const FIREFIGHTER_ADVANCE_MS = 2200;
+/** Başarı sözü sesli okunduğunda, söz bittikten sonra sıradaki adıma geçmeden önceki kısa ara. */
+export const FIREFIGHTER_AFTER_SPEECH_MS = 600;
+
+/**
+ * Sözün kesilmeden okunması için tanınan süre. Yavaş konuşma ayarı (0,8) ve "112" gibi
+ * sayıların okunuşta uzaması da hesaba katılır; süre dolarsa söz durdurulur.
+ */
+export function firefighterSpeechTimeoutMs(text: string): number {
+  return Math.max(6000, prepareTurkishForSpeech(text).length * 180);
+}
 
 function promptFor(step: FirefighterStep): string {
   // Balon ve ses aynı metni kullanır; dokunmatikte "E'ye bas" yerine düğme söylenir.
@@ -25,6 +36,12 @@ function promptFor(step: FirefighterStep): string {
  * güvenli çıkış yolunu seçer ve toplanma alanına yürür. Her adımın sözü (ses açıksa) Türkçe okunur.
  */
 export function useFirefighterVisit(active: boolean, speechEnabled: boolean) {
+  const speechEnabledRef = useRef(speechEnabled);
+  const activeRef = useRef(active);
+  useEffect(() => {
+    speechEnabledRef.current = speechEnabled;
+    activeRef.current = active;
+  }, [active, speechEnabled]);
   const [say, setSay] = useState<Say>({ step: 'intro', text: promptFor('intro'), take: 0, tone: 'prompt' });
   const sayRef = useRef(say);
   const [alarmOn, setAlarmOn] = useState(false);
@@ -35,6 +52,8 @@ export function useFirefighterVisit(active: boolean, speechEnabled: boolean) {
   const playback = useRef<AbortController | null>(null);
   const speaking = useRef(false);
   const advanceTimer = useRef<number | null>(null);
+  /** Başarı sözünden sonra gidilecek adım ve sözün başladığı an. */
+  const pendingAdvance = useRef<{ next: FirefighterStep; take: number; startedAt: number } | null>(null);
 
   const setDial = useCallback((value: string) => {
     dialedRef.current = value;
@@ -53,6 +72,7 @@ export function useFirefighterVisit(active: boolean, speechEnabled: boolean) {
       window.clearTimeout(advanceTimer.current);
       advanceTimer.current = null;
     }
+    pendingAdvance.current = null;
   }, []);
 
   const speak = useCallback((step: FirefighterStep, text: string, tone: Say['tone']) => {
@@ -68,14 +88,37 @@ export function useFirefighterVisit(active: boolean, speechEnabled: boolean) {
     speak(step, promptFor(step), 'prompt');
   }, [setDial, speak]);
 
-  /** Başarı sözü görünür, kısa bir süre sonra sıradaki adım gelir. */
-  const succeed = useCallback((text: string, next: FirefighterStep) => {
-    speak(sayRef.current.step, text, 'success');
+  /** Bekleyen adıma, verilen süre sonra geçer. */
+  const scheduleAdvance = useCallback((delayMs: number) => {
+    const pending = pendingAdvance.current;
+    if (!pending || advanceTimer.current !== null) return;
     advanceTimer.current = window.setTimeout(() => {
       advanceTimer.current = null;
-      goTo(next);
-    }, FIREFIGHTER_ADVANCE_MS);
-  }, [goTo, speak]);
+      pendingAdvance.current = null;
+      goTo(pending.next);
+    }, delayMs);
+  }, [goTo]);
+
+  /**
+   * Başarı sözü görünür ve (ses açıksa) SONUNA KADAR okunur; sıradaki adım ancak söz bitince gelir.
+   * Ses kapalıysa ya da okunamıyorsa en az FIREFIGHTER_ADVANCE_MS beklenir.
+   */
+  const succeed = useCallback((text: string, next: FirefighterStep) => {
+    speak(sayRef.current.step, text, 'success');
+    pendingAdvance.current = { next, take: sayRef.current.take, startedAt: Date.now() };
+    if (!speechEnabledRef.current || !activeRef.current) scheduleAdvance(FIREFIGHTER_ADVANCE_MS);
+  }, [scheduleAdvance, speak]);
+
+  /** Bir sözün okunması bitti (ya da okunamadı): bekleyen başarı geçişi varsa zamanlanır. */
+  const finishedSpeaking = useCallback((take: number, spoke: boolean) => {
+    const pending = pendingAdvance.current;
+    if (!pending || pending.take !== take) return;
+    const elapsed = Date.now() - pending.startedAt;
+    const delay = spoke
+      ? Math.max(FIREFIGHTER_AFTER_SPEECH_MS, FIREFIGHTER_ADVANCE_MS - elapsed)
+      : Math.max(0, FIREFIGHTER_ADVANCE_MS - elapsed);
+    scheduleAdvance(delay);
+  }, [scheduleAdvance]);
 
   const begin = useCallback(() => {
     setAlarmOn(false);
@@ -143,26 +186,36 @@ export function useFirefighterVisit(active: boolean, speechEnabled: boolean) {
 
   useEffect(() => {
     const { text, take } = say;
-    if (!active || !speechEnabled || spokenTake.current === take) return;
+    if (spokenTake.current === take) return;
+    if (!active || !speechEnabled) {
+      // Ses kapandıysa (ya da sahne gizlendiyse) başarı sözünden sonra tatbikat yine de ilerler.
+      finishedSpeaking(take, false);
+      return;
+    }
     const controller = new AbortController();
     const { signal } = controller;
     playback.current = controller;
     void (async () => {
+      let spoke = false;
       try {
         const voices = await getSpeechVoices(signal);
-        if (signal.aborted || !voices?.['tr-TR']) return;
         // Ekip lideri bir kadın; kadın Türkçe ses yoksa başka sese geçilmez, balon yazıyla devam eder.
-        const female = pickTurkishFemaleVoice(window.speechSynthesis.getVoices());
-        if (!female || isKnownMaleTurkishVoice(female)) return;
-        speaking.current = true;
-        await speakSegments([{ lang: 'tr-TR', text }], {
-          queued: {
-            voices: { ...voices, 'tr-TR': female },
-            signal,
-            rates: { 'tr-TR': 0.93, 'en-US': 0.92 },
-            onTimeoutFallback: () => stopSpeaking(),
-          },
-        });
+        const female = !signal.aborted && voices?.['tr-TR']
+          ? pickTurkishFemaleVoice(window.speechSynthesis.getVoices())
+          : null;
+        if (voices && female && !isKnownMaleTurkishVoice(female)) {
+          speaking.current = true;
+          const result = await speakSegments([{ lang: 'tr-TR', text }], {
+            queued: {
+              voices: { ...voices, 'tr-TR': female },
+              signal,
+              rates: { 'tr-TR': 0.93, 'en-US': 0.92 },
+              timeoutMs: firefighterSpeechTimeoutMs,
+              onTimeoutFallback: () => stopSpeaking(),
+            },
+          });
+          spoke = result.spoken;
+        }
       } catch {
         // Konuşma balonu seslendirme olmadan da kullanılabilir.
       }
@@ -170,6 +223,7 @@ export function useFirefighterVisit(active: boolean, speechEnabled: boolean) {
       spokenTake.current = take;
       speaking.current = false;
       if (playback.current === controller) playback.current = null;
+      finishedSpeaking(take, spoke);
     })();
     return () => {
       if (playback.current !== controller) return;
@@ -180,7 +234,7 @@ export function useFirefighterVisit(active: boolean, speechEnabled: boolean) {
         stopSpeaking();
       }
     };
-  }, [active, say, speechEnabled]);
+  }, [active, finishedSpeaking, say, speechEnabled]);
 
   useEffect(() => () => {
     if (advanceTimer.current !== null) window.clearTimeout(advanceTimer.current);
