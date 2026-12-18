@@ -1,3 +1,13 @@
+# Proje Durum Raporu — 18 Aralık 2026 (İtfaiyecide akıllı tahta sesi)
+
+- **Sorun**: Akıllı tahtada itfaiye ekip lideri konuşmuyordu. Kod yalnız cihazda kadın Türkçe ses bulursa okuyordu; tahtada Türkçe ses yok.
+- **Çözüm**: Ekip liderinin 29 cümlesi ElevenLabs Flash v2.5, **Ayşe** (kadın, Türkçe) sesiyle kaydedildi ve bölündü (`kayitli-ses/itfaiye-*.mp3`; liste `scripts/itfaiye-cumleler.json`; "112" kayıtta "yüz on iki" okunur). Kayıttaki 0,35 sn'lik bir ses artığı `--atla 15` ile atıldı ("Doğru!" parçası ses benzerliğiyle doğrulandı). Ekip lideri artık cümle cümle okur: kaydı olan cümle önce kayıttan çalar; kayıt yoksa ya da açılmazsa yalnız kadın Türkçe sesle okunur (erkek sese geçilmez). Kayıt çalarken balonun altında "Ses: elevenlabs.io" yazar.
+- "E'ye bas" cümlesinin yalnız dokunmatik biçimi kaydedildi (krediyi aşmamak için); klavyeli cihazda o cümle cihaz sesiyle okunur.
+- **Pilot bekliyor**: Kaptanın 18 cümlesi 390 kredi tutuyor, hesapta ~340 kaldı. Harun'un kararıyla pilot kredi yenilenince yapılacak. Öğrencinin karakter sesleriyle okunan cevapları kapsam dışı.
+- Cami sesine ve cami testlerine (D-014) dokunulmadı.
+
+---
+
 # Proje Durum Raporu — 18 Aralık 2026 (Gökyüzünün Ressamı ve teleskopta akıllı tahta sesi)
 
 - **Sorun**: Akıllı tahtada Gökyüzünün Ressamı'nda ve pirinç teleskopta ses yoktu (tahtada Türkçe konuşma motoru yok).

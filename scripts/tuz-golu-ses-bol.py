@@ -5,7 +5,9 @@ Kayıt: ElevenLabs ücretsiz plan, Flash v2.5, Aras sesi; 25 cümle sırayla ve 
 1,5 sn duraklamayla (<break time="1.5s" />) tek seferde okunmuştur. Cümle sırası
 `tourVoiceLines()` (src/data/recordedVoiceCatalog.ts) ile aynıdır.
 
-Kullanım: python scripts/tuz-golu-ses-bol.py kayit.mp3 cumleler.json
+Başka kayıtlar için de kullanılır (gökyüzü/teleskop, itfaiye).
+Kullanım: python scripts/tuz-golu-ses-bol.py kayit.mp3 cumleler.json [--atla 15,...]
+  --atla: cümle olmayan parçaların (ör. kısa bir ses artığı) sıra numaraları, 0'dan sayılır.
   cumleler.json: [{"text": "...", "file": "tuz-xxxxxxxx"}, ...]  (sırayla 25 cümle)
 Gerekenler: PATH üzerinde ffmpeg.
 """
@@ -35,6 +37,9 @@ def silences(src: str) -> list[tuple[float, float]]:
 
 def main() -> None:
     src, catalog = sys.argv[1], json.loads(Path(sys.argv[2]).read_text(encoding='utf-8'))
+    skip = set()
+    if '--atla' in sys.argv:
+        skip = {int(x) for x in sys.argv[sys.argv.index('--atla') + 1].split(',')}
     gaps = silences(src)
     # Baştaki ve sondaki sessizlik konuşma arası sayılmaz.
     inner = [g for g in gaps if g[0] > 0.05]
@@ -44,7 +49,7 @@ def main() -> None:
         capture_output=True, text=True,
     ).stdout)
     bounds = [0.0, *[c for c in cuts if c < duration - 0.3], duration]
-    pieces = list(zip(bounds, bounds[1:]))
+    pieces = [piece for index, piece in enumerate(zip(bounds, bounds[1:])) if index not in skip]
     if len(pieces) != len(catalog):
         raise SystemExit(f'{len(catalog)} cümle beklenirken {len(pieces)} parça bulundu; MIN_SILENCE ayarını gözden geçir.')
     OUT.mkdir(parents=True, exist_ok=True)

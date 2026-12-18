@@ -8,6 +8,7 @@ import {
 import { keyHintText } from './touchPadVisibility';
 import { getSpeechVoices, isKnownMaleTurkishVoice, pickTurkishFemaleVoice, speakSegments, stopSpeaking } from '@/src/services/speech';
 import { prepareTurkishForSpeech } from '@/src/services/turkishSpeechText';
+import { anyRecorded } from '@/src/data/recordedVoices';
 
 /** take: her yeni söz için artar; ekranda ve seste aynı metin kullanılır. */
 type Say = { step: FirefighterStep; text: string; take: number; tone: 'prompt' | 'success' | 'retry' };
@@ -51,6 +52,8 @@ export function useFirefighterVisit(active: boolean, speechEnabled: boolean) {
   const spokenTake = useRef<number | null>(null);
   const playback = useRef<AbortController | null>(null);
   const speaking = useRef(false);
+  /** Kayıtlı ses çalarken balonda kaynak notu gösterilir. */
+  const [recordedSpeaking, setRecordedSpeaking] = useState(false);
   const advanceTimer = useRef<number | null>(null);
   /** Başarı sözünden sonra gidilecek adım ve sözün başladığı an. */
   const pendingAdvance = useRef<{ next: FirefighterStep; take: number; startedAt: number } | null>(null);
@@ -197,17 +200,22 @@ export function useFirefighterVisit(active: boolean, speechEnabled: boolean) {
     playback.current = controller;
     void (async () => {
       let spoke = false;
+      // Cümle cümle okunur: kaydı olan cümle önce kayıttan çalar (akıllı tahtada Türkçe konuşma motoru olmayabilir).
+      const sentences = text.trim().split(/(?<=[.!?…])\s+/u).filter(Boolean);
+      const recorded = anyRecorded(sentences);
       try {
         const voices = await getSpeechVoices(signal);
-        // Ekip lideri bir kadın; kadın Türkçe ses yoksa başka sese geçilmez, balon yazıyla devam eder.
+        // Ekip lideri bir kadın; kadın Türkçe ses yoksa başka sese geçilmez. Kayıt da yoksa balon yazıyla devam eder.
         const female = !signal.aborted && voices?.['tr-TR']
           ? pickTurkishFemaleVoice(window.speechSynthesis.getVoices())
           : null;
-        if (voices && female && !isKnownMaleTurkishVoice(female)) {
+        const voice = female && !isKnownMaleTurkishVoice(female) ? female : null;
+        if (!signal.aborted && (voice || recorded)) {
           speaking.current = true;
-          const result = await speakSegments([{ lang: 'tr-TR', text }], {
+          if (recorded) setRecordedSpeaking(true);
+          const result = await speakSegments(sentences.map((sentence) => ({ lang: 'tr-TR' as const, text: sentence })), {
             queued: {
-              voices: { ...voices, 'tr-TR': female },
+              voices: { 'en-US': voices?.['en-US'] ?? null, 'tr-TR': voice },
               signal,
               rates: { 'tr-TR': 0.93, 'en-US': 0.92 },
               timeoutMs: firefighterSpeechTimeoutMs,
@@ -219,6 +227,7 @@ export function useFirefighterVisit(active: boolean, speechEnabled: boolean) {
       } catch {
         // Konuşma balonu seslendirme olmadan da kullanılabilir.
       }
+      setRecordedSpeaking(false);
       if (signal.aborted) return;
       spokenTake.current = take;
       speaking.current = false;
@@ -260,5 +269,6 @@ export function useFirefighterVisit(active: boolean, speechEnabled: boolean) {
     dialed,
     wrongChoices,
     bubbleVisible: active,
+    recordedSpeaking,
   };
 }

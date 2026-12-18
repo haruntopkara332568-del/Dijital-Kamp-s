@@ -5,6 +5,7 @@ import {
   FIREFIGHTER_STATION,
 } from '@/src/data/firefighterStationContent';
 import type { useFirefighterVisit } from '../useFirefighterVisit';
+import { RECORDED_VOICE_CREDIT } from '@/src/data/recordedVoices';
 
 const DIGITS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'] as const;
 
@@ -138,6 +139,7 @@ export function FirefighterVisitOverlay({ visit }: { visit: ReturnType<typeof us
           {FIREFIGHTER_STATION.listenButtonLabel}
         </button>
       )}
+      {visit.recordedSpeaking && <p className="text-[11px] text-sky-900/60">{RECORDED_VOICE_CREDIT}</p>}
     </div>
   );
 }
