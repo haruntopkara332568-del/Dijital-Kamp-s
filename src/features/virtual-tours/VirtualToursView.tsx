@@ -11,6 +11,10 @@ import {
 import { PanoramaViewer, type PanoramaApi } from './PanoramaViewer';
 import { useTourNarration } from './useTourNarration';
 import { RECORDED_VOICE_CREDIT } from '@/src/data/recordedVoices';
+import { tourVoiceLines } from '@/src/data/recordedVoiceCatalog';
+
+/** Bilgi kartlarının okunacak cümleleri; kayıtlı olanlar akıllı tahtada da sesli dinlenir. */
+const TOUR_VOICE_LINES = tourVoiceLines();
 
 type Screen =
   | { kind: 'list' }
@@ -217,7 +221,7 @@ function TourScreen({ tour, progress, onProgress, onFinish, onExit }: TourScreen
   const [copied, setCopied] = useState(false);
   const settingsMode = useState(isSettingsMode)[0];
   const fullscreen = useFullscreen(rootRef);
-  const narration = useTourNarration();
+  const narration = useTourNarration(TOUR_VOICE_LINES);
   const index = stopIndex(tour, stopId);
   const stop = tour.stops[index];
   const done = progress.completed.includes(stopId);

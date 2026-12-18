@@ -1,3 +1,12 @@
+# Proje Durum Raporu — 18 Aralık 2026 (Tuz Gölü gezisinde akıllı tahta sesi)
+
+- **Sorun**: Tuz Gölü sanal gezisinin bilgi kartlarında "Sesli dinle" akıllı tahtada ses vermiyordu. Neden camideki ile aynı: tahtaların tarayıcısında Türkçe konuşma motoru yok.
+- **Çözüm**: Bilgi kartlarının 25 cümlesi (12 başlık + 13 metin cümlesi) ElevenLabs Flash v2.5, Aras sesiyle tek seferde kaydedildi ve `scripts/tuz-golu-ses-bol.py` ile cümlelere bölündü (`public/assets/walkable/kayitli-ses/tuz-*.mp3`, toplam ~576 KB). `useTourNarration` önce kaydı çalar, açılmazsa cihazın Türkçe sesini dener. Kayıt çalarken kartta "Ses: elevenlabs.io" yazar.
+- `useTourNarration` artık okuyacağı cümleleri parametre olarak alır. Kayıt varsa Türkçe sesi olmayan cihazda da "Sesli dinle" etkindir. Gökyüzünün Ressamı'nın kaydı yoktur, orada eski davranış (Türkçe ses yoksa tek satır yazı) korunur. İlk denemede bu ayrım yoktu ve birim testi Ressam'daki yazının kaybolduğunu yakaladı; düzeltildi.
+- Cami sesine ve cami testlerine (D-014) dokunulmadı.
+
+---
+
 # Proje Durum Raporu — 17 Aralık 2026 (Güvenlik: D-031, D-035, D-044, D-045)
 
 - **D-031 İçerik güvenlik politikası** (`vercel.json`, tüm sayfalar): Betik yalnız kendi alan adından; çerçeve olarak yalnız kendi sayfalarımız, Kesirleri Kodluyorum ve Rota Aksaray; Rota Aksaray görselleri ve iki dış sitenin erişim denetimi (`useExternalFrame`) izinli; `frame-ancestors 'self'` ve `X-Frame-Options: SAMEORIGIN` ile site başka bir sayfaya gömülemez; `object-src 'none'`, `base-uri` ve `form-action` kendi alanımız. Satır içi stiller (React) için `style-src 'unsafe-inline'` gerekir. Politika, üretim derlemesi bu başlıklarla yerelde sunularak denendi: ilk denemede 3 gerçek engel çıktı (dış sitelerin erişim denetimi, Rota Aksaray görselleri, panoramanın `data:` isteği) ve izinlere eklendi; son denemede ihlal 0.

@@ -1,9 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { pickTurkishFemaleVoice } from '@/src/services/speech';
 import { prepareTurkishForSpeech } from '@/src/services/turkishSpeechText';
 import { scaleSpeechRate } from '@/src/services/accessibilityRuntime';
-import { recordedVoiceSrc } from '@/src/data/recordedVoices';
-import { tourVoiceLines } from '@/src/data/recordedVoiceCatalog';
+import { anyRecorded, recordedVoiceSrc } from '@/src/data/recordedVoices';
 
 /**
  * Kızıl Minareli Cami anlatımıyla aynı yöntem: tarayıcının Web Speech API'si, tr-TR,
@@ -19,11 +18,12 @@ import { tourVoiceLines } from '@/src/data/recordedVoiceCatalog';
 const VOICE_WAIT_MS = 2000;
 
 /**
- * Akıllı tahtalarda tarayıcının Türkçe konuşma motoru çoğu zaman yoktur. Bilgi kartlarının cümleleri
- * kayıtlı ses dosyası olarak da vardır (`kayitli-ses/tuz-*.mp3`): kayıt önce çalar, açılmazsa cihazın
- * Türkçe sesi denenir. Kayıtlar varsa "Sesli dinle" Türkçe ses olmayan cihazda da etkindir.
+ * Akıllı tahtalarda tarayıcının Türkçe konuşma motoru çoğu zaman yoktur. Bazı cümlelerin kayıtlı ses
+ * dosyası vardır (ör. `kayitli-ses/tuz-*.mp3`): kayıt önce çalar, açılmazsa cihazın Türkçe sesi denenir.
+ * `recordedLines`: bu kancayı kullanan görünümün okuyacağı cümleler. Bunlardan kaydı olan varsa
+ * Türkçe ses olmayan cihazda da anlatım etkin kalır; yoksa (ör. Gökyüzünün Ressamı) eski davranış sürer.
  */
-const TOUR_HAS_RECORDINGS = tourVoiceLines().some((line) => recordedVoiceSrc(line) !== undefined);
+const NO_LINES: readonly string[] = [];
 
 type TurkishVoiceState = 'unknown' | 'yes' | 'no';
 
@@ -36,7 +36,8 @@ function detectTurkishVoice(): TurkishVoiceState {
   return pickTurkishFemaleVoice(voices) ? 'yes' : 'no';
 }
 
-export function useTourNarration() {
+export function useTourNarration(recordedLines: readonly string[] = NO_LINES) {
+  const hasRecordings = useMemo(() => anyRecorded(recordedLines), [recordedLines]);
   const [speakingId, setSpeakingId] = useState<string | null>(null);
   const [turkishVoice, setTurkishVoice] = useState<TurkishVoiceState>(detectTurkishVoice);
   const [recordedPlaying, setRecordedPlaying] = useState(false);
@@ -170,7 +171,7 @@ export function useTourNarration() {
     stop,
     speakingId,
     recordedPlaying,
-    unavailable: turkishVoice === 'no' && !TOUR_HAS_RECORDINGS,
-    voicesReady: TOUR_HAS_RECORDINGS || turkishVoice !== 'unknown',
+    unavailable: turkishVoice === 'no' && !hasRecordings,
+    voicesReady: hasRecordings || turkishVoice !== 'unknown',
   };
 }
