@@ -1,3 +1,11 @@
+# Test ve Kalite Güvence Raporu — 18 Aralık 2026 (Pilot kayıtlı ses)
+
+- `tsc --noEmit` temiz; `eslint .` 0 hata, 3 uyarı; `vitest run` 66 dosya, 581/581 (yeni: `pilotKayitliSes.test.tsx`, kapsam testine kaptan eklendi); `npm run build` geçti.
+- Playwright (sistem Chrome, masaüstü + Mobile Chrome): `telefon_cikis` "her sahnede Menü açılır" (pilot dahil bütün meslek sahneleri) → 4/4 geçti.
+- Kayıtlar kulakla denetlenmedi; parça süreleri cümlelerle uyumlu (1,5–4,8 sn).
+
+---
+
 # Test ve Kalite Güvence Raporu — 18 Aralık 2026 (Ses kaynak notu)
 
 - `tsc --noEmit` temiz; `eslint .` 0 hata, 3 uyarı; `vitest run` 65 dosya, 578/578; `npm run build` geçti.

@@ -12,6 +12,7 @@ import {
 } from '../engine/pilotFlightEngine';
 import { PILOT_COCKPIT_FRAME, renderPilotCockpit } from '../engine/pilotCockpitSceneRenderer';
 import { usePilotSpeech, type PilotMilestone } from '../usePilotExperience';
+import { RECORDED_VOICE_CREDIT } from '@/src/data/recordedVoices';
 import { reducedMotionQuery } from '@/src/services/accessibilityRuntime';
 
 type Stage = 'intro' | 'course' | 'landing-preview' | 'approach' | 'flare' | 'landed';
@@ -377,6 +378,7 @@ export function PilotCockpit({ milestone, grade, characterId, speechEnabled, sus
           </div>
         </section>
       )}
+      {speech.recordedPlaying && <p className="voice-credit">{RECORDED_VOICE_CREDIT}</p>}
     </div>
   );
 }

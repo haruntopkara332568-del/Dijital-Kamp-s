@@ -27,6 +27,7 @@ Uygulama çalışma zamanında Google Fonts veya başka bir harici yazı tipi se
 - Tuz Gölü sanal gezisinin bilgi kartı cümleleri (25 cümle, `public/assets/walkable/kayitli-ses/tuz-*.mp3`), 18 Aralık 2026'da aynı model, ses ve **ücretsiz plan** hesabıyla üretilmiş sentetik kayıtlardır (654 kredi, ücret ödenmedi). Aynı koşullar geçerlidir; kayıt çalarken kartta "Ses: elevenlabs.io" yazar.
 - Gökyüzünün Ressamı (15 cümle, `kayitli-ses/gokyuzu-*.mp3`) ve gözlemevi teleskobunun (2 cümle, `kayitli-ses/teleskop-*.mp3`) anlatımları, 18 Aralık 2026'da aynı model, ses ve **ücretsiz plan** hesabıyla üretilmiş sentetik kayıtlardır (377 kredi, ücret ödenmedi). Aynı koşullar geçerlidir; kayıt çalarken "Ses: elevenlabs.io" yazar.
 - İtfaiye ekip liderinin 29 cümlesi (`kayitli-ses/itfaiye-*.mp3`), 18 Aralık 2026'da Flash v2.5 modelinin **Ayşe** sesiyle, aynı **ücretsiz plan** hesabında üretilmiş sentetik kayıtlardır (642 kredi, ücret ödenmedi). Aynı koşullar geçerlidir; kayıt çalarken balonda "Ses: elevenlabs.io" yazar.
+- Kaptan pilotun 18 cümlesi (`kayitli-ses/pilot-*.mp3`), 18 Aralık 2026'da Flash v2.5 modelinin Aras sesiyle, Harun Topkara'nın ikinci **ücretsiz plan** ElevenLabs hesabında üretilmiş sentetik kayıtlardır (781 kredi, ücret ödenmedi). Aynı koşullar geçerlidir; kayıt çalarken köşede "Ses: elevenlabs.io" yazar.
 
 ## 5. Dünya Keşfi
 
