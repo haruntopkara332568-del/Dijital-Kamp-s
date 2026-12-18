@@ -1,8 +1,8 @@
 # Proje Durum Raporu — 18 Aralık 2026 (Ses kaynak notu soluk ve köşede)
 
 - Harun'un isteğiyle "Ses: elevenlabs.io" notu tek ortak stile (`.voice-credit`, `src/styles/globals.css`) bağlandı: sol alt köşe, 9 px, %55 saydam beyaz, hafif gölge; tıklamayı engellemez. Not kaldırılmadı: ElevenLabs ücretsiz planı kaynak gösterilmesini şart koşar.
-- Uygulanan yerler: Tuz Gölü bilgi kartı, Gökyüzünün Ressamı, teleskop, itfaiye, yazılım mühendisi, deniz biyoloğu. Eski `sky-credit`, `se-voice-credit`, `mb-voice-credit` stilleri silindi.
-- **Cami**: Camideki not D-014 kapsamında olduğu için değiştirilmedi; Harun onay verirse aynı stile geçer.
+- Uygulanan yerler: cami, Tuz Gölü bilgi kartı, Gökyüzünün Ressamı, teleskop, itfaiye, yazılım mühendisi, deniz biyoloğu. Eski `sky-credit`, `se-voice-credit`, `mb-voice-credit` stilleri silindi.
+- **Cami**: Harun'un açık onayıyla ("camiyi de yap") camideki not da aynı stile geçti. Yalnız notun görünümü değişti; cami sesi ve cami testleri (D-014) değişmedi.
 
 ---
 
