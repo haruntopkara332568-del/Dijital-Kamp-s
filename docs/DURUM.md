@@ -1,3 +1,12 @@
+# Proje Durum Raporu — 18 Aralık 2026 (Gökyüzünün Ressamı ve teleskopta akıllı tahta sesi)
+
+- **Sorun**: Akıllı tahtada Gökyüzünün Ressamı'nda ve pirinç teleskopta ses yoktu (tahtada Türkçe konuşma motoru yok).
+- **Çözüm**: 17 cümle (Ressam 15, teleskop 2) ElevenLabs Flash v2.5, Aras sesiyle kaydedildi ve bölündü (`kayitli-ses/gokyuzu-*.mp3`, `teleskop-*.mp3`; cümle listesi `scripts/gokyuzu-teleskop-cumleler.json`). Ressam, okuyacağı cümleleri `useTourNarration`'a verir; kayıt çalarken sol altta "Ses: elevenlabs.io" yazar. Teleskop anlatımı artık cümle cümle `speakSegments` ile okunur (her cümlenin kaydı önce çalar), mercek altında kaynak notu durur.
+- `useTourNarration`: `audio.play()` söz döndürmeyen ya da hemen hata atan tarayıcılarda çökmez, cihaz sesine düşer.
+- Cami sesine ve cami testlerine (D-014) dokunulmadı.
+
+---
+
 # Proje Durum Raporu — 18 Aralık 2026 (Tuz Gölü gezisinde akıllı tahta sesi)
 
 - **Sorun**: Tuz Gölü sanal gezisinin bilgi kartlarında "Sesli dinle" akıllı tahtada ses vermiyordu. Neden camideki ile aynı: tahtaların tarayıcısında Türkçe konuşma motoru yok.

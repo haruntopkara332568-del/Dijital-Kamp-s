@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SKY_PHOTOS, SKY_STOPS } from '@/src/data/skyPainterContent';
 import { SkyPainterModal } from '@/src/features/walkable/components/SkyPainterModal';
 import { skyCamera } from '@/src/features/walkable/skyCamera';
+import { recordedVoiceSrc } from '@/src/data/recordedVoices';
 
 const overlay = () => screen.getByTestId('sky-painter-overlay');
 const loadPhotos = () => act(() => {
@@ -12,11 +13,27 @@ const next = () => fireEvent.click(screen.getByRole('button', { name: 'Sonraki' 
 
 describe('Gözlemevi: Gökyüzünün Ressamı', () => {
   const spoken: string[] = [];
+  const played: string[] = [];
   let voices: { name: string; lang: string }[];
+  /** Kayıtlı ses: varsayılan olarak açılamaz (cihaz sesine düşülür); `recordingsPlay` true ise çalar. */
+  let recordingsPlay: boolean;
 
   beforeEach(() => {
     spoken.length = 0;
+    played.length = 0;
+    recordingsPlay = false;
     voices = [{ name: 'Emel', lang: 'tr-TR' }];
+    vi.stubGlobal('Audio', class {
+      onended: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      constructor(public src: string) {}
+      play() {
+        if (!recordingsPlay) throw new Error('açılamadı'); // eşzamanlı hata: cihaz sesine hemen düşülür
+        played.push(this.src);
+        return Promise.resolve();
+      }
+      pause() {}
+    });
     vi.stubGlobal('SpeechSynthesisUtterance', class { constructor(public text: string) {} });
     vi.stubGlobal('speechSynthesis', {
       speaking: false, pending: false, getVoices: () => voices, cancel: vi.fn(),
@@ -64,12 +81,15 @@ describe('Gözlemevi: Gökyüzünün Ressamı', () => {
     expect(spoken.at(-3)).toContain('Zürafa');
   });
 
-  it('cihazda Türkçe ses yoksa bilgi tek satır yazıyla verilir', () => {
+  it('cihazda Türkçe ses yoksa anlatım kayıtlı sesten çalar; kaynak notu görünür, yazı gerekmez', () => {
     voices = [{ name: 'Samantha', lang: 'en-US' }];
+    recordingsPlay = true;
     render(<SkyPainterModal onClose={vi.fn()} />);
     loadPhotos();
     expect(spoken).toEqual([]);
-    expect(screen.getByTestId('sky-caption')).toHaveTextContent('Büyük Ayı');
+    expect(played).toEqual([recordedVoiceSrc('Bu, Büyük Ayı.')]);
+    expect(screen.getByText('Ses: elevenlabs.io')).toBeInTheDocument();
+    expect(screen.queryByTestId('sky-caption')).not.toBeInTheDocument();
   });
 
   it('fotoğraf yüklenemezse hata ve Yeniden dene gösterir', () => {

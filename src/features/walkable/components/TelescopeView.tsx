@@ -2,10 +2,16 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Volume2, X } from 'lucide-react';
 import { OBSERVATORY_TELESCOPE_VIEW } from '@/src/data/observatoryClassroomConfig';
 import { speakSegments, stopSpeaking } from '@/src/services/speech';
+import { RECORDED_VOICE_CREDIT, anyRecorded } from '@/src/data/recordedVoices';
+import { telescopeVoiceLines } from '@/src/data/recordedVoiceCatalog';
 import { TELESCOPE_ZOOM, telescopeBackgroundPosition } from '../telescopeLens';
 
+/** Cümle cümle okunur: her cümlenin kayıtlı sesi önce çalar (akıllı tahtada Türkçe ses motoru olmayabilir). */
+const TELESCOPE_LINES = telescopeVoiceLines();
+const TELESCOPE_RECORDED = anyRecorded(TELESCOPE_LINES);
+
 function speakNarration() {
-  void speakSegments([{ lang: 'tr-TR', text: OBSERVATORY_TELESCOPE_VIEW.narration }]);
+  void speakSegments(TELESCOPE_LINES.map((text) => ({ lang: 'tr-TR' as const, text })));
 }
 
 interface TelescopeViewProps {
@@ -104,6 +110,7 @@ export default function TelescopeView({ onClose, speechEnabled }: TelescopeViewP
           <Volume2 className="h-6 w-6" aria-hidden="true" />
         </button>
 
+        {TELESCOPE_RECORDED && <p className="text-[11px] text-white/60">{RECORDED_VOICE_CREDIT}</p>}
         <p className="sr-only">{OBSERVATORY_TELESCOPE_VIEW.narration}</p>
       </div>
     </dialog>
