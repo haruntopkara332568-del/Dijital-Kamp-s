@@ -1,3 +1,12 @@
+# Test ve Kalite Güvence Raporu — 18 Aralık 2026 (İtfaiye kayıtlı ses)
+
+- `tsc --noEmit` temiz; `eslint .` 0 hata, 3 uyarı (main ile aynı); `vitest run` 65 dosya, 578/578; `npm run build` geçti.
+- `firefighterStage2`: cümle cümle okumaya göre güncellendi; yeni test: Türkçe ses yokken kayıt çalar, kaynak notu görünür, İngilizce sesle okunmaz. `kayitliSesKapsami`: ekip liderinin her cümlesinin kaydı var.
+- Playwright (sistem Chrome): `kucuk_ekran_ipuclari` ve `telefon_cikis` içindeki İtfaiyeci testleri → 7 geçti, 1 düştü. Düşen test (`chromium`, telefon 844×390) itfaiyeye girmeden, keşif sınıfına geçişte zaman aşımına uğruyor; aynı test değişiklik olmadan main'de de aynı yerde düşüyor (önceden var olan sorun).
+- Kayıtlar akıllı tahtada kulakla denetlenmedi; parça süreleri cümlelerle uyumlu (1,8–5,7 sn).
+
+---
+
 # Test ve Kalite Güvence Raporu — 18 Aralık 2026 (Gökyüzü ve teleskop kayıtlı ses)
 
 - `tsc --noEmit` temiz; `eslint .` 0 hata, 3 uyarı (main ile aynı); `vitest run` 65 dosya, 576/576; `npm run build` geçti.

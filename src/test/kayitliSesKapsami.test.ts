@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { skyPainterVoiceLines, telescopeVoiceLines, tourVoiceLines } from '@/src/data/recordedVoiceCatalog';
+import { firefighterVoiceLines, skyPainterVoiceLines, telescopeVoiceLines, tourVoiceLines } from '@/src/data/recordedVoiceCatalog';
 import { recordedVoiceSrc } from '@/src/data/recordedVoices';
 
 describe('Akıllı tahta için kayıtlı sesler', () => {
@@ -8,6 +8,7 @@ describe('Akıllı tahta için kayıtlı sesler', () => {
     ['Tuz Gölü bilgi kartları', tourVoiceLines()],
     ['Gökyüzünün Ressamı', skyPainterVoiceLines()],
     ['Teleskop', telescopeVoiceLines()],
+    ['İtfaiye ekip lideri', firefighterVoiceLines()],
   ])('%s: her cümlenin kaydı vardır ve dosyası public klasöründe bulunur', (_name, lines) => {
     expect(lines.length).toBeGreaterThan(0);
     const missing = lines.filter((line) => recordedVoiceSrc(line) === undefined);

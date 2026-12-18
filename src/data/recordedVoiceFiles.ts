@@ -1,6 +1,6 @@
 /**
  * Kayıtlı konuşma sesleri: metin → dosya adı (public/assets/walkable/kayitli-ses/<ad>.mp3).
- * ElevenLabs ücretsiz planı, Aras sesi, Flash v2.5 modeli; 17 Aralık 2026.
+ * ElevenLabs ücretsiz planı, Flash v2.5 modeli; Aras sesi (itfaiye ekip lideri: Ayşe sesi); 17–18 Aralık 2026.
  * Metin değişirse kaydı eşleşmez ve cihazın konuşma motoru denenir.
  */
 export const RECORDED_VOICE_FILES: Readonly<Record<string, string>> = {
@@ -469,4 +469,34 @@ export const RECORDED_VOICE_FILES: Readonly<Record<string, string>> = {
   "Bir takımyıldızına dokun.": 'gokyuzu-fb4cf5aa',
   "Teleskopta gördüğün bu parlak yıldız, Kutup Yıldızı.": 'teleskop-4db39d6d',
   "Gökyüzünde hep kuzey yönünde durur; insanlar yüzyıllardır yönlerini ona bakarak bulur.": 'teleskop-316814e1',
+  // İtfaiye ekip lideri (18 Aralık 2026; Ayşe sesi, scripts/tuz-golu-ses-bol.py --atla 15 ile bölündü).
+  "Merhaba, ben ekip lideriyim.": 'itfaiye-f89a05bd',
+  "Bugün seninle bir yangın tatbikatı yapacağız.": 'itfaiye-2997cd62',
+  "Hazır mısın?": 'itfaiye-ac987104',
+  "Okulda duman gördün!": 'itfaiye-eceb4034',
+  "Hemen öğretmenine haber ver ve yangın alarmına bas.": 'itfaiye-419e36e9',
+  "Aferin!": 'itfaiye-a809a411',
+  "Alarm çalıyor, okuldaki herkes uyarıldı.": 'itfaiye-269a0ed0',
+  "Şimdi büyüğünle birlikte acil çağrı numarasını tuşla ve Ara'ya bas.": 'itfaiye-42a81cfe',
+  "Acil çağrı numarası 112.": 'itfaiye-72946244',
+  "Bir, bir, iki.": 'itfaiye-298719ac',
+  "Tekrar dene.": 'itfaiye-1ae733ac',
+  "112 Acil Çağrı Merkezi açtı.": 'itfaiye-e00a68ba',
+  "Görevli seni dinliyor.": 'itfaiye-fed0d663',
+  "112 görevlisi soruyor: \"Nerede, ne oldu?\" Ne söylersin?": 'itfaiye-c382e3e9',
+  "Doğru!": 'itfaiye-939b1b9f',
+  "Görevli adresi aldı ve itfaiyeye haber verdi.": 'itfaiye-9930433a',
+  "Telefonu kapatmayız.": 'itfaiye-d2feb3a2',
+  "Görevliye adresi ve ne gördüğümüzü sakince söyleriz.": 'itfaiye-275786ef',
+  "Duman yukarı doğru çıkar.": 'itfaiye-96ccf9e2',
+  "Binadan nasıl çıkarsın?": 'itfaiye-c25a035e',
+  "Çok doğru!": 'itfaiye-fcff4b8a',
+  "Dumanın altında kalmak için eğilerek yürürüz.": 'itfaiye-37ebf55f',
+  "Yangında asansöre binmeyiz.": 'itfaiye-4943c2ca',
+  "Merdivenden, büyüklerimizle birlikte ineriz.": 'itfaiye-9ca5aca0',
+  "Saklanmayız.": 'itfaiye-d96a575d',
+  "Öğretmenimizle birlikte dışarı çıkarız.": 'itfaiye-0eaffca0',
+  "Şimdi sakince yeşil halkadaki toplanma alanına yürü ve çıkan düğmeye dokun.": 'itfaiye-26b8ac82',
+  "Alarma bastın, 112'yi aradın ve güvenle çıktın.": 'itfaiye-2b6fbe42',
+  "İtfaiyecilik takım işidir!": 'itfaiye-e48a6924',
 };

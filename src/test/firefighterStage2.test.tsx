@@ -10,6 +10,11 @@ import { createInitialStudentState, saveStudentState } from '@/src/services/stor
 import { prepareCourtyardInterior } from '@/src/features/walkable/engine/courtyardInteriorLoader';
 import { withReadyWalkableImages } from './walkableFixtures';
 import { prepareTurkishForSpeech } from '@/src/services/turkishSpeechText';
+import { recordedVoiceSrc } from '@/src/data/recordedVoices';
+
+/** Ekip lideri cümle cümle okur (her cümlenin kayıtlı sesi önce denenir; testte kayıt açılmaz). */
+const sentences = (text: string) => text.trim().split(/(?<=[.!?…])\s+/u).filter(Boolean);
+const first = (text: string) => sentences(text)[0];
 
 type Spoken = { text: string; lang: string; voice?: { name: string }; onend: (() => void) | null };
 
@@ -83,18 +88,35 @@ describe('İtfaiyeci yangın tatbikatı: öğrenci dinlemek yerine iş yapar', {
     expect(drillStep()).toBe('intro');
     expect(bubble()).toHaveTextContent(FIREFIGHTER_DRILL.intro.text);
     expect(spoken.map((utterance) => [utterance.lang, utterance.text]))
-      .toEqual([['tr-TR', FIREFIGHTER_DRILL.intro.text]]);
+      .toEqual([['tr-TR', first(FIREFIGHTER_DRILL.intro.text)]]);
 
     await act(async () => { fireEvent.click(button('Yeniden dinle')); });
-    expect(spoken.at(-1)?.text).toBe(FIREFIGHTER_DRILL.intro.text);
+    expect(spoken.at(-1)?.text).toBe(first(FIREFIGHTER_DRILL.intro.text));
     expect(spoken).toHaveLength(2);
+  });
+
+  it('akıllı tahta: Türkçe ses yoksa ekip lideri kayıtlı sesten konuşur ve kaynak notu görünür', async () => {
+    const { spoken } = mockSpeech([{ lang: 'en-US', name: 'English', voiceURI: 'en', localService: true }]);
+    const played: string[] = [];
+    vi.stubGlobal('Audio', class {
+      onended: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      constructor(public src: string) {}
+      play() { played.push(this.src); return Promise.resolve(); } // bitmez: kaynak notu görünür kalır
+      pause() {}
+    });
+    await enterStation();
+    await act(async () => {});
+    expect(played).toEqual([recordedVoiceSrc(first(FIREFIGHTER_DRILL.intro.text))]);
+    expect(screen.getByText('Ses: elevenlabs.io')).toBeInTheDocument();
+    expect(spoken).toEqual([]);
   });
 
   it('ekip lideri kadın sesiyle konuşur; erkek ses öne çıksa da seçilmez', async () => {
     const tr = (name: string) => ({ lang: 'tr-TR', name, voiceURI: name, localService: true });
     const { spoken } = mockSpeech([tr('Microsoft Tolga'), tr('Microsoft Emel Online (Natural)')]);
     await enterStation();
-    expect(spoken.map((utterance) => utterance.text)).toEqual([FIREFIGHTER_DRILL.intro.text]);
+    expect(spoken.map((utterance) => utterance.text)).toEqual([first(FIREFIGHTER_DRILL.intro.text)]);
     expect(spoken[0].voice?.name).toBe('Microsoft Emel Online (Natural)');
   });
 
@@ -190,7 +212,8 @@ describe('İtfaiyeci yangın tatbikatı: öğrenci dinlemek yerine iş yapar', {
     await act(async () => { fireEvent.click(screen.getByTestId('firefighter-alarm-button')); });
     await act(async () => { await vi.advanceTimersByTimeAsync(50); });
     const success = spoken.at(-1)!;
-    expect(success.text).toBe(prepareTurkishForSpeech(FIREFIGHTER_DRILL.alarm.success));
+    const [praise, rest] = sentences(FIREFIGHTER_DRILL.alarm.success);
+    expect(success.text).toBe(prepareTurkishForSpeech(praise));
     synth.cancel.mockClear();
 
     // Söz uzun sürse de (ör. 5 sn) kesilmez ve adım değişmez.
@@ -198,11 +221,15 @@ describe('İtfaiyeci yangın tatbikatı: öğrenci dinlemek yerine iş yapar', {
     expect(drillStep()).toBe('alarm');
     expect(synth.cancel).not.toHaveBeenCalled();
 
-    // Söz bitince kısa bir aradan sonra sıradaki adım gelir.
+    // Sözün her cümlesi okunur; söz bitince kısa bir aradan sonra sıradaki adım gelir.
     await act(async () => { success.onend?.(); });
+    await act(async () => { await vi.advanceTimersByTimeAsync(10); });
+    expect(spoken.at(-1)?.text).toBe(prepareTurkishForSpeech(rest));
+    expect(drillStep()).toBe('alarm');
+    await act(async () => { spoken.at(-1)?.onend?.(); });
     await act(async () => { await vi.advanceTimersByTimeAsync(FIREFIGHTER_AFTER_SPEECH_MS + 10); });
     expect(drillStep()).toBe('call');
-    expect(spoken.at(-1)?.text).toBe(prepareTurkishForSpeech(FIREFIGHTER_DRILL.call.text));
+    expect(spoken.at(-1)?.text).toBe(prepareTurkishForSpeech(first(FIREFIGHTER_DRILL.call.text)));
   });
 
   it('okuma süresi sınırı uzun ve sayılı sözlere yetecek kadar geniştir', () => {
@@ -221,7 +248,7 @@ describe('İtfaiyeci yangın tatbikatı: öğrenci dinlemek yerine iş yapar', {
     await act(async () => { await vi.advanceTimersByTimeAsync(50); });
     await act(async () => { fireEvent.click(screen.getByTestId('firefighter-alarm-button')); });
     await act(async () => { await vi.advanceTimersByTimeAsync(50); });
-    expect(spoken.at(-1)?.text).toBe(prepareTurkishForSpeech(FIREFIGHTER_DRILL.alarm.success));
+    expect(spoken.at(-1)?.text).toBe(prepareTurkishForSpeech(first(FIREFIGHTER_DRILL.alarm.success)));
     await act(async () => { fireEvent.click(screen.getAllByRole('button', { name: /sesli anlatımı kapat/i })[0]); });
     await advance();
     expect(drillStep()).toBe('call');

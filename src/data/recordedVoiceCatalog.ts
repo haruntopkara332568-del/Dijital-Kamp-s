@@ -5,6 +5,8 @@ import { SOFTWARE_ENGINEER_TEXT } from './softwareEngineerContent';
 import { VIRTUAL_TOURS } from './virtualTours';
 import { SKY_FIGURES, SKY_STOPS } from './skyPainterContent';
 import { OBSERVATORY_TELESCOPE_VIEW } from './observatoryClassroomConfig';
+import { FIREFIGHTER_DRILL } from './firefighterStationContent';
+import { keyHintText } from '@/src/features/walkable/touchPadVisibility';
 import { voiceKey } from './recordedVoices';
 
 /** Cami anlatımı satırları cümle cümle okur; kayıtlar da aynı bölmeyle eşleşir. */
@@ -80,4 +82,19 @@ export function skyPainterVoiceLines(): string[] {
 /** Gözlemevindeki pirinç teleskobun Kutup Yıldızı anlatımı (cümle cümle). */
 export function telescopeVoiceLines(): string[] {
   return splitNarrationSentences(OBSERVATORY_TELESCOPE_VIEW.narration);
+}
+
+/**
+ * İtfaiye ekip liderinin sözleri (cümle cümle). Kayıtlar akıllı tahta içindir: "E'ye bas" gibi ifadelerin yalnız
+ * dokunmatik biçimi kaydedildi; klavyeli cihazda o cümle cihazın Türkçe sesiyle okunur.
+ */
+export function firefighterVoiceLines(): string[] {
+  const d = FIREFIGHTER_DRILL;
+  const texts = [
+    d.intro.text, d.alarm.text, d.alarm.success, d.call.text, d.call.hint, d.call.success,
+    d.report.text, ...d.report.choices.map((choice) => choice.feedback),
+    d.exit.text, ...d.exit.choices.map((choice) => choice.feedback),
+    d.walk.text, d.done.text,
+  ];
+  return unique(texts.map((text) => keyHintText(text, true)).flatMap(splitNarrationSentences));
 }
