@@ -528,7 +528,7 @@ function InfoCard({ info, speaking, speechUnavailable, recordedPlaying, onSpeak,
           </button>
           <button type="button" onClick={onClose} className={SECONDARY}>Kapat</button>
         </div>
-        {recordedPlaying && <p className="text-xs text-white/70">{RECORDED_VOICE_CREDIT}</p>}
+        {recordedPlaying && <p className="voice-credit">{RECORDED_VOICE_CREDIT}</p>}
       </div>
     </div>
   );

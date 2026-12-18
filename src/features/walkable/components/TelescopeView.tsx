@@ -110,7 +110,7 @@ export default function TelescopeView({ onClose, speechEnabled }: TelescopeViewP
           <Volume2 className="h-6 w-6" aria-hidden="true" />
         </button>
 
-        {TELESCOPE_RECORDED && <p className="text-[11px] text-white/60">{RECORDED_VOICE_CREDIT}</p>}
+        {TELESCOPE_RECORDED && <p className="voice-credit">{RECORDED_VOICE_CREDIT}</p>}
         <p className="sr-only">{OBSERVATORY_TELESCOPE_VIEW.narration}</p>
       </div>
     </dialog>

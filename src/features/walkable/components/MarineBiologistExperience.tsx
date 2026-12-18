@@ -1201,7 +1201,7 @@ export function MarineBiologistExperience({
           reducedMotion={reducedMotion}
         />
       )}
-      <p className="mb-voice-credit">{MARINE_VOICE_CREDIT}</p>
+      <p className="voice-credit">{MARINE_VOICE_CREDIT}</p>
     </section>
   );
 }

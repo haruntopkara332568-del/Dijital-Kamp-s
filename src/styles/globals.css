@@ -261,3 +261,21 @@ html[data-calm='true'] .iso-building-trigger:active {
     break-inside: auto;
   }
 }
+
+/*
+ * Kayıtlı sesin kaynak notu ("Ses: elevenlabs.io"). ElevenLabs ücretsiz planının şartı olduğu için kalır;
+ * sol alt köşede küçük ve soluk durur, tıklamayı engellemez. Açık ve koyu zeminde okunabilsin diye hafif gölgeli.
+ */
+.voice-credit {
+  position: fixed;
+  left: max(6px, env(safe-area-inset-left));
+  bottom: max(2px, env(safe-area-inset-bottom));
+  z-index: 30;
+  margin: 0;
+  font-size: 9px;
+  line-height: 1.2;
+  color: rgb(255 255 255 / 0.55);
+  text-shadow: 0 0 2px rgb(0 0 0 / 0.6);
+  pointer-events: none;
+  user-select: none;
+}

@@ -139,7 +139,7 @@ export function FirefighterVisitOverlay({ visit }: { visit: ReturnType<typeof us
           {FIREFIGHTER_STATION.listenButtonLabel}
         </button>
       )}
-      {visit.recordedSpeaking && <p className="text-[11px] text-sky-900/60">{RECORDED_VOICE_CREDIT}</p>}
+      {visit.recordedSpeaking && <p className="voice-credit">{RECORDED_VOICE_CREDIT}</p>}
     </div>
   );
 }

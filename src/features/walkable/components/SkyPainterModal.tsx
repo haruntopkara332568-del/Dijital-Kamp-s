@@ -215,7 +215,7 @@ export function SkyPainterModal({ onClose }: SkyPainterModalProps) {
       {/* Ekran okuyucu durağı duyurur; görünen yazı yalnız ses yokken çıkar. */}
       <p className="sr-only" aria-live="polite">{drawing.figure ? SKY_FIGURES[drawing.figure].name : 'Bir takımyıldızı seç'}</p>
       {silent && photoState === 'ok' && <p className="sky-caption" data-testid="sky-caption">{narration}</p>}
-      {recordedPlaying && <p className="sky-credit">{RECORDED_VOICE_CREDIT}</p>}
+      {recordedPlaying && <p className="voice-credit">{RECORDED_VOICE_CREDIT}</p>}
 
       <div className="sky-controls">
         <button type="button" className="sky-round-btn" aria-label="Önceki" disabled={stopIndex === 0} style={{ visibility: stopIndex ? 'visible' : 'hidden' }} onClick={() => goTo(stopIndex - 1)}>
