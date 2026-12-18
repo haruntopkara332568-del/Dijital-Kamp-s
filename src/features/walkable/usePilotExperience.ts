@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PilotLine } from '@/src/data/pilotExperienceContent';
 import type { StudentCharacterId } from '@/src/data/studentCharacters';
 import { getSpeechVoices, speakSegments, stopSpeaking } from '@/src/services/speech';
+import { anyRecorded } from '@/src/data/recordedVoices';
 import { getPilotExperienceProgressKey } from '@/src/services/storage';
 import type { SupportedGrade } from '@/src/types/campus';
 
@@ -72,6 +73,8 @@ export function usePilotSpeech(active: boolean, enabled: boolean, line: PilotLin
   const key = speaker + ':' + (identity ?? '') + ':' + phrase;
   const voices = useRef<ReturnType<typeof assignPilotVoices> | null>(null);
   const [result, setResult] = useState<{ key: string; played: boolean } | null>(null);
+  /** Kayıtlı ses çalarken kaynak notu gösterilir. */
+  const [recordedPlaying, setRecordedPlaying] = useState(false);
 
   useEffect(() => {
     if (!active || !enabled || result?.key === key) return;
@@ -82,17 +85,22 @@ export function usePilotSpeech(active: boolean, enabled: boolean, line: PilotLin
       let played = false;
       try {
         if (!identity) return;
+        // Kaptanın cümleleri kayıtlıdır: akıllı tahtada Türkçe konuşma motoru olmasa da kayıttan çalar.
+        // Öğrencinin cevaplarının kaydı yoktur; onlar yalnız karakterin cihazdaki sesiyle okunur.
+        const sentences = phrase.trim().split(/(?<=[.!?…])\s+/u).filter(Boolean);
+        const recorded = speaker === 'captain' && anyRecorded(sentences);
         if (!voices.current) {
           const available = await getSpeechVoices(signal);
-          if (!available || signal.aborted) return;
-          voices.current = assignPilotVoices(window.speechSynthesis.getVoices());
+          if (signal.aborted) return;
+          if (available) voices.current = assignPilotVoices(window.speechSynthesis.getVoices());
         }
-        const voice = voices.current.get(identity);
-        if (!voice || signal.aborted) return;
+        const voice = voices.current?.get(identity) ?? null;
+        if ((!voice && !recorded) || signal.aborted) return;
 
         let timedOut = false;
         running = true;
-        const playback = await speakSegments([{ lang: 'tr-TR', text: phrase }], {
+        if (recorded) setRecordedPlaying(true);
+        const playback = await speakSegments(sentences.map((text) => ({ lang: 'tr-TR' as const, text })), {
           queued: {
             voices: { 'en-US': null, 'tr-TR': voice },
             signal,
@@ -109,6 +117,7 @@ export function usePilotSpeech(active: boolean, enabled: boolean, line: PilotLin
         // Konuşma balonu seslendirme olmadan da kullanılabilir.
       } finally {
         running = false;
+        setRecordedPlaying(false);
         if (!signal.aborted) setResult({ key, played });
       }
     })();
@@ -116,11 +125,12 @@ export function usePilotSpeech(active: boolean, enabled: boolean, line: PilotLin
       controller.abort();
       if (running) stopSpeaking();
     };
-  }, [active, enabled, identity, key, phrase, result?.key]);
+  }, [active, enabled, identity, key, phrase, result?.key, speaker]);
 
   return {
     reading: active && enabled && result?.key !== key,
     played: enabled && result?.key === key && result.played,
+    recordedPlaying,
   };
 }
 

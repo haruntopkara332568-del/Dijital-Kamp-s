@@ -1,3 +1,11 @@
+# Proje Durum Raporu — 18 Aralık 2026 (Pilotta akıllı tahta sesi)
+
+- **Sorun**: Akıllı tahtada kaptan pilot konuşmuyordu; kod yalnız cihazda karaktere uygun Türkçe ses bulursa okuyordu.
+- **Çözüm**: Kaptanın 18 cümlesi Harun'un ikinci ElevenLabs ücretsiz hesabında, Flash v2.5 ve Aras sesiyle kaydedildi (`kayitli-ses/pilot-*.mp3`; liste `scripts/pilot-cumleler.json`; 781 kredi). "Şimdi sıra sende!" gökyüzü kaydını kullanır (aynı ses). `usePilotSpeech` artık cümle cümle okur; kaptanın cümlesinin kaydı varsa cihazda Türkçe ses olmasa da çalar; kayıt çalarken köşede soluk "Ses: elevenlabs.io" yazar.
+- Öğrencinin cevaplarının kaydı yoktur (karaktere göre farklı seslerle okunur); Türkçe sesi olmayan cihazda eskisi gibi sessiz kalır, balon yazısı görünür.
+
+---
+
 # Proje Durum Raporu — 18 Aralık 2026 (Ses kaynak notu soluk ve köşede)
 
 - Harun'un isteğiyle "Ses: elevenlabs.io" notu tek ortak stile (`.voice-credit`, `src/styles/globals.css`) bağlandı: sol alt köşe, 9 px, %55 saydam beyaz, hafif gölge; tıklamayı engellemez. Not kaldırılmadı: ElevenLabs ücretsiz planı kaynak gösterilmesini şart koşar.

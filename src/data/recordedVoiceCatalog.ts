@@ -6,6 +6,7 @@ import { VIRTUAL_TOURS } from './virtualTours';
 import { SKY_FIGURES, SKY_STOPS } from './skyPainterContent';
 import { OBSERVATORY_TELESCOPE_VIEW } from './observatoryClassroomConfig';
 import { FIREFIGHTER_DRILL } from './firefighterStationContent';
+import { PILOT_COURSES, PILOT_INTRO, PILOT_LANDING } from './pilotExperienceContent';
 import { keyHintText } from '@/src/features/walkable/touchPadVisibility';
 import { voiceKey } from './recordedVoices';
 
@@ -97,4 +98,11 @@ export function firefighterVoiceLines(): string[] {
     d.walk.text, d.done.text,
   ];
   return unique(texts.map((text) => keyHintText(text, true)).flatMap(splitNarrationSentences));
+}
+
+/** Kaptan pilotun sözleri (cümle cümle). Öğrencinin cevapları seçilen karakterin sesiyle okunur, kaydı yoktur. */
+export function captainVoiceLines(): string[] {
+  const guidance = Object.values(PILOT_COURSES).flatMap((course) => course.points.map((point) => point.guidance));
+  return unique([...PILOT_INTRO, ...guidance, PILOT_LANDING.line, PILOT_LANDING.approach, PILOT_LANDING.flare, PILOT_LANDING.complete]
+    .flatMap(splitNarrationSentences));
 }
