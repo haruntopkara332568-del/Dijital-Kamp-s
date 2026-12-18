@@ -645,7 +645,8 @@ export function MarineBiologistExperience({
               aria-label={MARINE_BIOLOGIST_TEXT.cabinStageAria}
               style={{
                 aspectRatio: `${CABIN_DESK_LAYOUT.aspectWidth} / ${CABIN_DESK_LAYOUT.aspectHeight}`,
-              }}
+                '--mb-cabin-aspect': CABIN_DESK_LAYOUT.aspectWidth / CABIN_DESK_LAYOUT.aspectHeight,
+              } as CSSProperties}
             >
               {cabinLoaded ? (
                 <img

@@ -43,6 +43,18 @@
   min-height: 0;
 }
 
+/* Akıllı tahta ve geniş ekranlar: kamera ekranı ortada küçük kalmasın, ekranın neredeyse tamamını kullansın. */
+@media (min-width: 1200px) {
+  .mb-shell {
+    width: calc(100% - 2rem);
+  }
+
+  /* Kabin görseli de en-boy oranını koruyarak ekran yüksekliğinin izin verdiği kadar büyür. */
+  .mb-cabin-stage {
+    width: min(100%, calc((100dvh - 13.5rem) * var(--mb-cabin-aspect, 1.35)));
+  }
+}
+
 /* Mentor konuşma balonu + portre + dinle + su altı ortam sesi */
 .mb-mentor-bar {
   position: relative;
