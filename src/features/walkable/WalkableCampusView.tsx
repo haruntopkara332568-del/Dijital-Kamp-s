@@ -3910,8 +3910,8 @@ function WalkableCampusScene({
               <span>{mosqueNarration.status.sentence}</span>
             </p>
           )}
-          {/* Kayıtlı sesin kaynağı (ElevenLabs ücretsiz planı). */}
-          <p className="pointer-events-none fixed bottom-[max(2px,env(safe-area-inset-bottom))] left-2 z-20 m-0 rounded-md bg-white/85 px-1.5 py-px text-[0.7rem] text-[#12303b]">
+          {/* Kayıtlı sesin kaynağı (ElevenLabs ücretsiz planı): sol alt köşede küçük ve soluk. */}
+          <p className="voice-credit">
             {RECORDED_VOICE_CREDIT}
           </p>
         </>

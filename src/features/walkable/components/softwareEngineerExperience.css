@@ -101,20 +101,6 @@
   color: var(--seljuk-navy);
 }
 
-/* Kayıtlı ses kaynağı (ElevenLabs ücretsiz planı kaynak gösterilmesini ister). */
-.se-voice-credit {
-  position: fixed;
-  bottom: max(2px, env(safe-area-inset-bottom));
-  left: 8px;
-  z-index: 5;
-  margin: 0;
-  padding: 1px 6px;
-  border-radius: 6px;
-  background: rgb(255 255 255 / 0.85);
-  color: #12303b;
-  font-size: 0.7rem;
-  pointer-events: none;
-}
 
 /* === PERSPEKTİFLİ SELÇUKLU AVLUSU SAHNESİ === */
 .se-perspective-stage {

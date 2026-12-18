@@ -1,3 +1,10 @@
+# Test ve Kalite Güvence Raporu — 18 Aralık 2026 (Ses kaynak notu)
+
+- `tsc --noEmit` temiz; `eslint .` 0 hata, 3 uyarı; `vitest run` 65 dosya, 578/578; `npm run build` geçti.
+- Playwright (Mobile Chrome): Tuz Gölü "Türkçe ses yoksa kayıtlı ses çalar" ve İtfaiyeci küçük ekran testleri → 5/5 geçti; Tuz Gölü bilgi kartında not sol alt köşede, küçük ve soluk göründü (ekran görüntüsüyle bakıldı).
+
+---
+
 # Test ve Kalite Güvence Raporu — 18 Aralık 2026 (İtfaiye kayıtlı ses)
 
 - `tsc --noEmit` temiz; `eslint .` 0 hata, 3 uyarı (main ile aynı); `vitest run` 65 dosya, 578/578; `npm run build` geçti.
