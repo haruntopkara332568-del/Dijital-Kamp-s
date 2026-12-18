@@ -3,6 +3,8 @@ import * as MOSQUE_CONTENT from './mosqueContent';
 import { MOSQUE_MAP_CONTENT } from './mosqueContent';
 import { SOFTWARE_ENGINEER_TEXT } from './softwareEngineerContent';
 import { VIRTUAL_TOURS } from './virtualTours';
+import { SKY_FIGURES, SKY_STOPS } from './skyPainterContent';
+import { OBSERVATORY_TELESCOPE_VIEW } from './observatoryClassroomConfig';
 import { voiceKey } from './recordedVoices';
 
 /** Cami anlatımı satırları cümle cümle okur; kayıtlar da aynı bölmeyle eşleşir. */
@@ -67,4 +69,15 @@ export function softwareEngineerVoiceLines(): string[] {
 export function tourVoiceLines(): string[] {
   return unique(VIRTUAL_TOURS.flatMap((tour) => tour.stops.flatMap((stop) =>
     (stop.infos ?? []).flatMap((info) => splitNarrationSentences(info.title + '. ' + info.text)))));
+}
+
+/** Gökyüzünün Ressamı'nın durak ve takımyıldızı anlatımları (cümle cümle). */
+export function skyPainterVoiceLines(): string[] {
+  return unique([...SKY_STOPS.map((stop) => stop.narration), ...Object.values(SKY_FIGURES).map((figure) => figure.narration)]
+    .flatMap(splitNarrationSentences));
+}
+
+/** Gözlemevindeki pirinç teleskobun Kutup Yıldızı anlatımı (cümle cümle). */
+export function telescopeVoiceLines(): string[] {
+  return splitNarrationSentences(OBSERVATORY_TELESCOPE_VIEW.narration);
 }

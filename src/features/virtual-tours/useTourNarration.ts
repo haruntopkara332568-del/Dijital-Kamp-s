@@ -100,7 +100,13 @@ export function useTourNarration(recordedLines: readonly string[] = NO_LINES) {
         player.onended = () => finish(true);
         player.onerror = () => finish(false);
         setRecordedPlaying(true);
-        player.play().catch(() => finish(false));
+        // Eski tarayıcılarda play() söz (Promise) döndürmeyebilir ya da hemen hata atabilir.
+        try {
+          const result: unknown = player.play();
+          if (result instanceof Promise) result.catch(() => finish(false));
+        } catch {
+          finish(false);
+        }
         return;
       }
       speakDevice(index);

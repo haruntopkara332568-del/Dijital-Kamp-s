@@ -11,6 +11,11 @@ import { useTourNarration } from '@/src/features/virtual-tours/useTourNarration'
 import { useCalmMode } from '@/src/services/accessibilityRuntime';
 import { skyCamera } from '../skyCamera';
 import './skyPainter.css';
+import { RECORDED_VOICE_CREDIT } from '@/src/data/recordedVoices';
+import { skyPainterVoiceLines } from '@/src/data/recordedVoiceCatalog';
+
+/** Kayıtlı sesi olan anlatım cümleleri: akıllı tahtada Türkçe konuşma motoru olmasa da duyulur. */
+const SKY_VOICE_LINES = skyPainterVoiceLines();
 
 const PHOTO_IDS = Object.keys(SKY_PHOTOS) as SkyPhotoId[];
 /** Dokunma alanı ekranda en az bu kadardır. */
@@ -64,7 +69,7 @@ export function SkyPainterModal({ onClose }: SkyPainterModalProps) {
   const [retry, setRetry] = useState(0);
   const calm = useCalmMode();
   const speechEnabled = useOptionalCampus()?.state.speechEnabled ?? true;
-  const { speak, stop: stopSpeech, speakingId, unavailable, voicesReady } = useTourNarration();
+  const { speak, stop: stopSpeech, speakingId, unavailable, voicesReady, recordedPlaying } = useTourNarration(SKY_VOICE_LINES);
 
   const stop = SKY_STOPS[stopIndex];
   const photoState = loaded[stop.photo];
@@ -210,6 +215,7 @@ export function SkyPainterModal({ onClose }: SkyPainterModalProps) {
       {/* Ekran okuyucu durağı duyurur; görünen yazı yalnız ses yokken çıkar. */}
       <p className="sr-only" aria-live="polite">{drawing.figure ? SKY_FIGURES[drawing.figure].name : 'Bir takımyıldızı seç'}</p>
       {silent && photoState === 'ok' && <p className="sky-caption" data-testid="sky-caption">{narration}</p>}
+      {recordedPlaying && <p className="sky-credit">{RECORDED_VOICE_CREDIT}</p>}
 
       <div className="sky-controls">
         <button type="button" className="sky-round-btn" aria-label="Önceki" disabled={stopIndex === 0} style={{ visibility: stopIndex ? 'visible' : 'hidden' }} onClick={() => goTo(stopIndex - 1)}>

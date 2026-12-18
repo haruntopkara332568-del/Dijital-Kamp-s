@@ -1,3 +1,13 @@
+# Test ve Kalite Güvence Raporu — 18 Aralık 2026 (Gökyüzü ve teleskop kayıtlı ses)
+
+- `tsc --noEmit` temiz; `eslint .` 0 hata, 3 uyarı (main ile aynı); `vitest run` 65 dosya, 576/576; `npm run build` geçti.
+- `kayitliSesKapsami.test.ts` (eski adı `tuzGoluKayitliSes`): Tuz Gölü, Gökyüzünün Ressamı ve teleskobun her cümlesinin kaydı ve dosyası var.
+- `gozlemeviAkislari`: kayıt açılamazsa cihaz sesine düşülür (eski denetimler); Türkçe ses yoksa kayıt çalar, kaynak notu görünür. `telescopeView`: cümle cümle okuma ve kaynak notu.
+- Playwright (sistem Chrome, masaüstü + Mobile Chrome): `gozlemevi_odak`, `telefon_sahne_sade`, `tuz_golu_gezisi` → 17 geçti, 1 atlandı (bilerek).
+- Kayıtlar akıllı tahtada kulakla denetlenmedi; parça süreleri cümlelerle uyumlu (2,1–6,6 sn).
+
+---
+
 # Test ve Kalite Güvence Raporu — 18 Aralık 2026 (Tuz Gölü kayıtlı ses)
 
 - `tsc --noEmit` temiz; `eslint .` 0 hata, 3 uyarı (main ile aynı); `vitest run` 65 dosya, 574/574 (yeni: `tuzGoluKayitliSes.test.ts`, her bilgi kartı cümlesinin kaydı ve dosyası var); `npm run build` geçti.

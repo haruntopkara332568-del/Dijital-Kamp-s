@@ -82,3 +82,15 @@
 
 .sky-painter[data-calm='true'] :is(.sky-photo, .sky-photo-camera) { transition: none; }
 .sky-painter[data-calm='true'] :is(.sky-line, .sky-star, .sky-halo) { animation: none; }
+
+/* Kayıtlı ses çalarken kaynak notu (ElevenLabs ücretsiz plan koşulu); küçük ve tıklanmaz. */
+.sky-credit {
+  position: absolute;
+  z-index: 2;
+  left: max(12px, env(safe-area-inset-left));
+  bottom: max(8px, env(safe-area-inset-bottom));
+  margin: 0;
+  font-size: 11px;
+  color: rgb(255 255 255 / 0.65);
+  pointer-events: none;
+}

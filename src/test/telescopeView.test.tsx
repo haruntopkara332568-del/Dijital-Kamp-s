@@ -23,18 +23,20 @@ describe('Pirinç teleskop: Kutup Yıldızı görünümü', () => {
     const eyepiece = screen.getByTestId('telescope-eyepiece');
     expect(eyepiece.style.backgroundImage).toContain(OBSERVATORY_TELESCOPE_VIEW.imageSrc);
 
-    // Görünür metin yok: tek metin ekran okuyucuya ayrılmış sr-only paragraftır.
+    // Bilgi yazısı yok: ekran okuyucuya ayrılmış sr-only paragraf ve kayıtlı sesin kaynak notu dışında metin bulunmaz.
     const dialog = screen.getByTestId('telescope-view');
     const visibleText = Array.from(dialog.querySelectorAll('*'))
       .filter((el) => el.children.length === 0 && el.textContent?.trim())
       .filter((el) => !el.classList.contains('sr-only'));
-    expect(visibleText).toHaveLength(0);
+    expect(visibleText.map((el) => el.textContent)).toEqual(['Ses: elevenlabs.io']);
   });
 
   it('açılınca Kutup Yıldızı bilgisini sesli okur, kapanınca sesi durdurur', () => {
     const { unmount } = render(<TelescopeView onClose={vi.fn()} speechEnabled />);
+    // Cümle cümle okunur: her cümlenin kayıtlı sesi akıllı tahtada önce çalar.
     expect(speakSegments).toHaveBeenCalledWith([
-      { lang: 'tr-TR', text: OBSERVATORY_TELESCOPE_VIEW.narration },
+      { lang: 'tr-TR', text: 'Teleskopta gördüğün bu parlak yıldız, Kutup Yıldızı.' },
+      { lang: 'tr-TR', text: 'Gökyüzünde hep kuzey yönünde durur; insanlar yüzyıllardır yönlerini ona bakarak bulur.' },
     ]);
     unmount();
     expect(stopSpeaking).toHaveBeenCalled();
