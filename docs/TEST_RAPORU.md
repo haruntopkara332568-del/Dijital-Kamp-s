@@ -1,3 +1,10 @@
+# Test ve Kalite Güvence Raporu — 18 Aralık 2026 (Deniz Biyoloğu geniş ekran)
+
+- `tsc --noEmit` temiz; `eslint .` 0 hata, 3 uyarı; `vitest run` 66 dosya, 581/581; `npm run build` geçti.
+- Playwright (sistem Chrome, masaüstü + Mobile Chrome): `marine_biologist` → 6/6 geçti (1280×720 klavye akışı, 390 px mobil düzen, kayıtlı ses).
+
+---
+
 # Test ve Kalite Güvence Raporu — 18 Aralık 2026 (Pilot kayıtlı ses)
 
 - `tsc --noEmit` temiz; `eslint .` 0 hata, 3 uyarı; `vitest run` 66 dosya, 581/581 (yeni: `pilotKayitliSes.test.tsx`, kapsam testine kaptan eklendi); `npm run build` geçti.

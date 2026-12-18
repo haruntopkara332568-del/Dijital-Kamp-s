@@ -1,3 +1,11 @@
+# Proje Durum Raporu — 18 Aralık 2026 (Deniz Biyoloğu akıllı tahtada tam ekran)
+
+- **Sorun**: Akıllı tahtada (1920×1080 ve üstü) su altı kamera ekranı ortada küçük kalıyordu; kabuk en fazla 66rem (1.056 px) genişlikteydi, iki yanda geniş boşluk vardı.
+- **Çözüm** (`marineBiologistExperience.css`): 1200 px ve üstünde kabuk ekran genişliğini kullanır (`calc(100% - 2rem)`); kabin görseli de en-boy oranını koruyarak ekran yüksekliğine göre büyür (`--mb-cabin-aspect`). Telefon ve tablet düzeni değişmedi.
+- 1920×1080 ve 2560×1440'ta ekran görüntüsüyle bakıldı: kamera ekranı ekranın neredeyse tamamını kaplıyor.
+
+---
+
 # Proje Durum Raporu — 18 Aralık 2026 (Pilotta akıllı tahta sesi)
 
 - **Sorun**: Akıllı tahtada kaptan pilot konuşmuyordu; kod yalnız cihazda karaktere uygun Türkçe ses bulursa okuyordu.
