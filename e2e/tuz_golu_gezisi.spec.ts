@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import { COURTYARD_DOORS, HALL_DOORS } from '../src/data/interactionPoints';
 import { LIFT_ROOMS } from '../src/data/liftRooms';
 import { TUZ_GOLU_TOUR } from '../src/data/virtualTours';
+import { recordedVoiceSrc } from '../src/data/recordedVoices';
 import type { WalkableCanvasEngine } from '../src/features/walkable/engine/WalkableCanvasEngine';
 import { finishWalkableEntry, INTERACT_BUTTON, ringStandPoint, setWalkablePosition } from './walkableEntry';
 
@@ -49,6 +50,24 @@ async function waitLoaded(page: Page) {
   await expect(page.getByText('Yükleniyor…')).toHaveCount(0, { timeout: 15000 });
 }
 
+/** Kayıtlı sesleri taklit eder: çalınan dosyalar `window.played` içine yazılır. */
+function fakeAudioScript(endsAfterMs: number | null) {
+  return `(() => {
+    const played = [];
+    window.played = played;
+    class FakeAudio {
+      constructor(src) { this.src = src; this.onended = null; this.onerror = null; }
+      play() {
+        played.push(new URL(this.src, location.href).pathname);
+        ${endsAfterMs === null ? '' : `setTimeout(() => this.onended && this.onended(new Event('ended')), ${endsAfterMs});`}
+        return Promise.resolve();
+      }
+      pause() {}
+    }
+    Object.defineProperty(window, 'Audio', { configurable: true, value: FakeAudio });
+  })();`;
+}
+
 test.describe('Tuz Gölü sanal gezisi', () => {
   test.use({ viewport: { width: 1920, height: 1080 } });
 
@@ -57,6 +76,7 @@ test.describe('Tuz Gölü sanal gezisi', () => {
     test.setTimeout(300_000);
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
+    await page.addInitScript(fakeAudioScript(10));
     await page.addInitScript(() => {
       // Sesli dinle: konuşma motoru taklit edilir, okunan metin kaydedilir.
       const spoken: string[] = [];
@@ -111,8 +131,9 @@ test.describe('Tuz Gölü sanal gezisi', () => {
         await expect(dialog).toBeVisible();
         await expect(dialog.getByText(info.text, { exact: true })).toBeVisible();
         await page.keyboard.press('Enter'); // odak "Sesli dinle"de
-        await expect.poll(() => page.evaluate(() => (window as unknown as { spoken: string[] }).spoken.join(' ')))
-          .toContain(info.title);
+        // Bilgi kartının her cümlesinin kaydı vardır: önce başlığın kaydı çalar.
+        await expect.poll(() => page.evaluate(() => (window as unknown as { played: string[] }).played))
+          .toContain(recordedVoiceSrc(info.title + '.'));
         await page.keyboard.press('Escape');
         await expect(dialog).toHaveCount(0);
       }
@@ -175,14 +196,16 @@ test.describe('Tuz Gölü sanal gezisi', () => {
     expect(errors).toEqual([]);
   });
 
-  test('Türkçe ses yoksa "Sesli dinle" pasiftir; fotoğraf yoksa yer tutucu görünür', async ({ page }) => {
+  test('Türkçe ses yoksa kayıtlı ses çalar; fotoğraf yoksa yer tutucu görünür', async ({ page }) => {
     test.setTimeout(90_000);
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
+    // Kayıt bitmez: çalarken görünen kaynak notu denetlenir.
+    await page.addInitScript(fakeAudioScript(null));
     await page.addInitScript(() => {
       const spoken: string[] = [];
       (window as unknown as { spoken: string[] }).spoken = spoken;
-      // Yalnızca İngilizce ses var.
+      // Yalnızca İngilizce ses var (akıllı tahtalardaki gibi).
       Object.defineProperty(window, 'speechSynthesis', {
         configurable: true,
         value: {
@@ -208,10 +231,15 @@ test.describe('Tuz Gölü sanal gezisi', () => {
     await page.getByRole('button', { name: 'Bilgi: ' + info.title, exact: true }).focus();
     await page.keyboard.press('Enter');
     const dialog = page.getByRole('dialog', { name: info.title });
-    await expect(dialog.getByText('Bu cihazda Türkçe sesli okuma desteklenmiyor.')).toBeVisible();
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByText('Bu cihazda Türkçe sesli okuma desteklenmiyor.')).toHaveCount(0);
     const speak = dialog.getByRole('button', { name: 'Sesli dinle' });
-    await expect(speak).toHaveAttribute('aria-disabled', 'true');
-    await speak.click({ force: true }); // aria-disabled: Playwright normalde beklerdi
+    await expect(speak).not.toHaveAttribute('aria-disabled', 'true');
+    await speak.click();
+    await expect.poll(() => page.evaluate(() => (window as unknown as { played: string[] }).played))
+      .toEqual([recordedVoiceSrc(info.title + '.')]);
+    await expect(dialog.getByText('Ses: elevenlabs.io')).toBeVisible();
+    // İngilizce sesle yanlış telaffuzlu okuma yapılmaz.
     expect(await page.evaluate(() => (window as unknown as { spoken: string[] }).spoken)).toEqual([]);
     await dialog.getByRole('button', { name: 'Kapat' }).click();
     await expect(dialog).toHaveCount(0);

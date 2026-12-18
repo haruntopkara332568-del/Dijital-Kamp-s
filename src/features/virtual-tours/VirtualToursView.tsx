@@ -10,6 +10,11 @@ import {
 } from '@/src/services/virtualTourProgress';
 import { PanoramaViewer, type PanoramaApi } from './PanoramaViewer';
 import { useTourNarration } from './useTourNarration';
+import { RECORDED_VOICE_CREDIT } from '@/src/data/recordedVoices';
+import { tourVoiceLines } from '@/src/data/recordedVoiceCatalog';
+
+/** Bilgi kartlarının okunacak cümleleri; kayıtlı olanlar akıllı tahtada da sesli dinlenir. */
+const TOUR_VOICE_LINES = tourVoiceLines();
 
 type Screen =
   | { kind: 'list' }
@@ -216,7 +221,7 @@ function TourScreen({ tour, progress, onProgress, onFinish, onExit }: TourScreen
   const [copied, setCopied] = useState(false);
   const settingsMode = useState(isSettingsMode)[0];
   const fullscreen = useFullscreen(rootRef);
-  const narration = useTourNarration();
+  const narration = useTourNarration(TOUR_VOICE_LINES);
   const index = stopIndex(tour, stopId);
   const stop = tour.stops[index];
   const done = progress.completed.includes(stopId);
@@ -437,6 +442,7 @@ function TourScreen({ tour, progress, onProgress, onFinish, onExit }: TourScreen
           info={card}
           speaking={narration.speakingId === card.id}
           speechUnavailable={narration.unavailable}
+          recordedPlaying={narration.recordedPlaying}
           onSpeak={() => narration.speak(card.id, card.title + '. ' + card.text)}
           onClose={() => {
             narration.stop();
@@ -452,12 +458,14 @@ interface InfoCardProps {
   info: TourInfo;
   speaking: boolean;
   speechUnavailable: boolean;
+  /** Kayıtlı ses çalarken kaynak gösterilir (ElevenLabs ücretsiz plan koşulu). */
+  recordedPlaying: boolean;
   onSpeak: () => void;
   onClose: () => void;
 }
 
 /** Bilgi kartı: açıkken arka plan panoramayı örter (sürüklenmez); Esc ile kapanır. */
-function InfoCard({ info, speaking, speechUnavailable, onSpeak, onClose }: InfoCardProps) {
+function InfoCard({ info, speaking, speechUnavailable, recordedPlaying, onSpeak, onClose }: InfoCardProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const returnFocus = useRef<Element | null>(null);
 
@@ -520,6 +528,7 @@ function InfoCard({ info, speaking, speechUnavailable, onSpeak, onClose }: InfoC
           </button>
           <button type="button" onClick={onClose} className={SECONDARY}>Kapat</button>
         </div>
+        {recordedPlaying && <p className="text-xs text-white/70">{RECORDED_VOICE_CREDIT}</p>}
       </div>
     </div>
   );

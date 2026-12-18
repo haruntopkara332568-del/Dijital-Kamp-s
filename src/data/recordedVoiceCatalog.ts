@@ -2,6 +2,7 @@ import * as MOSQUE from './mosque';
 import * as MOSQUE_CONTENT from './mosqueContent';
 import { MOSQUE_MAP_CONTENT } from './mosqueContent';
 import { SOFTWARE_ENGINEER_TEXT } from './softwareEngineerContent';
+import { VIRTUAL_TOURS } from './virtualTours';
 import { voiceKey } from './recordedVoices';
 
 /** Cami anlatımı satırları cümle cümle okur; kayıtlar da aynı bölmeyle eşleşir. */
@@ -60,4 +61,10 @@ export function softwareEngineerVoiceLines(): string[] {
     SOFTWARE_ENGINEER_TEXT.openingLine,
     ...Object.values(SOFTWARE_ENGINEER_TEXT.outcomes),
   ]);
+}
+
+/** Sanal gezilerin bilgi kartlarında "Sesli dinle" ile okunan cümleler (başlık + metin, cümle cümle). */
+export function tourVoiceLines(): string[] {
+  return unique(VIRTUAL_TOURS.flatMap((tour) => tour.stops.flatMap((stop) =>
+    (stop.infos ?? []).flatMap((info) => splitNarrationSentences(info.title + '. ' + info.text)))));
 }

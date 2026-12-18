@@ -1,3 +1,12 @@
+# Test ve Kalite Güvence Raporu — 18 Aralık 2026 (Tuz Gölü kayıtlı ses)
+
+- `tsc --noEmit` temiz; `eslint .` 0 hata, 3 uyarı (main ile aynı); `vitest run` 65 dosya, 574/574 (yeni: `tuzGoluKayitliSes.test.ts`, her bilgi kartı cümlesinin kaydı ve dosyası var); `npm run build` geçti.
+- Playwright (sistem Chrome, masaüstü + Mobile Chrome): `tuz_golu_gezisi`, `telefon_sahne_sade`, `gozlemevi_*` → 17 geçti, 1 atlandı (klavye akışı telefonda bilerek atlanır).
+- `tuz_golu_gezisi` güncellendi: kayıtlar taklit edilir; tam gezide her kartın başlık kaydının çaldığı, Türkçe ses olmayan cihazda düğmenin etkin olduğu, kaydın çaldığı, kaynak notunun göründüğü ve İngilizce sesle okuma yapılmadığı denetlenir.
+- Kayıtların gerçek sesi akıllı tahtada dinlenerek denetlenmedi; parçaların süreleri cümle uzunluklarıyla uyumlu (2,0–6,9 sn).
+
+---
+
 # Test ve Kalite Güvence Raporu — 17 Aralık 2026 (Güvenlik: D-031, D-035, D-044, D-045)
 
 - `tsc --noEmit` temiz; `eslint .` 0 hata, 3 uyarı; `vitest run` 64 dosya, 573/573; `npm run build` geçti; `npm audit` 0 uyarı.

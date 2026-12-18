@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { pickTurkishFemaleVoice } from '@/src/services/speech';
 import { prepareTurkishForSpeech } from '@/src/services/turkishSpeechText';
 import { scaleSpeechRate } from '@/src/services/accessibilityRuntime';
+import { anyRecorded, recordedVoiceSrc } from '@/src/data/recordedVoices';
 
 /**
  * Kızıl Minareli Cami anlatımıyla aynı yöntem: tarayıcının Web Speech API'si, tr-TR,
@@ -16,6 +17,14 @@ import { scaleSpeechRate } from '@/src/services/accessibilityRuntime';
  */
 const VOICE_WAIT_MS = 2000;
 
+/**
+ * Akıllı tahtalarda tarayıcının Türkçe konuşma motoru çoğu zaman yoktur. Bazı cümlelerin kayıtlı ses
+ * dosyası vardır (ör. `kayitli-ses/tuz-*.mp3`): kayıt önce çalar, açılmazsa cihazın Türkçe sesi denenir.
+ * `recordedLines`: bu kancayı kullanan görünümün okuyacağı cümleler. Bunlardan kaydı olan varsa
+ * Türkçe ses olmayan cihazda da anlatım etkin kalır; yoksa (ör. Gökyüzünün Ressamı) eski davranış sürer.
+ */
+const NO_LINES: readonly string[] = [];
+
 type TurkishVoiceState = 'unknown' | 'yes' | 'no';
 
 function detectTurkishVoice(): TurkishVoiceState {
@@ -27,15 +36,25 @@ function detectTurkishVoice(): TurkishVoiceState {
   return pickTurkishFemaleVoice(voices) ? 'yes' : 'no';
 }
 
-export function useTourNarration() {
+export function useTourNarration(recordedLines: readonly string[] = NO_LINES) {
+  const hasRecordings = useMemo(() => anyRecorded(recordedLines), [recordedLines]);
   const [speakingId, setSpeakingId] = useState<string | null>(null);
   const [turkishVoice, setTurkishVoice] = useState<TurkishVoiceState>(detectTurkishVoice);
+  const [recordedPlaying, setRecordedPlaying] = useState(false);
   const run = useRef(0);
   const timer = useRef<number | undefined>(undefined);
+  const audio = useRef<HTMLAudioElement | null>(null);
 
   const stop = useCallback(() => {
     run.current++;
     window.clearTimeout(timer.current);
+    if (audio.current) {
+      audio.current.onended = null;
+      audio.current.onerror = null;
+      audio.current.pause();
+      audio.current = null;
+    }
+    setRecordedPlaying(false);
     const synth = typeof window !== 'undefined' ? window.speechSynthesis : undefined;
     if (synth && (synth.speaking || synth.pending)) synth.cancel();
     setSpeakingId(null);
@@ -43,29 +62,63 @@ export function useTourNarration() {
 
   const speak = useCallback((id: string, text: string) => {
     stop();
-    const synth = window.speechSynthesis;
-    if (!synth || typeof SpeechSynthesisUtterance === 'undefined') {
-      setTurkishVoice('no');
-      return;
-    }
-    const voice = pickTurkishFemaleVoice(synth.getVoices());
-    if (!voice) {
-      // Türkçe ses yok: başka dilde (yanlış telaffuzla) okumak yerine düğme pasifleşir.
-      setTurkishVoice('no');
-      return;
-    }
     const sentences = text.trim().split(/(?<=[.!?…])\s+/u).filter(Boolean);
+    const anyRecording = sentences.some((sentence) => recordedVoiceSrc(sentence) !== undefined);
+    const synth = typeof window !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined'
+      ? window.speechSynthesis
+      : undefined;
+    const voice = synth ? pickTurkishFemaleVoice(synth.getVoices()) : null;
+    if (!voice && !anyRecording) {
+      // Türkçe ses de kayıt da yok: başka dilde (yanlış telaffuzla) okumak yerine düğme pasifleşir.
+      setTurkishVoice('no');
+      return;
+    }
     const token = run.current;
-    setTurkishVoice('yes');
+    if (voice) setTurkishVoice('yes');
     setSpeakingId(id);
 
     const next = (index: number) => {
       if (run.current !== token) return;
       const sentence = sentences[index];
       if (!sentence) {
+        setRecordedPlaying(false);
         setSpeakingId(null);
         return;
       }
+      const src = recordedVoiceSrc(sentence);
+      if (src && typeof Audio !== 'undefined') {
+        const player = new Audio(src);
+        audio.current = player;
+        let settled = false;
+        const finish = (played: boolean) => {
+          if (settled || run.current !== token) return;
+          settled = true;
+          audio.current = null;
+          if (played) next(index + 1);
+          else speakDevice(index);
+        };
+        player.onended = () => finish(true);
+        player.onerror = () => finish(false);
+        setRecordedPlaying(true);
+        player.play().catch(() => finish(false));
+        return;
+      }
+      speakDevice(index);
+    };
+
+    /** Kaydı olmayan ya da açılmayan cümle cihazın Türkçe sesiyle okunur; ses yoksa atlanır. */
+    const speakDevice = (index: number) => {
+      if (run.current !== token) return;
+      const sentence = sentences[index];
+      if (!sentence) {
+        next(index);
+        return;
+      }
+      if (!synth || !voice) {
+        next(index + 1);
+        return;
+      }
+      setRecordedPlaying(false);
       const utterance = new SpeechSynthesisUtterance(prepareTurkishForSpeech(sentence));
       utterance.lang = 'tr-TR';
       utterance.voice = voice;
@@ -113,5 +166,12 @@ export function useTourNarration() {
     };
   }, [turkishVoice]);
 
-  return { speak, stop, speakingId, unavailable: turkishVoice === 'no', voicesReady: turkishVoice !== 'unknown' };
+  return {
+    speak,
+    stop,
+    speakingId,
+    recordedPlaying,
+    unavailable: turkishVoice === 'no' && !hasRecordings,
+    voicesReady: hasRecordings || turkishVoice !== 'unknown',
+  };
 }
