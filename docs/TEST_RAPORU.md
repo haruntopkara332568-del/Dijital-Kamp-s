@@ -1,3 +1,12 @@
+# Test ve Kalite Güvence Raporu — 20 Aralık 2026 (Yeni alan adları)
+
+- `tsc --noEmit` temiz; `eslint .` 0 hata, 3 uyarı (main ile aynı); `vitest run` 581/581; `npm run build` geçti.
+- `externalFrame.test.tsx` ve `productionRooms.test.tsx` yeni `origins` alanına ve yeni Kesirler adresine göre güncellendi.
+- Playwright çalıştırılmadı: bu ortamda tarayıcı yok. `e2e/production_rooms.spec.ts` içindeki adresler güncellendi ama denenmedi.
+- Akıllı tahtada deneme yapılmadı (Harun'un adımı).
+
+---
+
 # Test ve Kalite Güvence Raporu — 18 Aralık 2026 (Deniz Biyoloğu geniş ekran)
 
 - `tsc --noEmit` temiz; `eslint .` 0 hata, 3 uyarı; `vitest run` 66 dosya, 581/581; `npm run build` geçti.

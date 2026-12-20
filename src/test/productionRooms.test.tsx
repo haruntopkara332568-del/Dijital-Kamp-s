@@ -27,7 +27,7 @@ it('Etkinlik Masası doğrudan Kesirleri Kodluyorum oyununu iframe ile açar, Es
     expect(within(dialog).queryByText('Gezi Rotamı Oluştur')).not.toBeInTheDocument();
 
     const iframe = within(dialog).getByTitle('Kesirleri Kodluyorum') as HTMLIFrameElement;
-    expect(iframe).toHaveAttribute('src', 'https://kesirleri-kodluyorum.vercel.app/');
+    expect(iframe).toHaveAttribute('src', 'https://kesirler.haruntopkara.com/');
     expect(iframe).toHaveAttribute('allow', 'fullscreen; autoplay');
     const sandbox = (iframe.getAttribute('sandbox') ?? '').split(/\s+/);
     expect(sandbox).toEqual(expect.arrayContaining(['allow-scripts', 'allow-same-origin', 'allow-forms']));

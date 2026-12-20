@@ -5,10 +5,10 @@ export type ExternalFrameStatus = 'loading' | 'ready' | 'failed';
 export interface ExternalFrameCheck {
   url: string;
   /**
-   * Etkinlik açılınca üst pencereye gönderdiği ileti. Etkinlik bu iletiyi yalnız `origin`
-   * adresindeki kampüse yollar; kampüs başka adresteyse (önizleme, yerel) erişim denemesi yeter.
+   * Etkinlik açılınca üst pencereye gönderdiği ileti. Etkinlik bu iletiyi yalnız `origins`
+   * adreslerindeki kampüse yollar; kampüs başka adresteyse (önizleme, yerel) erişim denemesi yeter.
    */
-  readyMessage?: { source: string; type: string; origin: string };
+  readyMessage?: { source: string; type: string; origins: readonly string[] };
   /**
    * Etkinlik sitesindeki küçük görseller (sırayla denenir). Filtrenin gösterdiği "engellendi"
    * sayfası görsel döndüremez; bu yüzden düz adres denemesinden güvenilirdir.
@@ -58,7 +58,7 @@ export function useExternalFrame(check: ExternalFrameCheck) {
   const [status, setStatus] = useState<ExternalFrameStatus>('loading');
   const [attempt, setAttempt] = useState(0);
 
-  const waitsForMessage = check.readyMessage?.origin === window.location.origin;
+  const waitsForMessage = check.readyMessage?.origins.includes(window.location.origin) ?? false;
 
   const settle = useCallback(() => {
     if (!waitsForMessage && progress.current.loaded && progress.current.reachable) setStatus('ready');

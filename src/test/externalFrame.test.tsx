@@ -4,8 +4,8 @@ import { EXTERNAL_FRAME_TIMEOUT_MS, useExternalFrame, type ExternalFrameCheck } 
 
 const ORIGIN = 'https://etkinlik.example';
 const READY = { source: 'etkinlik', type: 'hazir' };
-const WITH_MESSAGE: ExternalFrameCheck = { url: `${ORIGIN}/`, readyMessage: { ...READY, origin: window.location.origin } };
-const OTHER_HOST: ExternalFrameCheck = { url: `${ORIGIN}/`, readyMessage: { ...READY, origin: 'https://canli.example' } };
+const WITH_MESSAGE: ExternalFrameCheck = { url: `${ORIGIN}/`, readyMessage: { ...READY, origins: [window.location.origin] } };
+const OTHER_HOST: ExternalFrameCheck = { url: `${ORIGIN}/`, readyMessage: { ...READY, origins: ['https://canli.example'] } };
 const WITH_IMAGES: ExternalFrameCheck = { url: `${ORIGIN}/`, probeImages: ['/a.png', '/b.png'] };
 
 function Harness({ check }: { check: ExternalFrameCheck }) {

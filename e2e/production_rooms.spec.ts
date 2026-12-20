@@ -30,7 +30,7 @@ async function openTable(page: Page, room: 'production_travel' | 'production_wor
 }
 
 test('Ağ iki dış etkinliği engellerse boş ekran yerine hata ekranı çıkar', async ({ page }) => {
-  await page.route('https://kesirleri-kodluyorum.vercel.app/**', (route) => route.abort('connectionreset'));
+  await page.route('https://kesirler.haruntopkara.com/**', (route) => route.abort('connectionreset'));
   await openTable(page, 'production_workshop', 'Etkinliği Aç');
   const game = page.getByRole('dialog', { name: 'Kesirleri Kodluyorum' });
   await expect(game.getByRole('alert')).toContainText('Oyun yüklenemedi');
@@ -88,7 +88,7 @@ test('Gezi masaları ayrı kiplerle açılır ve iki geri dönüş yolu kulübe 
 });
 
 test('Atölye kaldırılan koltuktan Kesirleri Kodluyorum oyununu doğrudan açar ve kapanınca koltuk yukarıda kalır', async ({ page }) => {
-  await page.route('https://kesirleri-kodluyorum.vercel.app/**', (route) => route.fulfill({
+  await page.route('https://kesirler.haruntopkara.com/**', (route) => route.fulfill({
     contentType: 'text/html; charset=utf-8',
     body: '<main><h1>Kesirleri Kodluyorum örnek yanıtı</h1></main>',
   }));
@@ -106,7 +106,7 @@ test('Atölye kaldırılan koltuktan Kesirleri Kodluyorum oyununu doğrudan aça
   await expect(game).toBeVisible();
   await expect(game.getByRole('button', { name: /^Motifi Tamamla/ })).toHaveCount(0);
   await expect(game.getByRole('button', { name: /^Gezi Rotamı Oluştur/ })).toHaveCount(0);
-  await expect(game.locator('iframe[title="Kesirleri Kodluyorum"]')).toHaveAttribute('src', 'https://kesirleri-kodluyorum.vercel.app/');
+  await expect(game.locator('iframe[title="Kesirleri Kodluyorum"]')).toHaveAttribute('src', 'https://kesirler.haruntopkara.com/');
   await expect(game.getByText(/yükleniyor/)).toHaveCount(0);
   await expect(game.getByRole('alert')).toHaveCount(0);
   await page.keyboard.press('Escape');

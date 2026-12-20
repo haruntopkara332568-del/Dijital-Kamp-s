@@ -1,3 +1,14 @@
+# Proje Durum Raporu — 20 Aralık 2026 (Kampüs yeni alan adında: kampus.haruntopkara.com)
+
+- **Amaç**: Harun'un onayıyla (Paket C) kampüsün kendi adresini ve içinde açtığı etkinliklerin adreslerini haruntopkara.com alt alan adlarına geçirmek. Eski vercel.app adresleri çalışmaya devam eder.
+- **Paylaşım etiketleri** (`index.html`): `og:url` ve `og:image` artık `https://kampus.haruntopkara.com/`.
+- **Rota Aksaray** (`src/data/productionCenter.ts`): çerçeve adresi `https://rota.haruntopkara.com/`. Rota, 20 Aralık'ta `frame-ancestors` listesine `https://kampus.haruntopkara.com` adresini ekledi (eski kampüs adresi de izinli).
+- **Kesirleri Kodluyorum** (`src/data/workshopActivities.ts`): çerçeve adresi `https://kesirler.haruntopkara.com/`. Oyun, 20 Aralık'tan beri "hazır" iletisini iki kampüs adresine de gönderiyor; `readyMessage.origin` alanı `origins` listesine çevrildi (`src/hooks/useExternalFrame.ts`).
+- **Güvenlik başlığı** (`vercel.json`): `frame-src`, `connect-src` ve `img-src` listelerine yeni adresler eklendi; eski adresler korundu.
+- Önizleme (`onizleme/` dalı) farklı bir adreste çalıştığı için Rota çerçevesi önizlemede açılmayabilir; asıl deneme canlıda kampus.haruntopkara.com üzerinden yapılmalı.
+
+---
+
 # Proje Durum Raporu — 18 Aralık 2026 (Deniz Biyoloğu akıllı tahtada tam ekran)
 
 - **Sorun**: Akıllı tahtada (1920×1080 ve üstü) su altı kamera ekranı ortada küçük kalıyordu; kabuk en fazla 66rem (1.056 px) genişlikteydi, iki yanda geniş boşluk vardı.
