@@ -1,3 +1,13 @@
+# Proje Durum Raporu — 22 Aralık 2026 (Yürüme ve kapılar, `onizleme/yurume-ve-kapilar` dalı — ONAY BEKLİYOR)
+
+- **Sorun**: Avluda kapı halkalarına dokununca çoğu yerden "Oraya ulaşılamıyor" çıkıyor, karakter köşede duruyor, Yerden Göklere'de alt bilgi şeridi giriş düğmesini örtüyordu.
+- **1. aşama, hatalar** (`pathfinding.ts`, `WalkableCanvasEngine.ts`): Yol bulma, uç noktayı 25 px'lik karenin ortasıyla değil, düz yürünebilen yakın karelerle temsil eder; dar geçitte 8 px'lik ızgarayla yeniden dener. Köşeye değen karakter yolu silmez, yeniden çizer. Ayaklar dokunulan yere basar. Bina, ağaç gibi kapalı yere dokununca en yakın ulaşılabilir noktaya yürünür. Kapı balonu açıkken alt şerit gizlenir.
+- **2. aşama, kolaylık**: Binanın gövdesine ve yön tabelasına dokunmak da kapıya yürütür (`COURTYARD_DOORS.building`, `COURTYARD_SIGN_AREAS`). Kampüs Rehberi satırları düğmedir; seçilen yere karakter yürür (`src/data/campusGuide.ts`). Ekran kenarına dokununca görünmeyen yöne ilerlenir.
+- **3. aşama, akıcılık**: Kapıya dokunulduğu anda içerisi hazırlanmaya başlar. Dokunarak gelen öğrenci varınca kendiliğinden girer (`enterOnArrival`: avludaki beş bina ve Keşif Merkezi salonundaki üç kapı). Klavye ve yön tuşlarıyla gelen E'ye veya düğmeye basar. Çıkışlar ve cami harimi eskisi gibi düğmeyledir; cami sesleri değişmedi.
+- **Testler**: `walkReach.test.ts` (her sahnede her yerden her halkaya yürüyüş), `doorArrival.test.tsx`, `e2e/kapiya_dokun.spec.ts`. Gerçek akıllı tahtada denenmedi.
+
+---
+
 # Proje Durum Raporu — 22 Aralık 2026 (Öğretmen kılavuzu güncellemesi, `onizleme/kilavuz-guncelleme` dalı)
 
 - **Amaç**: Harun'un onayladığı inceleme raporundaki düzeltme ve ekleri kılavuza işlemek. Harun önizlemeyi görüp canlıya alınmasını onayladı (22 Aralık 2026).

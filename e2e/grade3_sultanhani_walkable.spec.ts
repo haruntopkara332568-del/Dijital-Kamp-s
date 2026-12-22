@@ -67,6 +67,9 @@ test.describe('Aşama 6.5: Sultanhanı Meydanında Aynı Karakterle Yürüyüş 
     if (city.width < 620) {
       await pointAtWorld(page, !!testInfo.project.use.hasTouch, 850, 500);
       await expect.poll(async () => (await readScene(page)).x).toBeGreaterThan(800);
+      // Yürüyüş ve kamera durmadan kapının ekrandaki yeri kesinleşmez.
+      await expect.poll(async () => (await readScene(page)).pathLength).toBe(0);
+      await page.waitForTimeout(500);
     }
     await pointAtWorld(page, touch, COURTYARD_DOORS.english.approach.x, COURTYARD_DOORS.english.approach.y);
     // Masaüstünde kart düğmesi, telefonda sağ alttaki yuvarlak düğme.

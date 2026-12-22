@@ -51,8 +51,8 @@ async function enterClassroomWithNewStudent(page: Page, isMobile: boolean) {
   await page.goto('/');
   await finishWalkableEntry(page);
 
-  // Yön tabelalarının arasındaki açık zemin: tabelaya dokunmak binaya yürütür.
-  const pathPoint = { x: 850, y: 500 };
+  // Yön tabelalarının dışında, ekran kenarına da yakın olmayan açık zemin.
+  const pathPoint = { x: 820, y: 505 };
   await walkOnCanvas(page, pathPoint, isMobile);
   await expect.poll(async () => {
     const { player } = await readEncounter(page);
