@@ -17,7 +17,10 @@ const renderGuide = () =>
     </CampusProviders>,
   );
 
-const allBlocks: GuideBlock[] = TEACHER_GUIDE.sections.flatMap((section) => [...section.blocks]);
+/** Açılır bölümlerin içindeki bloklar da sayılır. */
+const duzBloklar = (blocks: GuideBlock[]): GuideBlock[] =>
+  blocks.flatMap((block) => (block.type === 'collapsible' ? [block, ...duzBloklar(block.blocks)] : [block]));
+const allBlocks = TEACHER_GUIDE.sections.flatMap((section) => duzBloklar([...section.blocks]));
 const tables = allBlocks.flatMap((block) => (block.type === 'table' ? [block] : []));
 
 describe('Öğretmen ve veliler kılavuzu', () => {
@@ -34,14 +37,19 @@ describe('Öğretmen ve veliler kılavuzu', () => {
     const toc = screen.getByRole('navigation', { name: 'İçindekiler' });
     expect(TEACHER_GUIDE.sections.map((section) => section.title)).toEqual([
       'Kampüs kısaca',
+      'Hızlı başlangıç: konunuza göre etkinlik',
+      'Sınıfta kullanım',
       'Nasıl oynanır',
-      'Türkiye Yüzyılı Maarif Modeli ile ilişkilendirme',
+      'Akıllı tahtada ses ve sık karşılaşılan sorunlar',
+      'Veliler için',
       'Keşif Merkezi',
       'Cami: Konuşan Cami ve değer alanları',
-      'Sınıfta kullanım',
+      'Gözlem formu ve farklılaştırma',
       'Erişilebilirlik ve ayarlar ("Yardım" panelinden)',
       'Dijital esenlik (genel öneriler)',
       'Gizlilik ve ilkeler',
+      'Türkiye Yüzyılı Maarif Modeli ile ilişkilendirme',
+      'Hazırlayan ve iletişim',
     ]);
     for (const section of TEACHER_GUIDE.sections) {
       const heading = screen.getByRole('heading', { level: 2, name: section.title });
@@ -59,17 +67,19 @@ describe('Öğretmen ve veliler kılavuzu', () => {
     renderGuide();
     for (const section of TEACHER_GUIDE.sections) {
       const region = document.getElementById(section.id)!;
-      for (const block of section.blocks) {
+      for (const block of duzBloklar([...section.blocks])) {
         const texts =
           block.type === 'list' || block.type === 'steps'
             ? block.items
             : block.type === 'table'
               ? block.rows.flat()
-              : [block.text];
+              : block.type === 'collapsible'
+                ? [block.title]
+                : [block.text];
         for (const text of texts) expect(region.textContent).toContain(text);
       }
     }
-    expect(tables.map((table) => table.rows.length)).toEqual([3, 6, 4, 13, 10, 7, 12, 8, 7, 4, 12]);
+    expect(tables.map((table) => table.rows.length)).toEqual([14, 2, 5, 4, 12, 5, 4, 3, 6, 4, 13, 11, 7, 12, 8, 7]);
     expect(screen.getAllByRole('row').length).toBe(tables.reduce((sum, table) => sum + table.rows.length + 1, 0));
     for (const table of tables) {
       const element = screen.getByRole('table', { name: table.caption });
@@ -81,7 +91,7 @@ describe('Öğretmen ve veliler kılavuzu', () => {
   });
 
   it('öğrenme çıktıları tablosunda her satır 2–4. sınıf kodu ya da zenginleştirme etkinliği taşır', () => {
-    const kod = /\b(HB|FB|MAT|GS|ENG)\.[234]\b|\bT\.(D|K|O|Y)\.\d/;
+    const kod = /\b(HB|FB|MAT|GS|SB|ENG)\.[234]\b|\bT\.(D|K|O|Y)\.\d/;
     const iliski = /^(Doğrudan|Destekleyici|Zenginleştirme)\b/;
     for (const tablo of OGRENME_CIKTILARI_TABLOLARI) {
       for (const [etkinlik, cikti, iliskiDuzeyi] of tablo.satirlar) {
@@ -117,10 +127,11 @@ describe('Öğretmen ve veliler kılavuzu', () => {
     renderGuide();
     const page = document.body.textContent ?? '';
     for (const text of [
-      'En kolayı tek bir sahneyi tahtada ortak açmak.',
-      'Etkinlikler yazı yazdırmadığı için okuma-yazma bilmeyen öğrenciler de katılabilir.',
+      'En kolay yol, tek bir sahneyi tahtada birlikte açmaktır.',
+      'Çoğu etkinlik yazı yazmayı gerektirmez. Okumada zorlanan öğrencilere öğretmen eşlik edebilir.',
+      'Kesirleri Kodluyorum oyununda ise yıldız ve ilerleme göstergesi bulunur.',
       'Bu öneriler genel niteliktedir, uzman görüşü yerine geçmez.',
-      'Merkez "Keşfet, Öğren, Üret, Paylaş" ilkesiyle kurulmuş üç odadan oluşur; üç oda da çalışır.',
+      'Merkez "Keşfet, Öğren, Üret, Paylaş" ilkesiyle kurulmuş üç odadan oluşur.',
       'Namaz vakti veya ibadet sırasında etkinliği durdurun.',
       'mola sayacı hiçbir yere kaydedilmez',
     ]) {
@@ -129,6 +140,28 @@ describe('Öğretmen ve veliler kılavuzu', () => {
     // Açılamayan görev ve okulda olmayan araç önerilmez (D-027).
     expect(page).not.toMatch(/Kültürel Miras Rotası|tablette ikili/);
     expect(page).not.toMatch(/doğrulanacak|kontrol listesi|iç not|TODO|Yakında/i);
+  });
+
+  it('uzun tablolar kapalı başlar, başlığına basınca açılır; içerik sayfada kalır', () => {
+    renderGuide();
+    const button = screen.getByRole('button', { name: 'Kızıl Minareli Cami' });
+    const icerik = document.getElementById(button.getAttribute('aria-controls')!)!;
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    expect(icerik).toHaveClass('hidden', 'print:block');
+    fireEvent.click(button);
+    expect(button).toHaveAttribute('aria-expanded', 'true');
+    expect(icerik).not.toHaveClass('hidden');
+    // Öbür açılır bölümler kapalı kalır (on bölümden dokuzu).
+    expect(document.querySelectorAll('main button[aria-expanded="false"]')).toHaveLength(9);
+  });
+
+  it('sayfa içi bağlantılar var olan bir bölüme gider', () => {
+    renderGuide();
+    for (const block of allBlocks) {
+      if (block.type === 'link' && block.href.startsWith('#')) {
+        expect(document.getElementById(block.href.slice(1)), block.href).not.toBeNull();
+      }
+    }
   });
 
   it('Yardım düğmesi bu sayfada da bulunur (ayarlar buradan değiştirilebilir)', () => {

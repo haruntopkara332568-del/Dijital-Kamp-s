@@ -1,3 +1,14 @@
+# Proje Durum Raporu — 22 Aralık 2026 (Öğretmen kılavuzu güncellemesi, `onizleme/kilavuz-guncelleme` dalı)
+
+- **Amaç**: Harun'un onayladığı inceleme raporundaki düzeltme ve ekleri kılavuza işlemek. `main`'e birleştirme onun onayını bekliyor.
+- **Düzeltmeler**: Yıldız ve ilerleme göstergesi (Kesirleri Kodluyorum), dört adımlı etkinlikler, İngilizcede yalnız 3. sınıfın açık olduğu, teleskobun yeni hâli, yavaşlamayan anlatımlar, cami notlarının sınıf ve gerçek ziyaret diye ayrılması, bulunmayan bölüme giden yönlendirme.
+- **Öğrenme çıktıları**: FB.3.1.2, FB.3.7.1 ve FB.3.7.2 metinleri güncel programa göre yazıldı. MAT.2.1.7, MAT.2.3.6, MAT.4.3.9, HB.2.2.4, SB.4.2.1, SB.4.2.2, SB.4.3.3 ile ENG.2.1, ENG.2.2 ve ENG.2.3 eklendi. MAT.3.3.8 (sahnede simetri yok) ve temada bulunmayan D12 çıkarıldı.
+- **Yeni bölümler**: Hızlı başlangıç (konu, yer, yaklaşık süre), akıllı tahtada ses ve sorunlar, veliler için, gözlem formu ve farklılaştırma, hazırlayan ve iletişim. Süreler öngörüdür, sınıfta ölçülmedi.
+- **Düzen**: Uzun tablolar başlığına dokununca açılır (`collapsible` bloğu), yazdırırken hepsi açık çıkar. Geniş ekranda sayfa 1024 px'e genişler.
+- **Dokunulmayan**: Cami sahnesinin içindeki "Sınıf öğretmeni için notlar" ve Kesirleri Kodluyorum oyunu.
+
+---
+
 # Proje Durum Raporu — 20 Aralık 2026 (Kampüs yeni alan adında: kampus.haruntopkara.com)
 
 - **Amaç**: Harun'un onayıyla (Paket C) kampüsün kendi adresini ve içinde açtığı etkinliklerin adreslerini haruntopkara.com alt alan adlarına geçirmek. Eski vercel.app adresleri çalışmaya devam eder.

@@ -45,7 +45,7 @@ export const ACCESSIBILITY_TEXT = {
     hint: 'Ortak tahtada sonraki öğrenci temiz başlasın diye. Önce onay sorulur.',
   },
   teacherLink: {
-    label: 'Öğretmen ve veliler için kılavuz',
+    label: 'Öğretmenler ve Veliler İçin Kılavuz',
     note: '(yeni sekmede açılır)',
     href: '/ogretmen',
   },

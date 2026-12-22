@@ -46,7 +46,7 @@ test.describe('Erişilebilirlik paneli (1366×768)', () => {
     await finishWalkableEntry(page);
     await expect(button(page)).toContainText('Yardım');
     await button(page).click();
-    const link = panel(page).getByRole('link', { name: /Öğretmen ve veliler için kılavuz/ });
+    const link = panel(page).getByRole('link', { name: /Öğretmenler ve Veliler İçin Kılavuz/ });
     await expect(link).toContainText('(yeni sekmede açılır)');
     await expect(link).toHaveAttribute('target', '_blank');
     await expect(link).toHaveAttribute('rel', /noopener/);
@@ -147,7 +147,7 @@ test.describe('Erişilebilirlik paneli (412×915 telefon)', () => {
     expect(box!.y + box!.height).toBeGreaterThanOrEqual(914);
 
     // Öğretmen bağlantısı kaydırmadan, panelin görünen alanında ve ayarlardan önce durur.
-    const teacher = panel(page).getByRole('link', { name: /Öğretmen ve veliler için kılavuz/ });
+    const teacher = panel(page).getByRole('link', { name: /Öğretmenler ve Veliler İçin Kılavuz/ });
     const linkBox = (await teacher.boundingBox())!;
     expect(linkBox.height).toBeGreaterThanOrEqual(48);
     expect(linkBox.y).toBeGreaterThanOrEqual(box!.y);

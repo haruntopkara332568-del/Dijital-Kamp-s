@@ -44,8 +44,8 @@ test.describe('/ogretmen sayfası (1366×768)', () => {
     expect(await noHorizontalScroll(page)).toBe(true);
     const box = await table.boundingBox();
     expect(box!.x + box!.width).toBeLessThanOrEqual(1366);
-    // Tabloların hepsi (öğrenme çıktıları, Keşif Merkezi odaları, cami durakları) sayfaya sığar.
-    await expect(page.getByRole('table')).toHaveCount(11);
+    // Kapalı duran tablolar da yazdırırken açılır; hepsi sayfaya sığar.
+    await expect(page.getByRole('table')).toHaveCount(16);
     for (const handle of await page.getByRole('table').elementHandles()) {
       const tableBox = (await handle.boundingBox())!;
       expect(tableBox.x + tableBox.width).toBeLessThanOrEqual(1366);
@@ -92,12 +92,14 @@ test.describe('/ogretmen sayfası (412×915 telefon)', () => {
 
   test('öğrenme çıktıları tablosu kartlara dönüşür; büyük yazıda taşma olmaz', async ({ page }) => {
     await page.goto('/ogretmen');
+    await page.getByRole('button', { name: 'İngilizce Öğreniyorum' }).click();
     const table = page.getByRole('table', { name: 'Öğrenme çıktıları: İngilizce Öğreniyorum' });
     await expect(table.getByRole('columnheader', { name: 'Etkinlik' })).toBeHidden();
     const display = await table.getByRole('row').nth(1).evaluate((el) => getComputedStyle(el).display);
     expect(display).toBe('block');
     const firstCell = table.getByRole('cell').first();
     await expect(firstCell).toContainText('1. aşama: Hello Garden');
+    await page.getByRole('button', { name: 'On bir durak: öğrenci ne yapar?' }).click();
     const mosque = page.getByRole('table', { name: 'Cami durakları ve değer alanları' });
     await expect(mosque.getByRole('row')).toHaveCount(12);
     await expect(mosque.getByRole('cell', { name: /Kapanış: Cami Haritası/ })).toBeVisible();

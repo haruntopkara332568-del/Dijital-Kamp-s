@@ -1,3 +1,13 @@
+# Test ve Kalite Güvence Raporu — 22 Aralık 2026 (Öğretmen kılavuzu güncellemesi)
+
+- `tsc --noEmit` temiz; `eslint .` 0 hata, 3 uyarı (main ile aynı); `vitest run` 66 dosya, 583/583; `npm run build` geçti.
+- Playwright (sistem Chrome, masaüstü + Mobile Chrome): `ogretmen_sayfasi` ve `erisilebilirlik_paneli` → 26/26 geçti. Öbür tarayıcı testleri çalıştırılmadı.
+- Kılavuzdaki 50 öğrenme çıktısı kodu ve metni tymm.meb.gov.tr'deki güncel program dosyalarıyla karşılaştırıldı, fark yok (ENG temaları ayrıca bakıldı).
+- 390 px telefonda sayfa yüksekliği 28.473 px'ten 14.615 px'e indi; yatay taşma yok.
+- Akıllı tahtada ses denemesi yapılmadı.
+
+---
+
 # Test ve Kalite Güvence Raporu — 20 Aralık 2026 (Yeni alan adları)
 
 - `tsc --noEmit` temiz; `eslint .` 0 hata, 3 uyarı (main ile aynı); `vitest run` 581/581; `npm run build` geçti.

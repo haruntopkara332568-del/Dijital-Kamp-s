@@ -103,7 +103,7 @@ describe('Erişilebilirlik ayarlarının kaydı ve eski kayıt göçü', () => {
     const button = screen.getByRole('button', { name: 'Yardım ve erişilebilirlik ayarları' });
     expect(button).toHaveTextContent('Yardım');
     fireEvent.click(button);
-    const link = screen.getByRole('link', { name: /Öğretmen ve veliler için kılavuz/ });
+    const link = screen.getByRole('link', { name: /Öğretmenler ve Veliler İçin Kılavuz/ });
     expect(link).toHaveAttribute('href', '/ogretmen');
     expect(link).toHaveAttribute('target', '_blank');
     expect(link.getAttribute('rel')).toMatch(/noopener/);
