@@ -6,6 +6,7 @@ import { ACTIVATION_REACH, COURTYARD_DOORS, DOOR_ACTIVATION_SIDE, FEET_OFFSET, R
 import { CampusProviders } from '@/src/app/CampusProviders';
 import { WalkableCanvasEngine } from '@/src/features/walkable/engine/WalkableCanvasEngine';
 import {
+  NEAREST_POINT_REACH,
   findPath,
   hasLineOfSight,
   isPositionBlocked,
@@ -225,7 +226,7 @@ describe('Aşama 3 — Yürünebilir Kampüs Motoru (WalkableCanvasEngine)', () 
     engine.destroy();
   });
 
-  it('5. Ulaşılamayan bir engel içine tıklandığında hata geri bildirimi verir', () => {
+  it('5. Engelin içine tıklanınca hata vermeden en yakın açık noktaya yürür', () => {
     const onUnreachableTarget = vi.fn();
     const engine = new WalkableCanvasEngine(canvas, config, {
       onActiveZoneChange: vi.fn(),
@@ -236,8 +237,36 @@ describe('Aşama 3 — Yürünebilir Kampüs Motoru (WalkableCanvasEngine)', () 
     // Engelin içine tıkla (canvas clientX: 850 + camera.x: 100 = 950)
     canvas.dispatchEvent(new PointerEvent('pointerdown', { clientX: 850, clientY: 150, button: 0 }));
 
-    expect(onUnreachableTarget).toHaveBeenCalledWith({ x: 950, y: 250 });
+    expect(onUnreachableTarget).not.toHaveBeenCalled();
+    const goal = engine.getPathWaypoints().at(-1)!;
+    const tapped = { x: 950, y: 250 - FEET_OFFSET };
+    expect(isPositionBlocked(tapped.x, tapped.y, config.obstacles, config.width, config.height)).toBe(true);
+    expect(isPositionBlocked(goal.x, goal.y, config.obstacles, config.width, config.height)).toBe(false);
+    expect(Math.hypot(goal.x - tapped.x, goal.y - tapped.y)).toBeLessThanOrEqual(NEAREST_POINT_REACH);
 
+    engine.destroy();
+  });
+
+  it('5b. Yere tıklanınca ayaklar tıklanan noktaya basar', () => {
+    const engine = new WalkableCanvasEngine(canvas, config, { onActiveZoneChange: vi.fn() });
+    canvas.getBoundingClientRect = vi.fn().mockReturnValue({ left: 0, top: 0, width: 800, height: 600 });
+    const { x, y } = engine.camera;
+    canvas.dispatchEvent(new PointerEvent('pointerdown', { clientX: 600, clientY: 400, button: 0 }));
+    expect(engine.getPathWaypoints().at(-1)).toEqual({ x: 600 / engine.zoom + x, y: 400 / engine.zoom + y - FEET_OFFSET });
+    engine.destroy();
+  });
+
+  it('5c. Her yanı kapalı bir yere tıklanınca hata geri bildirimi verir', () => {
+    const onUnreachableTarget = vi.fn();
+    const wall = { ...config, interactiveZones: [], obstacles: [{ id: 'duvar', name: 'Duvar', x: 700, y: 0, width: 700, height: config.height }] };
+    const engine = new WalkableCanvasEngine(canvas, wall, { onActiveZoneChange: vi.fn(), onUnreachableTarget });
+    canvas.getBoundingClientRect = vi.fn().mockReturnValue({ left: 0, top: 0, width: 800, height: 600 });
+    const { x, y } = engine.camera;
+    const tapped = { x: 780 / engine.zoom + x, y: 300 / engine.zoom + y };
+    expect(tapped.x - 700).toBeGreaterThan(NEAREST_POINT_REACH);
+    canvas.dispatchEvent(new PointerEvent('pointerdown', { clientX: 780, clientY: 300, button: 0 }));
+    expect(onUnreachableTarget).toHaveBeenCalledWith(tapped);
+    expect(engine.getPathWaypoints()).toEqual([]);
     engine.destroy();
   });
 

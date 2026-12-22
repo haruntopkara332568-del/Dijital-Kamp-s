@@ -715,7 +715,8 @@ export function WalkableControlsOverlay({
         {/* Sağ Alt / Masaüstü Yardımcı İpucu (telefonda Yardım panelinde anlatılır). Keşif Merkezi salonunda
             gösterilmez: zemindeki "Gezi ve Keşif Kulübü" yazısını örtüyordu (D-038); yürüme avluda öğrenilmiştir. */}
         {!phone && currentScene !== 'production_center' && (
-        <div className={'hidden sm:flex pointer-events-auto items-center gap-2 bg-[var(--campus-surface)]/90 backdrop-blur-xs px-4 py-2 rounded-xl border border-[var(--campus-border)] text-xs text-[var(--campus-ink-muted)]' + (hasLiftRoom ? ' ml-auto' : '')}>
+        // Kapı balonu açıkken şerit gizlenir: alt kenardaki kapılarda (Yerden Göklere) "Gir" düğmesini örtüyordu.
+        <div className={(hasWalkTargetZone ? 'invisible ' : '') + 'hidden sm:flex pointer-events-auto items-center gap-2 bg-[var(--campus-surface)]/90 backdrop-blur-xs px-4 py-2 rounded-xl border border-[var(--campus-border)] text-xs text-[var(--campus-ink-muted)]' + (hasLiftRoom ? ' ml-auto' : '')}>
           <HelpCircle className="w-4 h-4 text-[var(--seljuk-teal)]" />
           {coarse ? (
             <span>

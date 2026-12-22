@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
+import { FEET_OFFSET } from '@/src/data/interactionPoints';
 import { FullscreenButton } from '@/src/components/FullscreenButton';
 import { CampusGateView } from '@/src/features/entrance/CampusGateView';
 import { WalkableControlsOverlay } from '@/src/features/walkable/components/WalkableControlsOverlay';
@@ -305,15 +306,11 @@ describe('Tam Ekran Deneyimi ve Sahne Ölçeklendirme Doğrulaması', () => {
       width: 960,
       height: 640,
       playerSpawn: { x: 480, y: 520 },
-      obstacles: [{ id: 'blocked-test', name: 'Test Engel', x: 300, y: 200, width: 100, height: 100 }],
+      obstacles: [],
       interactiveZones: [],
     };
 
-    const onUnreachableTarget = vi.fn();
-    const engine = new WalkableCanvasEngine(canvas, classroomConfig, {
-      onActiveZoneChange: vi.fn(),
-      onUnreachableTarget,
-    });
+    const engine = new WalkableCanvasEngine(canvas, classroomConfig, { onActiveZoneChange: vi.fn() });
 
     canvas.getBoundingClientRect = vi.fn().mockReturnValue({
       left: 0,
@@ -329,7 +326,10 @@ describe('Tam Ekran Deneyimi ve Sahne Ölçeklendirme Doğrulaması', () => {
       new PointerEvent('pointerdown', { clientX: screenX, clientY: screenY, button: 0 }),
     );
 
-    expect(onUnreachableTarget).toHaveBeenCalledWith({ x: 350, y: 250 });
+    // Yürüyüşün son noktası dokunulan yerdir; ayaklar oraya basar.
+    const goal = engine.getPathWaypoints().at(-1)!;
+    expect(goal.x).toBeCloseTo(350);
+    expect(goal.y).toBeCloseTo(250 - FEET_OFFSET);
 
     engine.destroy();
   });

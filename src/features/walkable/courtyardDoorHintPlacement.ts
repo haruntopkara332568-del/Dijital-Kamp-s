@@ -64,7 +64,7 @@ export function placeCourtyardDoorHint({
   // Eski yerleşim: geniş ekranda kapının yanında, dar ekranda kapının altında ya da üstünde.
   const legacy: DoorHintPlacement = compact
     ? { x: fitX(door.x), y: door.y + 148 < vh ? door.y + 34 : door.y - 182 }
-    : { x: fitX(door.x + side * SIDE_OFFSET), y: clamp(door.y - 18, 76, vh - 120) };
+    : { x: fitX(door.x + side * SIDE_OFFSET), y: clamp(door.y - 18, 76, vh - Math.max(120, h + EDGE)) };
   const rounded = (p: DoorHintPlacement) => ({ x: Math.round(p.x), y: Math.round(p.y) });
 
   if (!student || hint.width <= 0 || hint.height <= 0) return rounded(legacy);

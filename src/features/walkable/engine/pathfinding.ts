@@ -157,25 +157,109 @@ export function hasLineOfSight(
   return true;
 }
 
-interface GridNode {
+/** Yürüyüş boyunca iki denetim noktası arasındaki en büyük uzaklık (px): köşeler atlanmasın diye sıktır. */
+const WALK_SAMPLE_STEP = 2;
+/** Uç noktalar kendi karesinin ortasına değil, bu kadar kare yakındaki açık karelere bağlanır. */
+const LINK_RADIUS = 2;
+const GRID_SIZE = 25;
+/** Geniş ızgaranın sığmadığı dar geçitler için ikinci deneme. */
+const FINE_GRID_SIZE = 8;
+/** Bir aramada bakılacak en çok kare; yolu olmayan hedef ekranı bekletmesin diye. */
+const MAX_SEARCHED_CELLS = 5000;
+/** Karakter sahne kenarına en çok bu kadar yaklaşabilir (px); motor da aynı sınırı uygular. */
+export const SCENE_EDGE = { x: 16, y: 20 } as const;
+
+interface GridCell {
   gx: number;
   gy: number;
+}
+
+interface GridNode extends GridCell {
   g: number;
-  h: number;
   f: number;
   parent: GridNode | null;
+}
+
+// 8 yönlü hareket (komşu ofsetleri)
+const DIRECTIONS = [
+  { dx: 1, dy: 0, cost: 1 },
+  { dx: -1, dy: 0, cost: 1 },
+  { dx: 0, dy: 1, cost: 1 },
+  { dx: 0, dy: -1, cost: 1 },
+  { dx: 1, dy: 1, cost: 1.414 },
+  { dx: -1, dy: 1, cost: 1.414 },
+  { dx: 1, dy: -1, cost: 1.414 },
+  { dx: -1, dy: -1, cost: 1.414 },
+] as const;
+
+/** Sahnenin yürüme ızgarası: bir karenin açık olup olmadığı ilk sorulduğunda hesaplanır. */
+function createWalkGrid(config: WalkableSceneConfig, hitbox: HitboxConfig, size: number) {
+  const { obstacles, width, height, walkableArea, walkableMask } = config;
+  const cols = Math.ceil(width / size);
+  const rows = Math.ceil(height / size);
+  const open = new Map<number, boolean>();
+
+  const centerOf = ({ gx, gy }: GridCell): Position => ({ x: (gx + 0.5) * size, y: (gy + 0.5) * size });
+  const cellOf = ({ x, y }: Position): GridCell => ({
+    gx: Math.max(0, Math.min(cols - 1, Math.floor(x / size))),
+    gy: Math.max(0, Math.min(rows - 1, Math.floor(y / size))),
+  });
+  const indexOf = ({ gx, gy }: GridCell) => gy * cols + gx;
+  const isOpen = (cell: GridCell): boolean => {
+    if (cell.gx < 0 || cell.gy < 0 || cell.gx >= cols || cell.gy >= rows) return false;
+    const index = indexOf(cell);
+    let result = open.get(index);
+    if (result === undefined) {
+      const { x, y } = centerOf(cell);
+      result = x >= SCENE_EDGE.x && x <= width - SCENE_EDGE.x && y >= SCENE_EDGE.y && y <= height - SCENE_EDGE.y &&
+        !isPositionBlocked(x, y, obstacles, width, height, hitbox, walkableArea, walkableMask);
+      open.set(index, result);
+    }
+    return result;
+  };
+  const canWalk = (from: Position, to: Position) =>
+    hasLineOfSight(from, to, obstacles, width, height, hitbox, WALK_SAMPLE_STEP, walkableArea, walkableMask);
+
+  /** Noktadan düz yürünerek varılabilen yakın kareler. */
+  const linksFrom = (point: Position): GridCell[] => {
+    const { gx, gy } = cellOf(point);
+    const links: GridCell[] = [];
+    for (let dy = -LINK_RADIUS; dy <= LINK_RADIUS; dy++) {
+      for (let dx = -LINK_RADIUS; dx <= LINK_RADIUS; dx++) {
+        const cell = { gx: gx + dx, gy: gy + dy };
+        if (isOpen(cell) && canWalk(point, centerOf(cell))) links.push(cell);
+      }
+    }
+    return links;
+  };
+
+  /** Komşu kareye geçilebiliyor mu? Köşe kesilmez: çapraz geçişte iki yan kare de açık olmalıdır. */
+  const canStep = (from: GridCell, dx: number, dy: number): boolean => {
+    const to = { gx: from.gx + dx, gy: from.gy + dy };
+    if (!isOpen(to)) return false;
+    if (dx !== 0 && dy !== 0 &&
+        (!isOpen({ gx: from.gx, gy: to.gy }) || !isOpen({ gx: to.gx, gy: from.gy }))) return false;
+    // İnce bir engel iki açık karenin arasında kalabilir.
+    return canWalk(centerOf(from), centerOf(to));
+  };
+
+  return { cols, rows, centerOf, cellOf, indexOf, canWalk, linksFrom, canStep };
 }
 
 /**
  * A* ve string-pulling (yol pürüzsüzleştirme) tabanlı hafif yol bulma algoritması.
  * Karakterin engellerin çevresinden dolaşmasını sağlar.
+ *
+ * Başlangıç ve hedef, bulundukları karenin ortasıyla temsil edilmez: kapı halkaları duvara yakın olduğu için
+ * karenin ortası duvarın içinde kalabiliyor ve açık yol "ulaşılamaz" sayılıyordu. İki uç, düz yürünerek
+ * varılabilen yakın karelere bağlanır.
  */
 export function findPath(
   start: Position,
   goal: Position,
   config: WalkableSceneConfig,
   hitbox: HitboxConfig = DEFAULT_HITBOX,
-  gridSize: number = 25,
+  gridSize?: number,
 ): Position[] | null {
   const { obstacles, width: sceneW, height: sceneH, walkableArea, walkableMask } = config;
 
@@ -190,147 +274,61 @@ export function findPath(
   }
 
   // 3. Doğrudan görüş hattı varsa arama yapmadan düz rota dön (0ms hızlı yol)
-  if (hasLineOfSight(start, goal, obstacles, sceneW, sceneH, hitbox, 6, walkableArea, walkableMask)) {
+  if (hasLineOfSight(start, goal, obstacles, sceneW, sceneH, hitbox, WALK_SAMPLE_STEP, walkableArea, walkableMask)) {
     return [goal];
   }
 
-  // 3. Grid boyutları
-  const cols = Math.ceil(sceneW / gridSize);
-  const rows = Math.ceil(sceneH / gridSize);
+  if (gridSize !== undefined) return searchGrid(start, goal, config, hitbox, gridSize);
+  return searchGrid(start, goal, config, hitbox, GRID_SIZE) ?? searchGrid(start, goal, config, hitbox, FINE_GRID_SIZE);
+}
 
-  const startGx = Math.max(0, Math.min(cols - 1, Math.floor(start.x / gridSize)));
-  const startGy = Math.max(0, Math.min(rows - 1, Math.floor(start.y / gridSize)));
-  const goalGx = Math.max(0, Math.min(cols - 1, Math.floor(goal.x / gridSize)));
-  const goalGy = Math.max(0, Math.min(rows - 1, Math.floor(goal.y / gridSize)));
+function searchGrid(
+  start: Position,
+  goal: Position,
+  config: WalkableSceneConfig,
+  hitbox: HitboxConfig,
+  gridSize: number,
+): Position[] | null {
+  const grid = createWalkGrid(config, hitbox, gridSize);
+  const goalCell = grid.cellOf(goal);
+  const goalLinks = new Set(grid.linksFrom(goal).map(grid.indexOf));
+  if (goalLinks.size === 0) return null;
 
-  const key = (gx: number, gy: number) => `${gx},${gy}`;
-  const openSet = new Map<string, GridNode>();
-  const closedSet = new Set<string>();
+  const heuristic = ({ gx, gy }: GridCell) => Math.hypot(goalCell.gx - gx, goalCell.gy - gy);
+  const openSet = new Map<number, GridNode>();
+  const closedSet = new Set<number>();
+  for (const cell of grid.linksFrom(start)) {
+    const center = grid.centerOf(cell);
+    const g = Math.hypot(center.x - start.x, center.y - start.y) / gridSize;
+    openSet.set(grid.indexOf(cell), { ...cell, g, f: g + heuristic(cell), parent: null });
+  }
 
-  const startNode: GridNode = {
-    gx: startGx,
-    gy: startGy,
-    g: 0,
-    h: Math.hypot(goalGx - startGx, goalGy - startGy),
-    f: Math.hypot(goalGx - startGx, goalGy - startGy),
-    parent: null,
-  };
-
-  openSet.set(key(startGx, startGy), startNode);
-
-  // 8 yönlü hareket (komşu ofsetleri)
-  const directions = [
-    { dx: 1, dy: 0, cost: 1 },
-    { dx: -1, dy: 0, cost: 1 },
-    { dx: 0, dy: 1, cost: 1 },
-    { dx: 0, dy: -1, cost: 1 },
-    { dx: 1, dy: 1, cost: 1.414 },
-    { dx: -1, dy: 1, cost: 1.414 },
-    { dx: 1, dy: -1, cost: 1.414 },
-    { dx: -1, dy: -1, cost: 1.414 },
-  ];
-
-  let iterations = 0;
-  const MAX_ITERATIONS = 2000; // Performans emniyeti
-
-  while (openSet.size > 0 && iterations < MAX_ITERATIONS) {
-    iterations++;
-
+  while (openSet.size > 0 && closedSet.size < MAX_SEARCHED_CELLS) {
     // En düşük f değerine sahip düğümü seç
     let current: GridNode | null = null;
     for (const node of openSet.values()) {
-      if (!current || node.f < current.f) {
-        current = node;
-      }
+      if (!current || node.f < current.f) current = node;
     }
-
     if (!current) break;
 
-    // Hedefe ulaşıldı mı?
-    if (current.gx === goalGx && current.gy === goalGy) {
-      const rawPath: Position[] = [];
-      let temp: GridNode | null = current;
-      while (temp) {
-        rawPath.push({
-          x: temp.gx * gridSize + gridSize / 2,
-          y: temp.gy * gridSize + gridSize / 2,
-        });
-        temp = temp.parent;
-      }
+    const currentIndex = grid.indexOf(current);
+    if (goalLinks.has(currentIndex)) {
+      const rawPath: Position[] = [goal];
+      for (let node: GridNode | null = current; node; node = node.parent) rawPath.push(grid.centerOf(node));
       rawPath.reverse();
-
-      // Başlangıç ve asıl hedef noktalarını ekle
-      rawPath[rawPath.length - 1] = goal;
-
       // String pulling ile yolu pürüzsüzleştir
-      return smoothPath(start, rawPath, obstacles, sceneW, sceneH, hitbox, walkableArea, walkableMask);
+      return smoothPath(start, rawPath, config.obstacles, config.width, config.height, hitbox, config.walkableArea, config.walkableMask);
     }
+    openSet.delete(currentIndex);
+    closedSet.add(currentIndex);
 
-    const currentKey = key(current.gx, current.gy);
-    openSet.delete(currentKey);
-    closedSet.add(currentKey);
-
-    for (const dir of directions) {
-      const ngx = current.gx + dir.dx;
-      const ngy = current.gy + dir.dy;
-
-      if (ngx < 0 || ngx >= cols || ngy < 0 || ngy >= rows) continue;
-
-      const neighborKey = key(ngx, ngy);
-      if (closedSet.has(neighborKey)) continue;
-
-      const worldX = ngx * gridSize + gridSize / 2;
-      const worldY = ngy * gridSize + gridSize / 2;
-
-      // Çarpışma kontrolü
-      if (isPositionBlocked(worldX, worldY, obstacles, sceneW, sceneH, hitbox, walkableArea, walkableMask)) {
-        closedSet.add(neighborKey);
-        continue;
-      }
-
-      // Çapraz hareket ediliyorsa köşelerden geçiş engeli kontrolü
-      // Köşe kesmeyi kesinlikle engellemek için iki komşu eksenden BİRİ BİLE engelliyse çapraz geçişi engelle!
-      if (dir.dx !== 0 && dir.dy !== 0) {
-        const side1Blocked = isPositionBlocked(
-          current.gx * gridSize + gridSize / 2,
-          ngy * gridSize + gridSize / 2,
-          obstacles,
-          sceneW,
-          sceneH,
-          hitbox,
-          walkableArea,
-          walkableMask,
-        );
-        const side2Blocked = isPositionBlocked(
-          ngx * gridSize + gridSize / 2,
-          current.gy * gridSize + gridSize / 2,
-          obstacles,
-          sceneW,
-          sceneH,
-          hitbox,
-          walkableArea,
-          walkableMask,
-        );
-        if (side1Blocked || side2Blocked) {
-          continue; // Komşu eksenlerden en az biri engelliyse köşeyi kesme!
-        }
-      }
-
-      const tentativeG = current.g + dir.cost;
-      const existing = openSet.get(neighborKey);
-
-      if (!existing || tentativeG < existing.g) {
-        const h = Math.hypot(goalGx - ngx, goalGy - ngy);
-        const neighborNode: GridNode = {
-          gx: ngx,
-          gy: ngy,
-          g: tentativeG,
-          h,
-          f: tentativeG + h,
-          parent: current,
-        };
-        openSet.set(neighborKey, neighborNode);
-      }
+    for (const { dx, dy, cost } of DIRECTIONS) {
+      const next = { gx: current.gx + dx, gy: current.gy + dy };
+      const nextIndex = grid.indexOf(next);
+      if (closedSet.has(nextIndex) || !grid.canStep(current, dx, dy)) continue;
+      const g = current.g + cost;
+      const existing = openSet.get(nextIndex);
+      if (!existing || g < existing.g) openSet.set(nextIndex, { ...next, g, f: g + heuristic(next), parent: current });
     }
   }
 
@@ -362,7 +360,7 @@ function smoothPath(
     // Mümkün olan en uzak doğrudan görüş hattı olan noktayı bul
     let furthest = currentIndex;
     for (let j = waypoints.length - 1; j > currentIndex; j--) {
-      if (hasLineOfSight(currentPos, waypoints[j], obstacles, sceneWidth, sceneHeight, hitbox, 6, walkableArea, walkableMask)) {
+      if (hasLineOfSight(currentPos, waypoints[j], obstacles, sceneWidth, sceneHeight, hitbox, WALK_SAMPLE_STEP, walkableArea, walkableMask)) {
         furthest = j;
         break;
       }
@@ -381,4 +379,40 @@ function smoothPath(
   }
 
   return smoothed;
+}
+
+/** Kapalı bir yere (bina, ağaç, masa) dokunulduğunda en çok bu kadar uzaktaki açık noktaya yürünür (px). */
+export const NEAREST_POINT_REACH = 160;
+
+/**
+ * Kapalı bir noktaya en yakın, karakterin gerçekten ulaşabildiği yer. Ulaşılan kareler bir kez taranır;
+ * böylece duvarın öbür yanındaki ya da kapalı bir cepteki nokta seçilmez.
+ */
+export function nearestReachablePoint(
+  start: Position,
+  target: Position,
+  config: WalkableSceneConfig,
+  reach: number = NEAREST_POINT_REACH,
+): Position | null {
+  const grid = createWalkGrid(config, DEFAULT_HITBOX, GRID_SIZE);
+  const queue = grid.linksFrom(start);
+  const seen = new Set(queue.map(grid.indexOf));
+  let best: Position | null = null;
+  let bestDistance = reach;
+  for (let index = 0; index < queue.length; index++) {
+    const cell = queue[index];
+    const center = grid.centerOf(cell);
+    const distance = Math.hypot(center.x - target.x, center.y - target.y);
+    if (distance <= bestDistance) {
+      best = center;
+      bestDistance = distance;
+    }
+    for (const { dx, dy } of DIRECTIONS) {
+      const next = { gx: cell.gx + dx, gy: cell.gy + dy };
+      if (seen.has(grid.indexOf(next)) || !grid.canStep(cell, dx, dy)) continue;
+      seen.add(grid.indexOf(next));
+      queue.push(next);
+    }
+  }
+  return best;
 }

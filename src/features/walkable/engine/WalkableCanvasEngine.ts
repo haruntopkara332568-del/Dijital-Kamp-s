@@ -9,7 +9,7 @@ import type {
   WalkableSceneConfig,
 } from '../types';
 import { drawCharacter } from './characterRenderer';
-import { findPath, DEFAULT_HITBOX, isPositionBlocked } from './pathfinding';
+import { findPath, DEFAULT_HITBOX, isPositionBlocked, nearestReachablePoint, SCENE_EDGE } from './pathfinding';
 import { FEET_OFFSET, ringActivatesAgainstWall } from '@/src/data/interactionPoints';
 import { drawZoneDebug, drawZoneRings, isDebugView } from './interactionRings';
 import { reducedMotionQuery } from '@/src/services/accessibilityRuntime';
@@ -61,6 +61,10 @@ export interface EngineCallbacks {
   }) => void;
 }
 
+/** Otomatik yürüyüşte köşelerden bırakılan pay (px); sahne `pathClearance` ile değiştirebilir. */
+const DEFAULT_PATH_CLEARANCE = 4;
+const MAX_PATH_RETRIES = 12;
+
 export class WalkableCanvasEngine {
   private canvas: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D;
@@ -76,6 +80,8 @@ export class WalkableCanvasEngine {
   private virtualMovement: Position = { x: 0, y: 0 };
   private pathWaypoints: Position[] = [];
   private currentWaypointIndex: number = 0;
+  /** Köşeye değince yolun kaç kez yeniden çizildiği; her yeni hedefte sıfırlanır. */
+  private pathRetries: number = 0;
   private activeZone: InteractiveZone | null = null;
   private activeSpaceZone: InteractiveZone | null = null;
 
@@ -282,8 +288,8 @@ export class WalkableCanvasEngine {
   }
 
   public setPosition(pos: Position) {
-    this.player.x = Math.max(16, Math.min(this.config.width - 16, pos.x));
-    this.player.y = Math.max(20, Math.min(this.config.height - 20, pos.y));
+    this.player.x = Math.max(SCENE_EDGE.x, Math.min(this.config.width - SCENE_EDGE.x, pos.x));
+    this.player.y = Math.max(SCENE_EDGE.y, Math.min(this.config.height - SCENE_EDGE.y, pos.y));
     this.updateCamera(true);
     this.checkInteractiveZones();
   }
@@ -627,37 +633,56 @@ export class WalkableCanvasEngine {
     // Halkaya dokunmak öğrenciyi halkanın ortasına yürütür.
     const target = tapped?.walkTarget ??
       (tapped?.ring ? { x: tapped.ring.x, y: tapped.ring.y - FEET_OFFSET } : undefined);
-    this.navigateWalkToTarget(target?.x ?? worldX, target?.y ?? worldY);
+    if (target) {
+      this.navigateWalkToTarget(target.x, target.y);
+    } else {
+      // Ayaklar dokunulan yere basar; kapalı bir yere dokunulduysa en yakın açık noktaya yürünür.
+      this.walkNear(clickedPosition, { x: worldX, y: worldY });
+    }
   };
+
+  /** Dokunulan yere, orası kapalıysa ulaşılabilen en yakın noktaya yürür. */
+  private walkNear(target: Position, tapped: Position) {
+    if (this.planPath(target)) return;
+    const nearest = nearestReachablePoint(this.getPosition(), target, this.config);
+    if (nearest && this.planPath(nearest)) return;
+    this.callbacks.onUnreachableTarget?.(tapped);
+  }
 
   /**
    * Karakteri A* yol bulma algoritmasıyla engellerin etrafından hedefe yönlendirir.
    */
   public navigateWalkToTarget(targetX: number, targetY: number) {
-    // Sahne sınırları dışındaysa engelle
-    const clampedX = Math.max(16, Math.min(this.config.width - 16, targetX));
-    const clampedY = Math.max(20, Math.min(this.config.height - 20, targetY));
+    if (!this.planPath({ x: targetX, y: targetY })) {
+      this.callbacks.onUnreachableTarget?.({ x: targetX, y: targetY });
+    }
+  }
 
+  /** Hedefe yol çizer; yol yoksa eski yolu bozmadan `false` döner. */
+  private planPath(goal: Position): boolean {
+    const path = this.computePath(goal);
+    if (!path) return false;
+    this.pathWaypoints = path;
+    this.currentWaypointIndex = 0;
+    this.pathRetries = 0;
+    return true;
+  }
+
+  private computePath(goal: Position): Position[] | null {
+    // Sahne sınırları dışındaysa sınıra çek
+    const target = {
+      x: Math.max(SCENE_EDGE.x, Math.min(this.config.width - SCENE_EDGE.x, goal.x)),
+      y: Math.max(SCENE_EDGE.y, Math.min(this.config.height - SCENE_EDGE.y, goal.y)),
+    };
     const origin = { x: this.player.x, y: this.player.y };
-    const target = { x: clampedX, y: clampedY };
-    const clearance = this.config.pathClearance ?? 0;
-    // Keep a buffer at turns, where the walker may advance before reaching a waypoint's center.
-    const clearPath = clearance > 0 ? findPath(origin, target, this.config, {
+    // Köşelerden pay bırakılır; dar geçitte veya duvar dibindeki hedefte paysız yol denenir.
+    const clearance = this.config.pathClearance ?? DEFAULT_PATH_CLEARANCE;
+    const path = findPath(origin, target, this.config, {
       width: DEFAULT_HITBOX.width + clearance * 2,
       height: DEFAULT_HITBOX.height + clearance * 2,
       offsetY: DEFAULT_HITBOX.offsetY - clearance,
-    }) : null;
-    const path = clearPath ?? findPath(origin, target, this.config, DEFAULT_HITBOX);
-
-    if (!path || path.length === 0) {
-      if (this.callbacks.onUnreachableTarget) {
-        this.callbacks.onUnreachableTarget({ x: targetX, y: targetY });
-      }
-      return;
-    }
-
-    this.pathWaypoints = path;
-    this.currentWaypointIndex = 0;
+    }) ?? findPath(origin, target, this.config, DEFAULT_HITBOX);
+    return path && path.length > 0 ? path : null;
   }
 
   /**
@@ -751,6 +776,7 @@ export class WalkableCanvasEngine {
 
     let vx = 0;
     let vy = 0;
+    let remaining = Infinity;
 
     // 1. Klavye kontrolleri
     if (this.keysDown.has('arrowleft') || this.keysDown.has('a')) vx -= 1;
@@ -773,7 +799,9 @@ export class WalkableCanvasEngine {
       const dy = target.y - this.player.y;
       const dist = Math.hypot(dx, dy);
 
-      if (dist < 6) {
+      // Ara noktalara tam varılır: erken dönmek köşeye çarptırıyordu.
+      const isLast = this.currentWaypointIndex === this.pathWaypoints.length - 1;
+      if (dist < (isLast ? 6 : 1)) {
         // Ara noktaya ulaşıldı, bir sonrakine geç
         this.currentWaypointIndex++;
         if (this.currentWaypointIndex >= this.pathWaypoints.length) {
@@ -782,14 +810,17 @@ export class WalkableCanvasEngine {
       } else {
         vx = dx / dist;
         vy = dy / dist;
+        remaining = dist;
       }
     }
 
     // Çapraz hareket hızını normalleştir (Diagonal speed clamp)
     const len = Math.hypot(vx, vy);
     if (len > 0) {
-      vx = (vx / len) * this.player.speed;
-      vy = (vy / len) * this.player.speed;
+      // Yavaş bir karede uzun adım ara noktayı aşmasın.
+      const speed = delta > 0 ? Math.min(this.player.speed, remaining / delta) : this.player.speed;
+      vx = (vx / len) * speed;
+      vy = (vy / len) * speed;
 
       this.player.state = 'walk';
       this.player.walkFrame += delta * 6.5; // Adım ritmi (Aşama 4.5: Yürüyüş hızıyla tam senkron)
@@ -864,10 +895,10 @@ export class WalkableCanvasEngine {
 
       // Rotayı silmeden güvenli eksen kaydırmalı ilerleme
       if (!this.checkObstacleCollision(nextX, this.player.y)) {
-        this.player.x = Math.max(16, Math.min(this.config.width - 16, nextX));
+        this.player.x = Math.max(SCENE_EDGE.x, Math.min(this.config.width - SCENE_EDGE.x, nextX));
       }
       if (!this.checkObstacleCollision(this.player.x, nextY)) {
-        this.player.y = Math.max(20, Math.min(this.config.height - 20, nextY));
+        this.player.y = Math.max(SCENE_EDGE.y, Math.min(this.config.height - SCENE_EDGE.y, nextY));
       } else if (this.player.y <= walkState.portalThresholdY + 12) {
         this.player.y = Math.max(walkState.portalThresholdY + 14, this.player.y);
       }
@@ -1069,22 +1100,51 @@ export class WalkableCanvasEngine {
 
   private movePlayerWithCollision(dx: number, dy: number) {
     if (dx === 0 && dy === 0) return;
+    if (this.pathWaypoints.length > 0) {
+      this.followPathStep(dx, dy);
+      return;
+    }
 
     // X ekseninde hareket denemesi
     const targetX = this.player.x + dx;
-    if (this.checkObstacleCollision(targetX, this.player.y)) {
-      if (this.pathWaypoints.length > 0) this.clearPath();
-    } else if (!this.isCompanionBlockingPlayer(targetX, this.player.y)) {
-      this.player.x = Math.max(16, Math.min(this.config.width - 16, targetX));
+    if (!this.checkObstacleCollision(targetX, this.player.y) && !this.isCompanionBlockingPlayer(targetX, this.player.y)) {
+      this.player.x = Math.max(SCENE_EDGE.x, Math.min(this.config.width - SCENE_EDGE.x, targetX));
     }
 
     // Y ekseninde hareket denemesi (duvar boyunca kayma / sliding)
     const targetY = this.player.y + dy;
-    if (this.checkObstacleCollision(this.player.x, targetY)) {
-      if (this.pathWaypoints.length > 0) this.clearPath();
-    } else if (!this.isCompanionBlockingPlayer(this.player.x, targetY)) {
-      this.player.y = Math.max(20, Math.min(this.config.height - 20, targetY));
+    if (!this.checkObstacleCollision(this.player.x, targetY) && !this.isCompanionBlockingPlayer(this.player.x, targetY)) {
+      this.player.y = Math.max(SCENE_EDGE.y, Math.min(this.config.height - SCENE_EDGE.y, targetY));
     }
+  }
+
+  /**
+   * Çizilen yolda bir adım. Karakter köşeye değerse yol silinmez: engel boyunca kayar ve hedefe bulunduğu
+   * yerden yeni yol çizilir. Yalnız ilerleme olanağı kalmazsa durur.
+   */
+  private followPathStep(dx: number, dy: number) {
+    const { x, y } = this.player;
+    const canStand = (nextX: number, nextY: number) =>
+      !this.checkObstacleCollision(nextX, nextY) && !this.isCompanionBlockingPlayer(nextX, nextY);
+    const hitsObstacle = this.checkObstacleCollision(x + dx, y + dy);
+    if (canStand(x + dx, y + dy)) this.placePlayer(x + dx, y + dy);
+    else if (canStand(x + dx, y)) this.placePlayer(x + dx, y);
+    else if (canStand(x, y + dy)) this.placePlayer(x, y + dy);
+    // Yanındaki arkadaşı yol verene kadar bekleyen karakterin yolu aynı kalır.
+    if (!hitsObstacle) return;
+
+    const retries = this.pathRetries + 1;
+    const goal = this.pathWaypoints[this.pathWaypoints.length - 1];
+    if (retries > MAX_PATH_RETRIES || !this.planPath(goal)) {
+      this.clearPath();
+      return;
+    }
+    this.pathRetries = retries;
+  }
+
+  private placePlayer(x: number, y: number) {
+    this.player.x = Math.max(SCENE_EDGE.x, Math.min(this.config.width - SCENE_EDGE.x, x));
+    this.player.y = Math.max(SCENE_EDGE.y, Math.min(this.config.height - SCENE_EDGE.y, y));
   }
 
   private isCompanionBlockingPlayer(x: number, y: number): boolean {
