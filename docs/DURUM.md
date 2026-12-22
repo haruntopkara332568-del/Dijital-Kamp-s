@@ -1,3 +1,15 @@
+# Proje Durum Raporu — 22 Aralık 2026 (İnceleme düzeltmeleri, `onizleme/alti-duzeltme` dalı)
+
+- **Onay**: ONAY BEKLİYOR. Harun önizlemeyi görmeden `main` dalına alınmaz.
+- **Geri tuşu ve yenileme** (`campusHistory.ts`, `CampusPages.tsx`): Kapı, avlu, bina ve oda tarayıcı geçmişinde birer basamaktır. Geri tuşu ekrandaki "Dön" düğmesinin işini yapar; açık pencereyi önce kapatır, meslek görevinde çıkışı sorar. Yenilenen sayfa öğrenciyi bulunduğu binada açar (oda ve meslekler bağlı oldukları salondan, cami avludan). Bilgi tarayıcı geçmişinde durur; yeni kayıt anahtarı yoktur.
+- **Konuşma panelleri**: Sultanhanı cevap paneli dik ekranda üstte, yatay ekranda sol alttadır; öğrenciyi ve Alex'i örtmez. Göbeklitepe karşılaması telefonda karakterlerden uzaklaştırıldı.
+- **Giriş kartı**: Kartın tamamı soluklaşmıyor; yalnız kenarında ışıltı var (`prompt-glow`). Selamlaşma bahçesindeki iki öge de aynı stile geçti.
+- **Kapalı masalar**: "Oraya git" düğmesi öğrenciyi sırası gelen ilk masaya, sınıf seçilmemişse sınıf panosuna götürür. Ay modülündeki erken uyarı da aynı biçimde işaretli kayaya götürür.
+- **Görseller**: Ay zemininin bulanık köşesi fotoğrafın kendi zemininden örüldü (`scripts/ay-zemini-onar.py`); İngilizce sınıfı masalarının altındaki gri lekeler temizlendi (`scripts/sinif-masasi-kes.py`).
+- **Hata olmayan madde**: İncelemede `/tasarim-sistemi` herkese açık diye yazılmıştı; bu yanlıştı. Sayfa yalnız geliştirme ortamında açılır, canlıda kapıya yönlendirir. Değişiklik yapılmadı.
+
+---
+
 # Proje Durum Raporu — 22 Aralık 2026 (Yürüme ve kapılar, `onizleme/yurume-ve-kapilar` dalı)
 
 - **Onay**: Harun önizlemeyi görüp canlıya alınmasını onayladı (22 Aralık 2026).

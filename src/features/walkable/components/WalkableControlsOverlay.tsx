@@ -561,7 +561,7 @@ export function WalkableControlsOverlay({
             ref={zone.walkTarget ? courtyardDoorHintRef : undefined}
             role={inMosque && zone.hintOnly ? 'status' : undefined}
             className={'pointer-events-auto flex flex-col items-center gap-2 bg-[var(--campus-surface)]/95 backdrop-blur-md px-5 py-3 rounded-2xl border-2 border-[var(--seljuk-teal)] shadow-xl text-center' +
-              (inMosque ? '' : ' animate-pulse') +
+              (inMosque ? '' : ' prompt-glow') +
               (zone.walkTarget ? ' absolute left-1/2 top-1/2 w-max max-w-[min(15rem,calc(100%-1.5rem))] -translate-x-1/2' : '')}
           >
             <p id={`walkable-zone-prompt-${zone.id}`} className="text-xs sm:text-sm font-bold text-[var(--seljuk-navy)]">

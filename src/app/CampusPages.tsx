@@ -1,10 +1,11 @@
-import { Suspense, lazy, useCallback, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router';
 import { isProductionTravelState } from '@/src/data/productionCenter';
 import { useCampus } from '@/src/app/CampusProviders';
 import { isSupportedGrade } from '@/src/types/campus';
 import { useBreakGuard } from '@/src/services/breakReminder';
 import { getStudentCharacter, type StudentCharacterId } from '@/src/data/studentCharacters';
+import { readCampusHistory, sceneAfterReload, withoutCampusHistory } from '@/src/features/walkable/campusHistory';
 import { CharacterSelectionView } from '@/src/features/walkable/CharacterSelectionView';
 
 const CampusGateView = lazy(() =>
@@ -63,6 +64,26 @@ export function HomeRoutePage() {
     entry.step !== 'select' && entry.step !== 'cinematic';
   useBreakGuard(!campusViewShown);
 
+  // Sayfa yenilenince öğrenci kapıya değil, bulunduğu binaya döner. Kayıt tarayıcı geçmişindedir; sekme kapanınca biter.
+  const [resumeEntry, setResumeEntry] = useState(() => readCampusHistory(locationState));
+  const resuming = Boolean(resumeEntry && character && profileId && resumeEntry.profileId === profileId) &&
+    entry.step === 'gate' && enteredCourtyardProfileId !== profileId;
+  useEffect(() => {
+    if (!hydrated) return;
+    if (resuming) {
+      markGateSeen();
+    } else if (!campusViewShown && readCampusHistory(locationState)) {
+      void navigate({ pathname, search, hash }, {
+        replace: true, preventScrollReset: true, state: withoutCampusHistory(locationState),
+      });
+    }
+  }, [campusViewShown, hash, hydrated, locationState, markGateSeen, navigate, pathname, resuming, search]);
+
+  const exitToGate = useCallback(() => {
+    setResumeEntry(null);
+    replayWelcomeFlow();
+  }, [replayWelcomeFlow]);
+
   const startEntry = () => {
     if (isProductionTravelState(locationState)) {
       // A new entrance flow takes precedence over a saved club return.
@@ -87,7 +108,7 @@ export function HomeRoutePage() {
     markGateSeen();
   }, [entry, hasSeenCinematic, markGateSeen, profileId, updateProfile]);
 
-  if (!hydrated) return <RouteLoadingFallback />;
+  if (!hydrated || resuming) return <RouteLoadingFallback />;
 
   if (entry.step === 'select') {
     if (!profileId) return <RouteLoadingFallback />;
@@ -123,8 +144,9 @@ export function HomeRoutePage() {
         <WalkableCampusView
           characterId={character.id}
           arrivedThroughGate={entry.step === 'arrived' && !returnToTravelClub}
-          initialScene={returnToTravelClub ? 'production_travel' : undefined}
-          onExitToGate={replayWelcomeFlow}
+          initialScene={returnToTravelClub ? 'production_travel'
+            : resumeEntry && resumeEntry.profileId === profileId ? sceneAfterReload(resumeEntry.scene) : undefined}
+          onExitToGate={exitToGate}
         />
       </Suspense>
     );

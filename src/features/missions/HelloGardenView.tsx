@@ -440,7 +440,7 @@ export function HelloGardenView({
               onClick={handleStartMatching}
               className={`min-h-[48px] px-6 py-2.5 rounded-xl font-bold text-sm inline-flex items-center gap-2 shadow-md transition-all active:scale-95 ${
                 allExplored
-                  ? 'bg-sky-700 hover:bg-sky-800 text-white ring-4 ring-sky-200 cursor-pointer animate-pulse'
+                  ? 'bg-sky-700 hover:bg-sky-800 text-white ring-4 ring-sky-200 cursor-pointer prompt-glow'
                   : 'bg-gray-200 text-gray-400 cursor-not-allowed border border-gray-300'
               }`}
               aria-label="Bölüm B Eşleştirme aşamasına geç"
@@ -461,7 +461,7 @@ export function HelloGardenView({
               role="alert"
               className={`p-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-between gap-2 shadow-sm transition-all ${
                 matchFeedback.isError
-                  ? 'bg-rose-50 text-rose-800 border-2 border-rose-300 animate-pulse'
+                  ? 'bg-rose-50 text-rose-800 border-2 border-rose-300 prompt-glow'
                   : 'bg-emerald-50 text-emerald-800 border-2 border-emerald-300'
               }`}
             >

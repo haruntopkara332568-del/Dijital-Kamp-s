@@ -31,7 +31,7 @@ import { renderPressClubBackground, renderPressClubStudent } from './engine/pres
 import { WORKSHOP_TITLE } from '@/src/data/workshop';
 import { createCourtyardLavenderLayer } from './engine/courtyardLavender';
 import {
-  CLASSROOM_OBSTACLES, CLASSROOM_POINTS, CLINIC_EXITS, COURTYARD_DOORS,
+  CLASSROOM_DESKS, CLASSROOM_OBSTACLES, CLASSROOM_POINTS, CLINIC_EXITS, COURTYARD_DOORS,
   COURTYARD_GATE_ARRIVAL, COURTYARD_POINTS, courtyardDoorZone, DISCOVERY_CLASSROOM_EXIT, doorZone,
   FIREFIGHTER_POINTS, GOBEKLI_POINTS, HALL_DOORS, liftRoomExitRing, MOON_POINTS, OBSERVATORY_POINTS, PRESS_EXIT,
   ringActivates, ringZone, standRing, SULTANHANI_POINTS,
@@ -226,6 +226,7 @@ import {
   loadWorkshopTablePanel,
   WorkshopTablePanel,
 } from './walkableLazyViews';
+import { closeOpenDialog, useCampusHistory } from './campusHistory';
 import { deferLoadingIndicator } from './loadingIndicator';
 
 const ROOM_LIFT_DISMOUNT_LOCK_MS = 400;
@@ -437,6 +438,7 @@ function WalkableCampusScene({
   }, []);
   const [pressSpaceZone, setPressSpaceZone] = useState<InteractiveZone | null>(null);
   const [pressScreenOpen, setPressScreenOpen] = useState(false);
+  const deskMessageTimer = useRef<number | undefined>(undefined);
   const [careerExitConfirmScene, setCareerExitConfirmScene] = useState<string | null>(null);
   const [workshopOpen, setWorkshopOpen] = useState(false);
   const workshopOpenRef = useRef(false);
@@ -1894,6 +1896,7 @@ function WalkableCampusScene({
   const handleLanderEarlyHint = useCallback(() => {
     if (landerEarlyHintTimerRef.current) clearTimeout(landerEarlyHintTimerRef.current);
     setLanderEarlyHint(DISCOVERY_VR_CONFIG.part3Mission.instructions.earlyLanderHint);
+    engineRef.current?.walkToZone('moon-target-rock');
     landerEarlyHintTimerRef.current = setTimeout(() => {
       landerEarlyHintTimerRef.current = null;
       setLanderEarlyHint(null);
@@ -2405,6 +2408,7 @@ function WalkableCampusScene({
               prompt: isSampleTakenRef.current
                 ? 'Görevi Tamamla'
                 : 'Önce işaretli kayadan örnek al.',
+              buttonLabel: isSampleTakenRef.current ? undefined : 'Oraya git [E]',
               x: mission.landerReturn.x,
               y: mission.landerReturn.y,
               radius: mission.landerReturn.interactionRadius,
@@ -2507,6 +2511,25 @@ function WalkableCampusScene({
       if (scene === 'classroom') {
         const isDeskOpenAfter = (previous: string) =>
           completedStagesRef.current.includes(previous) || laterStageStartedRef.current;
+        // Kapalı masa öğrenciyi geri çevirmez: sırası gelen ilk masaya götürür.
+        const nextDesk = CLASSROOM_DESKS.find(({ stage }) => !completedStagesRef.current.includes(stage)) ?? CLASSROOM_DESKS[0];
+        const goToButton = 'Oraya git [E]';
+        const showDeskMessage = (message: string) => {
+          // Önceki uyarının süresi yeni uyarıyı erken silmesin.
+          window.clearTimeout(deskMessageTimer.current);
+          setUnreachableMessage(message);
+          deskMessageTimer.current = window.setTimeout(() => setUnreachableMessage(null), 3500);
+        };
+        const walkToNextDesk = () => {
+          showDeskMessage(`Önce ${nextDesk.name}'ndaki etkinliği tamamlamalısın. Şimdi oraya yürüyorsun.`);
+          engineRef.current?.walkToZone(nextDesk.zoneId);
+        };
+        const walkToGradeBoard = () => {
+          showDeskMessage(
+            'Kampüsümüz artık 2, 3 ve 4. sınıflara yönelik çalışmalar sunuyor. Devam etmek için sınıfını seçebilirsin.',
+          );
+          engineRef.current?.walkToZone('grade-board');
+        };
 
         const obstacles = [...CLASSROOM_OBSTACLES];
 
@@ -2589,12 +2612,10 @@ function WalkableCampusScene({
             y: 288,
             radius: 75,
             ...(selectedGradeRef.current ? ringZone(CLASSROOM_POINTS.tableKesfet) : {}),
+            buttonLabel: selectedGradeRef.current ? undefined : goToButton,
             action: () => {
               if (!selectedGradeRef.current) {
-                setUnreachableMessage(
-                  'Kampüsümüz artık 2, 3 ve 4. sınıflara yönelik çalışmalar sunuyor. Devam etmek için sınıfını seçebilirsin.',
-                );
-                setTimeout(() => setUnreachableMessage(null), 3500);
+                walkToGradeBoard();
                 return;
               }
               setActiveTableStage('kesfet');
@@ -2608,23 +2629,20 @@ function WalkableCampusScene({
             prompt: !selectedGradeRef.current
               ? 'Önce Sınıfını Seç'
               : !isDeskOpenAfter('kesfet')
-                ? 'Önce Keşfet Masası'
+                ? `Önce ${nextDesk.name}`
                 : "Öğren Masası'na Otur",
             x: 665,
             y: 288,
             radius: 75,
             ...(selectedGradeRef.current && isDeskOpenAfter('kesfet') ? ringZone(CLASSROOM_POINTS.tableOgren) : {}),
+            buttonLabel: selectedGradeRef.current && isDeskOpenAfter('kesfet') ? undefined : goToButton,
             action: () => {
               if (!selectedGradeRef.current) {
-                setUnreachableMessage(
-                  'Kampüsümüz artık 2, 3 ve 4. sınıflara yönelik çalışmalar sunuyor. Devam etmek için sınıfını seçebilirsin.',
-                );
-                setTimeout(() => setUnreachableMessage(null), 3500);
+                walkToGradeBoard();
                 return;
               }
               if (!isDeskOpenAfter('kesfet')) {
-                setUnreachableMessage("Önce Keşfet Masası'ndaki etkinliği tamamlamalısın.");
-                setTimeout(() => setUnreachableMessage(null), 3000);
+                walkToNextDesk();
                 return;
               }
               setActiveTableStage('ogren');
@@ -2638,23 +2656,20 @@ function WalkableCampusScene({
             prompt: !selectedGradeRef.current
               ? 'Önce Sınıfını Seç'
               : !isDeskOpenAfter('ogren')
-                ? 'Önce Öğren Masası'
+                ? `Önce ${nextDesk.name}`
                 : "Üret Masası'na Otur",
             x: 265,
             y: 418,
             radius: 75,
             ...(selectedGradeRef.current && isDeskOpenAfter('ogren') ? ringZone(CLASSROOM_POINTS.tableUret) : {}),
+            buttonLabel: selectedGradeRef.current && isDeskOpenAfter('ogren') ? undefined : goToButton,
             action: () => {
               if (!selectedGradeRef.current) {
-                setUnreachableMessage(
-                  'Kampüsümüz artık 2, 3 ve 4. sınıflara yönelik çalışmalar sunuyor. Devam etmek için sınıfını seçebilirsin.',
-                );
-                setTimeout(() => setUnreachableMessage(null), 3500);
+                walkToGradeBoard();
                 return;
               }
               if (!isDeskOpenAfter('ogren')) {
-                setUnreachableMessage("Önce Öğren Masası'ndaki etkinliği tamamlamalısın.");
-                setTimeout(() => setUnreachableMessage(null), 3000);
+                walkToNextDesk();
                 return;
               }
               setActiveTableStage('uret');
@@ -2668,23 +2683,20 @@ function WalkableCampusScene({
             prompt: !selectedGradeRef.current
               ? 'Önce Sınıfını Seç'
               : !isDeskOpenAfter('uret')
-                ? 'Önce Üret Masası'
+                ? `Önce ${nextDesk.name}`
                 : "Paylaş Masası'na Otur",
             x: 665,
             y: 418,
             radius: 75,
             ...(selectedGradeRef.current && isDeskOpenAfter('uret') ? ringZone(CLASSROOM_POINTS.tablePaylas) : {}),
+            buttonLabel: selectedGradeRef.current && isDeskOpenAfter('uret') ? undefined : goToButton,
             action: () => {
               if (!selectedGradeRef.current) {
-                setUnreachableMessage(
-                  'Kampüsümüz artık 2, 3 ve 4. sınıflara yönelik çalışmalar sunuyor. Devam etmek için sınıfını seçebilirsin.',
-                );
-                setTimeout(() => setUnreachableMessage(null), 3500);
+                walkToGradeBoard();
                 return;
               }
               if (!isDeskOpenAfter('uret')) {
-                setUnreachableMessage("Önce Üret Masası'ndaki etkinliği tamamlamalısın.");
-                setTimeout(() => setUnreachableMessage(null), 3000);
+                walkToNextDesk();
                 return;
               }
               setActiveTableStage('paylas');
@@ -3738,6 +3750,61 @@ function WalkableCampusScene({
     }
   };
 
+  const isRoomLiftOccupied = Boolean(liftRoom) && roomLift.phase !== 'standing';
+  /** Ekrandaki "Dön" düğmesinin işi; tarayıcının geri tuşu da bunu kullanır. */
+  const exitScene =
+      currentScene === 'discovery_doctor' ||
+      currentScene === 'discovery_vet' ||
+      currentScene === 'discovery_pilot' ||
+      currentScene === 'discovery_architect' ||
+      currentScene === 'discovery_firefighter' ||
+      currentScene === 'discovery_traffic_officer' ||
+      currentScene === 'discovery_scientist' ||
+      currentScene === 'discovery_archaeologist' ||
+      currentScene === 'discovery_software_engineer' ||
+      currentScene === 'discovery_marine_biology' ||
+      currentScene === 'discovery_agricultural'
+        ? handleExitClinic
+        : currentScene === 'discovery_moon'
+          ? handleRemoveGlasses
+          : currentScene === 'classroom'
+            ? handleExitEnglishClassroom
+            : currentScene === 'discovery_classroom'
+              ? handleExitDiscoveryClassroom
+              : currentScene === 'observatory_classroom'
+                ? handleExitObservatoryClassroom
+                : currentScene === 'sultanhani_square' || currentScene === 'sultanhani_inner'
+                  ? handleExitSultanhani
+                  : currentScene === 'cami_avlusu'
+                    ? exitMosqueToCampus
+                    : currentScene === 'harim'
+                      ? () => enterMosqueScene('cami_avlusu', true)
+                      : currentScene === 'production_center'
+                    ? handleExitProductionCenter
+                    : liftRoom && !isRoomLiftOccupied
+                      ? () => handleReturnToProductionHall(liftRoom.scene)
+                      : currentScene === 'production_press' && !pressScreenOpen
+                        ? () => handleReturnToProductionHall(currentScene)
+                        : undefined;
+
+  useCampusHistory(currentScene, campus?.activeProfile?.id ?? null, () => {
+    if (careerExitConfirmOpen) {
+      setCareerExitConfirmScene(null);
+      return false;
+    }
+    // Geri tuşu önce açık pencereyi kapatır.
+    if (closeOpenDialog()) return false;
+    if (isTeleporting || sceneTransitionTimer.current !== null) return false;
+    // Meslek görevinden yanlışlıkla çıkılmasın: Esc ile aynı onay sorulur.
+    if (isCareerScene) {
+      setCareerExitConfirmScene(currentScene);
+      return false;
+    }
+    const leave = currentScene === 'courtyard' ? onExitToGateRef.current : exitScene;
+    leave?.();
+    return Boolean(leave);
+  });
+
   const handleTriggerInteraction = () => {
     if (engineRef.current) {
       engineRef.current.triggerActiveInteraction();
@@ -3781,7 +3848,6 @@ function WalkableCampusScene({
   };
 
   const isPressClub = currentScene === 'production_press';
-  const isRoomLiftOccupied = Boolean(liftRoom) && roomLift.phase !== 'standing';
   const activeLiftTable = roomLift.phase === 'standing' ? undefined
     : liftRoom?.tables.find(({ id }) => id === roomLift.tableId);
   const liftActionLabel = activeLiftTable?.travel ? activeLiftTable.name : 'Etkinliği Aç';
@@ -3864,41 +3930,7 @@ function WalkableCampusScene({
         onVirtualDirection={handleVirtualDirection}
         onWalkToZone={(zoneId) => engineRef.current?.walkToZone(zoneId)}
         onBackToMap={handleBackToMap}
-        onExitClassroom={
-          currentScene === 'discovery_doctor' ||
-          currentScene === 'discovery_vet' ||
-          currentScene === 'discovery_pilot' ||
-          currentScene === 'discovery_architect' ||
-          currentScene === 'discovery_firefighter' ||
-          currentScene === 'discovery_traffic_officer' ||
-          currentScene === 'discovery_scientist' ||
-          currentScene === 'discovery_archaeologist' ||
-          currentScene === 'discovery_software_engineer' ||
-          currentScene === 'discovery_marine_biology' ||
-          currentScene === 'discovery_agricultural'
-            ? handleExitClinic
-            : currentScene === 'discovery_moon'
-              ? handleRemoveGlasses
-              : currentScene === 'classroom'
-                ? handleExitEnglishClassroom
-                : currentScene === 'discovery_classroom'
-                  ? handleExitDiscoveryClassroom
-                  : currentScene === 'observatory_classroom'
-                    ? handleExitObservatoryClassroom
-                    : currentScene === 'sultanhani_square' || currentScene === 'sultanhani_inner'
-                      ? handleExitSultanhani
-                      : currentScene === 'cami_avlusu'
-                        ? exitMosqueToCampus
-                        : currentScene === 'harim'
-                          ? () => enterMosqueScene('cami_avlusu', true)
-                          : currentScene === 'production_center'
-                        ? handleExitProductionCenter
-                        : liftRoom && !isRoomLiftOccupied
-                          ? () => handleReturnToProductionHall(liftRoom.scene)
-                          : currentScene === 'production_press' && !pressScreenOpen
-                            ? () => handleReturnToProductionHall(currentScene)
-                            : undefined
-        }
+        onExitClassroom={exitScene}
         unreachableMessage={liftRoom && (activeZone || isRoomLiftOccupied) ? null : unreachableMessage}
         currentScene={currentScene}
         isEncounterLocked={isEncounterLocked}
@@ -4247,7 +4279,7 @@ function WalkableCampusScene({
         <div
           role="status"
           aria-label={`${offScreenIndicator.targetName} yönü`}
-          className="fixed pointer-events-none z-30 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-stone-900/95 border-2 border-amber-400 shadow-2xl text-amber-200 text-xs font-bold backdrop-blur-xs animate-pulse transition-all duration-150"
+          className="fixed pointer-events-none z-30 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-stone-900/95 border-2 border-amber-400 shadow-2xl text-amber-200 text-xs font-bold backdrop-blur-xs prompt-glow transition-all duration-150"
           style={{
             left: `calc(50% + ${Math.cos(offScreenIndicator.angle) * 42}vw)`,
             top: `calc(50% + ${Math.sin(offScreenIndicator.angle) * 38}vh)`,

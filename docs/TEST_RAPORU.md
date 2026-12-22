@@ -1,3 +1,16 @@
+# Test ve Kalite Güvence Raporu — 22 Aralık 2026 (İnceleme düzeltmeleri, ONAY BEKLİYOR)
+
+- `tsc --noEmit` temiz; `eslint .` 0 hata, 3 uyarı (main ile aynı); `vitest run` 69 dosya, 616/616; `npm run build` geçti.
+- Playwright paketinin tamamı (278 test, masaüstü + Mobile Chrome ve cihaz profilleri): 261 geçti, 2 atlandı, 15 düştü.
+  - 12'si `mosque.spec.ts` (masaüstünde ve telefonda aynı altı test); bunlar main'de de düşüyor.
+  - 2'si `production_rooms` ağ engeli testi: aynı adresi yeniden açmak artık kaldığı yerden açtığı için test uyarlandı, yeniden koşuldu, geçti.
+  - 1'i `stage51_tables` mobil: önceki uyarının zamanlayıcısı yeni uyarıyı erken siliyordu. Kod düzeltildi; test 12 yinelemede 12 kez geçti.
+  - Paketin tamamı bu son düzeltmeden sonra yeniden koşulmadı; birim testleri ve derleme yeniden koşuldu.
+- Yeni testler: `campusHistory.test.ts`, `e2e/geri_tusu.spec.ts` (geri, ileri, yenileme, açık pencere, meslek sorusu), `e2e/panel_yeri.spec.ts` (dört ekran boyunda panel öğrenciyi örtmez; giriş kartının yazısı solmaz).
+- Ekran görüntüsüyle bakılan boylar: 1366×768, 1920×1080, 390×844, 844×390. Gerçek akıllı tahtada ve gerçek telefonda denenmedi.
+
+---
+
 # Test ve Kalite Güvence Raporu — 22 Aralık 2026 (Yürüme ve kapılar)
 
 - `tsc --noEmit` temiz; `eslint .` 0 hata, 3 uyarı (main ile aynı); `vitest run` 68 dosya, 612/612; `npm run build` geçti.

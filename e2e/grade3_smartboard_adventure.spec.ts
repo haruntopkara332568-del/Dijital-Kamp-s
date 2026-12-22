@@ -279,7 +279,7 @@ test.describe('3. Sınıf Akıllı Tahta — Sultanhanı Kervansarayı Macerası
             .__WALKABLE_ENGINE__.setPosition(position);
         }, { x, y });
         await expect(await zonePrompt(page, prompt)).toBeVisible();
-        await triggerZone(page, { prompt, desktop: /Etkileşimi Başlat/i });
+        await triggerZone(page, { prompt, desktop: /Etkileşimi Başlat|Oraya git/i });
       };
 
       const classroom = page.locator('[data-scene="classroom"]');

@@ -128,7 +128,7 @@ export function GobeklitepeOverlay({
 
       {/* 1. Aşama — Karşılama ve Kısa Tanıtım Konuşma Balonu */}
       {phase === 'INTRO' && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-20 sm:bottom-24 z-30 flex justify-center px-4">
+        <div className="pointer-events-none fixed inset-x-0 bottom-20 sm:bottom-24 portrait:bottom-auto portrait:top-20 [@media(orientation:landscape)_and_(max-height:500px)]:bottom-2 z-30 flex justify-center px-4">
           <div
             role="dialog"
             aria-label="Selin konuşma balonu"

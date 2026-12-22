@@ -30,13 +30,14 @@ export interface NpcSpeechBubbleProps {
   onPreviewOption: (optionText: string) => void;
 }
 
+// Panel konuşan çocukları örtmez: dik ekranda üstte (gökyüzünde), yatay ekranda sol altta durur.
 const studentPanelClassName =
-  'pointer-events-auto absolute bottom-3 sm:bottom-5 left-1/2 z-30 w-[min(560px,calc(100%-24px))] -translate-x-1/2 rounded-2xl border-2 border-[var(--seljuk-teal)] bg-[var(--campus-surface)]/95 p-3 sm:p-4 shadow-2xl backdrop-blur-xs';
+  'pointer-events-auto absolute z-30 overflow-y-auto portrait:top-20 portrait:left-1/2 portrait:w-[min(560px,calc(100%-24px))] portrait:max-h-[calc(100dvh-6rem)] portrait:-translate-x-1/2 landscape:bottom-3 landscape:left-3 sm:landscape:bottom-5 sm:landscape:left-5 landscape:w-[min(500px,38vw)] landscape:max-h-[calc(100dvh-5.5rem)] rounded-2xl border-2 border-[var(--seljuk-teal)] bg-[var(--campus-surface)]/95 p-3 sm:p-4 shadow-2xl backdrop-blur-xs';
 
 /**
  * Sultanhanı (dış meydan ve iç mekân) konuşma balonu ve öğrenci seçenek paneli.
  * Aynı anda yalnızca aktif konuşmacının balonu karakterin başı üzerinde açılır;
- * öğrenci sırası geldiğinde altta 44x44 px üzeri dokunma/klavye dostu seçenekler
+ * öğrenci sırası geldiğinde karakterleri örtmeyen bir panelde 44x44 px üzeri dokunma/klavye dostu seçenekler
  * ve önceden öğretilmemiş kalıplar için kısa Türkçe açıklama + İngilizce sesli örnek sunulur.
  */
 export function NpcSpeechBubble({

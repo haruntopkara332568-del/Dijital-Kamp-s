@@ -41,6 +41,8 @@ test('Ağ iki dış etkinliği engellerse boş ekran yerine hata ekranı çıkar
     contentType: 'text/html; charset=utf-8',
     body: '<h1>Bu siteye erişim engellendi</h1>',
   }));
+  // Aynı adresi yeniden açmak yenileme sayılır ve kampüs kaldığı yerden açılır; baştan girmek için sekme boşaltılır.
+  await page.goto('about:blank');
   await openTable(page, 'production_travel', 'Geziyi Planla');
   await expect(page.getByRole('alert')).toContainText('Rota Aksaray açılamadı');
   await expect(page.getByRole('link', { name: /Kulübe dön/ })).toBeVisible();

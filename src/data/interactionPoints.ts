@@ -271,6 +271,14 @@ export const CLASSROOM_POINTS = {
   exit: doorRing(480, 640 - CLASSROOM_EXIT_FRAME.height, CLASSROOM_EXIT_FRAME.width, 'back'),
 };
 
+/** Masaların çalışma sırası; kapalı masa öğrenciyi sırası gelen ilk masaya götürür. */
+export const CLASSROOM_DESKS = [
+  { stage: 'kesfet', name: 'Keşfet Masası', zoneId: 'table-kesfet' },
+  { stage: 'ogren', name: 'Öğren Masası', zoneId: 'table-ogren' },
+  { stage: 'uret', name: 'Üret Masası', zoneId: 'table-uret' },
+  { stage: 'paylas', name: 'Paylaş Masası', zoneId: 'table-paylas' },
+] as const;
+
 // Glass hall thresholds follow the original photo and its scene scale.
 const HALL_DOOR_SCALE = PRODUCTION_HALL.width / 2400;
 const HALL_SIDE_THRESHOLD_Y = 1564 * HALL_DOOR_SCALE;
