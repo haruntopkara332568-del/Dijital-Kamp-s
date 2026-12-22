@@ -213,7 +213,6 @@ export function courtyardDoorZone(door: CourtyardDoor, sign?: BoundingBox) {
   return {
     ...doorZone(door.ring),
     walkTarget: door.approach,
-    enterOnArrival: true,
     // Yalnız kapının önünde etkinleşir; yanından geçerken (duvara sürtünse bile) balon çıkmaz.
     canInteractAt: (position: Position) => Math.abs(position.x - door.x) <= door.width / 2 + DOOR_ACTIVATION_SIDE,
     // Halkaya, kapıya, basamağa, binaya ya da tabelasına dokunmak karakteri halkaya yürütür.

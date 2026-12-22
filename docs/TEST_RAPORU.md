@@ -3,9 +3,10 @@
 - `tsc --noEmit` temiz; `eslint .` 0 hata, 3 uyarı (main ile aynı); `vitest run` 68 dosya, 612/612; `npm run build` geçti.
 - Yürüme benzetimi (`YURUME_ADIMI=28`, 16 sahne, saniyede 60 ve 10 kare): bütün yürüyüşler hedefe vardı. Önceki sürümde avluda oran %66 idi.
 - Gerçek Chrome'da kapıdan kapıya 20 yol: 1366×768'de 8 → 20, 1920×1080'de 9 → 20.
-- Dokunmadan içeri girmeye kadar geçen süre (yerel derleme, avlunun ortasından, 1,5 Mbit benzetimi): İngilizce Öğreniyorum 9,0 → 5,6 sn, Hayalden Gerçeğe 9,9 → 6,3 sn. Önceki değerlere düğmeye basma süresi eklenmedi.
+- Kapıda onay verdikten sonra içeri girme süresi (yerel derleme): hızlı bağlantıda en çok 1,1 → 0,8 sn; 1,5 Mbit benzetiminde en çok 6,2 → 3,4 sn.
+- Kendiliğinden giriş kaldırıldıktan sonra (Harun'un kararı) `kapiya_dokun`, `kampus_rehberi`, `grade3_smartboard_adventure` ve `grade3_sultanhani_walkable` masaüstü ve telefonda yeniden koşuldu: 18/18. Paketin tamamı bu son değişiklikten önce koşuldu.
 - Playwright paketinin tamamı (258 test, masaüstü + Mobile Chrome): 242 geçti, 1 atlandı, 15 düştü. Düşenlerin 12'si `mosque.spec.ts`: masaüstündeki altısı main'de de aynı biçimde düşüyor (telefondakiler main'de ayrıca koşulmadı). `akis_sorunlari` Trafik Polisi iki kez yinelendi, geçti. `grade3_smartboard_adventure` mobil iki test, dokunma noktası ekran kenarından içeri alınınca geçti. `grade3_sultanhani_walkable` mobil testi yinelemede bir kez düştü (kamera durmadan dokunuyordu); test beklemeye alındı, 6/6 geçti.
-- `grade3_smartboard_adventure`, `grade3_sultanhani_walkable` ve `mosque` testleri yeni dokunma davranışına uyarlandı (ayak hizası, kendiliğinden giriş).
+- `grade3_smartboard_adventure`, `grade3_sultanhani_walkable` ve `mosque` testleri yeni dokunma davranışına uyarlandı (ayak hizası).
 
 ---
 

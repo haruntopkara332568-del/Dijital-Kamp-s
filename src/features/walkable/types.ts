@@ -59,11 +59,6 @@ export interface InteractiveZone {
   ringVisible?: () => boolean;
   /** Dokunulunca walkTarget'a yürünecek alan; verilmezse etkileşim alanı kullanılır. */
   tapArea?: (position: Position) => boolean;
-  /**
-   * Giriş kapısı: öğrenci kapıya dokunarak geldiyse varınca kendiliğinden girer. Klavyeyle ya da yön
-   * tuşlarıyla gelen öğrenci düğmeye veya E tuşuna basar; kapının önünden geçen istemeden girmez.
-   */
-  enterOnArrival?: boolean;
   targetScene?: 'courtyard' | 'classroom' | 'smart-board' | 'sultanhani_inner' | 'sultanhani_square' | 'discovery_classroom' | 'discovery_moon';
 }
 

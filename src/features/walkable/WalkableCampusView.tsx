@@ -2074,7 +2074,6 @@ function WalkableCampusScene({
                 prompt: doorName + '’ne Gir',
                 buttonLabel: 'Gir [E]',
                 ...doorZone(HALL_DOORS[roomScene]),
-                enterOnArrival: true,
                 action: () => enterProductionCenterScene(
                   roomScene,
                   getLiftRoom(roomScene)?.spawn ?? PRESS_CLUB.spawn,
@@ -2980,7 +2979,8 @@ function WalkableCampusScene({
     const prepareWhileWalking = (interior: DoorInterior | undefined) => {
       walkingToInterior = interior;
       if (!interior || isDoorInteriorReady(interior)) return;
-      void prefetchDoorInterior(interior, () => walkingToInterior === interior).catch((error: unknown) => {
+      void prefetchDoorInterior(interior, () =>
+        walkingToInterior === interior || courtyardActiveDoor.current === interior).catch((error: unknown) => {
         console.warn('[walkable] Bina önyüklenemedi.', error);
       });
     };

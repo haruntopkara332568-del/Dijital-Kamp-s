@@ -667,7 +667,7 @@ export class WalkableCanvasEngine {
     return target;
   }
 
-  /** Halkanın ortasına yürütür. Kampüs Rehberi'nde seçilen bina da bu yolla açılır. */
+  /** Halkanın ortasına yürütür; giriş orada E tuşuyla ya da düğmeyle onaylanır. Kampüs Rehberi de bunu kullanır. */
   public walkToZone(zone: InteractiveZone | string) {
     if (this.isPaused || this.isInputDisabled) return;
     const next = typeof zone === 'string' ? this.config.interactiveZones.find(({ id }) => id === zone) : zone;
@@ -825,7 +825,6 @@ export class WalkableCanvasEngine {
     let vx = 0;
     let vy = 0;
     let remaining = Infinity;
-    let arrivedZone: InteractiveZone | null = null;
 
     // 1. Klavye kontrolleri
     if (this.keysDown.has('arrowleft') || this.keysDown.has('a')) vx -= 1;
@@ -854,7 +853,6 @@ export class WalkableCanvasEngine {
         // Ara noktaya ulaşıldı, bir sonrakine geç
         this.currentWaypointIndex++;
         if (this.currentWaypointIndex >= this.pathWaypoints.length) {
-          arrivedZone = this.walkTargetZone;
           this.clearPath();
         }
       } else {
@@ -901,8 +899,6 @@ export class WalkableCanvasEngine {
     if (this.callbacks.onPositionChange) {
       this.callbacks.onPositionChange({ x: this.player.x, y: this.player.y });
     }
-
-    if (arrivedZone?.enterOnArrival && this.activeZone?.id === arrivedZone.id) this.activeZone.action();
   }
 
   private updateWalkToDoor(delta: number) {

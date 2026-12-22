@@ -43,4 +43,4 @@ export const CAMPUS_GUIDE_PLACES: readonly CampusGuidePlace[] = [
 ];
 
 export const CAMPUS_GUIDE_INTRO =
-  'Gitmek istediğin binayı seç. Karakterin oraya yürüyüp içeri girer. İstersen kendin de yürüyebilirsin.';
+  'Gitmek istediğin binayı seç. Karakterin kapısına kadar yürür; girmek için oradaki düğmeyi kullan.';

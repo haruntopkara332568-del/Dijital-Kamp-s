@@ -32,7 +32,7 @@ const scene = (page: Page, name: string) => page.locator(`[data-scene="${name}"]
 test.describe('Binaya dokununca kapıya yürüme', () => {
   test.use({ viewport: { width: 1366, height: 768 } });
 
-  test('Keşif Merkezi kapısından diğer dört binaya dokununca yürünür ve içeri girilir', async ({ page }) => {
+  test('Keşif Merkezi kapısından diğer dört binaya dokununca kapıya yürünür, E ile girilir', async ({ page }) => {
     test.setTimeout(120000);
     await page.goto('/');
     await finishWalkableEntry(page);
@@ -42,12 +42,14 @@ test.describe('Binaya dokununca kapıya yürüme', () => {
       await page.waitForTimeout(300);
       const { x, y } = await toScreen(page, COURTYARD_DOORS[id].ring);
       await page.mouse.click(x, y);
+      await expect(page.locator('[id^="walkable-zone-prompt-enter-"] + button')).toBeVisible({ timeout: 15000 });
+      // Karakter kapıda durur; onay verilmeden içeri girilmez.
+      await page.waitForTimeout(1500);
+      await expect(scene(page, 'courtyard')).toBeVisible();
+      await page.keyboard.press('e');
       await expect(scene(page, SCENES[id])).toBeVisible({ timeout: 25000 });
       await page.getByRole('button', { name: /^(Avluya dön|Kampüse Dön|Kampüse Çık)/i }).first().click();
       await expect(scene(page, 'courtyard')).toBeVisible({ timeout: 15000 });
-      // Dönen öğrenci kapının önünde kalır, yeniden içeri çekilmez.
-      await page.waitForTimeout(1200);
-      await expect(scene(page, 'courtyard')).toBeVisible();
     }
   });
 
@@ -76,6 +78,11 @@ test.describe('Kampüs Rehberi’nden seçilen binaya yürüme', () => {
       await selectPhoneMenuItem(page, PHONE_UI_TEXT.guide);
       await page.getByRole('button', { name: GUIDE_NAMES[id] }).click();
       await expect(page.getByRole('heading', { name: 'Kampüs Yön Rehberi' })).toHaveCount(0);
+      const enter = page.getByTestId('phone-action');
+      await expect(enter).toBeVisible({ timeout: 20000 });
+      await page.waitForTimeout(1500);
+      await expect(scene(page, 'courtyard')).toBeVisible();
+      await enter.tap();
       await expect(scene(page, SCENES[id])).toBeVisible({ timeout: 25000 });
       await selectPhoneMenuItem(page, /^(Avluya Dön|Kampüse Dön|Kampüse Çık)/i);
       await expect(scene(page, 'courtyard')).toBeVisible({ timeout: 15000 });

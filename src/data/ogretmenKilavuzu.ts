@@ -119,7 +119,7 @@ export const TEACHER_GUIDE = {
             'Bilgisayar/akıllı tahta: ok tuşları ile yürüme; halkada E, Enter veya Boşluk ile etkileşim.',
             'Telefon/tablet: dokunarak yürüme, halkaya dokunma veya "Etkileşimi Başlat" düğmesi; yön tuşları isteğe bağlı, "Yardım" panelinden açılır.',
             'Kapıların halkasından odalara girilir, çıkış halkasından çıkılır.',
-            'Avluda bir binaya, kapısına, halkasına veya yön tabelasına dokunulunca karakter oraya yürür ve içeri girer. Klavyeyle gelen öğrenci kapıda E tuşuna basar.',
+            'Avluda bir binaya, kapısına, halkasına veya yön tabelasına dokunulunca karakter kapının önündeki halkaya yürür. İçeri girmek için öğrenci E tuşuna basar veya ekrandaki düğmeye dokunur.',
             'Avludaki "Kampüs Rehberi" düğmesi hangi binanın hangi yönde olduğunu gösterir; listeden seçilen binaya karakter kendisi yürür.',
             `${BINA.library} binasındaki masalara asansörlü koltukla çıkılır; masanın başına gelince etkileşim başlatılır.`,
             'Derste cihazın sesi açık olsun; birçok bölümde Türkçe anlatım vardır.',

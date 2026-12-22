@@ -74,7 +74,8 @@ test.describe('Aşama 6.5: Sultanhanı Meydanında Aynı Karakterle Yürüyüş 
     await pointAtWorld(page, touch, COURTYARD_DOORS.english.approach.x, COURTYARD_DOORS.english.approach.y);
     // Masaüstünde kart düğmesi, telefonda sağ alttaki yuvarlak düğme.
     const desktopAction = /Etkileşimi başlat/i;
-    // Kapıya dokunarak gelen öğrenci içeri kendiliğinden girer.
+    await expect(await zonePrompt(page, 'İngilizce Sınıfına Gir', { exact: true })).toBeVisible({ timeout: 12000 });
+    await triggerZone(page, { prompt: 'İngilizce Sınıfına Gir', desktop: desktopAction });
     await expect(page.locator('[data-scene="classroom"]')).toBeVisible({ timeout: 12000 });
     await expectSceneTitle(page, 'İngilizce Sınıfı', { exact: true });
 

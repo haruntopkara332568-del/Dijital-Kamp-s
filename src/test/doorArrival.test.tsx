@@ -45,14 +45,16 @@ function setup() {
 const middle = (box: { x: number; y: number; width: number; height: number }) =>
   ({ x: box.x + box.width / 2, y: box.y + box.height / 2 });
 
-describe('Binaya dokununca kapıya yürüme ve kendiliğinden giriş', () => {
-  it.each(DOOR_IDS)('%s: halkaya, binaya ve tabelaya dokunan öğrenci varınca bir kez girer', (id) => {
+describe('Binaya dokununca kapıya yürüme ve onayla giriş', () => {
+  it.each(DOOR_IDS)('%s: halkaya, binaya ve tabelaya dokunan öğrenci kapıda durur, E ile onaylayınca girer', (id) => {
     const door = COURTYARD_DOORS[id];
     for (const point of [door.ring, ...door.building.map(middle), middle(COURTYARD_SIGN_AREAS[id])]) {
       const { engine, actions, tap, walk } = setup();
       tap(point.x, point.y);
       expect(actions[id]).not.toHaveBeenCalled();
       walk();
+      for (const other of DOOR_IDS) expect(actions[other]).not.toHaveBeenCalled();
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'e' }));
       for (const other of DOOR_IDS) expect(actions[other]).toHaveBeenCalledTimes(other === id ? 1 : 0);
       engine.destroy();
     }
@@ -99,7 +101,7 @@ describe('Binaya dokununca kapıya yürüme ve kendiliğinden giriş', () => {
     engine.destroy();
   });
 
-  it('giriş kapısı olmayan halkaya dokunan öğrenci varır ama eylem kendiliğinden başlamaz', () => {
+  it('havuz halkasına dokunan öğrenci varır ama eylem kendiliğinden başlamaz', () => {
     const { engine, actions, tap, walk } = setup();
     const { ring } = COURTYARD_SCENE.stands.fountain;
     tap(ring.x, ring.y);
