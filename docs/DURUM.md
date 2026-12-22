@@ -1,6 +1,6 @@
 # Proje Durum Raporu — 22 Aralık 2026 (İnceleme düzeltmeleri, `onizleme/alti-duzeltme` dalı)
 
-- **Onay**: ONAY BEKLİYOR. Harun önizlemeyi görmeden `main` dalına alınmaz.
+- **Onay**: Harun önizlemeyi görüp canlıya alınmasını onayladı (22 Aralık 2026).
 - **Geri tuşu ve yenileme** (`campusHistory.ts`, `CampusPages.tsx`): Kapı, avlu, bina ve oda tarayıcı geçmişinde birer basamaktır. Geri tuşu ekrandaki "Dön" düğmesinin işini yapar; açık pencereyi önce kapatır, meslek görevinde çıkışı sorar. Yenilenen sayfa öğrenciyi bulunduğu binada açar (oda ve meslekler bağlı oldukları salondan, cami avludan). Bilgi tarayıcı geçmişinde durur; yeni kayıt anahtarı yoktur.
 - **Konuşma panelleri**: Sultanhanı cevap paneli dik ekranda üstte, yatay ekranda sol alttadır; öğrenciyi ve Alex'i örtmez. Göbeklitepe karşılaması telefonda karakterlerden uzaklaştırıldı.
 - **Giriş kartı**: Kartın tamamı soluklaşmıyor; yalnız kenarında ışıltı var (`prompt-glow`). Selamlaşma bahçesindeki iki öge de aynı stile geçti.

@@ -1,4 +1,4 @@
-# Test ve Kalite Güvence Raporu — 22 Aralık 2026 (İnceleme düzeltmeleri, ONAY BEKLİYOR)
+# Test ve Kalite Güvence Raporu — 22 Aralık 2026 (İnceleme düzeltmeleri)
 
 - `tsc --noEmit` temiz; `eslint .` 0 hata, 3 uyarı (main ile aynı); `vitest run` 69 dosya, 616/616; `npm run build` geçti.
 - Playwright paketinin tamamı (278 test, masaüstü + Mobile Chrome ve cihaz profilleri): 261 geçti, 2 atlandı, 15 düştü.
