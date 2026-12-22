@@ -9,7 +9,7 @@ import type {
   WalkableSceneConfig,
 } from '../types';
 import { drawCharacter } from './characterRenderer';
-import { findPath, DEFAULT_HITBOX, isPositionBlocked, nearestReachablePoint, SCENE_EDGE } from './pathfinding';
+import { findPath, DEFAULT_HITBOX, hasLineOfSight, isPositionBlocked, nearestReachablePoint, SCENE_EDGE } from './pathfinding';
 import { FEET_OFFSET, ringActivatesAgainstWall } from '@/src/data/interactionPoints';
 import { drawZoneDebug, drawZoneRings, isDebugView } from './interactionRings';
 import { reducedMotionQuery } from '@/src/services/accessibilityRuntime';
@@ -39,6 +39,8 @@ export interface EngineCallbacks {
   onPositionChange?: (pos: Position) => void;
   onDirectionalMove?: (vx: number, vy: number) => boolean;
   onUnreachableTarget?: (pos: Position) => void;
+  /** Öğrencinin dokunarak yöneldiği halka; vazgeçince, durunca ya da varınca `null`. */
+  onWalkTargetChange?: (zone: InteractiveZone | null) => void;
   onCustomRender?: (ctx: CanvasRenderingContext2D, camera: Position) => void;
   /**
    * Katmanlı ve Derinlik Sıralı (Y-Sorting) Çizim Desteği:
@@ -64,6 +66,9 @@ export interface EngineCallbacks {
 /** Otomatik yürüyüşte köşelerden bırakılan pay (px); sahne `pathClearance` ile değiştirebilir. */
 const DEFAULT_PATH_CLEARANCE = 4;
 const MAX_PATH_RETRIES = 12;
+/** Ekranın bu oranda kenarına dokunmak, sahne o yönde sürüyorsa karakteri biraz daha ileri yürütür. */
+const EDGE_TAP_SHARE = 0.12;
+const EDGE_TAP_WALK = 120;
 
 export class WalkableCanvasEngine {
   private canvas: HTMLCanvasElement;
@@ -82,6 +87,8 @@ export class WalkableCanvasEngine {
   private currentWaypointIndex: number = 0;
   /** Köşeye değince yolun kaç kez yeniden çizildiği; her yeni hedefte sıfırlanır. */
   private pathRetries: number = 0;
+  /** Dokunarak ya da Kampüs Rehberi'nden seçilip yürünmekte olan halka. */
+  private walkTargetZone: InteractiveZone | null = null;
   private activeZone: InteractiveZone | null = null;
   private activeSpaceZone: InteractiveZone | null = null;
 
@@ -630,19 +637,58 @@ export class WalkableCanvasEngine {
         : zone.canInteractAt?.(clickedPosition) !== false &&
           zone.distanceTo && zone.distanceTo(clickedPosition) <= zone.radius),
     );
-    // Halkaya dokunmak öğrenciyi halkanın ortasına yürütür.
-    const target = tapped?.walkTarget ??
-      (tapped?.ring ? { x: tapped.ring.x, y: tapped.ring.y - FEET_OFFSET } : undefined);
-    if (target) {
-      this.navigateWalkToTarget(target.x, target.y);
+    if (tapped) {
+      this.walkToZone(tapped);
     } else {
       // Ayaklar dokunulan yere basar; kapalı bir yere dokunulduysa en yakın açık noktaya yürünür.
-      this.walkNear(clickedPosition, { x: worldX, y: worldY });
+      this.walkNear(this.pastScreenEdge(clickedPosition, clickX, clickY), { x: worldX, y: worldY });
     }
   };
 
+  /**
+   * Hedefi ekranın dışında kalan öğrenci kenara dokunarak o yöne yürür. Yalnız dokunulan yerden düz
+   * gidilebilen açık zeminde ve sahnenin görünmeyen kısmı kadar ilerletir.
+   */
+  private pastScreenEdge(target: Position, clickX: number, clickY: number): Position {
+    const { zoom, offsetX, offsetY } = this.getRenderTransform();
+    const { width, height, obstacles, walkableArea, walkableMask } = this.config;
+    const push = (click: number, view: number, offset: number, size: number) => {
+      if (click > view * (1 - EDGE_TAP_SHARE)) return Math.min(EDGE_TAP_WALK, Math.max(0, (size * zoom + offset - view) / zoom));
+      if (click < view * EDGE_TAP_SHARE) return -Math.min(EDGE_TAP_WALK, Math.max(0, -offset / zoom));
+      return 0;
+    };
+    const dx = push(clickX, this.canvas.width, offsetX, width);
+    const dy = push(clickY, this.canvas.height, offsetY, height);
+    if (dx === 0 && dy === 0) return target;
+    for (let share = 1; share > 0; share -= 0.2) {
+      const point = { x: target.x + dx * share, y: target.y + dy * share };
+      if (hasLineOfSight(target, point, obstacles, width, height, DEFAULT_HITBOX, 6, walkableArea, walkableMask)) return point;
+    }
+    return target;
+  }
+
+  /** Halkanın ortasına yürütür. Kampüs Rehberi'nde seçilen bina da bu yolla açılır. */
+  public walkToZone(zone: InteractiveZone | string) {
+    if (this.isPaused || this.isInputDisabled) return;
+    const next = typeof zone === 'string' ? this.config.interactiveZones.find(({ id }) => id === zone) : zone;
+    const target = next?.walkTarget ?? (next?.ring ? { x: next.ring.x, y: next.ring.y - FEET_OFFSET } : undefined);
+    if (!next || !target) return;
+    if (this.planPath(target)) {
+      this.setWalkTargetZone(next);
+    } else {
+      this.callbacks.onUnreachableTarget?.(target);
+    }
+  }
+
+  private setWalkTargetZone(zone: InteractiveZone | null) {
+    if (this.walkTargetZone?.id === zone?.id) return;
+    this.walkTargetZone = zone;
+    this.callbacks.onWalkTargetChange?.(zone);
+  }
+
   /** Dokunulan yere, orası kapalıysa ulaşılabilen en yakın noktaya yürür. */
   private walkNear(target: Position, tapped: Position) {
+    this.setWalkTargetZone(null);
     if (this.planPath(target)) return;
     const nearest = nearestReachablePoint(this.getPosition(), target, this.config);
     if (nearest && this.planPath(nearest)) return;
@@ -653,6 +699,7 @@ export class WalkableCanvasEngine {
    * Karakteri A* yol bulma algoritmasıyla engellerin etrafından hedefe yönlendirir.
    */
   public navigateWalkToTarget(targetX: number, targetY: number) {
+    this.setWalkTargetZone(null);
     if (!this.planPath({ x: targetX, y: targetY })) {
       this.callbacks.onUnreachableTarget?.({ x: targetX, y: targetY });
     }
@@ -699,6 +746,7 @@ export class WalkableCanvasEngine {
   public clearPath() {
     this.pathWaypoints = [];
     this.currentWaypointIndex = 0;
+    this.setWalkTargetZone(null);
   }
 
   public setVirtualDirection(vx: number, vy: number) {
@@ -777,6 +825,7 @@ export class WalkableCanvasEngine {
     let vx = 0;
     let vy = 0;
     let remaining = Infinity;
+    let arrivedZone: InteractiveZone | null = null;
 
     // 1. Klavye kontrolleri
     if (this.keysDown.has('arrowleft') || this.keysDown.has('a')) vx -= 1;
@@ -805,6 +854,7 @@ export class WalkableCanvasEngine {
         // Ara noktaya ulaşıldı, bir sonrakine geç
         this.currentWaypointIndex++;
         if (this.currentWaypointIndex >= this.pathWaypoints.length) {
+          arrivedZone = this.walkTargetZone;
           this.clearPath();
         }
       } else {
@@ -851,6 +901,8 @@ export class WalkableCanvasEngine {
     if (this.callbacks.onPositionChange) {
       this.callbacks.onPositionChange({ x: this.player.x, y: this.player.y });
     }
+
+    if (arrivedZone?.enterOnArrival && this.activeZone?.id === arrivedZone.id) this.activeZone.action();
   }
 
   private updateWalkToDoor(delta: number) {

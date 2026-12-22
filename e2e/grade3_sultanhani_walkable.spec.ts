@@ -1,4 +1,4 @@
-import { CLASSROOM_POINTS, COURTYARD_DOORS } from '../src/data/interactionPoints';
+import { CLASSROOM_POINTS, COURTYARD_DOORS, FEET_OFFSET } from '../src/data/interactionPoints';
 import { finishWalkableEntry, ringStandPoint, zonePrompt, triggerZone, exitScene, expectSceneTitle, expectActiveProfile, usesPhoneLayout } from './walkableEntry';
 import { test, expect, type Page } from '@playwright/test';
 import { buildSultanhaniDialogExchanges, buildSultanhaniInnerDialogExchanges } from '../src/data/sultanhaniDialogContent';
@@ -65,14 +65,14 @@ test.describe('Aşama 6.5: Sultanhanı Meydanında Aynı Karakterle Yürüyüş 
 
     const city = await readScene(page);
     if (city.width < 620) {
-      await pointAtWorld(page, !!testInfo.project.use.hasTouch, 815, 470);
+      await pointAtWorld(page, !!testInfo.project.use.hasTouch, 850, 500);
       await expect.poll(async () => (await readScene(page)).x).toBeGreaterThan(800);
     }
     await pointAtWorld(page, touch, COURTYARD_DOORS.english.approach.x, COURTYARD_DOORS.english.approach.y);
     // Masaüstünde kart düğmesi, telefonda sağ alttaki yuvarlak düğme.
     const desktopAction = /Etkileşimi başlat/i;
-    await expect(await zonePrompt(page, 'İngilizce Sınıfına Gir', { exact: true })).toBeVisible({ timeout: 12000 });
-    await triggerZone(page, { prompt: 'İngilizce Sınıfına Gir', desktop: desktopAction });
+    // Kapıya dokunarak gelen öğrenci içeri kendiliğinden girer.
+    await expect(page.locator('[data-scene="classroom"]')).toBeVisible({ timeout: 12000 });
     await expectSceneTitle(page, 'İngilizce Sınıfı', { exact: true });
 
     await expect(await zonePrompt(page, 'İngilizce Sınıfına Gir', { exact: true })).toBeHidden();
@@ -203,6 +203,7 @@ async function readScene(page: Page) {
   });
 }
 
+/** Verilen konum öğrencinin duracağı yerdir; ayaklar dokunulan yere bastığı için ayak hizasına dokunulur. */
 async function pointAtWorld(page: Page, touch: boolean, worldX: number, worldY: number) {
   const { bounds, x, y } = await page.getByTestId('walkable-canvas').evaluate((canvas: HTMLCanvasElement, point) => {
     const engine = (window as unknown as {
@@ -215,7 +216,7 @@ async function pointAtWorld(page: Page, touch: boolean, worldX: number, worldY: 
       x: left + (point.x * zoom + offsetX) * width / canvas.width,
       y: top + (point.y * zoom + offsetY) * height / canvas.height,
     };
-  }, { x: worldX, y: worldY });
+  }, { x: worldX, y: worldY + FEET_OFFSET });
   expect(x).toBeGreaterThan(bounds.x);
   expect(x).toBeLessThan(bounds.x + bounds.width);
   expect(y).toBeGreaterThan(bounds.y);

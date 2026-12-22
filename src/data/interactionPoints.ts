@@ -8,7 +8,7 @@
 import { PRESS_CLUB } from '@/src/data/pressClub';
 import { PRODUCTION_HALL, PRODUCTION_ROOMS } from '@/src/data/productionCenter';
 import { WORKSHOP_TITLE } from '@/src/data/workshop';
-import type { InteractionRing, InteractiveZone, Position, RingFacing, SceneObstacle } from '@/src/features/walkable/types';
+import type { BoundingBox, InteractionRing, InteractiveZone, Position, RingFacing, SceneObstacle } from '@/src/features/walkable/types';
 
 // The bottom of the foot collision box is also the sprite's ground contact.
 export const FEET_OFFSET = 18;
@@ -144,14 +144,18 @@ export const DOOR_ACTIVATION_SIDE = 12;
 const DOOR_AREA_DEPTH = 34;
 const DOOR_TAP_MARGIN = 10;
 
-/** `clearance`: bina engeli yüzünden öğrencinin ayağının inebileceği en yakın hiza. */
-function courtyardDoor(x: number, thresholdY: number, width: number, clearance: number) {
+/**
+ * `clearance`: bina engeli yüzünden öğrencinin ayağının inebileceği en yakın hiza.
+ * `building`: binanın görünen gövdesi; saydam kenarlar dışarıda kalır.
+ */
+function courtyardDoor(x: number, thresholdY: number, width: number, clearance: number, building: readonly BoundingBox[]) {
   const ring = doorRing(x, thresholdY, width, 'front');
   return {
     x,
     thresholdY,
     width,
     ring,
+    building,
     approach: { x, y: Math.max(ring.y, clearance) - FEET_OFFSET },
     returnPosition: { x, y: thresholdY + DOOR_AREA_DEPTH + DOOR_TAP_MARGIN + 6 - FEET_OFFSET },
   };
@@ -172,35 +176,54 @@ export const COURTYARD_MOSQUE_IMAGE = {
 
 export const COURTYARD_DOORS = {
   // Canvas building bounds and the door/landing measurements in the original images.
-  english: courtyardDoor(836 + 268 * (510 / 858), 40 + 292 * (924 / 934), 268 * (109 / 858), 334),
-  discovery: courtyardDoor(148 + 284 * (583 / 930), 100 + 232 * (725 / 761), 284 * (76 / 930), 334),
-  library: courtyardDoor(562 + 276 * (295 / 962), 2 + 280 * (885 / 976), 276 * (83 / 962), 268),
-  observatory: courtyardDoor(203 + 224 * (674 / 1122), 432 + 280 * (1364 / 1402), 224 * (150 / 1122), 714),
+  english: courtyardDoor(836 + 268 * (510 / 858), 40 + 292 * (924 / 934), 268 * (109 / 858), 334, [
+    { x: 870, y: 70, width: 216, height: 260 },
+  ]),
+  discovery: courtyardDoor(148 + 284 * (583 / 930), 100 + 232 * (725 / 761), 284 * (76 / 930), 334, [
+    { x: 186, y: 104, width: 228, height: 218 },
+  ]),
+  library: courtyardDoor(562 + 276 * (295 / 962), 2 + 280 * (885 / 976), 276 * (83 / 962), 268, [
+    { x: 594, y: 27, width: 206, height: 230 },
+  ]),
+  observatory: courtyardDoor(203 + 224 * (674 / 1122), 432 + 280 * (1364 / 1402), 224 * (150 / 1122), 714, [
+    { x: 232, y: 446, width: 168, height: 257 },
+  ]),
   mosque: courtyardDoor(
     COURTYARD_MOSQUE_IMAGE.x + COURTYARD_MOSQUE.imageSize * (488 / 1254),
     COURTYARD_MOSQUE_IMAGE.y + COURTYARD_MOSQUE.imageSize * (1195 / 1254),
     COURTYARD_MOSQUE.imageSize * (147 / 1254),
     COURTYARD_MOSQUE.y + COURTYARD_MOSQUE.height + 14,
+    [
+      // Gövde ve minare
+      { x: COURTYARD_MOSQUE.x - 30, y: COURTYARD_MOSQUE.y - 28, width: 250, height: 168 },
+      { x: COURTYARD_MOSQUE.x + 128, y: COURTYARD_MOSQUE.y - 120, width: 50, height: 92 },
+    ],
   ),
 } as const;
 
 type CourtyardDoor = ReturnType<typeof courtyardDoor>;
 
-export function courtyardDoorZone(door: CourtyardDoor) {
+const boxContains = (box: BoundingBox, x: number, y: number) =>
+  x >= box.x && x <= box.x + box.width && y >= box.y && y <= box.y + box.height;
+
+/** `sign`: binayı gösteren yön tabelası. Halka, kapı, bina ve tabela aynı kapıya yürütür. */
+export function courtyardDoorZone(door: CourtyardDoor, sign?: BoundingBox) {
+  const tapBoxes = sign ? [...door.building, sign] : door.building;
   const halfWidth = door.width / 2 + DOOR_SIDE_TOLERANCE;
   return {
     ...doorZone(door.ring),
     walkTarget: door.approach,
+    enterOnArrival: true,
     // Yalnız kapının önünde etkinleşir; yanından geçerken (duvara sürtünse bile) balon çıkmaz.
     canInteractAt: (position: Position) => Math.abs(position.x - door.x) <= door.width / 2 + DOOR_ACTIVATION_SIDE,
-    // Kapıya veya basamağa dokunmak karakteri yine halkaya yürütür.
+    // Halkaya, kapıya, basamağa, binaya ya da tabelasına dokunmak karakteri halkaya yürütür.
     tapArea: (position: Position) => {
       const feetY = position.y + FEET_OFFSET;
       return ringContains(door.ring, position) || (
         Math.abs(position.x - door.x) <= halfWidth &&
         feetY >= door.thresholdY &&
         feetY <= door.thresholdY + DOOR_AREA_DEPTH + DOOR_TAP_MARGIN
-      );
+      ) || tapBoxes.some((box) => boxContains(box, position.x, feetY));
     },
   };
 }

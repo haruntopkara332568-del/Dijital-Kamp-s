@@ -6,6 +6,7 @@ import {
   ArrowRight,
   Sparkles,
   Compass,
+  Footprints,
   Volume2,
   VolumeX,
   X,
@@ -24,6 +25,7 @@ import { CAMPUS_BUILDING_NAMES } from '@/src/data/brandConfig';
 import { isMosqueScene, MOSQUE_NARRATION_TEXT, MOSQUE_ROOMS, MOSQUE_TEXT, type MosqueScene } from '@/src/data/mosque';
 import { MOSQUE_MAP_CONTENT, MOSQUE_TEACHER } from '@/src/data/mosqueContent';
 import { SINIF_SECIMI_ACIK } from '@/src/data/gradeSelectionConfig';
+import { CAMPUS_GUIDE_INTRO, CAMPUS_GUIDE_PLACES } from '@/src/data/campusGuide';
 import { WALK_ERROR_MESSAGES } from '@/src/data/walkMessages';
 import { getLiftRoom, type RoomLiftState } from '@/src/data/liftRooms';
 import {
@@ -56,6 +58,8 @@ interface WalkableControlsOverlayProps {
   onTriggerSpace?: () => void;
   onTriggerInteraction: () => void;
   onVirtualDirection: (vx: number, vy: number) => void;
+  /** Kampüs Rehberi'nde seçilen yere karakteri yürütür. */
+  onWalkToZone?: (zoneId: string) => void;
   onBackToMap?: () => void;
   onDirectEnterClassroom?: () => void;
   onExitClassroom?: () => void;
@@ -110,6 +114,7 @@ export function WalkableControlsOverlay({
   onTriggerSpace,
   onTriggerInteraction,
   onVirtualDirection,
+  onWalkToZone,
   onExitClassroom,
   unreachableMessage,
   currentScene,
@@ -450,7 +455,7 @@ export function WalkableControlsOverlay({
       </header>
       )}
 
-      {/* Açılır Kampüs Yön Rehberi Paneli (Işınlanma Yok — Sadece Yönlendirme) */}
+      {/* Açılır Kampüs Yön Rehberi Paneli (ışınlanma yok: karakter seçilen yere yürür) */}
       {guideMapOpen && currentScene === 'courtyard' && (
         <div className={(phone ? 'max-h-[calc(100dvh_-_6rem)] overflow-y-auto ' : '') + "pointer-events-auto self-end mt-2 max-w-sm w-full bg-[var(--campus-surface)]/95 backdrop-blur-md p-4 rounded-2xl border-2 border-[var(--seljuk-teal)] shadow-2xl space-y-3 animate-in fade-in zoom-in-95 duration-200"}>
           <div className="flex items-center justify-between border-b border-[var(--campus-border)] pb-2">
@@ -468,57 +473,28 @@ export function WalkableControlsOverlay({
             </button>
           </div>
 
-          <p className="text-[length:calc(11px*var(--a11y-text-scale,1))] text-[var(--campus-ink-muted)]">
-            {phone ? PHONE_UI_TEXT.guideIntro : coarse ? (
-              <>Kampüste dilediğin binaya yürüyerek ulaşabilir, kapısına yaklaştığında çıkan düğmeye dokunarak giriş yapabilirsin:</>
-            ) : (
-              <>Kampüste dilediğin binaya yürüyerek ulaşabilir, kapısına yaklaştığında <strong className="text-[var(--seljuk-navy)]">[E]</strong> tuşu veya düğmeyle giriş yapabilirsin:</>
-            )}
-          </p>
+          <p className="text-xs text-[var(--campus-ink-muted)]">{CAMPUS_GUIDE_INTRO}</p>
 
           <ul className="space-y-1.5 text-xs">
-            <li className="flex items-start gap-2 p-1.5 rounded-lg bg-[var(--stone-cream)]">
-              <span className="w-2 h-2 rounded-full bg-[var(--seljuk-teal)] mt-1 shrink-0" />
-              <div>
-                <strong className="text-[var(--seljuk-navy)]">{CAMPUS_BUILDING_NAMES.english} (Kuzeydoğu — AÇIK):</strong>
-                <span className="text-[var(--campus-ink-muted)] block text-[length:calc(11px*var(--a11y-text-scale,1))]">Sınıf seçim panosu, akıllı tahta ve kelime eşleştirme.</span>
-              </div>
-            </li>
-            <li className="flex items-start gap-2 p-1.5 rounded-lg bg-[var(--stone-cream)]">
-              <span className="w-2 h-2 rounded-full bg-[var(--seljuk-teal)] mt-1 shrink-0" />
-              <div>
-                <strong className="text-[var(--seljuk-navy)]">{CAMPUS_BUILDING_NAMES.discovery} (Kuzeybatı — AÇIK):</strong>
-                <span className="text-[var(--campus-ink-muted)] block text-[length:calc(11px*var(--a11y-text-scale,1))]">Selçuklu VR sınıfı ve sanal gerçeklik gözlüğü sergi alanı.</span>
-              </div>
-            </li>
-            <li className="flex items-start gap-2 p-1.5 rounded-lg bg-[var(--stone-cream)]">
-              <span className="w-2 h-2 rounded-full bg-[var(--seljuk-teal)] mt-1 shrink-0" />
-              <div>
-                <strong className="text-[var(--seljuk-navy)]">{CAMPUS_BUILDING_NAMES.observatory} (Batı — AÇIK):</strong>
-                <span className="text-[var(--campus-ink-muted)] block text-[length:calc(11px*var(--a11y-text-scale,1))]">Gözlemevi sınıfı, dört keşif alanı, Güneş Sistemi ve teleskop.</span>
-              </div>
-            </li>
-            <li className="flex items-start gap-2 p-1.5 rounded-lg bg-[var(--stone-cream)]">
-              <span className="w-2 h-2 rounded-full bg-[var(--seljuk-teal)] mt-1 shrink-0" />
-              <div>
-                <strong className="text-[var(--seljuk-navy)]">{CAMPUS_BUILDING_NAMES.library} (Kuzey — AÇIK):</strong>
-                <span className="text-[var(--campus-ink-muted)] block text-[length:calc(11px*var(--a11y-text-scale,1))]">Gezi ve Keşif Kulübü (Geziyi Planla, Gezi Yap), Tasarım Atölyesi ve Basın ve Yayın Kulübü.</span>
-              </div>
-            </li>
-            <li className="flex items-start gap-2 p-1.5 rounded-lg bg-[var(--stone-cream)]">
-              <span className="w-2 h-2 rounded-full bg-[var(--seljuk-teal)] mt-1 shrink-0" />
-              <div>
-                <strong className="text-[var(--seljuk-navy)]">{CAMPUS_BUILDING_NAMES.missions} (Doğu — AÇIK):</strong>
-                <span className="text-[var(--campus-ink-muted)] block text-[length:calc(11px*var(--a11y-text-scale,1))]">Avlu ve harimde 11 duraklı konuşan cami gezisi ve Cami Haritası.</span>
-              </div>
-            </li>
-            <li className="flex items-start gap-2 p-1.5 rounded-lg bg-[var(--stone-cream)]">
-              <span className="w-2 h-2 rounded-full bg-[var(--seljuk-gold)] mt-1 shrink-0" />
-              <div>
-                <strong className="text-[var(--seljuk-navy)]">Kampüs Taç Kapısı (Güney — ÇIKIŞ):</strong>
-                <span className="text-[var(--campus-ink-muted)] block text-[length:calc(11px*var(--a11y-text-scale,1))]">Ana giriş kapısına dönerek kampüsten çıkış.</span>
-              </div>
-            </li>
+            {CAMPUS_GUIDE_PLACES.map(({ zoneId, title, description, isExit }) => (
+              <li key={zoneId}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setGuideMapOpen(false);
+                    onWalkToZone?.(zoneId);
+                  }}
+                  className="flex min-h-12 w-full cursor-pointer items-center gap-2 rounded-lg border border-transparent bg-[var(--stone-cream)] p-1.5 text-left transition-colors hover:border-[var(--seljuk-teal)] hover:bg-[var(--campus-surface-muted)]"
+                >
+                  <span className={'h-2 w-2 shrink-0 rounded-full ' + (isExit ? 'bg-[var(--seljuk-gold)]' : 'bg-[var(--seljuk-teal)]')} aria-hidden="true" />
+                  <span className="min-w-0 flex-1">
+                    <strong className="block text-[var(--seljuk-navy)]">{title}</strong>
+                    <span className="block text-[length:calc(11px*var(--a11y-text-scale,1))] text-[var(--campus-ink-muted)]">{description}</span>
+                  </span>
+                  <Footprints className="h-5 w-5 shrink-0 text-[var(--seljuk-teal)]" aria-hidden="true" />
+                </button>
+              </li>
+            ))}
           </ul>
         </div>
       )}
@@ -720,7 +696,7 @@ export function WalkableControlsOverlay({
           <HelpCircle className="w-4 h-4 text-[var(--seljuk-teal)]" />
           {coarse ? (
             <span>
-              Yere <strong className="text-[var(--seljuk-navy)]">dokunarak</strong> yürü • Yaklaşınca çıkan{' '}
+              {currentScene === 'courtyard' ? 'Yere veya binaya' : 'Yere'} <strong className="text-[var(--seljuk-navy)]">dokunarak</strong> yürü • Yaklaşınca çıkan{' '}
               <strong className="text-[var(--seljuk-navy)]">düğmeye dokun</strong>
             </span>
           ) : (

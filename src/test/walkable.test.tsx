@@ -256,6 +256,21 @@ describe('Aşama 3 — Yürünebilir Kampüs Motoru (WalkableCanvasEngine)', () 
     engine.destroy();
   });
 
+  it('5d. Sahne sürüyorsa ekran kenarına tıklanınca o yöne biraz daha yürünür, sahnenin sonunda yürünmez', () => {
+    const engine = new WalkableCanvasEngine(canvas, config, { onActiveZoneChange: vi.fn() });
+    canvas.getBoundingClientRect = vi.fn().mockReturnValue({ left: 0, top: 0, width: 800, height: 600 });
+    const tapBottom = () => {
+      canvas.dispatchEvent(new PointerEvent('pointerdown', { clientX: 400, clientY: 580, button: 0 }));
+      return engine.getPathWaypoints().at(-1)!.y - (580 / engine.zoom + engine.camera.y - FEET_OFFSET);
+    };
+    const hidden = config.height - (600 / engine.zoom + engine.camera.y);
+    expect(hidden).toBeGreaterThan(0);
+    expect(tapBottom()).toBeCloseTo(Math.min(120, hidden));
+    engine.setPosition({ x: 500, y: config.height - 40 });
+    expect(tapBottom()).toBeCloseTo(0);
+    engine.destroy();
+  });
+
   it('5c. Her yanı kapalı bir yere tıklanınca hata geri bildirimi verir', () => {
     const onUnreachableTarget = vi.fn();
     const wall = { ...config, interactiveZones: [], obstacles: [{ id: 'duvar', name: 'Duvar', x: 700, y: 0, width: 700, height: config.height }] };

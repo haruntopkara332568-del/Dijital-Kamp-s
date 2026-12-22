@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { finishWalkableEntry, selectPhoneMenuItem, usesPhoneLayout, zoneButton } from './walkableEntry';
-import { COURTYARD_DOORS, courtyardDoorZone } from '../src/data/interactionPoints';
+import { COURTYARD_DOORS, FEET_OFFSET, courtyardDoorZone } from '../src/data/interactionPoints';
 import { CAMPUS_BUILDING_NAMES } from '../src/data/brandConfig';
 import {
   MOSQUE_ACTIVITY_TEXT, MOSQUE_DOORS, MOSQUE_HALL_RETURN, MOSQUE_NARRATION_TEXT, MOSQUE_PANEL_TEXT, MOSQUE_ROOMS,
@@ -138,7 +138,7 @@ async function interact(page: Page, id: string, isMobile: boolean) {
 async function approachHallExit(page: Page, isMobile: boolean) {
   // Etkileşim 7 Aralık 2026'dan beri (f0ecb74) yalnız halkanın içinde çalışır. Eski iniş noktası (üst basamağın
   // görünen kenarı, y = 1548 * ölçek) halkanın yaklaşık 2 px üstünde kalıyor; halkanın zemin merkezine tıklanır.
-  const landing = { x: MOSQUE_DOORS.courtyard.x, y: MOSQUE_DOORS.courtyard.y };
+  const landing = { x: MOSQUE_DOORS.courtyard.x, y: MOSQUE_DOORS.courtyard.y + FEET_OFFSET };
   const locate = () => page.getByTestId('walkable-canvas').evaluate((canvas: HTMLCanvasElement, target) => {
     const { __WALKABLE_ENGINE__: engine } = window as unknown as {
       __WALKABLE_ENGINE__: { getRenderTransform: () => { zoom: number; offsetX: number; offsetY: number } };

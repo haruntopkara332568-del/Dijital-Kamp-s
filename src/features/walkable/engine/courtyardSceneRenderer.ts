@@ -8,7 +8,7 @@
  * mevcut motor ve testlerle %100 uyumlu olarak korunmuştur.
  */
 
-import type { InteractionRing, PlayerCharacter, SceneObstacle } from '../types';
+import type { BoundingBox, InteractionRing, PlayerCharacter, SceneObstacle } from '../types';
 import { drawCharacter } from './characterRenderer';
 import { drawInteractionRing, isDebugView } from './interactionRings';
 import {
@@ -40,6 +40,7 @@ interface CourtyardPath {
   x: number;
   y: number;
   sign?: {
+    door: keyof typeof COURTYARD_DOORS;
     lines: readonly string[];
     side: -1 | 1;
     setback: number;
@@ -47,12 +48,12 @@ interface CourtyardPath {
 }
 
 const COURTYARD_PATHS: readonly CourtyardPath[] = [
-  { id: 'gezi-ve-kesif', x: 300, y: 310, sign: { lines: [CAMPUS_BUILDING_NAMES.discovery], side: -1, setback: 10 } },
-  { id: 'kitap-ve-hikaye-dunyasi', x: 700, y: 270, sign: { lines: [CAMPUS_BUILDING_NAMES.library], side: 1, setback: 0 } },
-  { id: 'ingilizce-dunyasi', x: 960, y: 340, sign: { lines: CAMPUS_BUILDING_NAMES.english.split(' '), side: 1, setback: 10 } },
-  { id: 'kampus-yolculugum', x: 340, y: 640, sign: { lines: [CAMPUS_BUILDING_NAMES.observatory], side: -1, setback: 16 } },
+  { id: 'gezi-ve-kesif', x: 300, y: 310, sign: { door: 'discovery', lines: [CAMPUS_BUILDING_NAMES.discovery], side: -1, setback: 10 } },
+  { id: 'kitap-ve-hikaye-dunyasi', x: 700, y: 270, sign: { door: 'library', lines: [CAMPUS_BUILDING_NAMES.library], side: 1, setback: 0 } },
+  { id: 'ingilizce-dunyasi', x: 960, y: 340, sign: { door: 'english', lines: CAMPUS_BUILDING_NAMES.english.split(' '), side: 1, setback: 10 } },
+  { id: 'kampus-yolculugum', x: 340, y: 640, sign: { door: 'observatory', lines: [CAMPUS_BUILDING_NAMES.observatory], side: -1, setback: 16 } },
   // Yolun ucu caminin kapı merkezini hedefler; cami yukarı alınınca birlikte kaydı.
-  { id: 'gorev-panosu', x: 980, y: COURTYARD_MOSQUE.y + 80, sign: { lines: CAMPUS_BUILDING_NAMES.missions.split(/ (?=\S+$)/), side: -1, setback: 0 } },
+  { id: 'gorev-panosu', x: 980, y: COURTYARD_MOSQUE.y + 80, sign: { door: 'mosque', lines: CAMPUS_BUILDING_NAMES.missions.split(/ (?=\S+$)/), side: -1, setback: 0 } },
   { id: 'exit-gate', x: 700, y: 860 },
 ];
 
@@ -1139,23 +1140,47 @@ function restoreInscriptionStone(
 }
 
 
+const SIGN_HALF_WIDTH = STONE_PATH_WIDTH * 1.33;
+/** Tabelanın üst kenarı, bastığı noktadan yukarı doğru (px). */
+const SIGN_TOP = 49;
+const COURTYARD_CENTER = { x: 700, y: 480 } as const;
+
+/** Tabelanın bastığı nokta ve gösterdiği yolun açısı. */
+function signPlacement(path: CourtyardPath, sign: NonNullable<CourtyardPath['sign']>, centerX: number, centerY: number) {
+  const dx = path.x - centerX;
+  const dy = path.y - centerY;
+  const length = Math.hypot(dx, dy);
+  const unitX = dx / length;
+  const unitY = dy / length;
+  const distance = PLAZA_RADIUS + sign.setback;
+  // Taban genişliğinin yarısı ve üç birim pay, kaideyi taş bordürün dışında tutar.
+  const offset = sign.side * (STONE_PATH_WIDTH / 2 + 13 + 3);
+  return {
+    x: centerX + unitX * distance - unitY * offset,
+    y: centerY + unitY * distance + unitX * offset,
+    angle: Math.atan2(dy, dx),
+  };
+}
+
+/** Yön tabelalarının dokunma alanları: tabelaya dokunan öğrenci gösterdiği binaya yürür. */
+export const COURTYARD_SIGN_AREAS = Object.fromEntries(COURTYARD_PATHS.flatMap((path) => {
+  if (!path.sign) return [];
+  const { x, y } = signPlacement(path, path.sign, COURTYARD_CENTER.x, COURTYARD_CENTER.y);
+  const margin = 4;
+  return [[path.sign.door, {
+    x: x - SIGN_HALF_WIDTH - margin,
+    y: y - SIGN_TOP - margin,
+    width: (SIGN_HALF_WIDTH + margin) * 2,
+    height: SIGN_TOP + margin,
+  }]];
+})) as Record<keyof typeof COURTYARD_DOORS, BoundingBox>;
+
 function getCourtyardPathSigns(centerX: number, centerY: number): DepthEntity[] {
   const signs: DepthEntity[] = [];
   for (const path of COURTYARD_PATHS) {
     const sign = path.sign;
     if (!sign) continue;
-
-    const dx = path.x - centerX;
-    const dy = path.y - centerY;
-    const length = Math.hypot(dx, dy);
-    const unitX = dx / length;
-    const unitY = dy / length;
-    const distance = PLAZA_RADIUS + sign.setback;
-    // Taban genişliğinin yarısı ve üç birim pay, kaideyi taş bordürün dışında tutar.
-    const offset = sign.side * (STONE_PATH_WIDTH / 2 + 13 + 3);
-    const x = centerX + unitX * distance - unitY * offset;
-    const y = centerY + unitY * distance + unitX * offset;
-    const angle = Math.atan2(dy, dx);
+    const { x, y, angle } = signPlacement(path, sign, centerX, centerY);
     signs.push({
       id: `path-sign-${path.id}`,
       baseY: y,
@@ -1173,9 +1198,9 @@ function drawCourtyardPathSign(
   lines: readonly string[],
 ) {
   const fontSize = 13;
-  const halfWidth = STONE_PATH_WIDTH * 1.33;
+  const halfWidth = SIGN_HALF_WIDTH;
   const boardHeight = fontSize * 2 + 8;
-  const boardTop = -boardHeight - 15;
+  const boardTop = -SIGN_TOP;
 
   ctx.save();
   ctx.translate(x, y);

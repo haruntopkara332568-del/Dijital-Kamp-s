@@ -56,6 +56,7 @@ import { isKeyOwnedByFocusedElement } from './engine/interactionKeys';
 import { registerBreakGuard, useBreakPhase } from '@/src/services/breakReminder';
 import {
   COURTYARD_OBSTACLES,
+  COURTYARD_SIGN_AREAS,
   renderCourtyardBackground,
   renderCourtyardLayeredBackground,
   renderCourtyardEntities,
@@ -2073,6 +2074,7 @@ function WalkableCampusScene({
                 prompt: doorName + '’ne Gir',
                 buttonLabel: 'Gir [E]',
                 ...doorZone(HALL_DOORS[roomScene]),
+                enterOnArrival: true,
                 action: () => enterProductionCenterScene(
                   roomScene,
                   getLiftRoom(roomScene)?.spawn ?? PRESS_CLUB.spawn,
@@ -2718,7 +2720,7 @@ function WalkableCampusScene({
           id: 'enter-english',
           name: CAMPUS_BUILDING_NAMES.english,
           prompt: 'İngilizce Sınıfına Gir',
-          ...courtyardDoorZone(COURTYARD_DOORS.english),
+          ...courtyardDoorZone(COURTYARD_DOORS.english, COURTYARD_SIGN_AREAS.english),
           action: () => requestCourtyardEntry('classroom', () => {
             lastClassroomPosRef.current = { x: 480, y: 520 };
             setActiveZone(null);
@@ -2730,7 +2732,7 @@ function WalkableCampusScene({
           id: 'enter-discovery',
           name: CAMPUS_BUILDING_NAMES.discovery,
           prompt: CAMPUS_BUILDING_NAMES.discovery + ' Sınıfına Gir',
-          ...courtyardDoorZone(COURTYARD_DOORS.discovery),
+          ...courtyardDoorZone(COURTYARD_DOORS.discovery, COURTYARD_SIGN_AREAS.discovery),
           action: () => requestCourtyardEntry('discovery_classroom', handleEnterDiscoveryClassroom),
         },
         // 3. Keşif Merkezi
@@ -2738,7 +2740,7 @@ function WalkableCampusScene({
           id: 'enter-library',
           name: PRODUCTION_CENTER_TITLE,
           prompt: 'Keşif Merkezi’ne Gir',
-          ...courtyardDoorZone(COURTYARD_DOORS.library),
+          ...courtyardDoorZone(COURTYARD_DOORS.library, COURTYARD_SIGN_AREAS.library),
           action: () => enterProductionCenterScene(
             'production_center', PRODUCTION_HALL.spawn, 'up', 'Keşif Merkezi’ne giriliyor…', true,
           ),
@@ -2748,7 +2750,7 @@ function WalkableCampusScene({
           id: 'enter-journey',
           name: CAMPUS_BUILDING_NAMES.observatory,
           prompt: `${CAMPUS_BUILDING_NAMES.observatory} Gözlemevine Gir`,
-          ...courtyardDoorZone(COURTYARD_DOORS.observatory),
+          ...courtyardDoorZone(COURTYARD_DOORS.observatory, COURTYARD_SIGN_AREAS.observatory),
           action: () => requestCourtyardEntry('observatory_classroom', handleEnterObservatoryClassroom),
         },
         {
@@ -2756,7 +2758,7 @@ function WalkableCampusScene({
           name: CAMPUS_BUILDING_NAMES.missions,
           prompt: CAMPUS_BUILDING_NAMES.missions,
           buttonLabel: MOSQUE_TEXT.enter + ' [E]',
-          ...courtyardDoorZone(COURTYARD_DOORS.mosque),
+          ...courtyardDoorZone(COURTYARD_DOORS.mosque, COURTYARD_SIGN_AREAS.mosque),
           action: () => requestCourtyardEntry('cami_avlusu', () => enterMosqueScene('cami_avlusu')),
         },
         // 6. Selçuklu Yıldız Havuzu (Meydan Dinlenme Noktası)
@@ -2973,6 +2975,19 @@ function WalkableCampusScene({
     const mosqueMotion = isMosqueScene(currentScene) ? reducedMotionQuery() : undefined;
     let doorPreloadTimer: number | undefined;
     let doorPreloadVersion = 0;
+    // Öğrenci kapıya dokunduğu anda içerisi hazırlanır; varıncaya kadar geçen süre beklemeye eklenmez.
+    let walkingToInterior: DoorInterior | undefined;
+    const prepareWhileWalking = (interior: DoorInterior | undefined) => {
+      walkingToInterior = interior;
+      if (!interior || isDoorInteriorReady(interior)) return;
+      void prefetchDoorInterior(interior, () => walkingToInterior === interior).catch((error: unknown) => {
+        console.warn('[walkable] Bina önyüklenemedi.', error);
+      });
+    };
+    const interiorOfZone = (zone: InteractiveZone | null): DoorInterior | undefined => !zone ? undefined
+      : currentScene === 'courtyard' ? courtyardInteriorByZone[zone.id]
+      : currentScene === 'production_center' ? PRODUCTION_ROOM_SCENES.find((scene) => zone.id === 'enter-' + scene)
+      : undefined;
     const scheduleDoorPreload = (interior: DoorInterior | undefined) => {
       window.clearTimeout(doorPreloadTimer);
       const version = ++doorPreloadVersion;
@@ -3008,7 +3023,7 @@ function WalkableCampusScene({
             }
           }
           if (currentScene === 'production_center') {
-            scheduleDoorPreload(PRODUCTION_ROOM_SCENES.find((scene) => zone?.id === 'enter-' + scene));
+            scheduleDoorPreload(interiorOfZone(zone));
           }
           if (liftRoom) {
             nearbyLiftTable = liftRoom.tables.find((table) => table.id === zone?.id);
@@ -3046,6 +3061,7 @@ function WalkableCampusScene({
             lastCourtyardPosRef.current = pos;
           }
         },
+        onWalkTargetChange: (zone) => prepareWhileWalking(interiorOfZone(zone)),
         onUnreachableTarget: () => {
           setUnreachableMessage(WALK_ERROR_TEXT.unreachable);
           setTimeout(() => setUnreachableMessage(null), 2500);
@@ -3846,6 +3862,7 @@ function WalkableCampusScene({
         onTriggerSpace={() => engineRef.current?.triggerActiveInteraction('space')}
         onTriggerInteraction={handleTriggerInteraction}
         onVirtualDirection={handleVirtualDirection}
+        onWalkToZone={(zoneId) => engineRef.current?.walkToZone(zoneId)}
         onBackToMap={handleBackToMap}
         onExitClassroom={
           currentScene === 'discovery_doctor' ||

@@ -1,4 +1,4 @@
-import { CLASSROOM_POINTS, COURTYARD_DOORS } from '../src/data/interactionPoints';
+import { CLASSROOM_POINTS, COURTYARD_DOORS, FEET_OFFSET } from '../src/data/interactionPoints';
 import { finishWalkableEntry, ringStandPoint, zonePrompt, zoneButton, triggerZone, exitScene, selectPhoneMenuItem, usesPhoneLayout } from './walkableEntry';
 import { test, expect, type Page } from '@playwright/test';
 import { SULTANHANI_TOURIST_NPC } from '../src/data/sultanhaniNpc';
@@ -28,6 +28,7 @@ async function readEncounter(page: Page) {
   });
 }
 
+/** `target` öğrencinin duracağı konumdur; ayaklar dokunulan yere bastığı için ayak hizasına dokunulur. */
 async function walkOnCanvas(page: Page, target: { x: number; y: number }, isMobile: boolean) {
   const canvas = page.getByTestId('walkable-canvas');
   const position = await canvas.evaluate((element, target) => {
@@ -38,7 +39,7 @@ async function walkOnCanvas(page: Page, target: { x: number; y: number }, isMobi
       x: (target.x - engine.camera.x) * engine.zoom * rect.width / canvas.width,
       y: (target.y - engine.camera.y) * engine.zoom * rect.height / canvas.height,
     };
-  }, target);
+  }, { x: target.x, y: target.y + FEET_OFFSET });
   if (isMobile) {
     await canvas.tap({ position });
   } else {
@@ -50,16 +51,16 @@ async function enterClassroomWithNewStudent(page: Page, isMobile: boolean) {
   await page.goto('/');
   await finishWalkableEntry(page);
 
-  const pathPoint = { x: 830, y: 410 };
+  // Yön tabelalarının arasındaki açık zemin: tabelaya dokunmak binaya yürütür.
+  const pathPoint = { x: 850, y: 500 };
   await walkOnCanvas(page, pathPoint, isMobile);
   await expect.poll(async () => {
     const { player } = await readEncounter(page);
     return Math.hypot(player.x - pathPoint.x, player.y - pathPoint.y);
   }).toBeLessThan(12);
   await walkOnCanvas(page, COURTYARD_DOORS.english.approach, isMobile);
-  await expect(await zonePrompt(page, 'İngilizce Sınıfına Gir')).toBeVisible();
-  await triggerZone(page, { prompt: 'İngilizce Sınıfına Gir', desktop: /Etkileşimi Başlat/i });
-  await expect(page.locator('[data-scene="classroom"]')).toBeVisible();
+  // Kapıya dokunarak gelen öğrenci içeri kendiliğinden girer.
+  await expect(page.locator('[data-scene="classroom"]')).toBeVisible({ timeout: 12000 });
 
   await walkOnCanvas(page, ringStandPoint(CLASSROOM_POINTS.smartBoard), isMobile);
   await expect(await zonePrompt(page, /Büyük Görev: Kervansaray Macerası/i)).toBeVisible();

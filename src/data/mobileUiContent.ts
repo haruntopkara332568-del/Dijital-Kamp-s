@@ -7,8 +7,7 @@ export const PHONE_UI_TEXT = {
   help: 'Yardım',
   howToTitle: 'Nasıl yürünür?',
   howTo:
-    'Yürümek için yere dokun. Bir halkaya gelince sağ alttaki düğmeye dokun. Klavye varsa: Yön tuşları veya W-A-S-D ile yürü, E ile etkileşime gir.',
-  guideIntro: 'Kampüste dilediğin binaya yürüyerek ulaşabilir, kapısına yaklaştığında düğmeye dokunarak giriş yapabilirsin:',
+    'Yürümek için yere dokun. Bir binaya dokunursan karakterin oraya yürüyüp içeri girer. Diğer halkalarda sağ alttaki düğmeye dokun. Klavye varsa: Yön tuşları veya W-A-S-D ile yürü, E ile etkileşime gir.',
   liftSeated: 'Yükselmek için "Yukarı"ya dokun',
   liftRaised: 'İnmek için "Aşağı"ya dokun',
 } as const;
