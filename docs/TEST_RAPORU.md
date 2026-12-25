@@ -1,3 +1,11 @@
+# Test ve Kalite Güvence Raporu — 25 Aralık 2026 (Bilim İnsanı ve ziraat sesi)
+
+- `tsc --noEmit` temiz; `eslint .` 0 hata, 3 uyarı; `vitest run` 69 dosya, 617/617 (`scienceExperiment`: açılış kayıttan çalar; `kayitliSesKapsami`: Bilim İnsanı eklendi); `npm run build` geçti.
+- Playwright (sistem Chrome, masaüstü + Mobile Chrome): `agricultural_engineer` → 8/8 geçti.
+- Yeni ziraat kayıtlarının süreleri eskileriyle uyumlu (0,5–10,5 sn); kulakla denetlenmedi.
+
+---
+
 # Test ve Kalite Güvence Raporu — 22 Aralık 2026 (İnceleme düzeltmeleri)
 
 - `tsc --noEmit` temiz; `eslint .` 0 hata, 3 uyarı (main ile aynı); `vitest run` 69 dosya, 616/616; `npm run build` geçti.

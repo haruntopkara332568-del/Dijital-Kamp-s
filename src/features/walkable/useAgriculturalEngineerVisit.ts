@@ -40,6 +40,8 @@ export function useAgriculturalEngineerVisit(active: boolean, speechEnabled: boo
   const stateRef = useRef(state);
   /** Okunması (veya okuma süresi) biten son gösterim. */
   const [heard, setHeard] = useState(-1);
+  /** ElevenLabs kaydı çalarken kaynak notu gösterilir (ücretsiz plan şartı). */
+  const [clipPlaying, setClipPlaying] = useState(false);
   const audio = useRef<VoiceAudio | null>(null);
   const speechRef = useRef(speechEnabled);
   const stopWater = useRef<(() => void) | null>(null);
@@ -166,7 +168,8 @@ export function useAgriculturalEngineerVisit(active: boolean, speechEnabled: boo
         source = output.context.createBufferSource();
         source.buffer = buffer;
         source.connect(output.context.destination);
-        source.onended = done;
+        source.onended = () => { setClipPlaying(false); done(); };
+        setClipPlaying(true);
         source.start();
       }).catch(() => waitForReading());
     }
@@ -180,6 +183,7 @@ export function useAgriculturalEngineerVisit(active: boolean, speechEnabled: boo
         source.disconnect();
       }
       if (speaking) stopSpeaking();
+      setClipPlaying(false);
     };
   }, [active, speechEnabled, lineId, take, openAudio]);
 
@@ -250,7 +254,7 @@ export function useAgriculturalEngineerVisit(active: boolean, speechEnabled: boo
   }, []);
 
   return {
-    state, lineId, line: AGRICULTURAL_LINES[lineId],
+    state, lineId, line: AGRICULTURAL_LINES[lineId], clipPlaying,
     begin, cancel, prepare, readScene, measure, answer, openValve, closeValve, valveInfo, next, replay, reset,
   };
 }
