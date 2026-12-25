@@ -1,3 +1,11 @@
+# Proje Durum Raporu — 25 Aralık 2026 (Bilim İnsanı sesi, ziraat mühendisi yeni seslendirme)
+
+- **Bilim İnsanı**: Akıllı tahtada ses yoktu (Türkçe ses motoru yok). Okunan tek söz deneyin açılışı; iki cümlesi ElevenLabs Flash v2.5, Aras sesiyle kaydedildi (`kayitli-ses/bilim-*.mp3`). `useScienceExperiment` açılışı cümle cümle `speakSegments` ile okur, kayıt önce çalar. Deney yönergeleri eskisi gibi yalnız yazılıdır.
+- **Ziraat mühendisi**: Harun Seslen TTS seslendirmesini kötü buldu. 22 replik ElevenLabs Flash v2.5, **Elif** (kadın) sesiyle yeniden kaydedildi ve aynı dosya adlarıyla `ziraat-voice/` içine kondu (`scripts/tuz-golu-ses-bol.py ... --sessizlik 1.5 --klasor ziraat-voice`). Oyun akışı değişmedi. Kayıt çalarken köşede "Ses: elevenlabs.io" yazar (`clipPlaying`).
+- Bölme betiğine `--sessizlik` ve `--klasor` seçenekleri eklendi.
+
+---
+
 # Proje Durum Raporu — 22 Aralık 2026 (İnceleme düzeltmeleri, `onizleme/alti-duzeltme` dalı)
 
 - **Onay**: Harun önizlemeyi görüp canlıya alınmasını onayladı (22 Aralık 2026).

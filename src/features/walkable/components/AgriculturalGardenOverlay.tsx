@@ -8,6 +8,7 @@ import {
   type MoistureZone,
 } from '@/src/data/agriculturalEngineerContent';
 import { canContinue, readingText, zoneFor } from '../agriculturalFlow';
+import { RECORDED_VOICE_CREDIT } from '@/src/data/recordedVoices';
 import type { useAgriculturalEngineerVisit } from '../useAgriculturalEngineerVisit';
 import type { InteractiveZone } from '../types';
 import './agriculturalEngineer.css';
@@ -38,6 +39,7 @@ export function AgriculturalGardenOverlay({ visit, layerRef, activeZone, onInter
 
   return (
     <>
+      {visit.clipPlaying && <p className="voice-credit">{RECORDED_VOICE_CREDIT}</p>}
       <p className="agri-sr" aria-live="polite">{shown ? readingText(shown, moisture[shown]) : ''}</p>
 
       <div ref={layerRef} className="agri-values" aria-hidden="true">

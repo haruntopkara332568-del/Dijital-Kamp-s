@@ -7,6 +7,7 @@ import { SKY_FIGURES, SKY_STOPS } from './skyPainterContent';
 import { OBSERVATORY_TELESCOPE_VIEW } from './observatoryClassroomConfig';
 import { FIREFIGHTER_DRILL } from './firefighterStationContent';
 import { PILOT_COURSES, PILOT_INTRO, PILOT_LANDING } from './pilotExperienceContent';
+import { SCIENCE_EXPERIMENT } from './scienceExperimentContent';
 import { keyHintText } from '@/src/features/walkable/touchPadVisibility';
 import { voiceKey } from './recordedVoices';
 
@@ -105,4 +106,9 @@ export function captainVoiceLines(): string[] {
   const guidance = Object.values(PILOT_COURSES).flatMap((course) => course.points.map((point) => point.guidance));
   return unique([...PILOT_INTRO, ...guidance, PILOT_LANDING.line, PILOT_LANDING.approach, PILOT_LANDING.flare, PILOT_LANDING.complete]
     .flatMap(splitNarrationSentences));
+}
+
+/** Bilim İnsanı deneyinin açılış repliği (cümle cümle). */
+export function scientistVoiceLines(): string[] {
+  return splitNarrationSentences(SCIENCE_EXPERIMENT.opening);
 }

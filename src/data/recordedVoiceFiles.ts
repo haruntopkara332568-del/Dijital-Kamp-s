@@ -518,4 +518,7 @@ export const RECORDED_VOICE_FILES: Readonly<Record<string, string>> = {
   "Pistle hizalandık.": 'pilot-a4a892f1',
   "Şimdi iniyoruz.": 'pilot-99552423',
   "İlk uçuşunu güvenli bir inişle tamamladın.": 'pilot-ae9d963a',
+  // Bilim İnsanı deneyinin açılışı (25 Aralık 2026; Aras sesi, ikinci ElevenLabs ücretsiz hesabı).
+  "Sence lambayı yaklaştırınca oyuncağın gölgesi nasıl değişir?": 'bilim-29e6e0e0',
+  "Dene ve ölç.": 'bilim-0c0355c3',
 };

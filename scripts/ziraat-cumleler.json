@@ -1,0 +1,112 @@
+[
+  {
+    "file": "acilis-1",
+    "text": "Merhaba, ben ziraat mühendisiyim. Seninle birlikte toprağın nemini ölçüp bitkilerin susayıp susamadığını bulma etkinliği yapacağız.",
+    "say": "Merhaba, ben ziraat mühendisiyim. Seninle birlikte toprağın nemini ölçüp bitkilerin susayıp susamadığını bulma etkinliği yapacağız."
+  },
+  {
+    "file": "acilis-2",
+    "text": "Bu aletin adı toprak nem ölçer. Ucunu toprağa batırınca toprağın ne kadar ıslak olduğunu gösterir.",
+    "say": "Bu aletin adı toprak nem ölçer. Ucunu toprağa batırınca toprağın ne kadar ıslak olduğunu gösterir."
+  },
+  {
+    "file": "acilis-3",
+    "text": "Bir parselin yanına git ve ölçeri toprağa sen yerleştir.",
+    "say": "Bir parselin yanına git ve ölçeri toprağa sen yerleştir."
+  },
+  {
+    "file": "parsel-1",
+    "text": "Parsel 1'de toprak kuru görünüyor. Yapraklar da biraz sarkmış. Bitkiler su bekliyor olabilir.",
+    "say": "Parsel birde toprak kuru görünüyor. Yapraklar da biraz sarkmış. Bitkiler su bekliyor olabilir."
+  },
+  {
+    "file": "parsel-2",
+    "text": "Parsel 2'de nem tam yerinde. Bitkiler rahat.",
+    "say": "Parsel ikide nem tam yerinde. Bitkiler rahat."
+  },
+  {
+    "file": "parsel-3",
+    "text": "Parsel 3'te toprak çok ıslak. Fazla su da köklere iyi gelmez; kökler de nefes almak ister.",
+    "say": "Parsel üçte toprak çok ıslak. Fazla su da köklere iyi gelmez; kökler de nefes almak ister."
+  },
+  {
+    "file": "tekrar-kuru",
+    "text": "Kuru",
+    "say": "Kuru"
+  },
+  {
+    "file": "tekrar-uygun",
+    "text": "Uygun",
+    "say": "Uygun"
+  },
+  {
+    "file": "tekrar-cok-islak",
+    "text": "Çok ıslak",
+    "say": "Çok ıslak"
+  },
+  {
+    "file": "soru",
+    "text": "Sence hangi parselin şimdi suya ihtiyacı var?",
+    "say": "Sence hangi parselin şimdi suya ihtiyacı var?"
+  },
+  {
+    "file": "secim-1",
+    "text": "Evet! Parsel 1'in toprağı kuru, sulama zamanı.",
+    "say": "Evet! Parsel birin toprağı kuru, sulama zamanı."
+  },
+  {
+    "file": "secim-2",
+    "text": "Parsel 2'nin nemi daha uygundu. Şimdi su vermeyelim. Birlikte tekrar bakalım.",
+    "say": "Parsel ikinin nemi daha uygundu. Şimdi su vermeyelim. Birlikte tekrar bakalım."
+  },
+  {
+    "file": "secim-3",
+    "text": "Parsel 3'ün toprağı zaten çok ıslaktı. Şimdi su vermeyelim. Birlikte tekrar bakalım.",
+    "say": "Parsel üçün toprağı zaten çok ıslaktı. Şimdi su vermeyelim. Birlikte tekrar bakalım."
+  },
+  {
+    "file": "vana-git",
+    "text": "Parsel 1'in kırmızı vanasını açalım. Vananın yanına git.",
+    "say": "Parsel birin kırmızı vanasını açalım. Vananın yanına git."
+  },
+  {
+    "file": "damla-sulama",
+    "text": "Damla sulama suyu tam köke götürür, boşa harcamaz. Biraz bekleyip yeniden ölçelim.",
+    "say": "Damla sulama suyu tam köke götürür, boşa harcamaz. Biraz bekleyip yeniden ölçelim."
+  },
+  {
+    "file": "toprak-uygun",
+    "text": "Şimdi toprak uygun. Bitkiler su içti! Vanayı kapatalım.",
+    "say": "Şimdi toprak uygun. Bitkiler su içti! Vanayı kapatalım."
+  },
+  {
+    "file": "kapanis",
+    "text": "Bugün toprağı ölçtük, bitkinin neye ihtiyacı olduğunu anladık ve suyu doğru yere verdik. Ziraat mühendisleri toprağı, suyu ve bitkiyi birlikte düşünür.",
+    "say": "Bugün toprağı ölçtük, bitkinin neye ihtiyacı olduğunu anladık ve suyu doğru yere verdik. Ziraat mühendisleri toprağı, suyu ve bitkiyi birlikte düşünür."
+  },
+  {
+    "file": "meslek-1",
+    "text": "Toprağı inceler.",
+    "say": "Toprağı inceler."
+  },
+  {
+    "file": "meslek-2",
+    "text": "Ürün için en uygun zamanı seçer.",
+    "say": "Ürün için en uygun zamanı seçer."
+  },
+  {
+    "file": "meslek-3",
+    "text": "Sulama ve gübreyi planlar.",
+    "say": "Sulama ve gübreyi planlar."
+  },
+  {
+    "file": "meslek-4",
+    "text": "Çiftçilere öneri verir.",
+    "say": "Çiftçilere öneri verir."
+  },
+  {
+    "file": "vana-bilgi",
+    "text": "Bu parselin suyu şimdilik yeterli.",
+    "say": "Bu parselin suyu şimdilik yeterli."
+  }
+]
