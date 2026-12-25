@@ -3,14 +3,17 @@ import { SCIENCE_EXPERIMENT, type ShadowPrediction, type ShadowReflection } from
 import { speakSegments, stopSpeaking } from '@/src/services/speech';
 import { createExperiment, experimentPhase, experimentReducer } from './scienceShadow';
 
+const OPENING_SENTENCES = SCIENCE_EXPERIMENT.opening.trim().split(/(?<=[.!?…])\s+/u).filter(Boolean);
+
 export function useScienceExperiment(active: boolean, speechEnabled: boolean) {
   const [state, dispatch] = useReducer(experimentReducer, undefined, createExperiment);
   const [session, setSession] = useState(0);
 
   // Açılış repliği: ses açıksa her yeni denemede bir kez okunur, kapalıysa sessiz kalınır.
+  // Cümle cümle okunur: her cümlenin kayıtlı sesi önce çalar (akıllı tahtada Türkçe konuşma motoru olmayabilir).
   useEffect(() => {
     if (!active || !speechEnabled) return;
-    void speakSegments([{ lang: 'tr-TR', text: SCIENCE_EXPERIMENT.opening }]);
+    void speakSegments(OPENING_SENTENCES.map((text) => ({ lang: 'tr-TR' as const, text })));
     return () => stopSpeaking();
   }, [active, speechEnabled, session]);
 

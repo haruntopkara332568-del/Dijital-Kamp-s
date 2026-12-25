@@ -1,7 +1,8 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CAREER_LIST } from '@/src/data/discoveryCareerConfig';
 import { SCIENCE_EXPERIMENT, SHADOW_PHYSICS } from '@/src/data/scienceExperimentContent';
+import { recordedVoiceSrc } from '@/src/data/recordedVoices';
 import { ScienceExperimentView } from '@/src/features/walkable/components/ScienceExperimentView';
 import {
   createExperiment,
@@ -107,14 +108,24 @@ describe('Gölge deneyi: bileşen', () => {
   const shadowOnScreen = () => screen.getByTestId('science-shadow').getAttribute('data-width');
   const live = () => screen.getByRole('status').textContent;
 
-  it('ses açıksa açılış repliğini okur, kapalıysa sessiz kalır', () => {
+  it('ses açıksa açılış repliğini kayıttan okur, kapalıysa sessiz kalır', async () => {
     const { unmount } = render(<ScienceExperimentView speechEnabled={false} suspended={false} />);
     expect(screen.getByText(SCIENCE_EXPERIMENT.opening)).toBeInTheDocument();
     expect(speak).not.toHaveBeenCalled();
     unmount();
 
+    // Cümle cümle okunur; her cümlenin kayıtlı sesi önce çalar (akıllı tahtada Türkçe ses motoru olmayabilir).
+    const played: string[] = [];
+    vi.stubGlobal('Audio', class {
+      onended: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      constructor(public src: string) {}
+      play() { played.push(this.src); return Promise.resolve(); }
+      pause() {}
+    });
     render(<ScienceExperimentView speechEnabled suspended={false} />);
-    expect(speak).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(played).toEqual([recordedVoiceSrc('Sence lambayı yaklaştırınca oyuncağın gölgesi nasıl değişir?')]));
+    expect(speak).not.toHaveBeenCalled();
   });
 
   it('yaklaşma yönlendirmesi yalnız uzaktaki işaretlerle kaydetmeyi deneyince görünür', () => {
