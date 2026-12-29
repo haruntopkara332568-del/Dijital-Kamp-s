@@ -135,9 +135,9 @@
     "say": "Şimdi sakince yeşil halkadaki toplanma alanına yürü ve çıkan düğmeye dokun."
   },
   {
-    "text": "Alarma bastın, 112'yi aradın ve güvenle çıktın.",
-    "file": "itfaiye-2b6fbe42",
-    "say": "Alarma bastın, yüz on ikiyi aradın ve güvenle çıktın."
+    "text": "Alarma bastın, güvenle çıktın ve 112'yi aradın.",
+    "file": "itfaiye-4c16c496",
+    "say": "Alarma bastın, güvenle çıktın ve yüz on ikiyi aradın."
   },
   {
     "text": "İtfaiyecilik takım işidir!",

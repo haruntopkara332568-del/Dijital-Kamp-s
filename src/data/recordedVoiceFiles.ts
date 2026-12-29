@@ -497,7 +497,7 @@ export const RECORDED_VOICE_FILES: Readonly<Record<string, string>> = {
   "Saklanmayız.": 'itfaiye-d96a575d',
   "Öğretmenimizle birlikte dışarı çıkarız.": 'itfaiye-0eaffca0',
   "Şimdi sakince yeşil halkadaki toplanma alanına yürü ve çıkan düğmeye dokun.": 'itfaiye-26b8ac82',
-  "Alarma bastın, 112'yi aradın ve güvenle çıktın.": 'itfaiye-2b6fbe42',
+  "Alarma bastın, güvenle çıktın ve 112'yi aradın.": 'itfaiye-4c16c496',
   "İtfaiyecilik takım işidir!": 'itfaiye-e48a6924',
   // Kaptan pilot (18 Aralık 2026; Aras sesi, ikinci ElevenLabs ücretsiz hesabı). "Şimdi sıra sende!" gökyüzü kaydını kullanır.
   "Merhaba!": 'pilot-7d009e70',

@@ -53,6 +53,17 @@ for (const size of [{ width: 412, height: 915 }, { width: 360, height: 640 }, { 
       await career(page, 'İtfaiyeci', 'discovery_firefighter');
       await page.getByRole('button', { name: FIREFIGHTER_DRILL.intro.action, exact: true }).tap({ timeout: 20000 });
       await page.getByTestId('firefighter-alarm-button').tap();
+      const choose = async (step: 'exit' | 'report') => {
+        const choice = FIREFIGHTER_DRILL[step].choices.find(({ correct }) => correct)!;
+        await page.getByRole('button', { name: choice.label, exact: true }).tap({ timeout: 15000 });
+      };
+      await choose('exit');
+      const bubble = page.getByTestId('firefighter-bubble');
+      await expect(bubble).toContainText('çıkan düğmeye dokun', { timeout: 15000 });
+      await expect(bubble).not.toContainText("E'ye");
+      await page.screenshot({ path: shot('itfaiye-yuru') });
+      await setWalkablePosition(page, ringStandPoint(FIREFIGHTER_POINTS.assembly));
+      await page.getByTestId('phone-action').first().tap({ timeout: 10000 });
       const keys = page.getByRole('group', { name: 'Telefon tuşları' });
       await expect(keys).toBeVisible({ timeout: 15000 });
       await full(keys);
@@ -60,17 +71,8 @@ for (const size of [{ width: 412, height: 915 }, { width: 360, height: 640 }, { 
       await page.screenshot({ path: shot('itfaiye-tuslar') });
       for (const digit of ['1', '1', '2']) await keys.getByRole('button', { name: digit, exact: true }).tap();
       await page.getByRole('button', { name: FIREFIGHTER_DRILL.call.callLabel, exact: true }).tap();
-      for (const step of ['report', 'exit'] as const) {
-        const choice = FIREFIGHTER_DRILL[step].choices.find(({ correct }) => correct)!;
-        await page.getByRole('button', { name: choice.label, exact: true }).tap({ timeout: 15000 });
-      }
-      const bubble = page.getByTestId('firefighter-bubble');
-      await expect(bubble).toContainText('çıkan düğmeye dokun', { timeout: 15000 });
-      await expect(bubble).not.toContainText("E'ye");
-      await page.screenshot({ path: shot('itfaiye-yuru') });
-      await setWalkablePosition(page, ringStandPoint(FIREFIGHTER_POINTS.assembly));
-      await page.getByTestId('phone-action').first().tap({ timeout: 10000 });
-      await expect(bubble).toContainText('Tatbikat tamamlandı', { timeout: 10000 });
+      await choose('report');
+      await expect(bubble).toContainText('Tatbikat tamamlandı', { timeout: 15000 });
     });
   });
 }

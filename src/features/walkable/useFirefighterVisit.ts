@@ -33,8 +33,8 @@ function promptFor(step: FirefighterStep): string {
 }
 
 /**
- * İtfaiyeci yangın tatbikatı: öğrenci alarma basar, 112'yi tuşlar, görevliye ne söyleyeceğini seçer,
- * güvenli çıkış yolunu seçer ve toplanma alanına yürür. Her adımın sözü (ses açıksa) Türkçe okunur.
+ * İtfaiyeci yangın tatbikatı: öğrenci alarma basar, güvenli çıkış yolunu seçer, toplanma alanına yürür;
+ * 112'yi ancak orada, güvenli yerde tuşlar ve görevliye ne söyleyeceğini seçer. Her adımın sözü (ses açıksa) Türkçe okunur.
  */
 export function useFirefighterVisit(active: boolean, speechEnabled: boolean) {
   const speechEnabledRef = useRef(speechEnabled);
@@ -88,6 +88,8 @@ export function useFirefighterVisit(active: boolean, speechEnabled: boolean) {
   const goTo = useCallback((step: FirefighterStep) => {
     setWrongChoices([]);
     setDial('');
+    // Alarm, tatbikat bitene kadar çalar.
+    if (step === 'done') setAlarmOn(false);
     speak(step, promptFor(step), 'prompt');
   }, [setDial, speak]);
 
@@ -142,7 +144,7 @@ export function useFirefighterVisit(active: boolean, speechEnabled: boolean) {
   const pressAlarm = useCallback(() => {
     if (sayRef.current.step !== 'alarm' || sayRef.current.tone === 'success') return;
     setAlarmOn(true);
-    succeed(FIREFIGHTER_DRILL.alarm.success, 'call');
+    succeed(FIREFIGHTER_DRILL.alarm.success, 'exit');
   }, [succeed]);
 
   const pressDigit = useCallback((digit: string) => {
@@ -167,7 +169,7 @@ export function useFirefighterVisit(active: boolean, speechEnabled: boolean) {
     const { step, tone } = sayRef.current;
     if ((step !== 'report' && step !== 'exit') || tone === 'success') return;
     if (choice.correct) {
-      succeed(choice.feedback, step === 'report' ? 'exit' : 'walk');
+      succeed(choice.feedback, step === 'report' ? 'done' : 'walk');
     } else {
       setWrongChoices((current) => (current.includes(choice.label) ? current : [...current, choice.label]));
       speak(step, choice.feedback, 'retry');
@@ -178,8 +180,7 @@ export function useFirefighterVisit(active: boolean, speechEnabled: boolean) {
 
   const arriveAtAssembly = useCallback(() => {
     if (sayRef.current.step !== 'walk') return;
-    setAlarmOn(false);
-    goTo('done');
+    goTo('call');
   }, [goTo]);
 
   const restart = useCallback(() => {

@@ -2,8 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router';
 import { CampusProviders } from '@/src/app/CampusProviders';
-import { FIREFIGHTER_DRILL, FIREFIGHTER_STAGE_NAMES, FIREFIGHTER_STEPS } from '@/src/data/firefighterStationContent';
+import { FIREFIGHTER_DRILL, FIREFIGHTER_STAGE_NAMES, FIREFIGHTER_STATION, FIREFIGHTER_STEPS } from '@/src/data/firefighterStationContent';
 import { FIREFIGHTER_ADVANCE_MS, FIREFIGHTER_AFTER_SPEECH_MS, firefighterSpeechTimeoutMs } from '@/src/features/walkable/useFirefighterVisit';
+import { FEET_OFFSET, FIREFIGHTER_POINTS } from '@/src/data/interactionPoints';
+import type { WalkableCanvasEngine } from '@/src/features/walkable/engine/WalkableCanvasEngine';
 import { WalkableCampusView } from '@/src/features/walkable/WalkableCampusView';
 import { CAREER_EXIT_TEXT } from '@/src/features/walkable/components/CareerExitConfirm';
 import { createInitialStudentState, saveStudentState } from '@/src/services/storage';
@@ -68,6 +70,16 @@ const bubble = () => screen.getByTestId('firefighter-bubble');
 const drillStep = () => screen.getByTestId('firefighter-drill').dataset.step;
 const button = (name: string | RegExp) => screen.getByRole('button', { name });
 
+/** Öğrenciyi toplanma alanının halkasına koyar ve çıkan düğmeye basar. */
+async function arriveAtAssembly() {
+  const engine = (window as unknown as { __WALKABLE_ENGINE__?: WalkableCanvasEngine }).__WALKABLE_ENGINE__!;
+  await act(async () => {
+    engine.setPosition({ x: FIREFIGHTER_POINTS.assembly.x, y: FIREFIGHTER_POINTS.assembly.y - FEET_OFFSET });
+    (engine as unknown as { update: (delta: number) => void }).update(0.05);
+  });
+  await act(async () => { fireEvent.click(screen.getAllByRole('button', { name: new RegExp(FIREFIGHTER_STATION.assemblyPrompt) })[0]); });
+}
+
 async function advance() {
   await act(async () => { await vi.advanceTimersByTimeAsync(FIREFIGHTER_ADVANCE_MS + 10); });
 }
@@ -129,10 +141,20 @@ describe('İtfaiyeci yangın tatbikatı: öğrenci dinlemek yerine iş yapar', {
 
   it('tatbikat en fazla üç ana adımdır', () => {
     const names = FIREFIGHTER_STEPS.filter((step) => step !== 'intro' && step !== 'done').map((step) => FIREFIGHTER_STAGE_NAMES[step]);
-    expect([...new Set(names)]).toEqual(['Alarm ver', "112'yi ara", 'Güvenle çık']);
+    expect([...new Set(names)]).toEqual(['Alarm ver', 'Güvenle çık', "112'yi ara"]);
   });
 
-  it('alarm, 112, görevliye cevap, güvenli çıkış ve toplanma alanı adımları sırayla tamamlanır', async () => {
+  it('112 güvenli çıkıştan ve toplanma alanından sonra gelir; kapanış sözü de bu sırayı söyler', () => {
+    const at = (step: (typeof FIREFIGHTER_STEPS)[number]) => FIREFIGHTER_STEPS.indexOf(step);
+    expect(at('alarm')).toBeLessThan(at('exit'));
+    expect(at('exit')).toBeLessThan(at('walk'));
+    expect(at('walk')).toBeLessThan(at('call'));
+    expect(at('call')).toBeLessThan(at('report'));
+    const closing = FIREFIGHTER_DRILL.done.text;
+    expect(closing.indexOf('güvenle çıktın')).toBeLessThan(closing.indexOf("112'yi aradın"));
+  });
+
+  it('alarm, güvenli çıkış, toplanma alanı, 112 ve görevliye cevap adımları sırayla tamamlanır', async () => {
     mockSpeech();
     await enterStation(false);
     vi.useFakeTimers();
@@ -145,7 +167,23 @@ describe('İtfaiyeci yangın tatbikatı: öğrenci dinlemek yerine iş yapar', {
     expect(bubble()).toHaveTextContent(FIREFIGHTER_DRILL.alarm.success);
     expect(screen.getByTestId('firefighter-alarm-on')).toBeInTheDocument();
     await advance();
+    expect(drillStep()).toBe('exit');
+
+    const lowExit = FIREFIGHTER_DRILL.exit.choices.find((choice) => choice.correct)!;
+    const elevator = FIREFIGHTER_DRILL.exit.choices.find((choice) => choice.label === 'Asansöre binerim')!;
+    await act(async () => { fireEvent.click(button(elevator.label)); });
+    expect(bubble()).toHaveTextContent(elevator.feedback);
+    await act(async () => { fireEvent.click(button(lowExit.label)); });
+    await advance();
+    expect(drillStep()).toBe('walk');
+    expect(bubble()).toHaveTextContent(FIREFIGHTER_DRILL.walk.text);
+    expect(screen.queryByRole('button', { name: 'Ara' })).not.toBeInTheDocument();
+
+    // Toplanma alanına varınca 112 aranır; alarm hâlâ çalar.
+    await arriveAtAssembly();
     expect(drillStep()).toBe('call');
+    expect(screen.getByTestId('firefighter-safe-place')).toHaveTextContent(FIREFIGHTER_DRILL.call.safePlace);
+    expect(screen.getByTestId('firefighter-alarm-on')).toBeInTheDocument();
 
     // Yanlış numara: ipucu gelir, ekran temizlenir.
     for (const digit of ['1', '1', '0']) await act(async () => { fireEvent.click(button(digit)); });
@@ -166,16 +204,9 @@ describe('İtfaiyeci yangın tatbikatı: öğrenci dinlemek yerine iş yapar', {
     expect(button(wrongReport.label)).toBeDisabled();
     await act(async () => { fireEvent.click(button(rightReport.label)); });
     await advance();
-    expect(drillStep()).toBe('exit');
-
-    const lowExit = FIREFIGHTER_DRILL.exit.choices.find((choice) => choice.correct)!;
-    const elevator = FIREFIGHTER_DRILL.exit.choices.find((choice) => choice.label === 'Asansöre binerim')!;
-    await act(async () => { fireEvent.click(button(elevator.label)); });
-    expect(bubble()).toHaveTextContent(elevator.feedback);
-    await act(async () => { fireEvent.click(button(lowExit.label)); });
-    await advance();
-    expect(drillStep()).toBe('walk');
-    expect(bubble()).toHaveTextContent(FIREFIGHTER_DRILL.walk.text);
+    expect(drillStep()).toBe('done');
+    expect(bubble()).toHaveTextContent(FIREFIGHTER_DRILL.done.text);
+    expect(screen.queryByTestId('firefighter-alarm-on')).not.toBeInTheDocument();
   });
 
   it.each(['Gözlüğü Çıkar düğmesi', 'Esc', 'bileşenin sökülmesi'])('%s konuşmayı keser', async (exit) => {
@@ -228,8 +259,8 @@ describe('İtfaiyeci yangın tatbikatı: öğrenci dinlemek yerine iş yapar', {
     expect(drillStep()).toBe('alarm');
     await act(async () => { spoken.at(-1)?.onend?.(); });
     await act(async () => { await vi.advanceTimersByTimeAsync(FIREFIGHTER_AFTER_SPEECH_MS + 10); });
-    expect(drillStep()).toBe('call');
-    expect(spoken.at(-1)?.text).toBe(prepareTurkishForSpeech(first(FIREFIGHTER_DRILL.call.text)));
+    expect(drillStep()).toBe('exit');
+    expect(spoken.at(-1)?.text).toBe(prepareTurkishForSpeech(first(FIREFIGHTER_DRILL.exit.text)));
   });
 
   it('okuma süresi sınırı uzun ve sayılı sözlere yetecek kadar geniştir', () => {
@@ -251,7 +282,7 @@ describe('İtfaiyeci yangın tatbikatı: öğrenci dinlemek yerine iş yapar', {
     expect(spoken.at(-1)?.text).toBe(prepareTurkishForSpeech(first(FIREFIGHTER_DRILL.alarm.success)));
     await act(async () => { fireEvent.click(screen.getAllByRole('button', { name: /sesli anlatımı kapat/i })[0]); });
     await advance();
-    expect(drillStep()).toBe('call');
+    expect(drillStep()).toBe('exit');
   });
 
   it('ses kapalıyken balon görünür, konuşma başlamaz ve adımlar düğmeyle ilerler', async () => {

@@ -25,12 +25,13 @@ export const FIREFIGHTER_STATION = {
 
 /**
  * İtfaiyeci yangın tatbikatı (H3): öğrenci dinlemek yerine iş yapar.
- * Sıra: tanışma → alarma basma → 112'yi tuşlama → görevliye ne söyleneceği → güvenli çıkış → toplanma alanına yürüme → bitiş.
- * Bilgiler genel yangın güvenliği kurallarıdır (112 Acil Çağrı, asansör kullanılmaz, dumanda alçakta kalınır).
+ * Sıra: tanışma → alarma basma → güvenli çıkış → toplanma alanına yürüme → 112'yi tuşlama → görevliye ne söyleneceği → bitiş.
+ * Önce binadan çıkılır, 112 güvenli yerden aranır (kaynak: 112.gov.tr, Aksaray Acil Durum Kılavuzu, yangın bölümü).
+ * Öteki bilgiler genel yangın güvenliği kurallarıdır (asansör kullanılmaz, dumanda alçakta kalınır).
  */
-export type FirefighterStep = 'intro' | 'alarm' | 'call' | 'report' | 'exit' | 'walk' | 'done';
+export type FirefighterStep = 'intro' | 'alarm' | 'exit' | 'walk' | 'call' | 'report' | 'done';
 
-export const FIREFIGHTER_STEPS: readonly FirefighterStep[] = ['intro', 'alarm', 'call', 'report', 'exit', 'walk', 'done'];
+export const FIREFIGHTER_STEPS: readonly FirefighterStep[] = ['intro', 'alarm', 'exit', 'walk', 'call', 'report', 'done'];
 
 /**
  * Tatbikat üç ana adımdır; balonda konuşanın yanında adı yazar (sayaç yoktur).
@@ -38,10 +39,10 @@ export const FIREFIGHTER_STEPS: readonly FirefighterStep[] = ['intro', 'alarm', 
  */
 export const FIREFIGHTER_STAGE_NAMES: Partial<Record<FirefighterStep, string>> = {
   alarm: 'Alarm ver',
-  call: "112'yi ara",
-  report: "112'yi ara",
   exit: 'Güvenle çık',
   walk: 'Güvenle çık',
+  call: "112'yi ara",
+  report: "112'yi ara",
   done: 'Tatbikat tamamlandı',
 };
 
@@ -59,9 +60,22 @@ export const FIREFIGHTER_DRILL = {
     action: 'Yangın alarmına bas',
     success: 'Aferin! Alarm çalıyor, okuldaki herkes uyarıldı.',
   },
+  exit: {
+    text: 'Duman yukarı doğru çıkar. Binadan nasıl çıkarsın?',
+    choices: [
+      { label: 'Eğilip alçakta kalarak çıkışa yürürüm', correct: true, feedback: 'Çok doğru! Dumanın altında kalmak için eğilerek yürürüz.' },
+      { label: 'Asansöre binerim', correct: false, feedback: 'Yangında asansöre binmeyiz. Merdivenden, büyüklerimizle birlikte ineriz.' },
+      { label: 'Bir köşeye saklanırım', correct: false, feedback: 'Saklanmayız. Öğretmenimizle birlikte dışarı çıkarız.' },
+    ] as readonly FirefighterChoice[],
+  },
+  walk: {
+    text: "Şimdi sakince yeşil halkadaki toplanma alanına yürü ve E'ye bas.",
+  },
   call: {
     text: "Şimdi büyüğünle birlikte acil çağrı numarasını tuşla ve Ara'ya bas.",
     hint: "Acil çağrı numarası 112. Bir, bir, iki. Tekrar dene.",
+    /** Yalnız yazılıdır; aramanın neden burada yapıldığını söyler. */
+    safePlace: "Toplanma alanındasın. 112'yi binadan çıkıp güvenli bir yere gelince ararız.",
     note: "Bu bir alıştırma. Gerçek telefonda 112'yi yalnızca gerçek bir acil durumda ararız.",
     success: '112 Acil Çağrı Merkezi açtı. Görevli seni dinliyor.',
     callLabel: 'Ara',
@@ -74,19 +88,8 @@ export const FIREFIGHTER_DRILL = {
       { label: 'Hiçbir şey söylemeden telefonu kapatırım', correct: false, feedback: 'Telefonu kapatmayız. Görevliye adresi ve ne gördüğümüzü sakince söyleriz.' },
     ] as readonly FirefighterChoice[],
   },
-  exit: {
-    text: 'Duman yukarı doğru çıkar. Binadan nasıl çıkarsın?',
-    choices: [
-      { label: 'Eğilip alçakta kalarak çıkışa yürürüm', correct: true, feedback: 'Çok doğru! Dumanın altında kalmak için eğilerek yürürüz.' },
-      { label: 'Asansöre binerim', correct: false, feedback: 'Yangında asansöre binmeyiz. Merdivenden, büyüklerimizle birlikte ineriz.' },
-      { label: 'Bir köşeye saklanırım', correct: false, feedback: 'Saklanmayız. Öğretmenimizle birlikte dışarı çıkarız.' },
-    ] as readonly FirefighterChoice[],
-  },
-  walk: {
-    text: "Şimdi sakince yeşil halkadaki toplanma alanına yürü ve E'ye bas.",
-  },
   done: {
-    text: "Alarma bastın, 112'yi aradın ve güvenle çıktın. İtfaiyecilik takım işidir!",
+    text: "Alarma bastın, güvenle çıktın ve 112'yi aradın. İtfaiyecilik takım işidir!",
     action: 'Tatbikatı yeniden yap',
   },
 } as const;

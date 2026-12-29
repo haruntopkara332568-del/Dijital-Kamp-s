@@ -63,14 +63,17 @@ export function FirefighterVisitOverlay({ visit }: { visit: ReturnType<typeof us
       {step === 'call' && (
         /* Yatay telefonda iki sütun: solda numara ve Ara, sağda tuşlar; hepsi kaydırmadan görünür. */
         <div className="flex w-full max-w-[15rem] flex-col items-center gap-2 phone:landscape:grid phone:landscape:max-w-none phone:landscape:grid-cols-2 phone:landscape:content-start phone:landscape:gap-x-4">
+          <p data-testid="firefighter-safe-place" className="text-xs font-bold text-emerald-800 phone:landscape:col-start-1 phone:landscape:row-start-3">
+            {FIREFIGHTER_DRILL.call.safePlace}
+          </p>
           <output
             data-testid="firefighter-dial-display"
             aria-label="Tuşlanan numara"
-            className="block h-10 w-full rounded-lg border border-slate-300 bg-slate-50 text-2xl font-bold tracking-[0.4em] text-slate-900"
+            className="block h-10 w-full phone:landscape:col-start-1 phone:landscape:row-start-1 rounded-lg border border-slate-300 bg-slate-50 text-2xl font-bold tracking-[0.4em] text-slate-900"
           >
             {visit.dialed || ' '}
           </output>
-          <div className="grid w-full grid-cols-3 gap-1.5 phone:landscape:col-start-2 phone:landscape:row-span-3 phone:landscape:row-start-1 phone:landscape:gap-1" role="group" aria-label="Telefon tuşları">
+          <div className="grid w-full grid-cols-3 gap-1.5 phone:landscape:col-start-2 phone:landscape:row-span-4 phone:landscape:row-start-1 phone:landscape:gap-1" role="group" aria-label="Telefon tuşları">
             {DIGITS.map((digit) => (
               <button
                 key={digit}
@@ -83,7 +86,7 @@ export function FirefighterVisitOverlay({ visit }: { visit: ReturnType<typeof us
               </button>
             ))}
           </div>
-          <div className="flex w-full gap-2">
+          <div className="flex w-full gap-2 phone:landscape:col-start-1 phone:landscape:row-start-2">
             <button
               type="button"
               onClick={visit.clearDigit}
@@ -103,7 +106,7 @@ export function FirefighterVisitOverlay({ visit }: { visit: ReturnType<typeof us
               {FIREFIGHTER_DRILL.call.callLabel}
             </button>
           </div>
-          <p className="text-xs text-slate-600">{FIREFIGHTER_DRILL.call.note}</p>
+          <p className="text-xs text-slate-600 phone:landscape:col-start-1 phone:landscape:row-start-4">{FIREFIGHTER_DRILL.call.note}</p>
         </div>
       )}
 

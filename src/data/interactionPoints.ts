@@ -341,7 +341,7 @@ export const MOON_POINTS = {
 
 export const FIREFIGHTER_POINTS = {
   leader: spot(868, 456),
-  /** Tatbikatın son adımı: öğrenci binadan uzaktaki açık zemine, toplanma alanına yürür. */
+  /** Öğrenci binadan uzaktaki açık zemine, toplanma alanına yürür; 112'yi orada arar. */
   assembly: { ...spot(196, 560), label: 'Toplanma alanı' } as InteractionRing,
 };
 

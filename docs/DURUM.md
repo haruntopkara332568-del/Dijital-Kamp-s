@@ -1,3 +1,13 @@
+# Proje Durum Raporu — 29 Aralık 2026 (İtfaiyeci tatbikatının sırası, `onizleme/itfaiyeci-sirasi` dalı)
+
+- **Sorun**: Öğrenci 112'yi dumanlı binadan çıkmadan arıyordu.
+- **Çözüm**: Sıra alarm → güvenli çıkış → toplanma alanı → 112 → görevliye bilgi → bitiş oldu (`FIREFIGHTER_STEPS`, `useFirefighterVisit`). 112 ekranında, aramanın neden toplanma alanında yapıldığını söyleyen tek satırlık bir yazı var. Alarm göstergesi tatbikat bitene kadar kalır.
+- **Kaynak**: 112.gov.tr'de yayımlanan Aksaray Acil Durum Kılavuzu'nun yangın bölümü; bulunulan yeri en kısa sürede terk etmeyi ilk sıraya koyar.
+- **Ses**: Yalnız kapanış cümlesi değişti ("Alarma bastın, güvenle çıktın ve 112'yi aradın."); aynı modelin Ayşe sesiyle yeniden üretildi (`itfaiye-4c16c496.mp3`, 53 kredi, ücret ödenmedi). Öteki 28 kayıt aynıdır.
+- **Durum**: Önizlemede; canlıya alınması Harun'un onayını bekliyor.
+
+---
+
 # Proje Durum Raporu — 25 Aralık 2026 (Bilim İnsanı sesi, ziraat mühendisi yeni seslendirme)
 
 - **Bilim İnsanı**: Akıllı tahtada ses yoktu (Türkçe ses motoru yok). Okunan tek söz deneyin açılışı; iki cümlesi ElevenLabs Flash v2.5, Aras sesiyle kaydedildi (`kayitli-ses/bilim-*.mp3`). `useScienceExperiment` açılışı cümle cümle `speakSegments` ile okur, kayıt önce çalar. Deney yönergeleri eskisi gibi yalnız yazılıdır.
