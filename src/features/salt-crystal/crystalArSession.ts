@@ -2,13 +2,18 @@ import MODEL from '@/src/data/saltCrystalModel.json';
 import { SALT_CRYSTAL_ASSETS } from '@/src/data/saltCrystal';
 import { parseCrystalModel } from './crystalModel';
 import { createCrystalScene, multiply, type CrystalView } from './crystalScene';
-import { xrSystem, type XrFrame, type XrInputSource, type XrLayerConstructor, type XrSession } from './webxr';
+import { xrSystem, type XrFrame, type XrHitTestSource, type XrInputSource, type XrLayerConstructor, type XrSession } from './webxr';
 
 /**
  * Kristali Android'de Chrome'un kendi artırılmış gerçeklik oturumunda (WebXR) masaya koyar.
  *
  * Kamera görüntüsünü tarayıcı gösterir; W3C'nin WebXR Augmented Reality Module kuralına göre görüntü sayfaya
  * verilmez. Sayfa yalnız telefonun konumunu ve bulunan yüzeyin yerini öğrenir, hiçbirini kaydetmez.
+ */
+/**
+ * - `searching`: masa henüz bulunmadı; kristal telefonun önünde, havada döner. Böylece ekran hiç boş kalmaz.
+ * - `ready`: masa bulundu; kristal ekranın ortasının gösterdiği noktada durur ve telefonla birlikte gezer.
+ * - `placed`: dokunuldu; kristal yerinde kalır.
  */
 export type ArPhase = 'searching' | 'ready' | 'placed';
 
@@ -22,7 +27,12 @@ interface CrystalArOptions {
   overlay: HTMLElement;
   onPhase: (phase: ArPhase) => void;
   onEnd: () => void;
+  /** Kamera açıkken çizim durursa oturum kapanır ve nedeni buraya gelir. */
+  onError: (error: unknown) => void;
 }
+
+type Point = readonly [number, number, number];
+type Spot = { at: Point; grounded: boolean };
 
 const SCALE = { min: 0.4, max: 4 } as const;
 /** Yüzey normali bu değerin üstündeyse yatay sayılır (duvar elenir). */
@@ -31,12 +41,16 @@ const LEVEL = 0.8;
 const DRAG_THRESHOLD = 0.06;
 const TURN_PER_UNIT = 2.6;
 
+/** Masa bulunana kadar kristalin telefona uzaklığı (metre). */
+const FLOAT_DISTANCE = 0.42;
+const FLOAT_TURN_MS = 2600;
+
 const clampScale = (value: number) => Math.min(SCALE.max, Math.max(SCALE.min, value));
 
 const axesOf = (source: XrInputSource) =>
   source.targetRayMode === 'screen' && source.gamepad && source.gamepad.axes.length >= 2 ? source.gamepad.axes : null;
 
-export async function startCrystalAr({ overlay, onPhase, onEnd }: CrystalArOptions): Promise<CrystalArHandle> {
+export async function startCrystalAr({ overlay, onPhase, onEnd, onError }: CrystalArOptions): Promise<CrystalArHandle> {
   const xr = xrSystem();
   if (!xr) throw new DOMException('WebXR yok', 'NotSupportedError');
   // Düğmeye basış hakkı kısa sürer; oturum her şeyden önce istenir.
@@ -59,7 +73,11 @@ export async function startCrystalAr({ overlay, onPhase, onEnd }: CrystalArOptio
   });
 
   try {
-    return await run(session, onPhase);
+    return await run(session, onPhase, (error) => {
+      if (ended) return;
+      void session.end().catch(() => {});
+      onError(error);
+    });
   } catch (error) {
     // Öğrenci yükleme bitmeden kamerayı kapattıysa bu bir hata değildir.
     if (ended) return { end: () => {}, resize: () => {} };
@@ -68,7 +86,27 @@ export async function startCrystalAr({ overlay, onPhase, onEnd }: CrystalArOptio
   }
 }
 
-async function run(session: XrSession, onPhase: (phase: ArPhase) => void): Promise<CrystalArHandle> {
+/** Düz renkli masada düzlem geç bulunur; tek tek seçilen noktalar da yüzey sayılır. */
+async function hitTestSource(session: XrSession, space: object) {
+  try {
+    return await session.requestHitTestSource({ space, entityTypes: ['plane', 'point'] });
+  } catch {
+    return session.requestHitTestSource({ space });
+  }
+}
+
+/** Kaynak o karede hazır değilse tarayıcı hata verir; bu yalnız "henüz masa yok" demektir. */
+function hitResults(frame: XrFrame, source: XrHitTestSource) {
+  try {
+    return frame.getHitTestResults(source);
+  } catch {
+    return [];
+  }
+}
+
+async function run(
+  session: XrSession, onPhase: (phase: ArPhase) => void, fail: (error: unknown) => void,
+): Promise<CrystalArHandle> {
   onPhase('searching');
   const canvas = document.createElement('canvas');
   const gl = canvas.getContext('webgl', { xrCompatible: true, alpha: true, antialias: true } as WebGLContextAttributes) as
@@ -84,14 +122,16 @@ async function run(session: XrSession, onPhase: (phase: ArPhase) => void): Promi
   const scene = await createCrystalScene(gl, parseCrystalModel(await response.arrayBuffer()), MODEL.sizeMeters);
   const viewer = await session.requestReferenceSpace('viewer');
   const local = await session.requestReferenceSpace('local');
-  const hits = await session.requestHitTestSource({ space: viewer });
+  const hits = await hitTestSource(session, viewer);
 
-  let surface: [number, number, number] | null = null;
-  let placed: [number, number, number] | null = null;
+  /** Ekranın ortasındaki yatay yüzey; `spot` kristalin son çizildiği yerdir. */
+  let surface: Point | null = null;
+  let spot: Spot | null = null;
+  let placed = false;
   let yaw = 0.6;
   let scale = 1;
   let phase: ArPhase = 'searching';
-  let eye: readonly [number, number, number] = [0, 0, 0];
+  let checked = false;
   const setPhase = (next: ArPhase) => {
     if (next === phase) return;
     phase = next;
@@ -124,34 +164,31 @@ async function run(session: XrSession, onPhase: (phase: ArPhase) => void): Promi
     if (touch) {
       const travelled = touch.travelled + Math.hypot(x - touch.x, y - touch.y);
       if (travelled > DRAG_THRESHOLD) gesture = true;
-      if (gesture && placed) yaw += (x - touch.x) * TURN_PER_UNIT;
+      if (gesture) yaw += (x - touch.x) * TURN_PER_UNIT;
       touch = { x, y, travelled };
     } else {
       touch = { x, y, travelled: 0 };
     }
   };
   session.addEventListener('select', () => {
-    if (gesture || !surface) return;
-    if (!placed) {
-      // İki yüzü birden görünsün diye kristal öğrenciye köşesini döner.
-      yaw = Math.atan2(eye[0] - surface[0], eye[2] - surface[2]) + 0.6;
-    }
-    placed = surface;
+    if (gesture) return;
+    // Masa hiç bulunamadıysa kristal havada, göründüğü yerde kalır; çevresinde yine dolaşılır.
+    if (surface) spot = { at: surface, grounded: true };
+    if (!spot) return;
+    placed = true;
     setPhase('placed');
   });
 
-  const onFrame = (_time: number, frame: XrFrame) => {
-    session.requestAnimationFrame(onFrame);
+  const draw = (time: number, frame: XrFrame) => {
     readTouches();
     surface = null;
-    for (const hit of frame.getHitTestResults(hits)) {
+    for (const hit of hitResults(frame, hits)) {
       const pose = hit.getPose(local);
       if (!pose || pose.transform.matrix[5] < LEVEL) continue;
       const { x, y, z } = pose.transform.position;
       surface = [x, y, z];
       break;
     }
-    if (!placed) setPhase(surface ? 'ready' : 'searching');
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, layer.framebuffer);
     gl.clearColor(0, 0, 0, 0);
@@ -162,14 +199,46 @@ async function run(session: XrSession, onPhase: (phase: ArPhase) => void): Promi
       const viewport = layer.getViewport(view);
       if (!viewport) continue;
       gl.viewport(viewport.x, viewport.y, viewport.width, viewport.height);
-      const { x, y, z } = view.transform.position;
-      eye = [x, y, z];
-      const camera: CrystalView = {
-        viewProjection: multiply(view.projectionMatrix, view.transform.inverse.matrix), eye,
-      };
-      if (placed) scene.drawCrystal(camera, placed, yaw, scale);
-      else if (surface) scene.drawRing(camera, surface);
+      const { position: { x, y, z }, matrix, inverse } = view.transform;
+      const eye: Point = [x, y, z];
+      if (!placed) {
+        if (surface) {
+          // İki yüzü birden görünsün diye kristal, masaya ilk oturduğunda öğrenciye köşesini döner.
+          if (!spot?.grounded) yaw = Math.atan2(x - surface[0], z - surface[2]) + 0.6;
+          spot = { at: surface, grounded: true };
+        } else if (!spot?.grounded) {
+          // Bakış yönü -Z eksenidir; model tabanından ölçüldüğü için yarım boy aşağı iner.
+          spot = {
+            at: [
+              x - matrix[8] * FLOAT_DISTANCE,
+              y - matrix[9] * FLOAT_DISTANCE - MODEL.sizeMeters * scale / 2,
+              z - matrix[10] * FLOAT_DISTANCE,
+            ],
+            grounded: false,
+          };
+        }
+        setPhase(spot?.grounded ? 'ready' : 'searching');
+      }
+      if (!spot) continue;
+      const camera: CrystalView = { viewProjection: multiply(view.projectionMatrix, inverse.matrix), eye };
+      if (!placed && spot.grounded) scene.drawRing(camera, spot.at);
+      const spin = spot.grounded || placed ? 0 : time / FLOAT_TURN_MS;
+      scene.drawCrystal(camera, spot.at, yaw + spin, scale, spot.grounded);
+      if (!checked) {
+        checked = true;
+        const code = gl.getError();
+        if (code) throw Object.assign(new Error('Çizim hatası'), { name: `WebGL-${code}` });
+      }
     }
+  };
+  const onFrame = (time: number, frame: XrFrame) => {
+    try {
+      draw(time, frame);
+    } catch (error) {
+      fail(error);
+      return;
+    }
+    session.requestAnimationFrame(onFrame);
   };
   session.requestAnimationFrame(onFrame);
 

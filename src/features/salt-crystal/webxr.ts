@@ -23,7 +23,7 @@ export interface XrSession extends EventTarget {
   inputSources: Iterable<XrInputSource>;
   updateRenderState: (state: { baseLayer: XrLayer }) => void;
   requestReferenceSpace: (type: 'viewer' | 'local') => Promise<object>;
-  requestHitTestSource: (options: { space: object }) => Promise<XrHitTestSource>;
+  requestHitTestSource: (options: { space: object; entityTypes?: readonly ('plane' | 'point')[] }) => Promise<XrHitTestSource>;
   requestAnimationFrame: (callback: (time: number, frame: XrFrame) => void) => number;
   end: () => Promise<void>;
 }

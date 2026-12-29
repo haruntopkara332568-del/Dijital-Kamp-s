@@ -67,6 +67,9 @@ void main() {
   gl_FragColor = mix(vec4(0.0, 0.0, 0.0, shadow), ringColor, uRing);
 }`;
 
+/** Pahlı kenarlar hem koyu hem beyaz masada seçilsin diye kamerada biraz koyu ve daha az saydamdır. */
+const EDGE_COLOR = [0.42, 0.64, 0.74, 0.85] as const;
+
 export function multiply(a: ArrayLike<number>, b: ArrayLike<number>): Matrix {
   const out = new Float32Array(16);
   for (let column = 0; column < 4; column += 1) {
@@ -109,7 +112,8 @@ export interface CrystalView {
 
 export interface CrystalScene {
   drawRing: (view: CrystalView, position: ArrayLike<number>) => void;
-  drawCrystal: (view: CrystalView, position: ArrayLike<number>, yaw: number, scale: number) => void;
+  /** `grounded` yanlışsa kristal havadadır, gölge çizilmez. */
+  drawCrystal: (view: CrystalView, position: ArrayLike<number>, yaw: number, scale: number, grounded: boolean) => void;
 }
 
 export async function createCrystalScene(
@@ -131,7 +135,7 @@ export async function createCrystalScene(
     ] as const,
     indices: buffer(gl.ELEMENT_ARRAY_BUFFER, part.indices),
     count: part.indices.length,
-    color: part.color,
+    color: part.textured ? part.color : EDGE_COLOR,
     textured: part.textured,
   }));
   const corners = buffer(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]));
@@ -173,8 +177,8 @@ export async function createCrystalScene(
 
   return {
     drawRing: (view, position) => drawGround(view, position, sizeMeters * 0.9, 1),
-    drawCrystal: (view, position, yaw, scale) => {
-      drawGround(view, position, sizeMeters * scale * 0.95, 0);
+    drawCrystal: (view, position, yaw, scale, grounded) => {
+      if (grounded) drawGround(view, position, sizeMeters * scale * 0.95, 0);
       prepare(crystal, view, placement(position, yaw, scale));
       gl.uniform3fv(gl.getUniformLocation(crystal, 'uEye'), view.eye);
       gl.activeTexture(gl.TEXTURE0);

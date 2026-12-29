@@ -158,9 +158,12 @@ describe('Kamera oturumu', () => {
     const models: Float32Array[] = [];
     // Çizim çağrıları sayılır; gerçek çizim ayrıca başsız WebGL ile görüntü olarak incelendi.
     const calls = { elements: 0, strips: 0 };
+    let drawError = 0;
+    let hitFails = false;
     const gl = new Proxy({} as Record<string, unknown>, {
       get: (_target, key: string) => ({
         getProgramParameter: () => true,
+        getError: () => drawError,
         getExtension: () => ({ loseContext: () => {} }),
         getUniformLocation: (_program: unknown, name: string) => name,
         uniformMatrix4fv: (name: string, _transpose: boolean, value: Float32Array) => { if (name === 'uModel') models.push(value); },
@@ -186,15 +189,19 @@ describe('Kamera oturumu', () => {
     vi.stubGlobal('navigator', Object.create(navigator, { xr: { value: { requestSession: async () => session } } }));
     const phases: ArPhase[] = [];
     const onEnd = vi.fn();
+    const onError = vi.fn();
     const overlay = document.createElement('div');
     overlay.innerHTML = '<button>Büyüt</button>';
-    const handle = await startCrystalAr({ overlay, onPhase: (phase) => phases.push(phase), onEnd });
+    const handle = await startCrystalAr({ overlay, onPhase: (phase) => phases.push(phase), onEnd, onError });
     const frame = () => {
       models.length = 0;
       calls.elements = 0;
       calls.strips = 0;
       onFrame!(0, {
-        getHitTestResults: () => (hit ? [{ getPose: () => ({ transform: hit }) }] : []),
+        getHitTestResults: () => {
+          if (hitFails) throw new DOMException('hazır değil', 'InvalidStateError');
+          return hit ? [{ getPose: () => ({ transform: hit }) }] : [];
+        },
         getViewerPose: () => ({ views: [{ projectionMatrix: identity, transform: transform(0, 1, 0) }] }),
       });
     };
@@ -208,13 +215,18 @@ describe('Kamera oturumu', () => {
       fingers();
       frame();
     };
-    return { session, handle, phases, onEnd, overlay, calls, models, frame, fingers, tap, setHit: (next: typeof hit) => { hit = next; } };
+    const breakHits = () => { hitFails = true; };
+    const breakDrawing = () => { drawError = 1282; };
+    return { session, handle, phases, onEnd, onError, breakDrawing, breakHits, overlay, calls, models, frame, fingers, tap, setHit: (next: typeof hit) => { hit = next; } };
   }
 
-  it('yüzey arar, halkayı gösterir, dokununca kristali o noktaya koyar', async () => {
+  it('kristal kamera açılır açılmaz görünür, masayı bulunca üstüne oturur, dokununca yerinde kalır', async () => {
     const { phases, calls, models, frame, tap, setHit } = await openSession();
+    const place = () => [...models.at(-1)!.slice(12, 15)].map((v) => Number(v.toFixed(3)));
     frame();
-    expect(calls).toEqual({ elements: 0, strips: 0 });
+    // Masa bulunmadan: gölgesiz kristal, telefonun (0, 1, 0) 42 cm önünde.
+    expect(calls).toEqual({ elements: 4, strips: 0 });
+    expect(place()).toEqual([0, 0.96, -0.42]);
     const wall = new Float32Array([1, 0, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 1]);
     setHit(transform(9, 9, 9, wall));
     frame();
@@ -222,11 +234,35 @@ describe('Kamera oturumu', () => {
     setHit(transform(0.2, -0.5, -0.3));
     frame();
     expect(phases.at(-1)).toBe('ready');
-    expect(calls).toEqual({ elements: 0, strips: 1 });
+    expect(calls).toEqual({ elements: 4, strips: 2 }); // Halka, gölge ve kristal.
+    expect(place()).toEqual([0.2, -0.5, -0.3]);
+    setHit(null);
+    frame();
+    expect(place()).toEqual([0.2, -0.5, -0.3]); // Masa bir an kaybolsa da kristal kaybolmaz.
     tap();
     expect(phases.at(-1)).toBe('placed');
     expect(calls).toEqual({ elements: 4, strips: 1 });
-    expect([...models.at(-1)!.slice(12, 15)].map((v) => Number(v.toFixed(3)))).toEqual([0.2, -0.5, -0.3]);
+    setHit(transform(1, -0.5, 1));
+    frame();
+    expect(place()).toEqual([0.2, -0.5, -0.3]);
+  });
+
+  it('masa hiç bulunamazsa dokununca kristal havada, göründüğü yerde kalır', async () => {
+    const { phases, frame, tap, calls, models, breakHits } = await openSession();
+    breakHits();
+    frame();
+    tap();
+    expect(phases.at(-1)).toBe('placed');
+    expect(calls).toEqual({ elements: 4, strips: 0 });
+    expect(models.at(-1)![14]).toBeCloseTo(-0.42);
+  });
+
+  it('çizim hata verirse kamera kapanır ve neden bildirilir', async () => {
+    const { frame, onError, onEnd, breakDrawing } = await openSession();
+    breakDrawing();
+    frame();
+    expect(onEnd).toHaveBeenCalledTimes(1);
+    expect(onError).toHaveBeenCalledWith(expect.objectContaining({ name: 'WebGL-1282' }));
   });
 
   it('iki parmak ve düğmeler boyutu değiştirir; sürükleme kristali yerinden oynatmaz', async () => {

@@ -28,6 +28,11 @@ function CameraPlacement() {
     if (!overlayRef.current || status !== 'idle') return;
     setError(undefined);
     setStatus('opening');
+    const report = (reason: unknown) => {
+      console.warn('[tuz-kristali] Kamera görünümü açılamadı.', reason);
+      setStatus('idle');
+      setError(arErrorText(reason));
+    };
     try {
       handleRef.current = await startCrystalAr({
         overlay: overlayRef.current,
@@ -36,11 +41,10 @@ function CameraPlacement() {
           handleRef.current = null;
           setStatus('idle');
         },
+        onError: report,
       });
     } catch (reason) {
-      console.warn('[tuz-kristali] Kamera görünümü açılamadı.', reason);
-      setStatus('idle');
-      setError(arErrorText(reason));
+      report(reason);
     }
   };
 
@@ -61,16 +65,12 @@ function CameraPlacement() {
           {inCamera ? T.ar.phases[status] : ''}
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3 pb-[env(safe-area-inset-bottom)]">
-          {status === 'placed' && (
-            <>
-              <button type="button" onClick={() => handleRef.current?.resize(1 / 1.25)} className={OVERLAY_BUTTON}>
-                <Minus className="size-5" aria-hidden="true" />{T.ar.smaller}
-              </button>
-              <button type="button" onClick={() => handleRef.current?.resize(1.25)} className={OVERLAY_BUTTON}>
-                <Plus className="size-5" aria-hidden="true" />{T.ar.bigger}
-              </button>
-            </>
-          )}
+          <button type="button" onClick={() => handleRef.current?.resize(1 / 1.25)} className={OVERLAY_BUTTON}>
+            <Minus className="size-5" aria-hidden="true" />{T.ar.smaller}
+          </button>
+          <button type="button" onClick={() => handleRef.current?.resize(1.25)} className={OVERLAY_BUTTON}>
+            <Plus className="size-5" aria-hidden="true" />{T.ar.bigger}
+          </button>
           <button type="button" onClick={() => handleRef.current?.end()} className={OVERLAY_BUTTON}>
             <X className="size-5" aria-hidden="true" />{T.ar.close}
           </button>

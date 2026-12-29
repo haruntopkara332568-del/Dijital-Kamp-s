@@ -1,10 +1,10 @@
 # Test ve Kalite Güvence Raporu — 29 Aralık 2026 (Tuz kristali)
 
-- `tsc --noEmit` temiz; `eslint .` 0 hata, 3 uyarı (main ile aynı); `vitest run` 70 dosya, 632/632; `npm run build` geçti.
-- Yeni testler (`saltCrystal.test.tsx`): GLB ve USDZ dosyalarının yapısı, modelin boyu ve masa üstünde duruşu, cihaza göre görüntüleyici seçimi, düğme ve açıklama metinleri, masadaki seçim ekranı ve geri dönüş. Kamera oturumu benzetimle denendi: yüzey arama, dokunup koyma, iki parmakla büyütme, izin verilmeyince görünen açıklama.
+- `tsc --noEmit` temiz; `eslint .` 0 hata, 3 uyarı (main ile aynı); `vitest run` 70 dosya, 634/634; `npm run build` geçti.
+- Yeni testler (`saltCrystal.test.tsx`): GLB ve USDZ dosyalarının yapısı, modelin boyu ve masa üstünde duruşu, cihaza göre görüntüleyici seçimi, düğme ve açıklama metinleri, masadaki seçim ekranı ve geri dönüş. Kamera oturumu benzetimle denendi: yüzey arama, dokunup koyma, iki parmakla büyütme, masa bulunamayınca kristalin havada görünmesi, izin ya da çizim hatasında görünen açıklama.
 - GLB dosyası Khronos doğrulayıcısından geçti (0 hata, 0 uyarı). Kamera üstüne çizim, başsız WebGL ile görüntü olarak incelendi.
 - `/tuz-kristali` sayfası canlıda 1920, 1366 ve 500 piksel genişlikte incelendi.
-- Yapılmayanlar: Playwright paketi, gerçek Android telefon, iPhone ve akıllı tahta denemesi, kameranın açılması.
+- Yapılmayanlar: Playwright paketi, iPhone ve akıllı tahta denemesi.
 
 ---
 
