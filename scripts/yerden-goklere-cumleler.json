@@ -1,0 +1,82 @@
+[
+  {
+    "text": "Harika! Güneş bir yıldızdır.",
+    "file": "dgay-b875bece",
+    "say": "Harika! Güneş bir yıldızdır."
+  },
+  {
+    "text": "İpucu: Güneş kendi ışığını ve ısısını üreten çok sıcak bir gök cismidir. Bu tür gök cisimlerine ne denir? Tekrar dene!",
+    "file": "dgay-716f2317",
+    "say": "İpucu: Güneş kendi ışığını ve ısısını üreten çok sıcak bir gök cismidir. Bu tür gök cisimlerine ne denir? Tekrar dene!"
+  },
+  {
+    "text": "Doğru! Dünya, üzerinde yaşadığımız gezegendir.",
+    "file": "dgay-0c108a0b",
+    "say": "Doğru! Dünya, üzerinde yaşadığımız gezegendir."
+  },
+  {
+    "text": "İpucu: Dünya kendi ışığını üretmez ve Güneş'in çevresinde dolanır. Üzerinde yaşadığımız bu gök cismine ne denir? Tekrar dene!",
+    "file": "dgay-dd112cee",
+    "say": "İpucu: Dünya kendi ışığını üretmez ve Güneş'in çevresinde dolanır. Üzerinde yaşadığımız bu gök cismine ne denir? Tekrar dene!"
+  },
+  {
+    "text": "Çok güzel! Ay, Dünya'nın doğal uydusudur.",
+    "file": "dgay-7644962c",
+    "say": "Çok güzel! Ay, Dünya'nın doğal uydusudur."
+  },
+  {
+    "text": "İpucu: Ay bir gezegenin (Dünya'mızın) çevresinde dolanan gök cismidir. Gezegenlerin çevresinde dolanan bu gök cisimlerine ne denir? Tekrar dene!",
+    "file": "dgay-e303f528",
+    "say": "İpucu: Ay bir gezegenin (Dünya'mızın) çevresinde dolanan gök cismidir. Gezegenlerin çevresinde dolanan bu gök cisimlerine ne denir? Tekrar dene!"
+  },
+  {
+    "text": "Güneş. Güneş Sistemi'nin merkezindeki yıldızdır; ışık ve ısı verir.",
+    "file": "gunes-87152c6e",
+    "say": "Güneş. Güneş Sistemi'nin merkezindeki yıldızdır; ışık ve ısı verir."
+  },
+  {
+    "text": "Merkür. Güneş'e en yakın ve en küçük gezegendir; bir yılı yaklaşık 88 gün sürer.",
+    "file": "gunes-057eae72",
+    "say": "Merkür. Güneş'e en yakın ve en küçük gezegendir; bir yılı yaklaşık seksen sekiz gün sürer."
+  },
+  {
+    "text": "Venüs. Güneş'e en yakın değildir ama en sıcak gezegendir; kalın atmosferi ısıyı hapseder.",
+    "file": "gunes-2192fb2d",
+    "say": "Venüs. Güneş'e en yakın değildir ama en sıcak gezegendir; kalın atmosferi ısıyı hapseder."
+  },
+  {
+    "text": "Dünya. Üzerinde yaşam olduğu bilinen tek gezegendir.",
+    "file": "gunes-2303f332",
+    "say": "Dünya. Üzerinde yaşam olduğu bilinen tek gezegendir."
+  },
+  {
+    "text": "Mars. Yüzeyindeki demir oksit nedeniyle kızıl görünür; 'Kızıl Gezegen' denir.",
+    "file": "gunes-1bf71002",
+    "say": "Mars. Yüzeyindeki demir oksit nedeniyle kızıl görünür; 'Kızıl Gezegen' denir."
+  },
+  {
+    "text": "Jüpiter. Güneş Sistemi'nin en büyük gezegenidir; Büyük Kırmızı Leke yüzyıldan uzun süredir gözlenen dev bir fırtınadır.",
+    "file": "gunes-3bed1543",
+    "say": "Jüpiter. Güneş Sistemi'nin en büyük gezegenidir; Büyük Kırmızı Leke yüzyıldan uzun süredir gözlenen dev bir fırtınadır."
+  },
+  {
+    "text": "Satürn. Belirgin halkaları buz ve kaya parçalarından oluşur.",
+    "file": "gunes-0ad50f3c",
+    "say": "Satürn. Belirgin halkaları buz ve kaya parçalarından oluşur."
+  },
+  {
+    "text": "Uranüs. Yan yatmış gibi döner; ekseni yaklaşık 98 derece eğiktir.",
+    "file": "gunes-50152a7e",
+    "say": "Uranüs. Yan yatmış gibi döner; ekseni yaklaşık doksan sekiz derece eğiktir."
+  },
+  {
+    "text": "Neptün. Güneş'e en uzak gezegendir; Güneş'in çevresindeki bir turu yaklaşık 165 yıl sürer.",
+    "file": "gunes-5c97acff",
+    "say": "Neptün. Güneş'e en uzak gezegendir; Güneş'in çevresindeki bir turu yaklaşık yüz altmış beş yıl sürer."
+  },
+  {
+    "text": "Ay. Dünya'nın doğal uydusudur ve Dünya'nın çevresinde dolanır.",
+    "file": "gunes-cb859672",
+    "say": "Ay. Dünya'nın doğal uydusudur ve Dünya'nın çevresinde dolanır."
+  }
+]

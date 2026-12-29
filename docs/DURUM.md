@@ -1,3 +1,14 @@
+# Proje Durum Raporu — 29 Aralık 2026 (Yerden Göklere: Pardus akıllı tahtada ses)
+
+- **İstek**: Yerden Göklere sınıfında sesi olmayan çalışmalar Pardus'lu akıllı tahtada (Türkçe konuşma motoru yok) sesli olsun.
+- **Tarama**: Dünya, Güneş ve Ay (eşleştirme geri bildirimi, 6 metin) kayıtsızdı; Güneş Sistemi bilgi kartlarının "Dinle" düğmesi (10 metin) Türkçe ses yoksa kapalıydı; Gökyüzünün Ressamı ve teleskop zaten kayıtlıydı; Galaksiler ve Uzay (Samanyolu) sesli okuma içermez.
+- **Kayıt**: 16 metin ElevenLabs Flash v2.5, Aras sesiyle ikinci ücretsiz hesapta kaydedildi (1.474 kredi; `kayitli-ses/dgay-*.mp3`, `gunes-*.mp3`; liste `scripts/yerden-goklere-cumleler.json`; sayılar kayıtta yazıyla okunur).
+- **Dünya, Güneş ve Ay**: Değişiklik gerekmedi; modal `speakSegments` ile okur, kayıt önce çalar.
+- **Güneş Sistemi**: Derlenmiş pakete dokunulmadı. Pakete ayrı bir ses köprüsü eklendi (`public/gunes-sistemi/ses-koprusu-v1.js`) ve `index.html`'e paketten önce yükleyen tek satır kondu. Köprü tarayıcının konuşma arayüzünü sarar: kartın metninin kaydı varsa çalar (sol altta "Ses: elevenlabs.io"), yoksa cihazın Türkçe sesine bırakır. Metinler `src/data/solarSystemVoiceLines.ts`'de, paketten aynen alındı. `index.html` paketin bir parçası sayıldığından bu satır Harun'un onayına sunuldu.
+- Gözlemevi ön yüklemesi köprü dosyasını da önceden indirir.
+
+---
+
 # Proje Durum Raporu — 29 Aralık 2026 (Tuz kristali)
 
 - **İstek**: Harun, sözlü sunumda artırılmış gerçeklik sorulursa göstermek için Keşif Merkezi'ne masaya konan bir tuz kristali istedi.

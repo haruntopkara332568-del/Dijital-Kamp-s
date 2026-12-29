@@ -8,6 +8,8 @@ import { OBSERVATORY_TELESCOPE_VIEW } from './observatoryClassroomConfig';
 import { FIREFIGHTER_DRILL } from './firefighterStationContent';
 import { PILOT_COURSES, PILOT_INTRO, PILOT_LANDING } from './pilotExperienceContent';
 import { SCIENCE_EXPERIMENT } from './scienceExperimentContent';
+import { CELESTIAL_BODIES } from './earthSunMoonActivity';
+import { SOLAR_SYSTEM_CARD_LINES } from './solarSystemVoiceLines';
 import { keyHintText } from '@/src/features/walkable/touchPadVisibility';
 import { voiceKey } from './recordedVoices';
 
@@ -111,4 +113,14 @@ export function captainVoiceLines(): string[] {
 /** Bilim İnsanı deneyinin açılış repliği (cümle cümle). */
 export function scientistVoiceLines(): string[] {
   return splitNarrationSentences(SCIENCE_EXPERIMENT.opening);
+}
+
+/** "Dünya, Güneş ve Ay" eşleştirmesinin geri bildirimleri (her metin tek kayıttır; modal metni bütün okur). */
+export function earthSunMoonVoiceLines(): string[] {
+  return unique(CELESTIAL_BODIES.flatMap((body) => [body.matchSuccess, body.matchHint]));
+}
+
+/** Güneş Sistemi paketinin bilgi kartı metinleri (her metin tek kayıttır). */
+export function solarSystemVoiceLines(): string[] {
+  return [...SOLAR_SYSTEM_CARD_LINES];
 }
