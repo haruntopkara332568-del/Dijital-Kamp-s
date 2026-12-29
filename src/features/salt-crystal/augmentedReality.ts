@@ -1,27 +1,19 @@
 import { SALT_CRYSTAL_ASSETS, SALT_CRYSTAL_ROUTE, SALT_CRYSTAL_TEXT } from '@/src/data/saltCrystal';
+import { xrSystem } from './webxr';
 
 /**
- * Kristali telefonun kendi artırılmış gerçeklik görüntüleyicisinde açar.
+ * Kristali masaya koymanın cihaza göre yolu.
  *
- * - Android: Scene Viewer (Google uygulaması), glTF modeli. developers.google.com/ar/develop/scene-viewer
- * - iPhone ve iPad: AR Quick Look, USDZ modeli. webkit.org/blog/8421
- *
- * Kampüs kamera izni istemez ve kamera görüntüsünü almaz; yalnız model dosyasının adresini verir.
+ * - Android, Chrome: sayfanın kendi artırılmış gerçeklik oturumu (WebXR, `crystalArSession.ts`).
+ * - Android, WebXR'ı olmayan tarayıcı: Google uygulamasındaki Scene Viewer. Asıl yol değildir: Google uygulamasının
+ *   Ekim 2026 sürümlerinde açılıp hemen kapanıyor (github.com/google/model-viewer/issues/5210).
+ * - iPhone ve iPad: AR Quick Look, USDZ modeli (webkit.org/blog/8421).
  */
 export type ArViewer = 'scene-viewer' | 'quick-look' | null;
 
 /** Scene Viewer açılamazsa Android bu adrese döner. */
 const FAILED_PARAM = 'ar';
 const FAILED_VALUE = 'yok';
-
-/** Modelin oturum açmadan indirilebildiği yayın adresleri. */
-const PUBLIC_VERCEL_HOST = 'dijital-kamp-s.vercel.app';
-/**
- * Scene Viewer modeli kendi indirir ve tarayıcının oturumunu taşımaz. Vercel önizlemeleri oturum istediği için
- * orada aynı dosya herkese açık depodan verilir; yayındaki sitede bu adres kullanılmaz.
- */
-const PREVIEW_ASSETS =
-  'https://raw.githubusercontent.com/haruntopkara332568-del/dijital-kamp-s/onizleme/tuz-kristali/public';
 
 export function detectArViewer(
   userAgent: string,
@@ -44,15 +36,9 @@ export function currentArViewer(): ArViewer {
   return detectArViewer(navigator.userAgent, supportsArLink);
 }
 
-export function sceneViewerModelUrl(origin: string): string {
-  const { hostname } = new URL(origin);
-  const needsSignIn = hostname.endsWith('.vercel.app') && hostname !== PUBLIC_VERCEL_HOST;
-  return (needsSignIn ? PREVIEW_ASSETS : origin) + SALT_CRYSTAL_ASSETS.glb;
-}
-
 export function sceneViewerHref(origin: string): string {
   const query = [
-    `file=${encodeURIComponent(sceneViewerModelUrl(origin))}`,
+    `file=${encodeURIComponent(origin + SALT_CRYSTAL_ASSETS.glb)}`,
     // Önce kamera; cihaz desteklemiyorsa Scene Viewer modeli kamerasız gösterir.
     'mode=ar_preferred',
     `title=${encodeURIComponent(SALT_CRYSTAL_TEXT.title)}`,
@@ -75,14 +61,19 @@ export function openQuickLook() {
   link.click();
 }
 
-/** Chrome cihazın desteğini bildirebilir; bildirmeyen tarayıcıda `undefined` döner. */
+/** Tarayıcı cihazın desteğini bildirir; WebXR'ı olmayan tarayıcıda `undefined` döner. */
 export async function reportsArSupport(): Promise<boolean | undefined> {
-  const xr = (navigator as Navigator & {
-    xr?: { isSessionSupported?: (mode: string) => Promise<boolean> };
-  }).xr;
   try {
-    return await xr?.isSessionSupported?.('immersive-ar');
+    return await xrSystem()?.isSessionSupported('immersive-ar');
   } catch {
-    return undefined;
+    return false;
   }
+}
+
+/** Hata adı ekranda da yazılır; öğretmen sorunu bildirirken işe yarar. */
+export function arErrorText(error: unknown): string {
+  const { ar } = SALT_CRYSTAL_TEXT;
+  const name = error instanceof Error || error instanceof DOMException ? error.name : 'Error';
+  const refused = ['NotAllowedError', 'NotSupportedError', 'SecurityError', 'InvalidStateError'].includes(name);
+  return `${refused ? ar.failedPermission : ar.failedModel} (${ar.errorCode} ${name})`;
 }

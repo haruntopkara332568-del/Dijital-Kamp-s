@@ -1,13 +1,13 @@
-# Proje Durum Raporu — 29 Aralık 2026 (Tuz kristali, `onizleme/tuz-kristali` dalı)
+# Proje Durum Raporu — 29 Aralık 2026 (Tuz kristali)
 
 - **İstek**: Harun, sözlü sunumda artırılmış gerçeklik sorulursa göstermek için Keşif Merkezi'ne masaya konan bir tuz kristali istedi.
 - **Yeri**: Salonda, sol kemer ayağının önünde kaide (`SALT_CRYSTAL_STAND`, halka `SALT_CRYSTAL_POINT`). E tuşu ya da düğme "Tuz Kristali" penceresini açar. Aynı içerik kısa adresten de açılır: `/tuz-kristali`.
 - **Ekrandaki kristal**: Canvas 2D (`drawSaltCrystal.ts`), yeni paket yok. Sürükleyerek, ok tuşlarıyla ya da kendiliğinden döner; azaltılmış harekette durur.
-- **Masaya koyma** (`augmentedReality.ts`): Android'de Scene Viewer (GLB, 32 KB), iPhone ve iPad'de AR Quick Look (USDZ, 36 KB). Kampüs kamera izni istemez, `Permissions-Policy` değişmedi. Destek yoksa sade bir açıklama görünür.
+- **Masaya koyma**: Android'de Chrome'un kendi artırılmış gerçeklik oturumu (WebXR, `crystalArSession.ts`; çizim `crystalScene.ts`), iPhone ve iPad'de AR Quick Look (USDZ, 36 KB). WebXR olmayan Android tarayıcısında Scene Viewer bağlantısı ve "Chrome'da aç" önerisi görünür. Destek yoksa ya da kamera açılmazsa nedeni hata koduyla sayfada yazar. `Permissions-Policy` değişmedi.
+- **İlk önizlemedeki sorun**: Düğme yalnız Google uygulamasındaki Scene Viewer'ı açıyordu; Harun'un telefonunda çalışmadı. Google uygulamasının Ekim 2026 sürümlerinde Scene Viewer açılıp hemen kapanıyor (github.com/google/model-viewer/issues/5210, github.com/google-ar/arcore-android-sdk/issues/1797). En olası neden budur; telefondaki ekran görülmedi. Model dosyası Khronos doğrulayıcısından hatasız geçti ve önizlemede oturum istemeyen adresten veriliyordu.
 - **Model**: `scripts/tuz-kristali-modeli.py` üretir; ölçüleri `src/data/saltCrystalModel.json` dosyasındadır (kenar 8 cm). Dış kaynak görsel yoktur.
-- **Önizleme notu**: Scene Viewer modeli kendi indirir ve Vercel oturumunu taşımaz. Bu yüzden yalnız oturum isteyen `*.vercel.app` adreslerinde model, herkese açık depodaki `onizleme/tuz-kristali` dalından verilir; dal silinirse önizlemedeki düğme çalışmaz, canlı site etkilenmez.
 - **Kaynaklar**: developers.google.com/ar/develop/scene-viewer, webkit.org/blog/8421, developer.apple.com (WWDC19 612). Küp biçimi: HyperPhysics (Georgia State University) ve Common Minerals (University of Minnesota).
-- **Durum**: Önizlemede; canlıya alınması Harun'un onayını bekliyor.
+- **Durum**: Harun'un "Canlı al" onayıyla canlıya alındı (29 Aralık 2026).
 
 ---
 

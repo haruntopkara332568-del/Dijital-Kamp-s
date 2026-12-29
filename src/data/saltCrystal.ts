@@ -4,7 +4,7 @@ import { CAMPUS_BUILDING_NAMES } from '@/src/data/brandConfig';
 export const SALT_CRYSTAL_ROUTE = '/tuz-kristali';
 
 export const SALT_CRYSTAL_ASSETS = {
-  /** Android: Scene Viewer. */
+  /** Android: Chrome'un artırılmış gerçeklik oturumu; yedeği Scene Viewer. */
   glb: '/ar/tuz-kristali.glb',
   /** iPhone ve iPad: AR Quick Look. */
   usdz: '/ar/tuz-kristali.usdz',
@@ -41,12 +41,25 @@ export const SALT_CRYSTAL_TEXT = {
   ar: {
     button: 'Kristali Masaya Koy',
     title: 'Kristali masanda gör',
-    how: 'Açılan ekranda telefonunu masana doğru tut ve yavaşça gezdir. Kristal görününce onu sürükleyebilir, iki parmağınla büyütüp küçültebilirsin.',
-    maybeUnsupported: 'Kamera açılmazsa cihazın artırılmış gerçekliği desteklemiyor olabilir. Kristali bu ekranda çevirerek de inceleyebilirsin.',
-    unsupported: 'Bu cihaz artırılmış gerçekliği desteklemiyor görünüyor. Düğmeye basınca kristal kamera olmadan açılabilir. Kristali bu ekranda çevirerek de inceleyebilirsin.',
-    failed: 'Kristal kamerayla açılamadı. Android telefonda Google uygulamasının kurulu ve güncel olması gerekir. Kristali bu ekranda çevirerek inceleyebilirsin.',
+    checking: 'Telefonun denetleniyor…',
+    opening: 'Kamera açılıyor…',
+    how: 'Kamera açılınca telefonunu masana doğru tut. Kristali koyduktan sonra çevresinde dolaşabilir, onu büyütüp küçültebilirsin.',
+    unsupported: 'Bu cihaz artırılmış gerçekliği desteklemiyor görünüyor. Kristali masaya koyamazsın ama bu ekranda çevirerek inceleyebilirsin.',
+    otherBrowser: 'Kristal açılmazsa bu sayfayı Chrome’da aç ve yeniden dene.',
+    failedViewer: 'Google’ın kristal görüntüleyicisi açılamadı. Bu sayfayı Chrome’da açıp yeniden dene.',
+    failedPermission: 'Kamera görünümü açılamadı. Chrome’un kamera iznini ve bu sayfanın artırılmış gerçeklik iznini kontrol et, sonra yeniden dene.',
+    failedModel: 'Kamera açıldı ama kristal yüklenemedi. İnternet bağlantını kontrol edip yeniden dene.',
+    errorCode: 'Hata kodu:',
     otherDevice: 'Kristali masaya koymak için bu sayfayı artırılmış gerçekliği destekleyen bir telefonda ya da tablette aç. Android’de Chrome’u, iPhone ve iPad’de Safari’yi kullan.',
     address: 'kampus.haruntopkara.com/tuz-kristali',
-    privacy: 'Kamerayı kampüs değil, cihazın kendi görüntüleyicisi açar. Kamera görüntüsü kampüse gelmez.',
+    privacy: 'Kamera görüntüsü kampüse gelmez ve kaydedilmez.',
+    phases: {
+      searching: 'Telefonunu masana doğru tut ve yavaşça gezdir.',
+      ready: 'Halka masanın üstündeyken ekrana dokun.',
+      placed: 'Kristalin çevresinde dolaş. Yerini değiştirmek için masada başka bir yere dokun.',
+    },
+    bigger: 'Büyüt',
+    smaller: 'Küçült',
+    close: 'Kamerayı kapat',
   },
 } as const;

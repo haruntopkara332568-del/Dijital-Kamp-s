@@ -5,7 +5,7 @@ Bu belge, projede çalışan tüm geliştiriciler ve yapay zekâ kodlama araçla
 ## 1. Proje Amacı ve Kapsamı
 - **Hedef kitle**: İlkokul 2, 3 ve 4. sınıf öğrencileri (`SUPPORTED_GRADES = [2, 3, 4]`, `src/types/campus.ts`).
 - **Şu an yalnız 3. sınıf açık**: `src/data/gradeSelectionConfig.ts` içinde `AKTIF_SINIFLAR = [3]` ve `SINIF_SECIMI_ACIK = false`. 2. veya 4. sınıfı açmak, sınıf seçimini geri getirmek ya da ortaokul (5–7. sınıf) içeriği eklemek proje sahibinin açık kararı olmadan yapılmaz.
-- **Kişisel veri ilkesi**: Öğrenciden ad, soyad, e-posta, telefon, adres, fotoğraf, konum, mikrofon veya kamera izni istenmez. Öğrenci yalnız bir takma ad ve karakter seçer. Tuz Kristali köşesindeki "Kristali Masaya Koy" düğmesi de kampüse kamera izni istetmez: modeli cihazın kendi görüntüleyicisi açar, kamera görüntüsü kampüse gelmez.
+- **Kişisel veri ilkesi**: Öğrenciden ad, soyad, e-posta, telefon, adres, fotoğraf, konum, mikrofon veya kamera izni istenmez. Öğrenci yalnız bir takma ad ve karakter seçer. Tuz Kristali köşesindeki "Kristali Masaya Koy" düğmesi de öğretmenin telefonu içindir: Chrome artırılmış gerçeklik iznini kendisi sorar, kamera görüntüsünü sayfaya vermez (W3C WebXR AR Module). `getUserMedia` kullanılmaz.
 
 ## 2. Ana Deneyim: Yürünebilir Kampüs
 - Öğrenci `/yuruyus` sayfasında karakteriyle avluda yürür ve binalara girer. Motor `src/features/walkable/` altındadır (canvas motoru `engine/WalkableCanvasEngine.ts`, ana görünüm `WalkableCampusView.tsx`).
