@@ -538,4 +538,9 @@ export const RECORDED_VOICE_FILES: Readonly<Record<string, string>> = {
   "Uranüs. Yan yatmış gibi döner; ekseni yaklaşık 98 derece eğiktir.": 'gunes-50152a7e',
   "Neptün. Güneş'e en uzak gezegendir; Güneş'in çevresindeki bir turu yaklaşık 165 yıl sürer.": 'gunes-5c97acff',
   "Ay. Dünya'nın doğal uydusudur ve Dünya'nın çevresinde dolanır.": 'gunes-cb859672',
+  // Astronot Ay görevi yönergeleri (29 Aralık 2026; Aras sesi, ikinci ElevenLabs ücretsiz hesabı).
+  "İşaretli Ay kayasına yürü ve bir örnek al.": 'astronot-192d463a',
+  "Örneği aldın. Şimdi aracına dön.": 'astronot-7993f474',
+  "Ay yüzeyinden bir kaya örneği alıp aracına getirdin.": 'astronot-af776ab7',
+  "Önce işaretli kayadan örnek al.": 'astronot-b959eabc',
 };

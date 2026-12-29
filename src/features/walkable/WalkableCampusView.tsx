@@ -122,6 +122,7 @@ import {
 } from './engine/firefighterStationSceneRenderer';
 import { useFirefighterVisit } from './useFirefighterVisit';
 import { useCourtyardDoorVoice } from './useCourtyardDoorVoice';
+import { useMoonMissionVoice } from './useMoonMissionVoice';
 import { FirefighterVisitOverlay } from './components/FirefighterVisitOverlay';
 import {
   VETERINARY_ADULTS_ATLAS,
@@ -498,6 +499,14 @@ function WalkableCampusScene({
   const sampleCollectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [isMissionCompletedModalOpen, setIsMissionCompletedModalOpen] = useState(false);
   const [landerEarlyHint, setLanderEarlyHint] = useState<string | null>(null);
+  // Ay görevi yönergeleri sesli okunur (kayıtlı ses önce; akıllı tahtada Türkçe konuşma motoru yok).
+  const moonVoicePlaying = useMoonMissionVoice({
+    active: currentScene === 'discovery_moon',
+    landed: isMoonLandingComplete,
+    vrState,
+    earlyHint: landerEarlyHint,
+    speechEnabled: doctorSpeechEnabled,
+  });
   const landerEarlyHintTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [offScreenIndicator, setOffScreenIndicator] = useState<{
     visible: boolean;
@@ -4255,6 +4264,8 @@ function WalkableCampusScene({
           </button>
         </div>
       )}
+
+      {currentScene === 'discovery_moon' && moonVoicePlaying && <p className="voice-credit">{RECORDED_VOICE_CREDIT}</p>}
 
       {/* Parça 3 — Ay Görevi Üst Yönerge Satırı */}
       {currentScene === 'discovery_moon' && isMoonLandingComplete && (

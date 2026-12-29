@@ -1,3 +1,10 @@
+# Test ve Kalite Güvence Raporu — 29 Aralık 2026 (Astronot sesi)
+
+- `tsc --noEmit` temiz; `eslint .` 0 hata, 3 uyarı; `vitest run` 72 dosya, 645/645 (yeni: `astronotSesi.test.tsx`; kapsam testine Astronot eklendi); `npm run build` geçti.
+- Playwright (sistem Chrome, masaüstü + Mobile Chrome): `akis_sorunlari` (Ay görevinde Esc) ve `telefon_cikis` (her sahnede Menü, Ay dahil) → 12/12 geçti.
+
+---
+
 # Test ve Kalite Güvence Raporu — 29 Aralık 2026 (Yerden Göklere ses)
 
 - `tsc --noEmit` temiz; `eslint .` 0 hata, 3 uyarı; `vitest run` 71 dosya, 641/641 (yeni: `gunesSistemiSesKoprusu.test.ts` — köprü ile uygulamanın dosya eşleşmesi, metinlerin paketteki metinlerle aynılığı, yükleme sırası, Türkçe ses yokken kaydın çalması, kayıtsız metnin cihaz sesine düşmesi; `observatoryWarmup` köprü dosyasıyla güncellendi; kapsam testine iki alan eklendi); `npm run build` geçti.
