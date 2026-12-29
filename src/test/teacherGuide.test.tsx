@@ -79,7 +79,7 @@ describe('Öğretmen ve veliler kılavuzu', () => {
         for (const text of texts) expect(region.textContent).toContain(text);
       }
     }
-    expect(tables.map((table) => table.rows.length)).toEqual([14, 2, 5, 4, 12, 5, 4, 3, 6, 4, 13, 11, 7, 12, 8, 7]);
+    expect(tables.map((table) => table.rows.length)).toEqual([14, 2, 5, 5, 12, 5, 4, 3, 6, 4, 13, 11, 7, 12, 8, 7]);
     expect(screen.getAllByRole('row').length).toBe(tables.reduce((sum, table) => sum + table.rows.length + 1, 0));
     for (const table of tables) {
       const element = screen.getByRole('table', { name: table.caption });

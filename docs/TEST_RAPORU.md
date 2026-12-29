@@ -1,3 +1,12 @@
+# Test ve Kalite Güvence Raporu — 29 Aralık 2026 (Tuz kristali)
+
+- `tsc --noEmit` temiz; `eslint .` 0 hata, 3 uyarı (main ile aynı); `vitest run` 70 dosya, 628/628; `npm run build` geçti.
+- Yeni testler (`saltCrystal.test.tsx`): GLB ve USDZ dosyalarının yapısı, modelin boyu ve masa üstünde duruşu, cihaza göre görüntüleyici seçimi, Android bağlantısı, düğme ve açıklama metinleri, pencerenin kapanması. Kaidenin halkası `ringScenes` tablosuna eklendi; yürüme ve halka testleri onu da tarar.
+- Kristal çizimi ve salondaki kaide, çizim komutlarının benzetimiyle görüntü olarak incelendi; gerçek tarayıcıda görülmedi.
+- Yapılmayanlar: Playwright paketi, gerçek Android telefon, iPhone ve akıllı tahta denemesi, kameranın açılması.
+
+---
+
 # Test ve Kalite Güvence Raporu — 25 Aralık 2026 (Bilim İnsanı ve ziraat sesi)
 
 - `tsc --noEmit` temiz; `eslint .` 0 hata, 3 uyarı; `vitest run` 69 dosya, 617/617 (`scienceExperiment`: açılış kayıttan çalar; `kayitliSesKapsami`: Bilim İnsanı eklendi); `npm run build` geçti.

@@ -29,11 +29,12 @@ import { PRESS_CLUB, PRESS_CLUB_FLOOR, PRESS_CLUB_FLOOR_OBSTACLES } from '@/src/
 import { connectPressClubStairs } from './engine/pressClubStairs';
 import { renderPressClubBackground, renderPressClubStudent } from './engine/pressClubSceneRenderer';
 import { WORKSHOP_TITLE } from '@/src/data/workshop';
+import { SALT_CRYSTAL_TEXT } from '@/src/data/saltCrystal';
 import { createCourtyardLavenderLayer } from './engine/courtyardLavender';
 import {
   CLASSROOM_DESKS, CLASSROOM_OBSTACLES, CLASSROOM_POINTS, CLINIC_EXITS, COURTYARD_DOORS,
   COURTYARD_GATE_ARRIVAL, COURTYARD_POINTS, courtyardDoorZone, DISCOVERY_CLASSROOM_EXIT, doorZone,
-  FIREFIGHTER_POINTS, GOBEKLI_POINTS, HALL_DOORS, liftRoomExitRing, MOON_POINTS, OBSERVATORY_POINTS, PRESS_EXIT,
+  FIREFIGHTER_POINTS, GOBEKLI_POINTS, HALL_DOORS, liftRoomExitRing, MOON_POINTS, OBSERVATORY_POINTS, PRESS_EXIT, SALT_CRYSTAL_POINT,
   ringActivates, ringZone, standRing, SULTANHANI_POINTS,
 } from '@/src/data/interactionPoints';
 import {
@@ -225,6 +226,7 @@ import {
   TableStationModal,
   loadWorkshopTablePanel,
   WorkshopTablePanel,
+  SaltCrystalPanel,
 } from './walkableLazyViews';
 import { closeOpenDialog, useCampusHistory } from './campusHistory';
 import { deferLoadingIndicator } from './loadingIndicator';
@@ -438,6 +440,7 @@ function WalkableCampusScene({
   }, []);
   const [pressSpaceZone, setPressSpaceZone] = useState<InteractiveZone | null>(null);
   const [pressScreenOpen, setPressScreenOpen] = useState(false);
+  const [saltCrystalOpen, setSaltCrystalOpen] = useState(false);
   const deskMessageTimer = useRef<number | undefined>(undefined);
   const [careerExitConfirmScene, setCareerExitConfirmScene] = useState<string | null>(null);
   const [workshopOpen, setWorkshopOpen] = useState(false);
@@ -1516,6 +1519,13 @@ function WalkableCampusScene({
     }, ready);
   }, [transitionProductionCenter, updateRoomLift]);
 
+  const openSaltCrystal = useCallback(() => {
+    const engine = engineRef.current;
+    if (!engine || engine.getInputDisabled() || sceneTransitionTimer.current !== null || campusRef.current?.isProfileModalOpen) return;
+    engine.setInputDisabled(true);
+    setSaltCrystalOpen(true);
+  }, []);
+
   const handleExitProductionCenter = useCallback(() => {
     transitionProductionCenter('Avluya dönülüyor…', () => {
       lastCourtyardPosRef.current = PRODUCTION_CENTER.courtyardReturn;
@@ -2086,6 +2096,15 @@ function WalkableCampusScene({
                 ),
               };
             }),
+            {
+              id: 'salt-crystal',
+              name: SALT_CRYSTAL_TEXT.title,
+              prompt: SALT_CRYSTAL_TEXT.title + '’ni İncele',
+              buttonLabel: 'İncele [E]',
+              interactionKey: 'e',
+              ...ringZone(SALT_CRYSTAL_POINT),
+              action: openSaltCrystal,
+            },
             {
               id: 'production-courtyard-exit',
               name: 'Avluya Dön',
@@ -2818,6 +2837,7 @@ function WalkableCampusScene({
       handleExitDiscoveryClassroom,
       handleExitEnglishClassroom,
       handleExitProductionCenter,
+      openSaltCrystal,
       handleReturnToProductionHall,
       handleExitClinic,
       handleDoctorPickup,
@@ -3191,7 +3211,9 @@ function WalkableCampusScene({
           } else if (isMosqueScene(currentScene)) {
             interiorRenderers.mosque?.renderMosqueStudent(ctx, currentScene, player);
           } else if (currentScene === 'production_center') {
-            interiorRenderers.production?.renderProductionHallStudent(ctx, player);
+            interiorRenderers.production?.renderProductionHallStudent(
+              ctx, player, prefersReducedMotionRef.current ? 0 : performance.now(),
+            );
           } else if (currentScene === 'production_press') {
             renderPressClubStudent(ctx, player);
 
@@ -3712,7 +3734,7 @@ function WalkableCampusScene({
   // tahtada akıcılık için bu iki pencere açıkken kampüs motoru da duraklar.
   const isFullScreenPanelOpen =
     (liftRoom?.tableAction === 'activities' && workshopOpen && roomLift.phase === 'raised') ||
-    (currentScene === 'production_press' && pressScreenOpen);
+    (currentScene === 'production_press' && pressScreenOpen) || saltCrystalOpen;
 
   // Modallar açıldığında motoru duraklat
   useEffect(() => {
@@ -3779,7 +3801,7 @@ function WalkableCampusScene({
                     ? exitMosqueToCampus
                     : currentScene === 'harim'
                       ? () => enterMosqueScene('cami_avlusu', true)
-                      : currentScene === 'production_center'
+                      : currentScene === 'production_center' && !saltCrystalOpen
                     ? handleExitProductionCenter
                     : liftRoom && !isRoomLiftOccupied
                       ? () => handleReturnToProductionHall(liftRoom.scene)
@@ -3813,6 +3835,11 @@ function WalkableCampusScene({
 
   const closePressScreen = () => {
     setPressScreenOpen(false);
+    engineRef.current?.setInputDisabled(false);
+  };
+
+  const closeSaltCrystal = () => {
+    setSaltCrystalOpen(false);
     engineRef.current?.setInputDisabled(false);
   };
 
@@ -3855,6 +3882,7 @@ function WalkableCampusScene({
   const isEncounterLocked =
     (isMosqueScene(currentScene) && mosquePanelActivity !== null) ||
     (isPressClub && pressScreenOpen) ||
+    saltCrystalOpen ||
     isRoomLiftOccupied ||
     (currentScene === 'sultanhani_square' &&
       encounterPhase !== 'ARRIVAL' &&
@@ -4013,6 +4041,8 @@ function WalkableCampusScene({
       )}
 
       {isPressClub && pressScreenOpen && <PressReaderPanel onClose={closePressScreen} />}
+
+      {currentScene === 'production_center' && saltCrystalOpen && <SaltCrystalPanel onClose={closeSaltCrystal} />}
 
       {currentScene === 'discovery_architect' && (
         <ArchitectExperienceView

@@ -1,4 +1,6 @@
-import { PRODUCTION_HALL } from '@/src/data/productionCenter';
+import { drawSaltCrystal } from '@/src/features/salt-crystal/drawSaltCrystal';
+import { SALT_CRYSTAL_ASSETS } from '@/src/data/saltCrystal';
+import { PRODUCTION_HALL, SALT_CRYSTAL_STAND } from '@/src/data/productionCenter';
 import { WORKSHOP_TITLE } from '@/src/data/workshop';
 import type { PlayerCharacter } from '../types';
 import { getLoadedAsset, preloadWalkableImages } from './assetLoader';
@@ -13,17 +15,76 @@ function gradient(ctx: CanvasRenderingContext2D, x: number, y: number, endX: num
 }
 
 export function preloadProductionHall() {
-  return preloadWalkableImages([PRODUCTION_HALL.image]);
+  return preloadWalkableImages([PRODUCTION_HALL.image, SALT_CRYSTAL_ASSETS.texture]);
 }
 
-export function renderProductionHallStudent(ctx: CanvasRenderingContext2D, player: PlayerCharacter) {
+export function renderProductionHallStudent(ctx: CanvasRenderingContext2D, player: PlayerCharacter, time = 0) {
   const feetY = player.y + PRODUCTION_HALL.feetOffset;
+  // Kaidenin arkasından geçen öğrenci kaidenin arkasında kalır.
+  const behindStand = feetY < SALT_CRYSTAL_STAND.baseY;
+  if (!behindStand) drawSaltCrystalStand(ctx, time);
   const depth = (feetY - PRODUCTION_HALL.rearFloorY) / (PRODUCTION_HALL.height - PRODUCTION_HALL.rearFloorY);
   const scale = 0.72 + Math.max(0, Math.min(1, depth)) * 0.28;
   ctx.save();
   ctx.translate(player.x, feetY);
   ctx.scale(scale, scale);
   drawCharacter(ctx, { ...player, x: 0, y: -PRODUCTION_HALL.feetOffset }, 'idle');
+  ctx.restore();
+  if (behindStand) drawSaltCrystalStand(ctx, time);
+}
+
+/** Kaide ve üstünde yavaşça dönen kristal. `time` 0 ise (azaltılmış hareket) kristal durur. */
+export function drawSaltCrystalStand(ctx: CanvasRenderingContext2D, time: number) {
+  const { x, baseY, width, height, crystalSize } = SALT_CRYSTAL_STAND;
+  const half = width / 2;
+  const topY = baseY - height;
+  const topHalf = half * 0.84;
+  ctx.save();
+
+  ctx.fillStyle = 'rgba(24, 44, 54, 0.3)';
+  ctx.beginPath();
+  ctx.ellipse(x, baseY + 1, half * 1.3, 6.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Gövde: salonun koyu bronz sütunlarıyla aynı aileden, sekizgen kaide.
+  ctx.fillStyle = gradient(ctx, x - half, 0, x + half, 0, '#6d5a43', '#33291f');
+  ctx.beginPath();
+  ctx.moveTo(x - topHalf, topY);
+  ctx.lineTo(x + topHalf, topY);
+  ctx.lineTo(x + half, baseY - 2);
+  ctx.lineTo(x + half * 0.55, baseY + 4);
+  ctx.lineTo(x - half * 0.55, baseY + 4);
+  ctx.lineTo(x - half, baseY - 2);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255, 236, 200, 0.13)';
+  ctx.beginPath();
+  ctx.moveTo(x - topHalf * 0.55, topY);
+  ctx.lineTo(x + topHalf * 0.55, topY);
+  ctx.lineTo(x + half * 0.55, baseY + 4);
+  ctx.lineTo(x - half * 0.55, baseY + 4);
+  ctx.closePath();
+  ctx.fill();
+
+  // Üst tabla ve kapılardaki gibi turkuaz ışık çizgisi.
+  ctx.fillStyle = '#e9dfcb';
+  ctx.beginPath();
+  ctx.ellipse(x, topY, half, 6, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#3fd6cf';
+  ctx.lineWidth = 1.8;
+  ctx.stroke();
+
+  const crystalY = topY - crystalSize * 0.78;
+  const glow = ctx.createRadialGradient(x, crystalY, 2, x, crystalY, crystalSize * 1.5);
+  glow.addColorStop(0, 'rgba(120, 236, 228, 0.5)');
+  glow.addColorStop(1, 'rgba(120, 236, 228, 0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(x - crystalSize * 1.5, crystalY - crystalSize * 1.5, crystalSize * 3, crystalSize * 3);
+
+  const texture = getLoadedAsset(SALT_CRYSTAL_ASSETS.texture);
+  ctx.translate(x, crystalY);
+  drawSaltCrystal(ctx, texture, texture?.naturalWidth ?? 0, crystalSize, { yaw: 0.6 + time / 4000, pitch: 0.42 });
   ctx.restore();
 }
 

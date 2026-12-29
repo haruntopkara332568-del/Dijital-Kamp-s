@@ -1,6 +1,6 @@
 /** Etkileşim halkası testlerinin ortak sahne tablosu (sahne boyutu, engeller, zemin ve halkalar). */
 import { COURTYARD_OBSTACLES } from '@/src/features/walkable/engine/courtyardSceneRenderer';
-import { CLASSROOM_POINTS, COURTYARD_DOORS, COURTYARD_POINTS, CLINIC_EXITS, DISCOVERY_CLASSROOM_EXIT, FEET_OFFSET, FIREFIGHTER_POINTS, GOBEKLI_POINTS, HALL_DOORS, liftRoomExitRing, MOON_POINTS, MOSQUE_DOOR_RINGS, OBSERVATORY_POINTS, standRing, SULTANHANI_POINTS } from '@/src/data/interactionPoints';
+import { CLASSROOM_POINTS, COURTYARD_DOORS, COURTYARD_POINTS, CLINIC_EXITS, DISCOVERY_CLASSROOM_EXIT, FEET_OFFSET, FIREFIGHTER_POINTS, GOBEKLI_POINTS, HALL_DOORS, liftRoomExitRing, MOON_POINTS, MOSQUE_DOOR_RINGS, OBSERVATORY_POINTS, SALT_CRYSTAL_POINT, standRing, SULTANHANI_POINTS } from '@/src/data/interactionPoints';
 import { DISCOVERY_VR_CONFIG } from '@/src/data/discoveryCareerConfig';
 import { DOCTOR_STETHOSCOPE } from '@/src/data/doctorVisitContent';
 import { GOBEKLI_OBSTACLES, GOBEKLI_SCENE, GOBEKLI_WALKABLE_MASK } from '@/src/data/gobeklitepeConfig';
@@ -66,7 +66,7 @@ export const SCENES: (readonly [string, RingScene])[] = [
   ['classroom', room960(CLASSROOM_POINTS, classroomDesks)],
   ['production_center', {
     width: PRODUCTION_HALL.width, height: PRODUCTION_HALL.height, obstacles: PRODUCTION_HALL_OBSTACLES,
-    floor: PRODUCTION_HALL_FLOOR, rings: HALL_DOORS,
+    floor: PRODUCTION_HALL_FLOOR, rings: { ...HALL_DOORS, saltCrystal: SALT_CRYSTAL_POINT },
   }],
   ...liftScenes,
   ...mosqueScenes,

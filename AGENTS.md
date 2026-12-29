@@ -5,14 +5,14 @@ Bu belge, projede çalışan tüm geliştiriciler ve yapay zekâ kodlama araçla
 ## 1. Proje Amacı ve Kapsamı
 - **Hedef kitle**: İlkokul 2, 3 ve 4. sınıf öğrencileri (`SUPPORTED_GRADES = [2, 3, 4]`, `src/types/campus.ts`).
 - **Şu an yalnız 3. sınıf açık**: `src/data/gradeSelectionConfig.ts` içinde `AKTIF_SINIFLAR = [3]` ve `SINIF_SECIMI_ACIK = false`. 2. veya 4. sınıfı açmak, sınıf seçimini geri getirmek ya da ortaokul (5–7. sınıf) içeriği eklemek proje sahibinin açık kararı olmadan yapılmaz.
-- **Kişisel veri ilkesi**: Öğrenciden ad, soyad, e-posta, telefon, adres, fotoğraf, konum, mikrofon veya kamera izni istenmez. Öğrenci yalnız bir takma ad ve karakter seçer.
+- **Kişisel veri ilkesi**: Öğrenciden ad, soyad, e-posta, telefon, adres, fotoğraf, konum, mikrofon veya kamera izni istenmez. Öğrenci yalnız bir takma ad ve karakter seçer. Tuz Kristali köşesindeki "Kristali Masaya Koy" düğmesi de kampüse kamera izni istetmez: modeli cihazın kendi görüntüleyicisi açar, kamera görüntüsü kampüse gelmez.
 
 ## 2. Ana Deneyim: Yürünebilir Kampüs
 - Öğrenci `/yuruyus` sayfasında karakteriyle avluda yürür ve binalara girer. Motor `src/features/walkable/` altındadır (canvas motoru `engine/WalkableCanvasEngine.ts`, ana görünüm `WalkableCampusView.tsx`).
 - **Binalar** (adlar tek kaynaktan gelir: `src/data/brandConfig.ts` → `CAMPUS_BUILDING_NAMES`; bina adını koda elle yazmayın):
   - **İngilizce Öğreniyorum**: İngilizce sınıfı. 3. sınıf için 5 aşama; her aşamada KEŞFET → ÖĞREN → ÜRET → PAYLAŞ masaları ve akıllı tahta. 4. ve 5. aşama Sultanhanı Kervansarayı'nda, Alex adlı turistle geçer.
   - **Hayalden Gerçeğe**: Meslek keşif sınıfı (astronot, doktor, veteriner hekim, pilot, mimar, itfaiyeci, trafik polisi, arkeolog, yazılım mühendisi, bilim insanı, ziraat mühendisi, deniz biyoloğu). Meslek listesi: `src/data/discoveryCareerConfig.ts`.
-  - **Keşif Merkezi**: Salon, Atölye (etkinlik masası), Gezi Kulübü (Tuz Gölü sanal gezisi, Rota Aksaray) ve Basın ve Yayın Kulübü (Külliye Gazetesi, Merak Dergisi). Eski adları ("Keşif ve Üretim Merkezi", "Kitap ve Hikâye Dünyası") geri yazmayın.
+  - **Keşif Merkezi**: Salon (Tuz Kristali köşesi), Atölye (etkinlik masası), Gezi Kulübü (Tuz Gölü sanal gezisi, Rota Aksaray) ve Basın ve Yayın Kulübü (Külliye Gazetesi, Merak Dergisi). Eski adları ("Keşif ve Üretim Merkezi", "Kitap ve Hikâye Dünyası") geri yazmayın.
   - **Yerden Göklere**: Gözlemevi; Dünya–Güneş–Ay deneyleri, Güneş Sistemi, Samanyolu ve Gökyüzünün Ressamı.
   - **Kızıl Minareli Cami**: Avlu ve harim etkinlikleri.
 - Bina kapıları ve etkileşim halkaları `src/data/interactionPoints.ts` içindedir.
@@ -20,7 +20,7 @@ Bu belge, projede çalışan tüm geliştiriciler ve yapay zekâ kodlama araçla
 
 ## 3. Klasör ve Modül Yapısı
 - `index.html`, `src/main.tsx`: Vite SPA girişi.
-- `src/app/`: Sağlayıcılar (`CampusProviders.tsx`) ve yönlendirme (`router.tsx`). Sayfalar: `/`, `/harita`, `/yuruyus`, `/alan/:id`, `/gorev/:id`, `/yolculugum`, `/ogretmen` (öğretmen kılavuzu), `/tasarim-sistemi`.
+- `src/app/`: Sağlayıcılar (`CampusProviders.tsx`) ve yönlendirme (`router.tsx`). Sayfalar: `/`, `/harita`, `/yuruyus`, `/alan/:id`, `/gorev/:id`, `/yolculugum`, `/ogretmen` (öğretmen kılavuzu), `/tuz-kristali` (salondaki kristalin kısa adresi), `/tasarim-sistemi`.
 - `src/data/`: Tüm içerik, metin, koordinat ve ayarlar. İçerik bileşen içine gömülmez.
 - `src/features/`: Özellik modülleri (`walkable`, `missions`, `press-club`, `virtual-tours`, `teacher-guide`, `profile` vb.). Eski harita, karşılama ve yolculuk görünümleri 17 Aralık 2026'da silindi (D-033); `/harita` ve `/yolculugum` kampüse yönlendirir.
 - `src/components/`: Ortak arayüz bileşenleri ve özgün SVG'ler.

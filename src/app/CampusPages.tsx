@@ -26,6 +26,9 @@ const TeacherGuideView = lazy(() =>
     default: m.TeacherGuideView,
   })),
 );
+const SaltCrystalPage = lazy(() =>
+  import('@/src/features/salt-crystal/SaltCrystalPage').then((m) => ({ default: m.SaltCrystalPage })),
+);
 const WalkableCampusView = lazy(() =>
   import('@/src/features/walkable/WalkableCampusView').then((m) => ({
     default: m.WalkableCampusView,
@@ -205,6 +208,14 @@ export function TeacherGuideRoutePage() {
   return (
     <Suspense fallback={<RouteLoadingFallback />}>
       <TeacherGuideView />
+    </Suspense>
+  );
+}
+
+export function SaltCrystalRoutePage() {
+  return (
+    <Suspense fallback={<RouteLoadingFallback />}>
+      <SaltCrystalPage />
     </Suspense>
   );
 }

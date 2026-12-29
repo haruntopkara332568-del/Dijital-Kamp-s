@@ -1,3 +1,16 @@
+# Proje Durum Raporu — 29 Aralık 2026 (Tuz kristali, `onizleme/tuz-kristali` dalı)
+
+- **İstek**: Harun, sözlü sunumda artırılmış gerçeklik sorulursa göstermek için Keşif Merkezi'ne masaya konan bir tuz kristali istedi.
+- **Yeri**: Salonda, sol kemer ayağının önünde kaide (`SALT_CRYSTAL_STAND`, halka `SALT_CRYSTAL_POINT`). E tuşu ya da düğme "Tuz Kristali" penceresini açar. Aynı içerik kısa adresten de açılır: `/tuz-kristali`.
+- **Ekrandaki kristal**: Canvas 2D (`drawSaltCrystal.ts`), yeni paket yok. Sürükleyerek, ok tuşlarıyla ya da kendiliğinden döner; azaltılmış harekette durur.
+- **Masaya koyma** (`augmentedReality.ts`): Android'de Scene Viewer (GLB, 32 KB), iPhone ve iPad'de AR Quick Look (USDZ, 36 KB). Kampüs kamera izni istemez, `Permissions-Policy` değişmedi. Destek yoksa sade bir açıklama görünür.
+- **Model**: `scripts/tuz-kristali-modeli.py` üretir; ölçüleri `src/data/saltCrystalModel.json` dosyasındadır (kenar 8 cm). Dış kaynak görsel yoktur.
+- **Önizleme notu**: Scene Viewer modeli kendi indirir ve Vercel oturumunu taşımaz. Bu yüzden yalnız oturum isteyen `*.vercel.app` adreslerinde model, herkese açık depodaki `onizleme/tuz-kristali` dalından verilir; dal silinirse önizlemedeki düğme çalışmaz, canlı site etkilenmez.
+- **Kaynaklar**: developers.google.com/ar/develop/scene-viewer, webkit.org/blog/8421, developer.apple.com (WWDC19 612). Küp biçimi: HyperPhysics (Georgia State University) ve Common Minerals (University of Minnesota).
+- **Durum**: Önizlemede; canlıya alınması Harun'un onayını bekliyor.
+
+---
+
 # Proje Durum Raporu — 29 Aralık 2026 (İtfaiyeci tatbikatının sırası, `onizleme/itfaiyeci-sirasi` dalı)
 
 - **Sorun**: Öğrenci 112'yi dumanlı binadan çıkmadan arıyordu.
