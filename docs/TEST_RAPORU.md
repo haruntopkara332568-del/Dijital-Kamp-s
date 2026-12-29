@@ -1,3 +1,12 @@
+# Test ve Kalite Güvence Raporu — 29 Aralık 2026 (Yerden Göklere ses)
+
+- `tsc --noEmit` temiz; `eslint .` 0 hata, 3 uyarı; `vitest run` 71 dosya, 641/641 (yeni: `gunesSistemiSesKoprusu.test.ts` — köprü ile uygulamanın dosya eşleşmesi, metinlerin paketteki metinlerle aynılığı, yükleme sırası, Türkçe ses yokken kaydın çalması, kayıtsız metnin cihaz sesine düşmesi; `observatoryWarmup` köprü dosyasıyla güncellendi; kapsam testine iki alan eklendi); `npm run build` geçti.
+- Gerçek tarayıcı (sistem Chrome, Türkçe ses yok, vercel.json CSP'si uygulanmış yerel sunucu): Güneş Sistemi'nde "Dinle" açık, Jüpiter kaydı çaldı, kaynak notu göründü, CSP uyarısı yok.
+- Playwright: `gozlemevi_odak`, `hazir_paket_dili`, `telefon_sahne_sade` → 18/18 geçti.
+- Kayıtlar kulakla denetlenmedi; parça süreleri metinlerle uyumlu.
+
+---
+
 # Test ve Kalite Güvence Raporu — 29 Aralık 2026 (Tuz kristali)
 
 - `tsc --noEmit` temiz; `eslint .` 0 hata, 3 uyarı (main ile aynı); `vitest run` 70 dosya, 634/634; `npm run build` geçti.

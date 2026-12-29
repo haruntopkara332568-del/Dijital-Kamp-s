@@ -521,4 +521,21 @@ export const RECORDED_VOICE_FILES: Readonly<Record<string, string>> = {
   // Bilim İnsanı deneyinin açılışı (25 Aralık 2026; Aras sesi, ikinci ElevenLabs ücretsiz hesabı).
   "Sence lambayı yaklaştırınca oyuncağın gölgesi nasıl değişir?": 'bilim-29e6e0e0',
   "Dene ve ölç.": 'bilim-0c0355c3',
+  // Yerden Göklere: Dünya, Güneş ve Ay eşleştirmesi ve Güneş Sistemi bilgi kartları (29 Aralık 2026; Aras sesi, ikinci ElevenLabs ücretsiz hesabı).
+  "Harika! Güneş bir yıldızdır.": 'dgay-b875bece',
+  "İpucu: Güneş kendi ışığını ve ısısını üreten çok sıcak bir gök cismidir. Bu tür gök cisimlerine ne denir? Tekrar dene!": 'dgay-716f2317',
+  "Doğru! Dünya, üzerinde yaşadığımız gezegendir.": 'dgay-0c108a0b',
+  "İpucu: Dünya kendi ışığını üretmez ve Güneş'in çevresinde dolanır. Üzerinde yaşadığımız bu gök cismine ne denir? Tekrar dene!": 'dgay-dd112cee',
+  "Çok güzel! Ay, Dünya'nın doğal uydusudur.": 'dgay-7644962c',
+  "İpucu: Ay bir gezegenin (Dünya'mızın) çevresinde dolanan gök cismidir. Gezegenlerin çevresinde dolanan bu gök cisimlerine ne denir? Tekrar dene!": 'dgay-e303f528',
+  "Güneş. Güneş Sistemi'nin merkezindeki yıldızdır; ışık ve ısı verir.": 'gunes-87152c6e',
+  "Merkür. Güneş'e en yakın ve en küçük gezegendir; bir yılı yaklaşık 88 gün sürer.": 'gunes-057eae72',
+  "Venüs. Güneş'e en yakın değildir ama en sıcak gezegendir; kalın atmosferi ısıyı hapseder.": 'gunes-2192fb2d',
+  "Dünya. Üzerinde yaşam olduğu bilinen tek gezegendir.": 'gunes-2303f332',
+  "Mars. Yüzeyindeki demir oksit nedeniyle kızıl görünür; 'Kızıl Gezegen' denir.": 'gunes-1bf71002',
+  "Jüpiter. Güneş Sistemi'nin en büyük gezegenidir; Büyük Kırmızı Leke yüzyıldan uzun süredir gözlenen dev bir fırtınadır.": 'gunes-3bed1543',
+  "Satürn. Belirgin halkaları buz ve kaya parçalarından oluşur.": 'gunes-0ad50f3c',
+  "Uranüs. Yan yatmış gibi döner; ekseni yaklaşık 98 derece eğiktir.": 'gunes-50152a7e',
+  "Neptün. Güneş'e en uzak gezegendir; Güneş'in çevresindeki bir turu yaklaşık 165 yıl sürer.": 'gunes-5c97acff',
+  "Ay. Dünya'nın doğal uydusudur ve Dünya'nın çevresinde dolanır.": 'gunes-cb859672',
 };
