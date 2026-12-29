@@ -169,6 +169,69 @@
   animation: workshop-game-spin 900ms linear infinite;
 }
 
+/* Etkinlik seçimi: iki büyük kart; dar ekranda alt alta */
+.workshop-choices {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 22rem));
+  align-content: safe center;
+  justify-content: center;
+  gap: 1.25rem;
+  min-height: 0;
+  margin: 0;
+  padding: 1.25rem;
+  overflow-y: auto;
+  list-style: none;
+  background: var(--campus-canvas);
+}
+
+.workshop-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  height: 100%;
+  padding: 1rem 1rem 1.25rem;
+  border: 2px solid var(--campus-border);
+  border-radius: 1rem;
+  background: var(--campus-surface);
+  color: var(--seljuk-navy);
+  font: inherit;
+  font-size: 1.0625rem;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.workshop-choice:hover,
+.workshop-choice:focus-visible {
+  border-color: var(--seljuk-teal);
+  background: var(--seljuk-teal-soft);
+}
+
+.workshop-choice-art {
+  width: 100%;
+  height: clamp(6rem, 24dvh, 11rem);
+  border-radius: 0.75rem;
+  background: #1c4a5a;
+}
+
+.workshop-choice-name {
+  font-size: 1.375rem;
+  line-height: 1.25;
+}
+
+.workshop-crystal-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  outline: none;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--campus-canvas);
+  color: var(--campus-ink);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .workshop-game-spinner {
     animation: none;

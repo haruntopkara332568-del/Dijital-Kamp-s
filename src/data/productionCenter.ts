@@ -56,23 +56,8 @@ export const PRODUCTION_HALL_FLOOR: readonly Position[] = ([
   [2290, 1788], [110, 1788], [110, 1561],
 ] as const).map(([x, y]) => hallPoint(x, y));
 
-/** Salonda, sol kemer ayağının önündeki tuz kristali kaidesi. `baseY`: kaidenin zemine bastığı çizgi. */
-export const SALT_CRYSTAL_STAND = {
-  x: 324,
-  baseY: 622,
-  width: 38,
-  height: 50,
-  crystalSize: 22,
-  approach: { x: 324, y: 628 },
-} as const;
-
 export const PRODUCTION_HALL_OBSTACLES: SceneObstacle[] = [
   { id: 'production-hall-left-pier', name: 'Sol kemer ayağı', ...hallPoint(738, 1390), width: 145 * HALL_PHOTO_SCALE, height: 77 * HALL_PHOTO_SCALE },
-  {
-    id: 'salt-crystal-stand', name: 'Tuz kristali kaidesi',
-    x: SALT_CRYSTAL_STAND.x - SALT_CRYSTAL_STAND.width / 2, y: SALT_CRYSTAL_STAND.baseY - 10,
-    width: SALT_CRYSTAL_STAND.width, height: 14,
-  },
   { id: 'production-hall-right-pier', name: 'Sağ kemer ayağı', ...hallPoint(1517, 1390), width: 145 * HALL_PHOTO_SCALE, height: 77 * HALL_PHOTO_SCALE },
 ];
 

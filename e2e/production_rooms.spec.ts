@@ -32,6 +32,7 @@ async function openTable(page: Page, room: 'production_travel' | 'production_wor
 test('Ağ iki dış etkinliği engellerse boş ekran yerine hata ekranı çıkar', async ({ page }) => {
   await page.route('https://kesirler.haruntopkara.com/**', (route) => route.abort('connectionreset'));
   await openTable(page, 'production_workshop', 'Etkinliği Aç');
+  await page.getByRole('button', { name: /^Kesirleri Kodluyorum/ }).click();
   const game = page.getByRole('dialog', { name: 'Kesirleri Kodluyorum' });
   await expect(game.getByRole('alert')).toContainText('Oyun yüklenemedi');
   await expect(game.getByRole('button', { name: 'Tekrar dene' })).toBeVisible();
@@ -89,7 +90,7 @@ test('Gezi masaları ayrı kiplerle açılır ve iki geri dönüş yolu kulübe 
   }
 });
 
-test('Atölye kaldırılan koltuktan Kesirleri Kodluyorum oyununu doğrudan açar ve kapanınca koltuk yukarıda kalır', async ({ page }) => {
+test('Atölye kaldırılan koltuktan iki etkinlik sunar, seçilen Kesirleri Kodluyorum oyununu açar ve kapanınca koltuk yukarıda kalır', async ({ page }) => {
   await page.route('https://kesirler.haruntopkara.com/**', (route) => route.fulfill({
     contentType: 'text/html; charset=utf-8',
     body: '<main><h1>Kesirleri Kodluyorum örnek yanıtı</h1></main>',
@@ -103,7 +104,13 @@ test('Atölye kaldırılan koltuktan Kesirleri Kodluyorum oyununu doğrudan aça
   await lift.getByRole('button', { name: 'Yukarı', exact: true }).click();
   await lift.getByRole('button', { name: 'Etkinliği Aç', exact: true }).click();
 
-  // Etkinlik Masası 4 Aralık 2026'dan beri (e5a3909) seçici açmaz; Kesirleri Kodluyorum'u doğrudan açar.
+  // Harun'un kararı (29 Aralık 2026): masada önce Kesirleri Kodluyorum ve Tuz Kristali seçenekleri çıkar.
+  const chooser = page.getByRole('dialog', { name: 'Bir etkinlik seç' });
+  await chooser.getByRole('button', { name: /^Tuz Kristali/ }).click();
+  const crystal = page.getByRole('dialog', { name: 'Tuz Kristali' });
+  await expect(crystal.getByRole('img', { name: /tuz kristali modeli/ })).toBeVisible();
+  await crystal.getByRole('button', { name: 'Etkinlikler' }).click();
+  await chooser.getByRole('button', { name: /^Kesirleri Kodluyorum/ }).click();
   const game = page.getByRole('dialog', { name: 'Kesirleri Kodluyorum' });
   await expect(game).toBeVisible();
   await expect(game.getByRole('button', { name: /^Motifi Tamamla/ })).toHaveCount(0);

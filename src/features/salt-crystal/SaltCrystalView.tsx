@@ -130,7 +130,7 @@ function PlaceOnTable() {
   );
 }
 
-/** Kristalin kendisi ve öğrenci metni; hem salondaki pencere hem de /tuz-kristali sayfası bunu kullanır. */
+/** Kristalin kendisi ve öğrenci metni; hem Tasarım Atölyesi'ndeki masa hem de /tuz-kristali sayfası bunu kullanır. */
 export function SaltCrystalView() {
   const [spinning, setSpinning] = useState(() => !isReducedMotion());
   const SpinIcon = spinning ? Pause : RotateCw;

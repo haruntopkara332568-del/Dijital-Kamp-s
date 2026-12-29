@@ -189,11 +189,6 @@ export const TEACHER_GUIDE = {
           columns: ['Oda', 'Ne var', 'Ders / tema'],
           rows: [
             [
-              'Salon, Tuz Kristali köşesi',
-              'Ekranda dönen tuz kristali modeli. Önce gerçek tuz tanelerine büyüteçle bakılır, sonra modelle karşılaştırılır. "Kristali Masaya Koy" düğmesi, artırılmış gerçekliği destekleyen telefon ve tablette modeli kamerayla masanın üstünde gösterir. Öğretmen kendi telefonundan açıp ekranı tahtaya yansıtabilir. Kısa adres: kampus.haruntopkara.com/tuz-kristali.',
-              'Fen Bilimleri: gözlem ve karşılaştırma; Matematik: küp.',
-            ],
-            [
               'Gezi ve Keşif Kulübü, Geziyi Planla masası',
               'Rota Aksaray: okul dışı öğrenme ortamları rotası. Sayfa uygulama içinde açılır, yeni sekmede de açılabilir. Aksaray\'daki müze, tarihî yapı ve doğal alanlar haritada incelenir, gezi planı yapılır.',
               'Hayat Bilgisi ve Sosyal Bilgiler: yakın çevre, kültürel miras.',
@@ -204,9 +199,14 @@ export const TEACHER_GUIDE = {
               'Fen Bilimleri: buharlaşma, tuzlu su, canlılar ve yaşam alanları, su tasarrufu; Sosyal Bilgiler: yer ve insan.',
             ],
             [
-              'Tasarım Atölyesi',
-              'Masada "Kesirleri Kodluyorum" etkinliği (kesirleri oyunla öğrenme).',
+              'Tasarım Atölyesi, Kesirleri Kodluyorum',
+              'Etkinlik masasındaki ilk seçenek (kesirleri oyunla öğrenme).',
               'Matematik: kesirler.',
+            ],
+            [
+              'Tasarım Atölyesi, Tuz Kristali',
+              'Etkinlik masasındaki ikinci seçenek. Ekranda dönen tuz kristali modeli. Önce gerçek tuz tanelerine büyüteçle bakılır, sonra modelle karşılaştırılır. "Kristali Masaya Koy" düğmesi, artırılmış gerçekliği destekleyen telefon ve tablette modeli kamerayla masanın üstünde gösterir. Öğretmen kendi telefonundan açıp ekranı tahtaya yansıtabilir. Kısa adres: kampus.haruntopkara.com/tuz-kristali.',
+              'Fen Bilimleri: gözlem ve karşılaştırma; Matematik: küp.',
             ],
             [
               'Basın ve Yayın Kulübü',

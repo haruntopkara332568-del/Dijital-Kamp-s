@@ -1,26 +1,35 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
-import { expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { LIFT_ROOMS } from '@/src/data/liftRooms';
 import { WorkshopTablePanel } from '@/src/features/walkable/components/WorkshopTablePanel';
+
+const { showModal, close } = HTMLDialogElement.prototype;
+beforeEach(() => {
+  HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+  HTMLDialogElement.prototype.close = function () { this.open = false; };
+});
+afterEach(() => {
+  HTMLDialogElement.prototype.showModal = showModal;
+  HTMLDialogElement.prototype.close = close;
+});
 
 it('Gezi Kulübü iki masayı sırasıyla planlama ve gezi kipleriyle sunar', () => {
   expect(LIFT_ROOMS.production_travel.tables.map(({ name, travel }) => [name, travel?.mode]))
     .toEqual([['Geziyi Planla', 'planla'], ['Gezi Yap', 'yap']]);
 });
 
-it('Etkinlik Masası doğrudan Kesirleri Kodluyorum oyununu iframe ile açar, Esc ile kapatmaz ve açılmazsa tekrar dene sunar', async () => {
+it('Etkinlik Masası seçilince Kesirleri Kodluyorum oyununu iframe ile açar, Esc ile kapatmaz ve açılmazsa tekrar dene sunar', async () => {
   vi.useFakeTimers();
   // Ağ engeli: ilk deneme düşer, "Tekrar dene" sonrası site açılır.
   vi.stubGlobal('fetch', vi.fn().mockRejectedValueOnce(new TypeError('Failed to fetch')).mockResolvedValue(new Response()));
   expect(LIFT_ROOMS.production_workshop.tables.map(({ name }) => name)).toEqual(['Etkinlik Masası']);
   const onLeave = vi.fn();
-  const originalShowModal = HTMLDialogElement.prototype.showModal;
-  const originalClose = HTMLDialogElement.prototype.close;
-  HTMLDialogElement.prototype.showModal = function () { this.open = true; };
-  HTMLDialogElement.prototype.close = function () { this.open = false; };
 
   try {
     const { unmount } = render(<WorkshopTablePanel panelRef={{ current: null }} onLeave={onLeave} />);
+    // Seçim yapılmadan oyun adresine istek gitmez.
+    expect(fetch).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: /^Kesirleri Kodluyorum/ }));
     const dialog = screen.getByRole('dialog', { name: 'Kesirleri Kodluyorum' });
     expect(within(dialog).getByRole('heading', { name: 'Kesirleri Kodluyorum' })).toBeVisible();
     expect(within(dialog).queryByText('Motifi Tamamla')).not.toBeInTheDocument();
@@ -58,8 +67,31 @@ it('Etkinlik Masası doğrudan Kesirleri Kodluyorum oyununu iframe ile açar, Es
     unmount();
   } finally {
     vi.unstubAllGlobals();
-    HTMLDialogElement.prototype.showModal = originalShowModal;
-    HTMLDialogElement.prototype.close = originalClose;
     vi.useRealTimers();
   }
+});
+
+it('Etkinlik Masası iki seçenek sunar; Tuz Kristali aynı pencerede açılır ve seçime geri dönülür', () => {
+  const onLeave = vi.fn();
+  const { unmount } = render(<WorkshopTablePanel panelRef={{ current: null }} onLeave={onLeave} />);
+  const dialog = screen.getByRole('dialog', { name: 'Bir etkinlik seç' });
+  const choices = within(within(dialog).getByRole('list')).getAllByRole('button');
+  expect(choices.map((choice) => choice.querySelector('strong')?.textContent)).toEqual(['Kesirleri Kodluyorum', 'Tuz Kristali']);
+  expect(choices[0]).toHaveFocus();
+
+  fireEvent.click(choices[1]);
+  expect(dialog).toHaveAccessibleName('Tuz Kristali');
+  expect(within(dialog).getByRole('img', { name: /tuz kristali modeli/ })).toBeVisible();
+  expect(dialog.querySelector('iframe')).toBeNull();
+  expect(within(dialog).queryByRole('link', { name: 'Yeni sekmede aç' })).not.toBeInTheDocument();
+
+  // Esc ve tarayıcının geri tuşu önce seçime, sonra atölyeye döndürür.
+  fireEvent(dialog, new Event('cancel', { cancelable: true }));
+  expect(dialog).toHaveAccessibleName('Bir etkinlik seç');
+  expect(onLeave).not.toHaveBeenCalled();
+  fireEvent.click(within(dialog).getByRole('button', { name: /^Tuz Kristali/ }));
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Etkinlikler' }));
+  fireEvent(dialog, new Event('cancel', { cancelable: true }));
+  expect(onLeave).toHaveBeenCalledTimes(1);
+  unmount();
 });

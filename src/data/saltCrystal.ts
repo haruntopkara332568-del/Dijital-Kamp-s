@@ -1,6 +1,6 @@
 import { CAMPUS_BUILDING_NAMES } from '@/src/data/brandConfig';
 
-/** Keşif Merkezi salonundaki tuz kristali köşesinin dosyaları ve metinleri. */
+/** Tasarım Atölyesi'ndeki Tuz Kristali etkinliğinin dosyaları ve metinleri; aynı içerik bu kısa adresten de açılır. */
 export const SALT_CRYSTAL_ROUTE = '/tuz-kristali';
 
 export const SALT_CRYSTAL_ASSETS = {
@@ -20,7 +20,6 @@ export const SALT_CRYSTAL_ASSETS = {
 export const SALT_CRYSTAL_TEXT = {
   building: CAMPUS_BUILDING_NAMES.library,
   title: 'Tuz Kristali',
-  close: 'Kapat',
   backToCampus: 'Kampüse dön',
   modelNote: 'Bu bir modeldir. Gerçek bir tuz tanesi bundan çok daha küçüktür.',
   canvasLabel: 'Dönen tuz kristali modeli: altı yüzü olan saydam bir küp. Ok tuşlarıyla çevirebilirsin.',

@@ -6,8 +6,7 @@
  * Halkanın içi etkileşim alanıdır; `y` değerleri öğrencinin ayak hizasıdır.
  */
 import { PRESS_CLUB } from '@/src/data/pressClub';
-import { PRODUCTION_HALL, PRODUCTION_ROOMS, SALT_CRYSTAL_STAND } from '@/src/data/productionCenter';
-import { SALT_CRYSTAL_TEXT } from '@/src/data/saltCrystal';
+import { PRODUCTION_HALL, PRODUCTION_ROOMS } from '@/src/data/productionCenter';
 import { WORKSHOP_TITLE } from '@/src/data/workshop';
 import type { BoundingBox, InteractionRing, InteractiveZone, Position, RingFacing, SceneObstacle } from '@/src/features/walkable/types';
 
@@ -302,11 +301,6 @@ export const HALL_DOORS = {
   exit: doorRing(
     PRODUCTION_HALL.courtyardExit.x, PRODUCTION_HALL.courtyardExit.y + FEET_OFFSET, 70, 'back',
   ),
-};
-
-/** Salondaki tuz kristali kaidesinin önündeki nokta. */
-export const SALT_CRYSTAL_POINT: InteractionRing = {
-  ...standRing(SALT_CRYSTAL_STAND.approach), label: SALT_CRYSTAL_TEXT.title,
 };
 
 /** Basamaktaki ekranın altında halkanın oturabildiği nokta. */

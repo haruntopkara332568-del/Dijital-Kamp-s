@@ -8,7 +8,6 @@ import { arFailed, detectArViewer, sceneViewerHref } from '@/src/features/salt-c
 import { startCrystalAr, type ArPhase } from '@/src/features/salt-crystal/crystalArSession';
 import { visibleFaceCount } from '@/src/features/salt-crystal/drawSaltCrystal';
 import { SaltCrystalPage } from '@/src/features/salt-crystal/SaltCrystalPage';
-import { SaltCrystalPanel } from '@/src/features/salt-crystal/SaltCrystalPanel';
 
 const LIVE = 'https://kampus.haruntopkara.com';
 const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36';
@@ -264,22 +263,4 @@ describe('Kamera oturumu', () => {
     handle.end();
     expect(onEnd).toHaveBeenCalledTimes(1);
   });
-});
-
-it('Salondaki pencere Kapat düğmesiyle ve geri tuşunun gönderdiği iptal olayıyla kapanır', () => {
-  const { showModal, close } = HTMLDialogElement.prototype;
-  HTMLDialogElement.prototype.showModal = function () { this.open = true; };
-  HTMLDialogElement.prototype.close = function () { this.open = false; };
-  try {
-    const onClose = vi.fn();
-    const { unmount } = render(<SaltCrystalPanel onClose={onClose} />);
-    const dialog = screen.getByRole('dialog', { name: T.title });
-    fireEvent.click(screen.getByRole('button', { name: T.close }));
-    fireEvent(dialog, new Event('cancel', { cancelable: true }));
-    expect(onClose).toHaveBeenCalledTimes(2);
-    unmount();
-  } finally {
-    HTMLDialogElement.prototype.showModal = showModal;
-    HTMLDialogElement.prototype.close = close;
-  }
 });

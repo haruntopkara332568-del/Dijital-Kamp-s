@@ -47,5 +47,4 @@ export const DoctorVisitOverlay = lazy(() => loadDoctorVisitOverlay().then((modu
 export const GradeBoardModal = lazy(() => import('./components/GradeBoardModal').then((module) => ({ default: module.GradeBoardModal })));
 export const TableStationModal = lazy(() => import('./components/TableStationModal').then((module) => ({ default: module.TableStationModal })));
 export const loadWorkshopTablePanel = () => import('./components/WorkshopTablePanel');
-export const SaltCrystalPanel = lazy(() => import('@/src/features/salt-crystal/SaltCrystalPanel').then((module) => ({ default: module.SaltCrystalPanel })));
 export const WorkshopTablePanel = lazy(() => loadWorkshopTablePanel().then((module) => ({ default: module.WorkshopTablePanel })));
