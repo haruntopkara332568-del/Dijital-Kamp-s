@@ -1,3 +1,10 @@
+# Proje Durum Raporu — 29 Aralık 2026 (Astronot: Ay görevi sesli yönergeler)
+
+- **Sorun**: Hayalden Gerçeğe'deki Astronot Ay görevinin 4 yönergesi hiçbir cihazda okunmuyordu (yalnız yazılıydı); Pardus akıllı tahtada Türkçe konuşma motoru da yok.
+- **Çözüm**: Yönergeler ElevenLabs Flash v2.5, Aras sesiyle kaydedildi (`kayitli-ses/astronot-*.mp3`; 193 kredi). Yeni `useMoonMissionVoice` iniş bittikten sonra ekrandaki yönergeyi (kayaya git, örneği aldın, erken dönüş ipucu, görev tamamlandı) değiştikçe okur; kayıt çalarken köşede "Ses: elevenlabs.io" yazar; ses ayarı kapalıysa okumaz.
+
+---
+
 # Proje Durum Raporu — 29 Aralık 2026 (Yerden Göklere: Pardus akıllı tahtada ses)
 
 - **İstek**: Yerden Göklere sınıfında sesi olmayan çalışmalar Pardus'lu akıllı tahtada (Türkçe konuşma motoru yok) sesli olsun.
