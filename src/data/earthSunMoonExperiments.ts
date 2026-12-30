@@ -118,3 +118,26 @@ export function projectSurfacePoint(
 
   return { nx, ny, nz };
 }
+
+/** Deney 1 (Güneş'in Işığı) yönergeleri: ekranda değiştikçe sesli okunur. */
+export const SUNLIGHT_HINTS = {
+  start: 'Güneş ışığını aç ve Dünya’yı gözlemle.',
+  needLight: 'Önce Güneş ışığını aç.',
+  litUpdated: 'Aydınlık bölge güncellendi.',
+  touchDark: 'Şimdi karanlık bölgeye dokun.',
+  darkUpdated: 'Karanlık bölge güncellendi.',
+  bothMarked: 'İki bölgeyi de işaretledin.',
+  touchLitFacingSun: 'Güneş’e bakan aydınlık bölgeye dokun.',
+  touchDarkNoLight: 'Işık almayan karanlık bölgeye dokun.',
+  touchLit: 'Aydınlık bölgeye dokun.',
+} as const;
+
+/** Deney 2 (Gündüz ve Gece): Türkiye'nin durumu. */
+export const DAY_NIGHT_LABELS = {
+  day: 'Türkiye’de gündüz',
+  night: 'Türkiye’de gece',
+  twilight: 'Türkiye’de alacakaranlık',
+} as const;
+
+/** Deney 3 (Ay'ın Evreleri) yönergesi. */
+export const MOON_PHASES_HINT = 'Ay’ı Dünya çevresinde sürükle.';

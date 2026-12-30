@@ -26,3 +26,11 @@ export function isInTurkey(lon: number, lat: number): boolean {
     isInsideRing(lon, lat, outer) && !holes.some((hole) => isInsideRing(lon, lat, hole)),
   );
 }
+
+/** Türkiye bulununca görünen ve okunan kutlama. */
+export const EARTH_FOUND_TEXT = 'Türkiye’yi buldun!';
+
+/** Seçilen katmanın sesli okunan metni: adı ve kısa bilgisi. */
+export function earthLayerVoiceText(layer: { name: string; description: string }): string {
+  return `${layer.name}. ${layer.description}`;
+}

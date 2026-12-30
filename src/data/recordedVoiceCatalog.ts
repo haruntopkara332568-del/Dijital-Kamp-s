@@ -10,6 +10,9 @@ import { PILOT_COURSES, PILOT_INTRO, PILOT_LANDING } from './pilotExperienceCont
 import { SCIENCE_EXPERIMENT } from './scienceExperimentContent';
 import { CELESTIAL_BODIES } from './earthSunMoonActivity';
 import { SOLAR_SYSTEM_CARD_LINES } from './solarSystemVoiceLines';
+import { DAY_NIGHT_LABELS, MOON_PHASES, MOON_PHASES_HINT, SUNLIGHT_HINTS } from './earthSunMoonExperiments';
+import { MOON_EXPLORER_PHASES, MOON_PLACES, moonPlaceVoiceText } from './moonExplorer';
+import { EARTH_FOUND_TEXT, EARTH_LAYERS, earthLayerVoiceText } from './earthExplorer';
 import { keyHintText } from '@/src/features/walkable/touchPadVisibility';
 import { voiceKey } from './recordedVoices';
 
@@ -123,4 +126,18 @@ export function earthSunMoonVoiceLines(): string[] {
 /** Güneş Sistemi paketinin bilgi kartı metinleri (her metin tek kayıttır). */
 export function solarSystemVoiceLines(): string[] {
   return [...SOLAR_SYSTEM_CARD_LINES];
+}
+
+/** "Dünya, Güneş ve Ay" keşif ekranları ve deneylerinde ekranda değiştikçe okunan kısa yazılar (her metin tek kayıttır). */
+export function earthSunMoonExploreVoiceLines(): string[] {
+  return unique([
+    ...Object.values(SUNLIGHT_HINTS),
+    ...Object.values(DAY_NIGHT_LABELS),
+    MOON_PHASES_HINT,
+    ...MOON_PHASES.map((phase) => phase.label),
+    ...MOON_EXPLORER_PHASES,
+    ...MOON_PLACES.map(moonPlaceVoiceText),
+    EARTH_FOUND_TEXT,
+    ...EARTH_LAYERS.map(earthLayerVoiceText),
+  ]);
 }

@@ -1,3 +1,11 @@
+# Test ve Kalite Güvence Raporu — 30 Aralık 2026 (Dünya, Güneş ve Ay sesi)
+
+- `tsc --noEmit` temiz; `eslint .` 0 hata, 3 uyarı; `vitest run` 73 dosya, 651/651 (yeni: `spokenStatus.test.tsx`; kapsam testine keşif ve deney metinleri eklendi); `npm run build` geçti.
+- Yeni Playwright testi `dunya_gunes_ay_ses`: cihazda hiç ses yokken (Pardus tahta gibi) üç sekme, dört katman, Ay'daki görünür yerler ve ilk iki deneyde kayıt dosyalarının gerçekten çalmaya başladığı denetlenir (masaüstü + Mobile Chrome). Ay'ın Evreleri deneyi ve "Türkiye'yi buldun!" bu testte yoktur; kayıtlarının varlığı birim testiyle denetlenir.
+- Kayıtlar kulakla ve gerçek tahtada denetlenmedi.
+
+---
+
 # Test ve Kalite Güvence Raporu — 29 Aralık 2026 (Astronot sesi)
 
 - `tsc --noEmit` temiz; `eslint .` 0 hata, 3 uyarı; `vitest run` 72 dosya, 645/645 (yeni: `astronotSesi.test.tsx`; kapsam testine Astronot eklendi); `npm run build` geçti.
