@@ -10,10 +10,15 @@ import {
   MOON_PHASES,
   TURKEY_COORDS,
   detectMoonPhaseAtAngle,
+  DAY_NIGHT_LABELS,
+  MOON_PHASES_HINT,
   projectSurfacePoint,
+  SUNLIGHT_HINTS,
   type ActiveExperimentId,
   type MoonPhaseId,
 } from '@/src/data/earthSunMoonExperiments';
+import { RECORDED_VOICE_CREDIT } from '@/src/data/recordedVoices';
+import { useSpokenStatus } from '../useSpokenStatus';
 import type { MissionProgress, MissionStageId, SupportedGrade } from '@/src/types/campus';
 import {
   CelestialGlobeCanvas,
@@ -507,9 +512,15 @@ function SunEarthModels({ isLightOn, sunRotation, ...earth }: EarthModelProps & 
   );
 }
 
+/** Ay'ın deney başındaki yörünge açısı. */
+const MOON_START_ANGLE = 38;
+
 function ExperimentDock({ hint, children }: { hint: string; children: ReactNode }) {
+  // Yönerge değiştikçe sesli okunur; sürüklerken ara değerler okunmasın diye kısa bir bekleme vardır.
+  const recordedPlaying = useSpokenStatus(hint, 600);
   return (
     <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 px-0.5">
+      {recordedPlaying && <p className="voice-credit">{RECORDED_VOICE_CREDIT}</p>}
       <div className="flex min-w-0 grow flex-wrap items-center gap-x-3 text-xs leading-tight text-[#d5e5fc] sm:text-sm">
         <p role="status" className="font-semibold">{hint}</p>
         <span className="text-[length:calc(11px*var(--a11y-text-scale,1))] text-sky-200/80">{ACTIVE_DISCOVERY_UI_COPY.representativeBadge}</span>
@@ -524,26 +535,26 @@ function SunlightExperiment({ onObserved }: { onObserved: () => void }) {
   const [viewAngle, setViewAngle] = useState(0);
   const [litPin, setLitPin] = useState<SurfacePin | null>(null);
   const [darkPin, setDarkPin] = useState<SurfacePin | null>(null);
-  const [hint, setHint] = useState('Güneş ışığını aç ve Dünya’yı gözlemle.');
+  const [hint, setHint] = useState<string>(SUNLIGHT_HINTS.start);
   const camera = useExperimentZoom();
   const pins = useMemo(() => [litPin, darkPin].filter((pin): pin is SurfacePin => pin !== null), [litPin, darkPin]);
 
   function handleSurfaceClick(hit: SurfaceClickHit) {
     if (!lightOn) {
-      setHint('Önce Güneş ışığını aç.');
+      setHint(SUNLIGHT_HINTS.needLight);
       return;
     }
     if (hit.dotLight > 0.08 && (!litPin || darkPin)) {
       setLitPin({ id: 'lit', lonDeg: hit.lonDeg, latDeg: hit.latDeg, label: 'Aydınlık', color: '#facc15' });
-      setHint(darkPin ? 'Aydınlık bölge güncellendi.' : 'Şimdi karanlık bölgeye dokun.');
+      setHint(darkPin ? SUNLIGHT_HINTS.litUpdated : SUNLIGHT_HINTS.touchDark);
     } else if (hit.dotLight < -0.08 && litPin) {
       setDarkPin({ id: 'dark', lonDeg: hit.lonDeg, latDeg: hit.latDeg, label: 'Karanlık', color: '#60a5fa' });
-      setHint(darkPin ? 'Karanlık bölge güncellendi.' : 'İki bölgeyi de işaretledin.');
+      setHint(darkPin ? SUNLIGHT_HINTS.darkUpdated : SUNLIGHT_HINTS.bothMarked);
       if (!darkPin) onObserved();
     } else if (!litPin) {
-      setHint('Güneş’e bakan aydınlık bölgeye dokun.');
+      setHint(SUNLIGHT_HINTS.touchLitFacingSun);
     } else if (!darkPin) {
-      setHint('Işık almayan karanlık bölgeye dokun.');
+      setHint(SUNLIGHT_HINTS.touchDarkNoLight);
     }
   }
 
@@ -575,7 +586,7 @@ function SunlightExperiment({ onObserved }: { onObserved: () => void }) {
         {!lightOn ? (
           <button type="button" data-testid="exp1-turn-light-btn" className={PRIMARY_BUTTON} onClick={() => {
             setLightOn(true);
-            setHint('Aydınlık bölgeye dokun.');
+            setHint(SUNLIGHT_HINTS.touchLit);
           }}>
             <Lightbulb className="size-4 shrink-0" aria-hidden="true" /> {ACTIVE_DISCOVERY_UI_COPY.turnOnLightLabel}
           </button>
@@ -610,7 +621,7 @@ function DayNightExperiment({ onObserved }: { onObserved: () => void }) {
   const observations = useRef({ day: false, night: false });
   const camera = useExperimentZoom();
   const turkeyLight = getTurkeyLight(rotation);
-  const turkeyLabel = turkeyLight > 0.28 ? 'Türkiye’de gündüz' : turkeyLight < -0.28 ? 'Türkiye’de gece' : 'Türkiye’de alacakaranlık';
+  const turkeyLabel = turkeyLight > 0.28 ? DAY_NIGHT_LABELS.day : turkeyLight < -0.28 ? DAY_NIGHT_LABELS.night : DAY_NIGHT_LABELS.twilight;
 
   const applyRotation = useCallback((next: number) => {
     rotationRef.current = next;
@@ -669,7 +680,7 @@ function DayNightExperiment({ onObserved }: { onObserved: () => void }) {
 }
 
 function MoonPhasesExperiment({ onObserved }: { onObserved: (phase: MoonPhaseId) => void }) {
-  const [angle, setAngle] = useState(38);
+  const [angle, setAngle] = useState(MOON_START_ANGLE);
   const [observedHere, setObservedHere] = useState<MoonPhaseId[]>([]);
   const { ref, width, height } = useModelSpace<HTMLDivElement>();
   const camera = useExperimentZoom();
@@ -678,6 +689,8 @@ function MoonPhasesExperiment({ onObserved }: { onObserved: (phase: MoonPhaseId)
   const alpha = angle * Math.PI / 180;
   const angleLabel = phase?.label ?? 'Ara evre';
   const saved = phase ? observedHere.includes(phase.id) : false;
+  // Öğrenci Ay'ı oynatınca bulduğu evrenin adı okunur (Ay bırakılınca; ara evre okunmaz).
+  const phaseVoicePlaying = useSpokenStatus(phase && angle !== MOON_START_ANGLE ? phase.label : null, 700);
 
   return (
     <>
@@ -707,7 +720,8 @@ function MoonPhasesExperiment({ onObserved }: { onObserved: (phase: MoonPhaseId)
           <p data-testid="exp3-detected-phase" className="shrink-0 text-center text-sm font-extrabold leading-tight text-amber-50">{angleLabel}</p>
         </div>
       </div>
-      <ExperimentDock hint="Ay’ı Dünya çevresinde sürükle.">
+      {phaseVoicePlaying && <p className="voice-credit">{RECORDED_VOICE_CREDIT}</p>}
+      <ExperimentDock hint={MOON_PHASES_HINT}>
         <input
           type="range"
           min={0}

@@ -21,7 +21,10 @@ import {
   type CelestialCategoryId,
 } from '@/src/data/earthSunMoonActivity';
 import { ACTIVE_DISCOVERY_UI_COPY } from '@/src/data/earthSunMoonExperiments';
+import { RECORDED_VOICE_CREDIT } from '@/src/data/recordedVoices';
+import { CELESTIAL_INTRO_LINES } from '@/src/data/solarSystemVoiceLines';
 import { speakSegments, stopSpeaking } from '@/src/services/speech';
+import { useSpokenStatus } from '../useSpokenStatus';
 import type { MissionProgress, MissionStageId, SupportedGrade } from '@/src/types/campus';
 import { CelestialGlobeCanvas } from './CelestialGlobeCanvas';
 import { preloadBodyTextures } from '../engine/celestialBodyTextures';
@@ -170,6 +173,8 @@ function EarthSunMoonModalInner({ onClose }: { onClose: () => void }) {
   const showSun = isExploringBody && selectedBodyId === 'sun';
   const showMoon = isExploringBody && selectedBodyId === 'moon';
   const showFullGlobe = showEarth || showSun || showMoon;
+  // Güneş, Dünya ya da Ay sekmesi açılınca kısa tanıtımı okunur.
+  const introVoicePlaying = useSpokenStatus(showFullGlobe ? CELESTIAL_INTRO_LINES[selectedBodyId] : null, 300);
   const allBodiesInspected = CELESTIAL_BODY_ORDER.every((id) => inspectedIds.includes(id));
   const allMatched = CELESTIAL_BODY_ORDER.every((id) => matchedIds.includes(id));
   const isActivityCompleted = allBodiesInspected && allMatched;
@@ -426,6 +431,7 @@ function EarthSunMoonModalInner({ onClose }: { onClose: () => void }) {
 
         {/* Ana İçerik Gövdesi */}
         <div className={'min-h-0 flex-1 overflow-y-auto' + (showFullGlobe ? ' p-2 sm:p-3' : ' p-4 sm:p-6')}>
+          {introVoicePlaying && <p className="voice-credit">{RECORDED_VOICE_CREDIT}</p>}
           {showEarth ? (
             <EarthExplorerView />
           ) : showSun ? (

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type RefObject } from 'react';
 import { Info, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
-import { getMoonPhase, MOON_ORBIT_START, MOON_PLACES } from '@/src/data/moonExplorer';
+import { getMoonPhase, MOON_ORBIT_START, MOON_PLACES, moonPlaceVoiceText } from '@/src/data/moonExplorer';
+import { RECORDED_VOICE_CREDIT } from '@/src/data/recordedVoices';
+import { useSpokenStatus } from '../useSpokenStatus';
 import {
   createMoonScene,
   getMoonPreviewTextures,
@@ -137,6 +139,9 @@ function SurfaceView() {
   const [zoomGoal, setZoomGoal] = useState(MIN_ZOOM);
   const [showLabels, setShowLabels] = useState(true);
   const [selectedPlace, setSelectedPlace] = useState<(typeof MOON_PLACES)[number]['id'] | null>(null);
+  // Açılan yerin adı ve bilgisi okunur.
+  const openedPlace = MOON_PLACES.find((place) => place.id === selectedPlace);
+  const placeVoicePlaying = useSpokenStatus(openedPlace ? moonPlaceVoiceText(openedPlace) : null);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const zoom = useAnimatedZoom(zoomGoal);
   const radius = Math.min(target.width * 0.435, target.height * 0.44) * zoom;
@@ -220,6 +225,7 @@ function SurfaceView() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2">
+      {placeVoicePlaying && <p className="voice-credit">{RECORDED_VOICE_CREDIT}</p>}
       <div className={SPACE + ' min-h-[230px] flex-1'}>
         <canvas
           ref={targetCanvas}
@@ -292,6 +298,8 @@ function OrbitView() {
   const cos = Math.cos(radians);
   const sin = Math.sin(radians);
   const phase = getMoonPhase(angle);
+  // Ay yörüngede oynatılınca görünen evrenin adı okunur (Ay bırakılınca).
+  const phaseVoicePlaying = useSpokenStatus(angle !== MOON_ORBIT_START ? phase : null, 700);
   const light: MoonSceneBody['light'] = [-1, 0, 0];
   const centerX = orbit.width * 0.62;
   const centerY = orbit.height * 0.48;
@@ -334,6 +342,7 @@ function OrbitView() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2">
+      {phaseVoicePlaying && <p className="voice-credit">{RECORDED_VOICE_CREDIT}</p>}
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-2 md:grid-cols-[minmax(0,1fr)_minmax(220px,32%)]">
         <div className={SPACE + ' flex min-h-0 flex-col'}>
           <div

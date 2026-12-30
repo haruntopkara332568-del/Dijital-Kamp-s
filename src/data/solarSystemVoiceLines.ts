@@ -16,3 +16,13 @@ export const SOLAR_SYSTEM_CARD_LINES: readonly string[] = [
   "Neptün. Güneş'e en uzak gezegendir; Güneş'in çevresindeki bir turu yaklaşık 165 yıl sürer.",
   "Ay. Dünya'nın doğal uydusudur ve Dünya'nın çevresinde dolanır.",
 ];
+
+/**
+ * "Dünya, Güneş ve Ay" etkinliğinde bir gök cisminin sekmesi açılınca okunan tanıtım cümlesi.
+ * Güneş Sistemi kartlarının metni ve kaydı kullanılır; iki etkinlik aynı bilgiyi verir.
+ */
+export const CELESTIAL_INTRO_LINES = {
+  sun: SOLAR_SYSTEM_CARD_LINES.find((line) => line.startsWith('Güneş. ')) ?? null,
+  earth: SOLAR_SYSTEM_CARD_LINES.find((line) => line.startsWith('Dünya. ')) ?? null,
+  moon: SOLAR_SYSTEM_CARD_LINES.find((line) => line.startsWith('Ay. ')) ?? null,
+} as const;

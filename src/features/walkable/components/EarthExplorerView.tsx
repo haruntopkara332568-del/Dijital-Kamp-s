@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { Check, Eye, EyeOff, Globe2, Layers, LocateFixed, RotateCcw, Sun, ZoomIn, ZoomOut } from 'lucide-react';
-import { EARTH_LAYERS, EARTH_TURKEY_POINT, isInTurkey } from '@/src/data/earthExplorer';
+import { EARTH_FOUND_TEXT, EARTH_LAYERS, EARTH_TURKEY_POINT, earthLayerVoiceText, isInTurkey } from '@/src/data/earthExplorer';
+import { RECORDED_VOICE_CREDIT } from '@/src/data/recordedVoices';
+import { useSpokenStatus } from '../useSpokenStatus';
 import { projectSurfacePoint } from '@/src/data/earthSunMoonExperiments';
 import {
   TO_RADIANS, createCanvasEarth, createWebGlEarth, earthInteriorRadius, earthPointAt, earthRadius,
@@ -388,8 +390,11 @@ export function EarthExplorerView() {
   }
 
   const currentLayer = EARTH_LAYERS[layer];
+  // İçeride seçilen katmanın adı ve bilgisi, dışarıda Türkiye bulununca kutlama okunur.
+  const earthVoicePlaying = useSpokenStatus(inside && currentLayer ? earthLayerVoiceText(currentLayer) : found ? EARTH_FOUND_TEXT : null);
   return (
     <section aria-label="Etkileşimli Dünya modeli" className="grid h-full min-h-[26rem] grid-rows-[minmax(min(43dvh,19rem),1fr)_auto] gap-2 md:min-h-0 md:grid-cols-[minmax(0,1fr)_13rem] md:grid-rows-[minmax(0,1fr)] lg:gap-3 lg:grid-cols-[minmax(0,1fr)_15rem]">
+      {earthVoicePlaying && <p className="voice-credit">{RECORDED_VOICE_CREDIT}</p>}
       <div className="relative isolate min-h-[min(43dvh,19rem)] overflow-hidden rounded-2xl border border-sky-200/25 shadow-[0_15px_40px_-22px_#02050c] md:min-h-0">
         <div
           ref={viewport}
@@ -448,7 +453,7 @@ export function EarthExplorerView() {
         )}
         {found && (
           <p role="status" className="pointer-events-none absolute inset-x-0 bottom-4 mx-auto w-max rounded-full border border-emerald-200/60 bg-emerald-950/95 px-3.5 py-1.5 text-sm font-extrabold text-emerald-100">
-            Türkiye’yi buldun!
+            {EARTH_FOUND_TEXT}
           </p>
         )}
       </div>

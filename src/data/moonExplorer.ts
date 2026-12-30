@@ -19,3 +19,11 @@ export function getMoonPhase(angle: number) {
   if (angle < 270) return 'Küçülen şişkin ay';
   return 'Küçülen hilal';
 }
+
+/** Ay yüzeyinde açılan yerin sesli okunan metni: adı ve kısa bilgisi. */
+export function moonPlaceVoiceText(place: { name: string; detail: string }): string {
+  return `${place.name}. ${place.detail}`;
+}
+
+/** Yörünge görünümünde okunan evre adları. */
+export const MOON_EXPLORER_PHASES = ['Yeni ay', 'İlk dördün', 'Dolunay', 'Son dördün', 'Büyüyen hilal', 'Büyüyen şişkin ay', 'Küçülen şişkin ay', 'Küçülen hilal'] as const;

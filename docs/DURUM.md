@@ -1,3 +1,12 @@
+# Proje Durum Raporu — 30 Aralık 2026 (Dünya, Güneş ve Ay: sekmeler ve deneyler sesli)
+
+- **Sorun**: "Dünya, Güneş ve Ay" etkinliğinde yalnız pekiştirme eşleştirmesi sesliydi; Güneş, Dünya, Ay sekmeleri ve üç deney hiçbir cihazda okunmuyordu.
+- **Çözüm**: Yeni `useSpokenStatus` kancası ekranda beliren yazıyı okur (kayıt önce). Sekme açılınca gök cisminin tanıtımı (Güneş Sistemi kartlarının mevcut kaydı), Dünya'nın katmanları, "Türkiye'yi buldun!", Ay'daki yerler, Ay'ın evreleri (Ay bırakılınca), deney yönergeleri ve Türkiye'de gündüz/gece/alacakaranlık okunur. Yeni yazı başlayınca önceki susar.
+- 29 metin ElevenLabs Flash v2.5, Aras sesiyle kaydedildi (1.184 kredi; `kayitli-ses/dgay-*.mp3`; liste `scripts/dunya-gunes-ay-kesif-cumleler.json`). "Tycho" ve "Copernicus" Türkçe okunuşla seslendirildi. "Türkiye'de gündüz" ve "Türkiye'de gece" kayıtlarının ortasındaki 0,7 sn'lik boşluk kısaltıldı.
+- Sekme tanıtım cümleleri ekranda yazmaz, yalnız duyulur.
+
+---
+
 # Proje Durum Raporu — 29 Aralık 2026 (Astronot: Ay görevi sesli yönergeler)
 
 - **Sorun**: Hayalden Gerçeğe'deki Astronot Ay görevinin 4 yönergesi hiçbir cihazda okunmuyordu (yalnız yazılıydı); Pardus akıllı tahtada Türkçe konuşma motoru da yok.
